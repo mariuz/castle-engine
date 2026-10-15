@@ -105,7 +105,8 @@ uses
   TestCastleInternalUrlUtils,
   TestCastleTransformManipulate,
   TestCastleSteam,
-  TestCastleInternalZStream;
+  TestCastleInternalZStream,
+  TestCastleVulkanRHI;
 
 implementation
 
