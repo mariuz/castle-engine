@@ -226,6 +226,7 @@ uses
   TestToolTakeRecorder,
   TestToolInterchange,
   TestToolLightmassBaker,
+  TestToolRemoteControl,
   TestCastleVulkanRHI;
 
 implementation

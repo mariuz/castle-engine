@@ -203,7 +203,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1256,6 +1256,17 @@ begin
   AddToolDef('cge_bake_static_lightmaps',
     'Spawn GPU Lightmass static lightmap & AO bakers, bake multi-bounce UV2 radiosity atlases with 2px gutter seam dilation, or invalidate unbuilt lighting.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('action', MakePropSchema('string', 'Remote Control Preset operation: status, spawn_preset, set_scalar, lock_field, or reset_defaults (default status).'));
+  P.Add('name', MakePropSchema('string', 'Optional target TCastleRemoteControlPreset name (defaults to first Remote Control preset in design).'));
+  P.Add('preset', MakePropSchema('string', 'Preset for spawn_preset: icvfx_stage, archviz_lookdev, or broadcast_desk (default icvfx_stage).'));
+  P.Add('exposedId', MakePropSchema('string', 'Exposed control ID for set_scalar / lock_field (default KeySun_Intensity).'));
+  P.Add('value', MakePropSchema('number', 'New scalar fader value for set_scalar (automatically clamped to [Min..Max]).'));
+  P.Add('locked', MakePropSchema('boolean', 'Read-only padlock state for lock_field (default true).'));
+  AddToolDef('cge_expose_remote_control',
+    'Spawn URemoteControlPreset virtual-production Web fader decks, set range-clamped live RTTI controls, toggle padlocks, or reset curated defaults.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1477,6 +1488,12 @@ var
   LmComp: TCastleLightmassBaker;
   LmPresetVal: TLightmassBakePreset;
   LmBounces: Integer;
+  RcAudit: TRemoteControlSceneAudit;
+  RcComp: TCastleRemoteControlPreset;
+  RcPresetVal: TRemoteControlPresetKind;
+  RcIdStr: String;
+  RcVal: Single;
+  RcLocked: Boolean;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4178,6 +4195,96 @@ begin
         OutPayload.Add('chartCount', LmComp.ChartCount);
         OutPayload.Add('undilatedSeamLeaks', LmComp.UndilatedAdjacentGutterCount);
         OutPayload.Add('summaryBadge', LmComp.LightmassSummaryBadge);
+      end;
+      Result := MakeToolTextResult(OutPayload.FormatJSON);
+    finally
+      FreeAndNil(OutPayload);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_expose_remote_control' then
+  begin
+    ActionStr := 'status';
+    CompName := '';
+    RcPresetVal := rcpVirtualProductionLedStage;
+    RcIdStr := 'KeySun_Intensity';
+    RcVal := 5.0;
+    RcLocked := True;
+    if ArgsObj <> nil then
+    begin
+      ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
+      CompName := Trim(ArgsObj.Get('name', ''));
+      RcIdStr := ArgsObj.Get('exposedId', 'KeySun_Intensity');
+      RcVal := ArgsObj.Get('value', 5.0);
+      RcLocked := ArgsObj.Get('locked', True);
+      if SameText(ArgsObj.Get('preset', ''), 'archviz_lookdev') then
+        RcPresetVal := rcpArchVizLookDevLighting
+      else if SameText(ArgsObj.Get('preset', ''), 'broadcast_desk') then
+        RcPresetVal := rcpBroadcastWeatherAndAudio;
+    end;
+
+    if SameText(ActionStr, 'spawn_preset') or SameText(ActionStr, 'set_scalar') or
+       SameText(ActionStr, 'lock_field') or SameText(ActionStr, 'reset_defaults') then
+    begin
+      if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    end else
+    begin
+      if not RequireAutonomy(mamReadOnly, Result) then Exit;
+    end;
+
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    if SameText(ActionStr, 'spawn_preset') then
+    begin
+      RcComp := TRemoteControlHelper.SpawnRemoteControlPresetInDesign(
+        DesignRoot, DesignOwner, RcPresetVal, Vector3(0, 0, 0));
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Spawn Remote Control Web Preset');
+    end else
+      RcComp := TRemoteControlHelper.FindRemoteControlPresetByName(DesignRoot, DesignOwner, CompName);
+
+    if (RcComp <> nil) and SameText(ActionStr, 'set_scalar') then
+    begin
+      RcComp.SetRemoteScalarValue(RcIdStr, RcVal, DesignRoot);
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Set Remote Control Fader');
+    end else
+    if (RcComp <> nil) and SameText(ActionStr, 'lock_field') then
+    begin
+      RcComp.SetFieldLocked(RcIdStr, RcLocked);
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Lock Remote Control Field');
+    end else
+    if (RcComp <> nil) and SameText(ActionStr, 'reset_defaults') then
+    begin
+      RcComp.ResetAllToDefaults(DesignRoot);
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Reset Remote Control Preset Defaults');
+    end;
+
+    RcAudit := TRemoteControlHelper.AuditRemoteControlInDesign(DesignRoot);
+
+    OutPayload := TJSONObject.Create;
+    try
+      OutPayload.Add('action', ActionStr);
+      OutPayload.Add('presetCount', RcAudit.PresetCount);
+      OutPayload.Add('totalExposedFields', RcAudit.TotalExposedFields);
+      OutPayload.Add('totalGroups', RcAudit.TotalGroups);
+      OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+      if RcComp <> nil then
+      begin
+        OutPayload.Add('activePreset', RcComp.Name);
+        OutPayload.Add('presetSlug', RcComp.PresetSlug);
+        OutPayload.Add('exposedFieldCount', RcComp.ExposedFieldCount);
+        OutPayload.Add('modifiedFieldCount', RcComp.ModifiedFieldCount);
+        OutPayload.Add('lockedFieldCount', RcComp.LockedFieldCount);
+        OutPayload.Add('summaryBadge', RcComp.RemoteControlSummaryBadge);
       end;
       Result := MakeToolTextResult(OutPayload.FormatJSON);
     finally

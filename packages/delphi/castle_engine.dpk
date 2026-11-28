@@ -392,6 +392,7 @@ contains
   castletakerecorder in '..\..\src\scene\castletakerecorder.pas',
   castleinterchange in '..\..\src\scene\castleinterchange.pas',
   castlelightmassbaker in '..\..\src\scene\castlelightmassbaker.pas',
+  castleremotecontrol in '..\..\src\scene\castleremotecontrol.pas',
   castlegameplayability in '..\..\src\scene\castlegameplayability.pas',
   castlegameplaycue in '..\..\src\scene\castlegameplaycue.pas',
   castlegameplaydebugger in '..\..\src\scene\castlegameplaydebugger.pas',

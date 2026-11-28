@@ -713,6 +713,7 @@ type
       MenuItemTakeRecorder: TMenuItem;
       MenuItemInterchange: TMenuItem;
       MenuItemLightmassBaker: TMenuItem;
+      MenuItemRemoteControl: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -846,6 +847,7 @@ type
     procedure MenuItemTakeRecorderClick(Sender: TObject);
     procedure MenuItemInterchangeClick(Sender: TObject);
     procedure MenuItemLightmassBakerClick(Sender: TObject);
+    procedure MenuItemRemoteControlClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3071,6 +3073,11 @@ begin
   MenuItemLightmassBaker.Caption := 'Static Lightmap & Ambient Occlusion Atlas Baker (GPU Lightmass)...';
   MenuItemLightmassBaker.OnClick := @MenuItemLightmassBakerClick;
   MenuItemDesign.Add(MenuItemLightmassBaker);
+
+  MenuItemRemoteControl := TMenuItem.Create(MenuItemDesign);
+  MenuItemRemoteControl.Caption := 'Remote Control Web Preset Studio (URemoteControlPreset)...';
+  MenuItemRemoteControl.OnClick := @MenuItemRemoteControlClick;
+  MenuItemDesign.Add(MenuItemRemoteControl);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6761,6 +6768,12 @@ procedure TProjectForm.MenuItemLightmassBakerClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowLightmassBakerDialog;
+end;
+
+procedure TProjectForm.MenuItemRemoteControlClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowRemoteControlDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

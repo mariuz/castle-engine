@@ -138,7 +138,7 @@ uses
   CastleNiagaraStack, CastleWidgetAnim, CastleIkRetargeter, CastlePhysicsAsset,
   CastleUvEditor, CastleLevelInstance, CastleMaterialInstance, CastleMeshEditor,
   CastleRecastNavMesh, CastleLandscapeLayers, CastleBlueprintScs, CastleVertexPaint,
-  CastleTakeRecorder, CastleInterchange, CastleLightmassBaker;
+  CastleTakeRecorder, CastleInterchange, CastleLightmassBaker, CastleRemoteControl;
 
 { TStudioWorldHealthReport --------------------------------------------------- }
 
@@ -603,6 +603,9 @@ begin
   Reg('lightmass_baker', 'Static Lightmap & Ambient Occlusion Atlas Baker (GPU Lightmass)', 'Lightmass',
     shcMaterialsVfxLighting, 399, 'gpu lightmass static lightmap ambient occlusion ao baker uv2 chart packing seam dilation radiosity color bleeding indirect bounces unbuilt lighting mcp',
     'Hemisphere ray-cast Sky AO + multi-bounce diffuse radiosity UV2 lightmap baking with 2px gutter seam dilation (42nd MCP).');
+  Reg('remote_control_preset', 'Remote Control Web Preset Studio (URemoteControlPreset)', 'RemoteWeb',
+    shcCinematicsAudioInput, 400, 'remote control web preset uremotecontrolpreset icvfx virtual production lookdev fader range clamp rtti padlock rest http 30010 mcp',
+    'Artist-curated virtual-production Web fader groups, [Min..Max] clamping, live TypInfo RTTI sync & HTTP /remote REST (43rd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
@@ -825,6 +828,8 @@ var
       BumpSub(shcArchitecturePcg);
     if C is TCastleLightmassBaker then
       BumpSub(shcMaterialsVfxLighting);
+    if C is TCastleRemoteControlPreset then
+      BumpSub(shcCinematicsAudioInput);
 
     { Architecture, CSG, Splines & Soft-Body }
     if C is TCastleCsgModeler then BumpSub(shcArchitecturePcg);

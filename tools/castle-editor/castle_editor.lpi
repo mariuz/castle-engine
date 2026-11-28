@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="271">
+    <Units Count="273">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1437,6 +1437,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormLightmassBaker"/>
       </Unit270>
+      <Unit271>
+        <Filename Value="../common-code/toolremotecontrol.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolRemoteControl"/>
+      </Unit271>
+      <Unit272>
+        <Filename Value="code/formremotecontrol.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormRemoteControl"/>
+      </Unit272>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
