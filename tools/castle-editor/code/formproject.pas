@@ -714,6 +714,7 @@ type
       MenuItemInterchange: TMenuItem;
       MenuItemLightmassBaker: TMenuItem;
       MenuItemRemoteControl: TMenuItem;
+      MenuItemDockableWorkspace: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -848,6 +849,7 @@ type
     procedure MenuItemInterchangeClick(Sender: TObject);
     procedure MenuItemLightmassBakerClick(Sender: TObject);
     procedure MenuItemRemoteControlClick(Sender: TObject);
+    procedure MenuItemDockableWorkspaceClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3078,6 +3080,11 @@ begin
   MenuItemRemoteControl.Caption := 'Remote Control Web Preset Studio (URemoteControlPreset)...';
   MenuItemRemoteControl.OnClick := @MenuItemRemoteControlClick;
   MenuItemDesign.Add(MenuItemRemoteControl);
+
+  MenuItemDockableWorkspace := TMenuItem.Create(MenuItemDesign);
+  MenuItemDockableWorkspace.Caption := 'Non-Modal Multi-Tab Workspace & Layout Studio (FTabManager)...';
+  MenuItemDockableWorkspace.OnClick := @MenuItemDockableWorkspaceClick;
+  MenuItemDesign.Add(MenuItemDockableWorkspace);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6774,6 +6781,12 @@ procedure TProjectForm.MenuItemRemoteControlClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowRemoteControlDialog;
+end;
+
+procedure TProjectForm.MenuItemDockableWorkspaceClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowDockableWorkspaceDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -203,7 +203,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1267,6 +1267,16 @@ begin
   AddToolDef('cge_expose_remote_control',
     'Spawn URemoteControlPreset virtual-production Web fader decks, set range-clamped live RTTI controls, toggle padlocks, or reset curated defaults.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('action', MakePropSchema('string', 'Workspace operation: status, apply_preset, open_tab, close_tab, tear_off_tab, redock_tab, toggle_content_drawer, save_custom_layout, or load_custom_layout (default status).'));
+  P.Add('preset', MakePropSchema('string', 'UE5 Workspace Layout Preset for apply_preset: ue5_default, ue4_classic, scripting, animation, lookdev, or world_building (default ue5_default).'));
+  P.Add('studioId', MakePropSchema('string', 'Studio ID for open_tab, close_tab, tear_off_tab, or redock_tab (e.g. blueprint_editor, blueprint_scs_viewport, material_instance).'));
+  P.Add('layoutName', MakePropSchema('string', 'Named custom layout for save_custom_layout or load_custom_layout.'));
+  P.Add('pinned', MakePropSchema('boolean', 'Whether opened studio tab is pinned against CloseAllUnpinnedTabs (default false).'));
+  AddToolDef('cge_manage_workspace_layout',
+    'Manage non-modal Slate FTabManager studio tabs, apply UE5 Workspace Layout Presets, toggle the Ctrl+Space Content Drawer, tear off floating windows, or save/load custom layouts.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1494,6 +1504,10 @@ var
   RcIdStr: String;
   RcVal: Single;
   RcLocked: Boolean;
+  WS: TDockableWorkspaceManager;
+  WsPresetVal: TWorkspaceLayoutPreset;
+  WsStudioId, WsLayoutName, WsPresetStr: String;
+  WsPinned: Boolean;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4286,6 +4300,81 @@ begin
         OutPayload.Add('lockedFieldCount', RcComp.LockedFieldCount);
         OutPayload.Add('summaryBadge', RcComp.RemoteControlSummaryBadge);
       end;
+      Result := MakeToolTextResult(OutPayload.FormatJSON);
+    finally
+      FreeAndNil(OutPayload);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_manage_workspace_layout' then
+  begin
+    if not RequireAutonomy(mamReadOnly, Result) then Exit;
+    ActionStr := 'status';
+    WsPresetStr := 'ue5_default';
+    WsStudioId := 'blueprint_editor';
+    WsLayoutName := 'Custom_Workspace';
+    WsPinned := False;
+    if ArgsObj <> nil then
+    begin
+      ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
+      WsPresetStr := LowerCase(Trim(ArgsObj.Get('preset', 'ue5_default')));
+      WsStudioId := Trim(ArgsObj.Get('studioId', 'blueprint_editor'));
+      WsLayoutName := Trim(ArgsObj.Get('layoutName', 'Custom_Workspace'));
+      WsPinned := ArgsObj.Get('pinned', False);
+    end;
+
+    WS := TDockableWorkspaceManager.SharedWorkspace;
+    if ActionStr <> 'status' then
+    begin
+      if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+      if ActionStr = 'apply_preset' then
+      begin
+        if (WsPresetStr = 'ue4_classic') or (WsPresetStr = 'classic') then
+          WsPresetVal := wlpUe4ClassicLayout
+        else if (WsPresetStr = 'scripting') or (WsPresetStr = 'blueprints') then
+          WsPresetVal := wlpScriptingAndBlueprints
+        else if (WsPresetStr = 'animation') or (WsPresetStr = 'rigging') then
+          WsPresetVal := wlpAnimationAndRigging
+        else if (WsPresetStr = 'lookdev') or (WsPresetStr = 'materials') then
+          WsPresetVal := wlpMaterialsAndLookDev
+        else if (WsPresetStr = 'world_building') or (WsPresetStr = 'pcg') then
+          WsPresetVal := wlpWorldBuildingAndPcg
+        else
+          WsPresetVal := wlpUe5DefaultEditor;
+        WS.ApplyLayoutPreset(WsPresetVal);
+      end
+      else if ActionStr = 'open_tab' then
+        WS.OpenOrFocusTab(WsStudioId, wdzCenterTabStack, WsPinned)
+      else if ActionStr = 'close_tab' then
+        WS.CloseTab(WsStudioId, True)
+      else if ActionStr = 'tear_off_tab' then
+        WS.TearOffTabToFloatingWindow(WsStudioId, 240, 120, 1280, 740)
+      else if ActionStr = 'redock_tab' then
+        WS.RedockFloatingTab(WsStudioId, wdzCenterTabStack)
+      else if ActionStr = 'toggle_content_drawer' then
+        WS.ToggleContentDrawerCtrlSpace
+      else if ActionStr = 'save_custom_layout' then
+        WS.SaveCustomNamedLayout(WsLayoutName)
+      else if ActionStr = 'load_custom_layout' then
+        WS.LoadCustomNamedLayout(WsLayoutName);
+    end;
+
+    OutPayload := TJSONObject.Create;
+    try
+      OutPayload.Add('ok', True);
+      OutPayload.Add('action', ActionStr);
+      OutPayload.Add('activeLayoutName', WS.ActiveLayoutName);
+      OutPayload.Add('activeTabStudioId', WS.ActiveTabStudioId);
+      OutPayload.Add('openTabCount', WS.OpenTabCount);
+      OutPayload.Add('pinnedTabCount', WS.PinnedTabCount);
+      OutPayload.Add('floatingTabCount', WS.FloatingTabCount);
+      OutPayload.Add('contentDrawerOpen', WS.ContentDrawerOpen);
+      OutPayload.Add('contentDrawerPinned', WS.ContentDrawerPinnedInLayout);
+      OutPayload.Add('customSavedLayoutCount', WS.CustomSavedLayoutCount);
+      OutPayload.Add('recommendedContextStudioId', WS.RecommendedContextStudioId);
+      OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+      OutPayload.Add('summaryBadge', WS.WorkspaceSummaryBadge);
       Result := MakeToolTextResult(OutPayload.FormatJSON);
     finally
       FreeAndNil(OutPayload);

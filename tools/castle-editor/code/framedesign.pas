@@ -43,7 +43,7 @@ uses
   CastleTransformManipulate, DesignUndoSystem, DesignCameraPreview,
   DesignObjectInspector, ToolDesignSandboxDiff, ToolNprShaderStudio, ToolDesignAnnotations,
   ToolPrefabOverrides, ToolWorldStreaming, ToolSequencer, ToolStateGraph, ToolParticleStudio,
-  ToolNavNetwork, ToolAudioMixer, ToolAssetGraph, ToolPostProcessStudio, ToolLocalization, ToolResponsiveSim, ToolVariantManager, ToolSplineStudio, ToolDecalStudio, ToolTimeOfDayStudio, ToolDataTableStudio, ToolModularSnap, ToolDialogueQuest, ToolFoliageBiome, ToolIkRig, ToolDestructible, ToolFrameProfiler, ToolMaterialGraph, ToolWaterStudio, ToolCsgStudio, ToolAbilityStudio, ToolInputStudio, ToolVirtualCamera, ToolClothStudio, ToolUtilityAi, ToolSaveReplay, ToolStudioHub, ToolVehicleStudio, ToolBlendMontage, ToolEqsStudio, ToolInventoryStudio, ToolNetcodeStudio, ToolMetaSoundStudio, ToolTilemapStudio, ToolVolumetricStudio, ToolGeometryScript, ToolPlaytestGauntlet, ToolMotionMatching, ToolMassEntity, ToolVoxelStudio, ToolFluidStudio, ToolRagdollStudio, ToolCommonUiStudio, ToolHlodStudio, ToolRibbonStudio, ToolSettlementStudio, ToolTelemetryInsights, ToolStateTree, ToolControlRig, ToolSpringArm, ToolErosionStudio, ToolMegaLights, ToolGameplayCue, ToolDataLayers, ToolJiggleBone, ToolSoundscape, ToolRegressionHarness, ToolChooserTable, ToolGroomStudio, ToolTraversalStudio, ToolRvtStudio, ToolMoverStudio, ToolCameraRail, ToolMeshletStudio, ToolTetSoftBody, ToolMassTraffic, ToolLiveCookAuditor, ToolSurfaceGi, ToolContextualAnim, ToolTargetingStudio, ToolMutableStudio, ToolRiverStudio, ToolOccluderFader, ToolGameplayDebugger, ToolWindStudio, ToolPreloadStudio, ToolCollabPresence, ToolSubstrateStudio, ToolFireGrid2D, ToolGameplayMessenger, ToolOctahedralImpostor, ToolPoseSnapshot, ToolMacroRecorder, ToolGravityField, ToolCloudShadows, ToolPrefabDiffMerge, ToolBallisticStudio, ToolAcousticSpace, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, ToolBlueprintEditor, ToolPcgGraph, ToolAnimBlueprint, ToolBehaviorTree, ToolNiagaraStack, ToolWidgetAnim, ToolIkRetargeter, ToolPhysicsAsset, ToolUvEditor, ToolLevelInstance, ToolMaterialInstance, ToolMeshEditor, ToolRecastNavMesh, ToolLandscapeLayers, ToolBlueprintScs, ToolVertexPaint, ToolTakeRecorder, ToolInterchange, ToolLightmassBaker, ToolRemoteControl;
+  ToolNavNetwork, ToolAudioMixer, ToolAssetGraph, ToolPostProcessStudio, ToolLocalization, ToolResponsiveSim, ToolVariantManager, ToolSplineStudio, ToolDecalStudio, ToolTimeOfDayStudio, ToolDataTableStudio, ToolModularSnap, ToolDialogueQuest, ToolFoliageBiome, ToolIkRig, ToolDestructible, ToolFrameProfiler, ToolMaterialGraph, ToolWaterStudio, ToolCsgStudio, ToolAbilityStudio, ToolInputStudio, ToolVirtualCamera, ToolClothStudio, ToolUtilityAi, ToolSaveReplay, ToolStudioHub, ToolVehicleStudio, ToolBlendMontage, ToolEqsStudio, ToolInventoryStudio, ToolNetcodeStudio, ToolMetaSoundStudio, ToolTilemapStudio, ToolVolumetricStudio, ToolGeometryScript, ToolPlaytestGauntlet, ToolMotionMatching, ToolMassEntity, ToolVoxelStudio, ToolFluidStudio, ToolRagdollStudio, ToolCommonUiStudio, ToolHlodStudio, ToolRibbonStudio, ToolSettlementStudio, ToolTelemetryInsights, ToolStateTree, ToolControlRig, ToolSpringArm, ToolErosionStudio, ToolMegaLights, ToolGameplayCue, ToolDataLayers, ToolJiggleBone, ToolSoundscape, ToolRegressionHarness, ToolChooserTable, ToolGroomStudio, ToolTraversalStudio, ToolRvtStudio, ToolMoverStudio, ToolCameraRail, ToolMeshletStudio, ToolTetSoftBody, ToolMassTraffic, ToolLiveCookAuditor, ToolSurfaceGi, ToolContextualAnim, ToolTargetingStudio, ToolMutableStudio, ToolRiverStudio, ToolOccluderFader, ToolGameplayDebugger, ToolWindStudio, ToolPreloadStudio, ToolCollabPresence, ToolSubstrateStudio, ToolFireGrid2D, ToolGameplayMessenger, ToolOctahedralImpostor, ToolPoseSnapshot, ToolMacroRecorder, ToolGravityField, ToolCloudShadows, ToolPrefabDiffMerge, ToolBallisticStudio, ToolAcousticSpace, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, ToolBlueprintEditor, ToolPcgGraph, ToolAnimBlueprint, ToolBehaviorTree, ToolNiagaraStack, ToolWidgetAnim, ToolIkRetargeter, ToolPhysicsAsset, ToolUvEditor, ToolLevelInstance, ToolMaterialInstance, ToolMeshEditor, ToolRecastNavMesh, ToolLandscapeLayers, ToolBlueprintScs, ToolVertexPaint, ToolTakeRecorder, ToolInterchange, ToolLightmassBaker, ToolRemoteControl, ToolDockableWorkspace;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -966,6 +966,9 @@ type
       MenuTreeViewItemLightmassBaker: TMenuItem;
       ButtonRemoteControl: TSpeedButton;
       MenuTreeViewItemRemoteControl: TMenuItem;
+      ButtonDockableWorkspace: TSpeedButton;
+      MenuTreeViewItemDockableWorkspace: TMenuItem;
+      FOpenNonModalStudios: TComponentList;
       FShowResponsiveSafeAreaGuides: Boolean;
       FActiveResponsiveProfile: TResponsiveDeviceProfileKind;
       FCopiedComponentPropsJson: String;
@@ -1629,6 +1632,14 @@ type
     procedure MenuTreeViewItemLightmassBakerClick(Sender: TObject);
     procedure ButtonRemoteControlClick(Sender: TObject);
     procedure MenuTreeViewItemRemoteControlClick(Sender: TObject);
+    procedure ButtonDockableWorkspaceClick(Sender: TObject);
+    procedure MenuTreeViewItemDockableWorkspaceClick(Sender: TObject);
+    function FindOpenNonModalStudio(const AStudioId: String): TForm;
+    procedure BindNonModalCloseButtons(const ARoot: TWinControl);
+    procedure NonModalStudioCloseBtnClick(Sender: TObject);
+    procedure NonModalStudioFormClose(Sender: TObject; var CloseAction: TCloseAction);
+    procedure PresentStudioForm(const AStudioId: String; var Dlg: TForm);
+    procedure CloseAllOpenNonModalStudios;
     procedure ResponsiveToggleGuidesCallback(const AEnabled: Boolean; const AProfile: TResponsiveDeviceProfileKind);
     function LiveDesignSerializedJson: String;
     procedure SaveSandboxesCallback(Sender: TObject);
@@ -3180,6 +3191,7 @@ type
     procedure ShowInterchangeDialog;
     procedure ShowLightmassBakerDialog;
     procedure ShowRemoteControlDialog;
+    procedure ShowDockableWorkspaceDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
   end;
 
@@ -3201,7 +3213,7 @@ uses
   EditorRegisterAllComponents,
   FormProject, FormDesignSandboxDiff, FormNprShaderStudio, FormDesignAnnotations,
   FormPrefabOverrides, FormWorldMinimap, FormSequencer, FormStateGraph, FormParticleStudio,
-  FormNavNetwork, FormAudioMixer, FormAssetGraph, FormPostProcessStudio, FormLocalization, FormResponsiveSim, FormVariantManager, FormSplineStudio, FormDecalStudio, FormTimeOfDayStudio, FormDataTableStudio, FormModularSnap, FormDialogueQuest, FormFoliageBiome, FormIkRig, FormDestructible, FormFrameProfiler, FormMaterialGraph, FormWaterStudio, FormCsgStudio, FormAbilityStudio, FormInputStudio, FormVirtualCamera, FormClothStudio, FormUtilityAi, FormSaveReplay, FormStudioHub, FormVehicleStudio, FormBlendMontage, FormEqsStudio, FormInventoryStudio, FormNetcodeStudio, FormMetaSoundStudio, FormTilemapStudio, FormVolumetricStudio, FormGeometryScript, FormPlaytestGauntlet, FormMotionMatching, FormMassEntity, FormVoxelStudio, FormFluidStudio, FormRagdollStudio, FormCommonUiStudio, FormHlodStudio, FormRibbonStudio, FormSettlementStudio, FormTelemetryInsights, FormStateTree, FormControlRig, FormSpringArm, FormErosionStudio, FormMegaLights, FormGameplayCue, FormDataLayers, FormJiggleBone, FormSoundscape, FormRegressionHarness, FormChooserTable, FormGroomStudio, FormTraversalStudio, FormRvtStudio, FormMoverStudio, FormCameraRail, FormMeshletStudio, FormTetSoftBody, FormMassTraffic, FormLiveCookAuditor, FormSurfaceGiStudio, FormContextualAnim, FormTargetingStudio, FormMutableStudio, FormRiverStudio, FormOccluderFader, FormGameplayDebugger, FormWindStudio, FormPreloadStudio, FormCollabPresence, FormSubstrateStudio, FormFireGrid2D, FormGameplayMessenger, FormOctahedralImpostor, FormPoseSnapshot, FormMacroRecorder, FormGravityField, FormCloudShadows, FormPrefabDiffMerge, FormBallisticStudio, FormAcousticSpace, FormBudgetTreemap, FormLodInstancing, FormShaderComplexity, FormBlueprintEditor, FormPcgGraph, FormAnimBlueprint, FormBehaviorTree, FormNiagaraStack, FormWidgetAnim, FormIkRetargeter, FormPhysicsAsset, FormUvEditor, FormLevelInstance, FormMaterialInstance, FormMeshEditor, FormRecastNavMesh, FormLandscapeLayers, FormBlueprintScs, FormVertexPaint, FormTakeRecorder, FormInterchange, FormLightmassBaker, FormRemoteControl, CastleComponentEditorDesigner;
+  FormNavNetwork, FormAudioMixer, FormAssetGraph, FormPostProcessStudio, FormLocalization, FormResponsiveSim, FormVariantManager, FormSplineStudio, FormDecalStudio, FormTimeOfDayStudio, FormDataTableStudio, FormModularSnap, FormDialogueQuest, FormFoliageBiome, FormIkRig, FormDestructible, FormFrameProfiler, FormMaterialGraph, FormWaterStudio, FormCsgStudio, FormAbilityStudio, FormInputStudio, FormVirtualCamera, FormClothStudio, FormUtilityAi, FormSaveReplay, FormStudioHub, FormVehicleStudio, FormBlendMontage, FormEqsStudio, FormInventoryStudio, FormNetcodeStudio, FormMetaSoundStudio, FormTilemapStudio, FormVolumetricStudio, FormGeometryScript, FormPlaytestGauntlet, FormMotionMatching, FormMassEntity, FormVoxelStudio, FormFluidStudio, FormRagdollStudio, FormCommonUiStudio, FormHlodStudio, FormRibbonStudio, FormSettlementStudio, FormTelemetryInsights, FormStateTree, FormControlRig, FormSpringArm, FormErosionStudio, FormMegaLights, FormGameplayCue, FormDataLayers, FormJiggleBone, FormSoundscape, FormRegressionHarness, FormChooserTable, FormGroomStudio, FormTraversalStudio, FormRvtStudio, FormMoverStudio, FormCameraRail, FormMeshletStudio, FormTetSoftBody, FormMassTraffic, FormLiveCookAuditor, FormSurfaceGiStudio, FormContextualAnim, FormTargetingStudio, FormMutableStudio, FormRiverStudio, FormOccluderFader, FormGameplayDebugger, FormWindStudio, FormPreloadStudio, FormCollabPresence, FormSubstrateStudio, FormFireGrid2D, FormGameplayMessenger, FormOctahedralImpostor, FormPoseSnapshot, FormMacroRecorder, FormGravityField, FormCloudShadows, FormPrefabDiffMerge, FormBallisticStudio, FormAcousticSpace, FormBudgetTreemap, FormLodInstancing, FormShaderComplexity, FormBlueprintEditor, FormPcgGraph, FormAnimBlueprint, FormBehaviorTree, FormNiagaraStack, FormWidgetAnim, FormIkRetargeter, FormPhysicsAsset, FormUvEditor, FormLevelInstance, FormMaterialInstance, FormMeshEditor, FormRecastNavMesh, FormLandscapeLayers, FormBlueprintScs, FormVertexPaint, FormTakeRecorder, FormInterchange, FormLightmassBaker, FormRemoteControl, FormDockableWorkspace, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -8977,6 +8989,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonRemoteControl,
       PanelMiddleTop.GetControlIndex(ButtonLightmassBaker) + 1);
 
+  ButtonDockableWorkspace := TSpeedButton.Create(Self);
+  ButtonDockableWorkspace.Caption := 'Workspace';
+  ButtonDockableWorkspace.Hint := 'Non-Modal Multi-Tab Workspace & Layout Studio (Slate FTabManager)' + NL +
+    'Non-modal multi-tab studio docking, Ctrl+Space Content Drawer, floating tear-off & 6 UE5 Layout Presets';
+  ButtonDockableWorkspace.ShowHint := true;
+  ButtonDockableWorkspace.AutoSize := true;
+  ButtonDockableWorkspace.Constraints.MinHeight := 33;
+  ButtonDockableWorkspace.Constraints.MinWidth := 76;
+  ButtonDockableWorkspace.BorderSpacing.Left := 2;
+  ButtonDockableWorkspace.OnClick := @ButtonDockableWorkspaceClick;
+  ButtonDockableWorkspace.Parent := PanelMiddleTop;
+  if ButtonRemoteControl.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonDockableWorkspace,
+      PanelMiddleTop.GetControlIndex(ButtonRemoteControl) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -12430,6 +12457,11 @@ begin
   MenuTreeViewItemRemoteControl.OnClick := @MenuTreeViewItemRemoteControlClick;
   MenuTreeView.Items.Add(MenuTreeViewItemRemoteControl);
 
+  MenuTreeViewItemDockableWorkspace := TMenuItem.Create(Self);
+  MenuTreeViewItemDockableWorkspace.Caption := 'Non-Modal Multi-Tab Workspace & Layout Studio (FTabManager)...';
+  MenuTreeViewItemDockableWorkspace.OnClick := @MenuTreeViewItemDockableWorkspaceClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemDockableWorkspace);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -12509,6 +12541,8 @@ begin
   FreeAndNil(FComponentNotes);
   FreeAndNil(FComponentPresets);
   FreeAndNil(FSandboxManager);
+  CloseAllOpenNonModalStudios;
+  FreeAndNil(FOpenNonModalStudios);
 
   if CollectionPropertyEditorForm <> nil then
   begin
@@ -12606,6 +12640,7 @@ begin
     same FDesignUrl) capture GetSavedSelection prior to OpenDesign and
     restore it via RestoreSavedSelection after UpdateDesign. }
   ControlsTree.ClearSelection;
+  CloseAllOpenNonModalStudios;
 
   UpdateSelectedControl;
   //CastleControl.Controls.Clear; // don't clear it, leave DesignerLayer
@@ -16335,6 +16370,11 @@ begin
 
   GetSelected(Selected, SelectedCount);
   try
+    if SelectedCount = 1 then
+      TDockableWorkspaceManager.SharedWorkspace.NotifySelectionChanged(Selected[0])
+    else
+      TDockableWorkspaceManager.SharedWorkspace.NotifySelectionChanged(nil);
+
     case SelectedCount of
       0: LabelControlSelected.Caption := 'Nothing Selected';
       1: LabelControlSelected.Caption := 'Selected:' + NL + ComponentCaption(Selected[0]);
@@ -58191,6 +58231,7 @@ begin
   else if SameText(AStudioId, 'interchange_pipeline') then ShowInterchangeDialog
   else if SameText(AStudioId, 'lightmass_baker') then ShowLightmassBakerDialog
   else if SameText(AStudioId, 'remote_control_preset') then ShowRemoteControlDialog
+  else if SameText(AStudioId, 'dockable_workspace') then ShowDockableWorkspaceDialog
   else
     Result := False;
 end;
@@ -59986,21 +60027,130 @@ begin
   ShowShaderComplexityDialog;
 end;
 
+function TDesignFrame.FindOpenNonModalStudio(const AStudioId: String): TForm;
+var
+  I: Integer;
+begin
+  Result := nil;
+  if FOpenNonModalStudios = nil then
+    Exit;
+  for I := 0 to FOpenNonModalStudios.Count - 1 do
+    if (FOpenNonModalStudios[I] is TForm) and
+       SameText(TForm(FOpenNonModalStudios[I]).HelpKeyword, AStudioId) then
+      Exit(TForm(FOpenNonModalStudios[I]));
+end;
+
+procedure TDesignFrame.BindNonModalCloseButtons(const ARoot: TWinControl);
+var
+  I: Integer;
+  Child: TControl;
+begin
+  if ARoot = nil then
+    Exit;
+  for I := 0 to ARoot.ControlCount - 1 do
+  begin
+    Child := ARoot.Controls[I];
+    if (Child is TButton) and
+       (TButton(Child).ModalResult <> mrNone) and
+       (not Assigned(TButton(Child).OnClick)) then
+      TButton(Child).OnClick := @NonModalStudioCloseBtnClick;
+    if Child is TWinControl then
+      BindNonModalCloseButtons(TWinControl(Child));
+  end;
+end;
+
+procedure TDesignFrame.NonModalStudioCloseBtnClick(Sender: TObject);
+var
+  ParentFrm: TCustomForm;
+begin
+  if Sender is TControl then
+  begin
+    ParentFrm := GetParentForm(TControl(Sender));
+    if ParentFrm <> nil then
+      ParentFrm.Close;
+  end;
+end;
+
+procedure TDesignFrame.NonModalStudioFormClose(Sender: TObject;
+  var CloseAction: TCloseAction);
+begin
+  CloseAction := caFree;
+  if Sender is TForm then
+    TDockableWorkspaceManager.SharedWorkspace.CloseTab(TForm(Sender).HelpKeyword, True);
+  if FDesignRoot <> nil then
+    UpdateDesign;
+end;
+
+procedure TDesignFrame.PresentStudioForm(const AStudioId: String; var Dlg: TForm);
+var
+  WS: TDockableWorkspaceManager;
+  TabIdx: Integer;
+begin
+  WS := TDockableWorkspaceManager.SharedWorkspace;
+  if not WS.NonModalStudiosEnabled then
+  begin
+    try
+      Dlg.ShowModal;
+      UpdateDesign;
+    finally
+      FreeAndNil(Dlg);
+    end;
+    Exit;
+  end;
+
+  if FOpenNonModalStudios = nil then
+    FOpenNonModalStudios := TComponentList.Create(false);
+  Dlg.HelpKeyword := AStudioId;
+  Dlg.OnClose := @NonModalStudioFormClose;
+  BindNonModalCloseButtons(Dlg);
+  FOpenNonModalStudios.Add(Dlg);
+  TabIdx := WS.OpenOrFocusTab(AStudioId);
+  if (TabIdx >= 0) and WS.OpenTabs[TabIdx].IsFloatingWindow then
+  begin
+    Dlg.Position := poDesigned;
+    Dlg.SetBounds(
+      WS.OpenTabs[TabIdx].FloatLeft,
+      WS.OpenTabs[TabIdx].FloatTop,
+      WS.OpenTabs[TabIdx].FloatWidth,
+      WS.OpenTabs[TabIdx].FloatHeight);
+  end;
+  Dlg.Show;
+  Dlg.BringToFront;
+end;
+
+procedure TDesignFrame.CloseAllOpenNonModalStudios;
+var
+  Frm: TForm;
+begin
+  if FOpenNonModalStudios = nil then
+    Exit;
+  while FOpenNonModalStudios.Count > 0 do
+  begin
+    Frm := TForm(FOpenNonModalStudios[0]);
+    FOpenNonModalStudios.Delete(0);
+    Frm.OnClose := nil;
+    Frm.Free;
+  end;
+end;
+
 procedure TDesignFrame.ShowBlueprintEditorDialog;
 var
-  Dlg: TBlueprintEditorForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('blueprint_editor');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('blueprint_editor');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TBlueprintEditorForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('blueprint_editor', Dlg);
 end;
 
 procedure TDesignFrame.ButtonBlueprintEditorClick(Sender: TObject);
@@ -60015,19 +60165,22 @@ end;
 
 procedure TDesignFrame.ShowPcgGraphDialog;
 var
-  Dlg: TPcgGraphForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('pcg_graph');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pcg_graph');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TPcgGraphForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('pcg_graph', Dlg);
 end;
 
 procedure TDesignFrame.ButtonPcgGraphClick(Sender: TObject);
@@ -60042,19 +60195,22 @@ end;
 
 procedure TDesignFrame.ShowAnimBlueprintDialog;
 var
-  Dlg: TAnimBlueprintForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('anim_blueprint');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('anim_blueprint');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TAnimBlueprintForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('anim_blueprint', Dlg);
 end;
 
 procedure TDesignFrame.ButtonAnimBlueprintClick(Sender: TObject);
@@ -60069,19 +60225,22 @@ end;
 
 procedure TDesignFrame.ShowBehaviorTreeDialog;
 var
-  Dlg: TBehaviorTreeForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('behavior_tree');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('behavior_tree');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TBehaviorTreeForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('behavior_tree', Dlg);
 end;
 
 procedure TDesignFrame.ButtonBehaviorTreeClick(Sender: TObject);
@@ -60096,19 +60255,22 @@ end;
 
 procedure TDesignFrame.ShowNiagaraStackDialog;
 var
-  Dlg: TNiagaraStackForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('niagara_stack');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('niagara_stack');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TNiagaraStackForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('niagara_stack', Dlg);
 end;
 
 procedure TDesignFrame.ButtonNiagaraStackClick(Sender: TObject);
@@ -60123,19 +60285,22 @@ end;
 
 procedure TDesignFrame.ShowWidgetAnimDialog;
 var
-  Dlg: TWidgetAnimForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('umg_widget_anim');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('umg_widget_anim');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TWidgetAnimForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('umg_widget_anim', Dlg);
 end;
 
 procedure TDesignFrame.ButtonWidgetAnimClick(Sender: TObject);
@@ -60150,19 +60315,22 @@ end;
 
 procedure TDesignFrame.ShowIkRetargeterDialog;
 var
-  Dlg: TIkRetargeterForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('ik_retargeter');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('ik_retargeter');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TIkRetargeterForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('ik_retargeter', Dlg);
 end;
 
 procedure TDesignFrame.ButtonIkRetargeterClick(Sender: TObject);
@@ -60177,19 +60345,22 @@ end;
 
 procedure TDesignFrame.ShowPhysicsAssetDialog;
 var
-  Dlg: TPhysicsAssetForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('physics_asset_phat');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('physics_asset_phat');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TPhysicsAssetForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('physics_asset_phat', Dlg);
 end;
 
 procedure TDesignFrame.ButtonPhysicsAssetClick(Sender: TObject);
@@ -60204,19 +60375,22 @@ end;
 
 procedure TDesignFrame.ShowUvEditorDialog;
 var
-  Dlg: TUvEditorForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('uv_editor');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('uv_editor');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TUvEditorForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('uv_editor', Dlg);
 end;
 
 procedure TDesignFrame.ButtonUvEditorClick(Sender: TObject);
@@ -60231,19 +60405,22 @@ end;
 
 procedure TDesignFrame.ShowLevelInstanceDialog;
 var
-  Dlg: TLevelInstanceForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('level_instance_ofpa');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('level_instance_ofpa');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TLevelInstanceForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('level_instance_ofpa', Dlg);
 end;
 
 procedure TDesignFrame.ButtonLevelInstanceClick(Sender: TObject);
@@ -60258,19 +60435,22 @@ end;
 
 procedure TDesignFrame.ShowMaterialInstanceDialog;
 var
-  Dlg: TMaterialInstanceForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('material_instance');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('material_instance');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TMaterialInstanceForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('material_instance', Dlg);
 end;
 
 procedure TDesignFrame.ButtonMaterialInstanceClick(Sender: TObject);
@@ -60285,19 +60465,22 @@ end;
 
 procedure TDesignFrame.ShowMeshEditorDialog;
 var
-  Dlg: TMeshEditorForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('static_skeletal_mesh_editor');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('static_skeletal_mesh_editor');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TMeshEditorForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('static_skeletal_mesh_editor', Dlg);
 end;
 
 procedure TDesignFrame.ButtonMeshEditorClick(Sender: TObject);
@@ -60312,19 +60495,22 @@ end;
 
 procedure TDesignFrame.ShowRecastNavMeshDialog;
 var
-  Dlg: TRecastNavMeshForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('recast_navmesh');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('recast_navmesh');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TRecastNavMeshForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('recast_navmesh', Dlg);
 end;
 
 procedure TDesignFrame.ButtonRecastNavMeshClick(Sender: TObject);
@@ -60339,19 +60525,22 @@ end;
 
 procedure TDesignFrame.ShowLandscapeLayersDialog;
 var
-  Dlg: TLandscapeLayersForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('landscape_layers_splines');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('landscape_layers_splines');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TLandscapeLayersForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('landscape_layers_splines', Dlg);
 end;
 
 procedure TDesignFrame.ButtonLandscapeLayersClick(Sender: TObject);
@@ -60366,19 +60555,22 @@ end;
 
 procedure TDesignFrame.ShowBlueprintScsDialog;
 var
-  Dlg: TBlueprintScsForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('blueprint_scs_viewport');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('blueprint_scs_viewport');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TBlueprintScsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('blueprint_scs_viewport', Dlg);
 end;
 
 procedure TDesignFrame.ButtonBlueprintScsClick(Sender: TObject);
@@ -60393,19 +60585,22 @@ end;
 
 procedure TDesignFrame.ShowVertexPaintDialog;
 var
-  Dlg: TVertexPaintForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('mesh_vertex_paint');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('mesh_vertex_paint');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TVertexPaintForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('mesh_vertex_paint', Dlg);
 end;
 
 procedure TDesignFrame.ButtonVertexPaintClick(Sender: TObject);
@@ -60420,19 +60615,22 @@ end;
 
 procedure TDesignFrame.ShowTakeRecorderDialog;
 var
-  Dlg: TTakeRecorderForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('take_recorder_livelink');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('take_recorder_livelink');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TTakeRecorderForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('take_recorder_livelink', Dlg);
 end;
 
 procedure TDesignFrame.ButtonTakeRecorderClick(Sender: TObject);
@@ -60447,19 +60645,22 @@ end;
 
 procedure TDesignFrame.ShowInterchangeDialog;
 var
-  Dlg: TInterchangeForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('interchange_pipeline');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('interchange_pipeline');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TInterchangeForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('interchange_pipeline', Dlg);
 end;
 
 procedure TDesignFrame.ButtonInterchangeClick(Sender: TObject);
@@ -60474,19 +60675,22 @@ end;
 
 procedure TDesignFrame.ShowLightmassBakerDialog;
 var
-  Dlg: TLightmassBakerForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('lightmass_baker');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('lightmass_baker');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TLightmassBakerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('lightmass_baker', Dlg);
 end;
 
 procedure TDesignFrame.ButtonLightmassBakerClick(Sender: TObject);
@@ -60501,19 +60705,22 @@ end;
 
 procedure TDesignFrame.ShowRemoteControlDialog;
 var
-  Dlg: TRemoteControlForm;
+  ExistingFrm, Dlg: TForm;
 begin
   if FDesignRoot = nil then
     Exit;
+  ExistingFrm := FindOpenNonModalStudio('remote_control_preset');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('remote_control_preset');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
   Dlg := TRemoteControlForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
-  try
-    Dlg.ShowModal;
-    UpdateDesign;
-  finally
-    FreeAndNil(Dlg);
-  end;
+  PresentStudioForm('remote_control_preset', Dlg);
 end;
 
 procedure TDesignFrame.ButtonRemoteControlClick(Sender: TObject);
@@ -60524,6 +60731,34 @@ end;
 procedure TDesignFrame.MenuTreeViewItemRemoteControlClick(Sender: TObject);
 begin
   ShowRemoteControlDialog;
+end;
+
+procedure TDesignFrame.ShowDockableWorkspaceDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('dockable_workspace');
+  if ExistingFrm <> nil then
+  begin
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TDockableWorkspaceForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @LaunchStudioById);
+  PresentStudioForm('dockable_workspace', Dlg);
+end;
+
+procedure TDesignFrame.ButtonDockableWorkspaceClick(Sender: TObject);
+begin
+  ShowDockableWorkspaceDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemDockableWorkspaceClick(Sender: TObject);
+begin
+  ShowDockableWorkspaceDialog;
 end;
 
 procedure TDesignFrame.ButtonSplineStudioClick(Sender: TObject);

@@ -227,6 +227,7 @@ uses
   TestToolInterchange,
   TestToolLightmassBaker,
   TestToolRemoteControl,
+  TestToolDockableWorkspace,
   TestCastleVulkanRHI;
 
 implementation

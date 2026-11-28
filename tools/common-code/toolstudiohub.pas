@@ -606,6 +606,11 @@ begin
   Reg('remote_control_preset', 'Remote Control Web Preset Studio (URemoteControlPreset)', 'RemoteWeb',
     shcCinematicsAudioInput, 400, 'remote control web preset uremotecontrolpreset icvfx virtual production lookdev fader range clamp rtti padlock rest http 30010 mcp',
     'Artist-curated virtual-production Web fader groups, [Min..Max] clamping, live TypInfo RTTI sync & HTTP /remote REST (43rd MCP).');
+
+  { Horizon 14 (Phases 401-410 — Deep Unreal-Grade Architectural Unification: Non-Modal Docking, Live 3D Viewports, glTF/X3D Buffers & GPU Shaders) }
+  Reg('dockable_workspace', 'Non-Modal Multi-Tab Workspace & Layout Studio (FTabManager)', 'Workspace',
+    shcPerformanceQaDeploy, 401, 'dockable workspace ftabmanager flayoutsaverestore non modal studio tabs layout preset ctrl space content drawer tear off floating window selection sync mcp',
+    'Non-modal multi-tab studio docking, Ctrl+Space Content Drawer, floating tear-off & 6 UE5 Layout Presets (44th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

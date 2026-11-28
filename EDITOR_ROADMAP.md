@@ -4139,7 +4139,7 @@ Alongside Horizons 1–11 (`Phases 1–380`), **Horizon 12 (`Phases 381–390`)*
 
 ### Horizon 14 Checklist (`Phases 401–410`)
 
-- [ ] **Phase 401 (`dockable_workspace`)**: Non-Modal Multi-Tab Workspace, Live Selection Sync & Saved Layout Presets.
+- [x] **Phase 401 (`dockable_workspace`)**: **Non-Modal Multi-Tab Workspace, Live Selection Sync, `Ctrl+Space` Content Drawer & Saved `FTabManager` Layout Presets** (`tooldockableworkspace.pas`, `formdockableworkspace.pas`, `framedesign.pas`, `testtooldockableworkspace.pas`, [Screenshot](docs/images/dockable_workspace_editor.png)) — Non-modal `Show` studio windows (`PresentStudioForm` + idempotent `FindOpenNonModalStudio` focus-without-duplication across all 20 Horizon 12–13 UE 5.5 studios), pinned tab close protection, multi-monitor floating window tear-off & re-docking, `Ctrl+Space` Content Drawer slide-up & viewport-click auto-dismiss, live Viewport/Outliner selection-to-studio context routing across 24 component classes, 6 built-in UE5 Workspace Layout Presets (`UE5 Default`, `UE4 Classic`, `Scripting & Blueprints`, `Animation & Rigging`, `Materials & Look-Dev`, `World Building & PCG`), named JSON layout roundtrips, **121-Studio Hub**, and **44th MCP tool** (`cge_manage_workspace_layout`).
 - [ ] **Phase 402 (`subeditor_3d_viewports`)**: Embedded Hardware-Accelerated 3D `TCastleControl` Viewports Inside Asset Studios.
 - [ ] **Phase 403 (`gltf_skin_binding`)**: Direct glTF / X3D `TSkinNode` & `TCastleScene` Bone Hierarchy & Animation Clip Binding.
 - [ ] **Phase 404 (`x3d_mesh_buffer_binding`)**: Direct `TIndexedFaceSetNode` / `TIndexedTriangleSetNode` Vertex Color, Collision & UV1/UV2 Buffer Binding.
