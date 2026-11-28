@@ -106,7 +106,11 @@ uses
   TestCastleTransformManipulate,
   TestCastleSteam,
   TestCastleInternalZStream,
-  TestCastleVulkanRHI;
+  TestCastleVulkanRHI
+  {$ifndef CASTLE_WITHOUT_EXPERIMENTAL}
+  , TestCastleVulkanRHI_Experimental
+  {$endif}
+  ;
 
 implementation
 
