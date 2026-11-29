@@ -19,7 +19,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 MANIFEST_FILE="${SCRIPT_DIR}/slice_manifest.tsv"
-DEFAULT_MERGE_BASE="8b4d6353f5895cbdd817aad44c422bd8155b315d"
+DEFAULT_MERGE_BASE="735ee1be7248b5537feaf5556a467e7ceeb9e9b4"
 
 DO_VERIFY=0
 DO_SUMMARY=0
@@ -40,7 +40,7 @@ Options:
                            Core + Optional Slice 9 Experimental + Slice 0 Meta).
   --base=<commit-or-ref>   Explicit base commit/ref for git diff verification
                            and patch export (default: auto-detect upstream/master
-                           merge-base or 8b4d6353f5895cbdd817aad44c422bd8155b315d).
+                           merge-base or 735ee1be7248b5537feaf5556a467e7ceeb9e9b4).
   --export-patches=<dir>   Export clean per-slice .patch files (Slices 1..8 Core,
                            with Slice 3 split into core vs 03b-examples-auto-dproj,
                            plus optional 09-experimental-ue5-rtx-research.patch)
@@ -189,7 +189,7 @@ if [ "$DO_VERIFY" -eq 1 ]; then
 
   # Verify every listed path exists on disk
   MISSING_ON_DISK=0
-  while IFS=$'\t' read -r sid slug cat relpath; do
+  while IFS=$'\t' read -r sid _ _ relpath; do
     relpath="${relpath%$'\r'}"
     case "$sid" in
       ""|\#*) continue ;;
@@ -431,12 +431,12 @@ if [ "$DO_VERIFY" -eq 1 ]; then
 
     if [ -n "$UNASSIGNED" ]; then
       echo "ERROR: Changed files missing from slice_manifest.tsv:" >&2
-      echo "$UNASSIGNED" | sed 's/^/  - /' >&2
+      while IFS= read -r line; do echo "  - $line" >&2; done <<< "$UNASSIGNED"
       exit 1
     fi
     if [ -n "$NOT_IN_DIFF" ]; then
       echo "ERROR: Entries in slice_manifest.tsv that are unchanged vs ${BASE_COMMIT}:" >&2
-      echo "$NOT_IN_DIFF" | sed 's/^/  - /' >&2
+      while IFS= read -r line; do echo "  - $line" >&2; done <<< "$NOT_IN_DIFF"
       exit 1
     fi
     DIFF_COUNT="$(wc -l < "$TMP_DIFF" | tr -d ' ')"
@@ -519,7 +519,7 @@ if [ -n "$EXPORT_DIR" ]; then
     awk -F '\t' -v target="$s" '{ sub(/\r$/, "") } $1 == target && $3 != "auto-dproj" { print $4 }' "$MANIFEST_FILE" > "$MAP_FILES"
 
     # Export committed + working-tree diff against BASE_COMMIT for core/experimental files in slice s
-    git diff --binary "${BASE_COMMIT}" -- $(cat "$MAP_FILES") > "$PATCH_PATH"
+    xargs git diff --binary "${BASE_COMMIT}" -- < "$MAP_FILES" > "$PATCH_PATH"
     rm -f "$MAP_FILES"
     echo "$PATCH_NAME" >> "$SERIES_FILE"
     echo "[vulkan-slices] Wrote ${PATCH_PATH}"
@@ -530,7 +530,7 @@ if [ -n "$EXPORT_DIR" ]; then
       AUTO_FILES="$(mktemp)"
       awk -F '\t' '{ sub(/\r$/, "") } $1 == "3" && $3 == "auto-dproj" { print $4 }' "$MANIFEST_FILE" > "$AUTO_FILES"
       if [ -s "$AUTO_FILES" ]; then
-        git diff --binary "${BASE_COMMIT}" -- $(cat "$AUTO_FILES") > "$AUTO_PATCH_PATH"
+        xargs git diff --binary "${BASE_COMMIT}" -- < "$AUTO_FILES" > "$AUTO_PATCH_PATH"
         echo "$AUTO_PATCH_NAME" >> "$SERIES_FILE"
         echo "[vulkan-slices] Wrote ${AUTO_PATCH_PATH}"
       fi

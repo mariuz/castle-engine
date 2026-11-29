@@ -526,8 +526,10 @@
       const AWorkgroupSizeX: Cardinal = 64);
     destructor Destroy; override;
 
-    { Sets the 6 camera frustum planes from a CGE TFrustum and optional max distance threshold. }
-    procedure SetFrustum(const AFrustum: TFrustum; const ACameraPos: TVector3;
+    { Sets the 6 camera frustum planes (with optional infinite far-plane override)
+      and optional max distance threshold. }
+    procedure SetFrustum(const APlanes: array of TVector4;
+      const AFarInfinity: Boolean; const ACameraPos: TVector3;
       const AMaxDistance: Single = 0.0);
 
     { Sets the 6 frustum planes (each vec4(A, B, C, D) with dot(ABC, P) + D >= 0 inside)
@@ -3344,16 +3346,20 @@ begin
     FCullingUniforms.HiZParams.W := 0.0;
 end;
 
-procedure TCastleVulkanComputeCuller.SetFrustum(const AFrustum: TFrustum;
-  const ACameraPos: TVector3; const AMaxDistance: Single);
+procedure TCastleVulkanComputeCuller.SetFrustum(const APlanes: array of TVector4;
+  const AFarInfinity: Boolean; const ACameraPos: TVector3;
+  const AMaxDistance: Single);
 var
   Planes: array[0..5] of TVector4;
-  FP: TFrustumPlane;
+  I, Count: Integer;
 begin
-  for FP := Low(TFrustumPlane) to High(TFrustumPlane) do
-    Planes[Ord(FP)] := AFrustum.Planes[FP];
-  if AFrustum.FarInfinity then
-    Planes[Ord(fpFar)] := Vector4(0, 0, 0, 1.0);
+  Count := Min(6, Length(APlanes));
+  for I := 0 to Count - 1 do
+    Planes[I] := APlanes[I];
+  for I := Count to 5 do
+    Planes[I] := Vector4(0, 0, 0, 1.0);
+  if AFarInfinity then
+    Planes[5] := Vector4(0, 0, 0, 1.0);
   SetFrustumPlanes(Planes, ACameraPos, AMaxDistance);
 end;
 

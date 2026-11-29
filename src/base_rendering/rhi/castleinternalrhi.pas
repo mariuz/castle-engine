@@ -32,9 +32,21 @@ uses
 
 implementation
 
+uses
+  CastleInternalRenderDoc;
+
+function InternalLaunchRenderDocReplayUIDefault: Boolean;
+begin
+  Result := CastleInternalRenderDoc.RenderDocLaunchReplayUI;
+end;
+
 {$define read_implementation}
 {$I castleinternalrhi_core_impl.inc}
 {$I castleinternalrhi_rendergraph.inc}
 {$undef read_implementation}
 
+initialization
+  OnInternalRenderDocAvailable := {$ifdef FPC}@{$endif}CastleInternalRenderDoc.RenderDocAvailable;
+  OnInternalRenderDocTriggerCapture := {$ifdef FPC}@{$endif}CastleInternalRenderDoc.RenderDocTriggerCapture;
+  OnInternalRenderDocLaunchReplayUI := {$ifdef FPC}@{$endif}InternalLaunchRenderDocReplayUIDefault;
 end.
