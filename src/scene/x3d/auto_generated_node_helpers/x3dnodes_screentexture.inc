@@ -23,10 +23,19 @@
 
 {$ifdef read_interface}
 
+  strict private
+    function GetDepth: Boolean;
+    procedure SetDepth(const Value: Boolean);
   public
     { Create node fields and events. }
     procedure CreateNode; override;
     class function ClassX3DType: String; override;
+
+    strict private FFdDepth: TSFBool;
+    { Internal wrapper for property @code(Depth). This wrapper API may change, we advise to access simpler @code(Depth) instead, if it is defined (TODO: for now, some field types do not have a simpler counterpart). }
+    public property FdDepth: TSFBool read FFdDepth;
+    { The texture has the depths of everything rendered so far (the depth buffer, 0..1 in the red channel) instead of the colors: for shapes with blending that fade where they meet the opaque shapes (soft particles). }
+    property Depth: Boolean read GetDepth write SetDepth;
     procedure GetExtensions(const ExtensionNames: TStrings); override;
 
 {$endif read_interface}
@@ -34,6 +43,16 @@
 {$ifdef read_implementation}
 
 { TScreenTextureNode ----------------------------------------------- }
+
+function TScreenTextureNode.GetDepth: Boolean;
+begin
+  Result := FdDepth.Value;
+end;
+
+procedure TScreenTextureNode.SetDepth(const Value: Boolean);
+begin
+  FdDepth.Send(Value);
+end;
 
 class function TScreenTextureNode.ClassX3DType: String;
 begin
@@ -43,6 +62,10 @@ end;
 procedure TScreenTextureNode.CreateNode;
 begin
   inherited;
+
+  FFdDepth := TSFBool.Create(Self, False, 'depth', false);
+   FdDepth.ChangeAlways := chTextureRendererProperties;
+  AddField(FFdDepth);
 end;
 
 procedure TScreenTextureNode.GetExtensions(const ExtensionNames: TStrings);

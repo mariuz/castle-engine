@@ -324,8 +324,12 @@
   { Renderer resource for TScreenTextureNode.
     All ScreenTexture nodes show the same colors (the current viewport),
     so they all bind the same OpenGL texture,
-    updated once by UpdateScreenTextures. }
+    updated once by UpdateScreenTextures
+    (another one for the nodes with TScreenTextureNode.Depth). }
   TScreenTextureResource = class(T2DTextureResource)
+  strict private
+    { TScreenTextureNode.Depth when prepared. }
+    FDepth: Boolean;
   protected
     class function IsClassForTextureNode(ANode: TAbstractTextureNode): boolean; override;
     procedure PrepareCore(
@@ -2413,19 +2417,22 @@ end;
 { TScreenTextureResource ------------------------------------------------------ }
 
 var
-  { The OpenGL texture shared by all ScreenTexture nodes,
+  { The OpenGL textures shared by all ScreenTexture nodes
+    (indexed by TScreenTextureNode.Depth: colors, depths),
     existing while ScreenTextureUsers > 0. }
-  ScreenTextureGLName: TGLTexture;
-  ScreenTextureWidth, ScreenTextureHeight: Integer;
-  { Framebuffer with ScreenTextureGLName as the color attachment,
-    for glBlitFramebuffer. Created on demand. }
-  ScreenTextureFramebuffer: TGLFramebuffer;
+  ScreenTextureGLName: array [Boolean] of TGLTexture;
+  ScreenTextureWidth, ScreenTextureHeight: array [Boolean] of Integer;
+  { Framebuffer with ScreenTextureGLName as the attachment,
+    for glBlitFramebuffer. }
+  ScreenTextureFramebuffer: array [Boolean] of TGLFramebuffer;
   { Number of prepared TScreenTextureResource. }
-  ScreenTextureUsers: Integer;
+  ScreenTextureUsers: array [Boolean] of Integer;
   { TFramesPerSecond.RenderFrameId when ScreenTextureGLName was last bound,
-    to not update it when nothing visible uses it. }
-  ScreenTextureBoundFrame: TFrameId;
+    to not copy the screen when nothing uses the texture. }
+  ScreenTextureBoundFrame: array [Boolean] of TFrameId;
   WarningScreenTextureMultisampleDone: Boolean;
+  { The depth buffer cannot be copied here: the depth texture stays 1.0. }
+  ScreenDepthFailed: Boolean;
 
 class function TScreenTextureResource.IsClassForTextureNode(
   ANode: TAbstractTextureNode): boolean;
@@ -2438,48 +2445,81 @@ begin
   Result := TScreenTextureNode(inherited TextureNode);
 end;
 
+{ Make the depth texture 1 x 1 with the depth 1.0 (the far plane):
+  what shaders see before the first copy and when copying is not possible. }
+procedure ScreenDepthTextureFar;
+const
+  Far: TGLfloat = 1.0;
+begin
+  ScreenTextureWidth[true] := 1;
+  ScreenTextureHeight[true] := 1;
+  glTexImage2D(GL_TEXTURE_2D, 0,
+    {$ifdef OpenGLES} GL_DEPTH_COMPONENT32F {$else} GL_DEPTH_COMPONENT {$endif},
+    1, 1, 0, GL_DEPTH_COMPONENT, GL_FLOAT, @Far);
+end;
+
 procedure TScreenTextureResource.PrepareCore(
   const RenderOptions: TCastleRenderOptions);
+var
+  Filter: TGLint;
 begin
-  if ScreenTextureUsers = 0 then
+  FDepth := TextureNode.Depth;
+  if ScreenTextureUsers[FDepth] = 0 then
   begin
-    ScreenTextureGLName := glCreateTexture;
-    ScreenTextureWidth := 0;
-    ScreenTextureHeight := 0;
-    glBindTexture(GL_TEXTURE_2D, ScreenTextureGLName);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    ScreenTextureGLName[FDepth] := glCreateTexture;
+    ScreenTextureWidth[FDepth] := 0;
+    ScreenTextureHeight[FDepth] := 0;
+    glBindTexture(GL_TEXTURE_2D, ScreenTextureGLName[FDepth]);
+    { depths are not interpolated: a depth between a near and a far
+      surface would be a surface that is not there }
+    if FDepth then
+      Filter := GL_NEAREST
+    else
+      Filter := GL_LINEAR;
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, Filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, Filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    if FDepth then
+    begin
+      if GLFeatures.TextureDepth then
+        ScreenDepthTextureFar
+      else
+      begin
+        if not ScreenDepthFailed then
+          WritelnWarning('ScreenTexture with depth needs depth textures, not supported here');
+        ScreenDepthFailed := true;
+      end;
+    end;
     { update it in the first frame }
-    ScreenTextureBoundFrame := TFramesPerSecond.RenderFrameId;
+    ScreenTextureBoundFrame[FDepth] := TFramesPerSecond.RenderFrameId;
   end;
-  Inc(ScreenTextureUsers);
+  Inc(ScreenTextureUsers[FDepth]);
 end;
 
 procedure TScreenTextureResource.UnprepareCore;
 begin
-  Dec(ScreenTextureUsers);
-  if ScreenTextureUsers = 0 then
+  Dec(ScreenTextureUsers[FDepth]);
+  if ScreenTextureUsers[FDepth] = 0 then
   begin
-    if ScreenTextureFramebuffer <> GLObjectNone then
+    if ScreenTextureFramebuffer[FDepth] <> GLObjectNone then
     begin
-      glDeleteFramebuffer(ScreenTextureFramebuffer);
-      ScreenTextureFramebuffer := GLObjectNone;
+      glDeleteFramebuffer(ScreenTextureFramebuffer[FDepth]);
+      ScreenTextureFramebuffer[FDepth] := GLObjectNone;
     end;
-    glDeleteTexture(ScreenTextureGLName);
-    ScreenTextureGLName := GLObjectNone;
+    glDeleteTexture(ScreenTextureGLName[FDepth]);
+    ScreenTextureGLName[FDepth] := GLObjectNone;
   end;
 end;
 
 function TScreenTextureResource.Bind(const TextureUnit: Cardinal): boolean;
 begin
-  Result := ScreenTextureGLName <> GLObjectNone;
+  Result := ScreenTextureGLName[FDepth] <> GLObjectNone;
   if not Result then Exit;
 
   TRenderer.ActiveTexture(TextureUnit);
-  glBindTexture(GL_TEXTURE_2D, ScreenTextureGLName);
-  ScreenTextureBoundFrame := TFramesPerSecond.RenderFrameId;
+  glBindTexture(GL_TEXTURE_2D, ScreenTextureGLName[FDepth]);
+  ScreenTextureBoundFrame[FDepth] := TFramesPerSecond.RenderFrameId;
 end;
 
 function TScreenTextureResource.Enable(const TextureUnit: Cardinal;
@@ -2499,14 +2539,15 @@ end;
 
 function TScreenTextureResource.GLName: TGLTextureId;
 begin
-  Result := ScreenTextureGLName;
+  Result := ScreenTextureGLName[FDepth];
 end;
 
-{ Copy the colors of the given rectangle of the current framebuffer
-  (in pixels) to ScreenTextureGLName, resizing it to the rectangle size.
+{ Copy the colors (or, with Depth, the depths) of the given rectangle
+  of the current framebuffer (in pixels) to ScreenTextureGLName[Depth],
+  resizing it to the rectangle size.
   UseBlit says to use glBlitFramebuffer, otherwise glCopyTexSubImage2D. }
 procedure UpdateScreenTextureFromScreen(const Rect: TRectangle;
-  const UseBlit: Boolean);
+  const UseBlit, Depth: Boolean);
 {$ifndef CASTLE_WEBGL}
 var
   PreviousDrawFramebuffer: TGLint;
@@ -2516,13 +2557,19 @@ begin
     Exit;
 
   TRenderer.ActiveTexture(0);
-  glBindTexture(GL_TEXTURE_2D, ScreenTextureGLName);
-  if (ScreenTextureWidth <> Rect.Width) or (ScreenTextureHeight <> Rect.Height) then
+  glBindTexture(GL_TEXTURE_2D, ScreenTextureGLName[Depth]);
+  if (ScreenTextureWidth[Depth] <> Rect.Width) or (ScreenTextureHeight[Depth] <> Rect.Height) then
   begin
-    ScreenTextureWidth := Rect.Width;
-    ScreenTextureHeight := Rect.Height;
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, ScreenTextureWidth, ScreenTextureHeight, 0,
-      GL_RGBA, GL_UNSIGNED_BYTE, nil);
+    ScreenTextureWidth[Depth] := Rect.Width;
+    ScreenTextureHeight[Depth] := Rect.Height;
+    if Depth then
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24,
+        ScreenTextureWidth[Depth], ScreenTextureHeight[Depth], 0,
+        GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nil)
+    else
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA,
+        ScreenTextureWidth[Depth], ScreenTextureHeight[Depth], 0,
+        GL_RGBA, GL_UNSIGNED_BYTE, nil);
   end;
 
   if UseBlit then
@@ -2532,36 +2579,53 @@ begin
       only the drawing framebuffer is changed for the blit. }
     {$ifndef CASTLE_WEBGL}
     PreviousDrawFramebuffer := glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING);
-    if ScreenTextureFramebuffer = GLObjectNone then
+    if ScreenTextureFramebuffer[Depth] = GLObjectNone then
     begin
-      ScreenTextureFramebuffer := glCreateFramebuffer;
-      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, ScreenTextureFramebuffer);
-      glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-        GL_TEXTURE_2D, ScreenTextureGLName, 0);
+      ScreenTextureFramebuffer[Depth] := glCreateFramebuffer;
+      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, ScreenTextureFramebuffer[Depth]);
+      if Depth then
+      begin
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+          GL_TEXTURE_2D, ScreenTextureGLName[Depth], 0);
+        { a framebuffer without colors is complete only when it draws none
+          (before OpenGL 4.1) }
+        {$ifndef OpenGLES}
+        glDrawBuffer(GL_NONE);
+        {$endif}
+      end else
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+          GL_TEXTURE_2D, ScreenTextureGLName[Depth], 0);
     end else
-      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, ScreenTextureFramebuffer);
-    glBlitFramebuffer(
-      Rect.Left, Rect.Bottom, Rect.Left + ScreenTextureWidth, Rect.Bottom + ScreenTextureHeight,
-      0, 0, ScreenTextureWidth, ScreenTextureHeight,
-      GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    begin
+      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, ScreenTextureFramebuffer[Depth]);
+      { the texture was allocated again above: attach the new storage }
+      if Depth then
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+          GL_TEXTURE_2D, ScreenTextureGLName[Depth], 0);
+    end;
+    if Depth then
+      glBlitFramebuffer(
+        Rect.Left, Rect.Bottom, Rect.Left + ScreenTextureWidth[Depth], Rect.Bottom + ScreenTextureHeight[Depth],
+        0, 0, ScreenTextureWidth[Depth], ScreenTextureHeight[Depth],
+        GL_DEPTH_BUFFER_BIT, GL_NEAREST)
+    else
+      glBlitFramebuffer(
+        Rect.Left, Rect.Bottom, Rect.Left + ScreenTextureWidth[Depth], Rect.Bottom + ScreenTextureHeight[Depth],
+        0, 0, ScreenTextureWidth[Depth], ScreenTextureHeight[Depth],
+        GL_COLOR_BUFFER_BIT, GL_NEAREST);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, PreviousDrawFramebuffer);
     {$endif}
   end else
     glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, Rect.Left, Rect.Bottom,
-      ScreenTextureWidth, ScreenTextureHeight);
+      ScreenTextureWidth[Depth], ScreenTextureHeight[Depth]);
 end;
 
 procedure UpdateScreenTextures;
 var
   Rect: TRectangle;
-  Multisampled, UseBlit: Boolean;
+  Multisampled, UseBlit, Depth: Boolean;
 begin
-  if ScreenTextureUsers = 0 then
-    Exit;
-  { Nothing rendered with it in this or the previous frame: probably not
-    visible, don't copy. When it becomes visible, it shows old colors
-    for one frame. }
-  if ScreenTextureBoundFrame + 1 < TFramesPerSecond.RenderFrameId then
+  if (ScreenTextureUsers[false] = 0) and (ScreenTextureUsers[true] = 0) then
     Exit;
 
   { Use glBlitFramebuffer when possible:
@@ -2592,7 +2656,45 @@ begin
   end;
 
   Rect := RenderContext.Viewport.Translate(RenderContext.ViewportDelta);
-  UpdateScreenTextureFromScreen(Rect, UseBlit);
+  for Depth := false to true do
+  begin
+    if ScreenTextureUsers[Depth] = 0 then
+      Continue;
+    { Nothing rendered with it in this or the previous frame: probably not
+      visible, don't copy. When it becomes visible, it shows old colors
+      for one frame. }
+    if ScreenTextureBoundFrame[Depth] + 1 < TFramesPerSecond.RenderFrameId then
+      Continue;
+    if not Depth then
+      UpdateScreenTextureFromScreen(Rect, UseBlit, false)
+    else
+    if not ScreenDepthFailed then
+    begin
+      { The depths are copied with glCopyTexSubImage2D where it can
+        (desktop OpenGL, no anti-aliasing): a depth blit needs the same
+        depth format on both sides, which we don't know for the window.
+        Check the first copies for errors: where it is not possible,
+        the texture is the far plane everywhere. }
+      while glGetError() <> GL_NO_ERROR do ;
+      UpdateScreenTextureFromScreen(Rect,
+        {$ifdef OpenGLES} true {$else} Multisampled {$endif}, true);
+      if glGetError() <> GL_NO_ERROR then
+      begin
+        ScreenDepthFailed := true;
+        WritelnWarning('ScreenTexture with depth: the depth buffer cannot be copied here (anti-aliasing: %s), shaders see the far plane', [
+          BoolToStr(Multisampled, true)
+        ]);
+        while glGetError() <> GL_NO_ERROR do ;
+        if ScreenTextureFramebuffer[true] <> GLObjectNone then
+        begin
+          glDeleteFramebuffer(ScreenTextureFramebuffer[true]);
+          ScreenTextureFramebuffer[true] := GLObjectNone;
+        end;
+        glBindTexture(GL_TEXTURE_2D, ScreenTextureGLName[true]);
+        ScreenDepthTextureFar;
+      end;
+    end;
+  end;
 end;
 
 {$endif read_implementation}
