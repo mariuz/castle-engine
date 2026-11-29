@@ -256,7 +256,12 @@ void PLUG_add_light(inout vec4 color,
 
     // Calculation of analytical lighting contribution
     vec3 diffuseContrib = (1.0 - F) * diffuse(material_info);
-    vec3 specContrib = F * Vis * D;
+    /* Scales only the light's specular term: 0.0 makes a light that
+       adds no highlights. */
+    float specular_scale = 1.0;
+    /* PLUG: light_specular_scale (specular_scale, normal_eye, light_dir) */
+
+    vec3 specContrib = F * Vis * D * specular_scale;
 
     // Obtain final intensity as reflectance (BRDF) scaled by the energy of the light (cosine law)
     vec3 light_contribution = angularInfo.NdotL * (diffuseContrib + specContrib);

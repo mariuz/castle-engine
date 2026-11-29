@@ -224,7 +224,12 @@ void PLUG_add_light(inout vec4 color,
        (and camera position == zero in camera space). */
   vec3 halfVector = normalize(light_dir - normalize(vec3(vertex_eye)));
   if (diffuse_factor != 0.0) {
-    vec3 specular_color = castle_LightSource<Light>Color * material_info.specular;
+    /* Scales only the light's specular term: 0.0 makes a light that
+       adds no highlights. */
+    float specular_scale = 1.0;
+    /* PLUG: light_specular_scale (specular_scale, normal_eye, light_dir) */
+
+    vec3 specular_color = castle_LightSource<Light>Color * material_info.specular * specular_scale;
 
     light_color += specular_color *
       pow(max(dot(halfVector, normal_eye), 0.0), material_info.shininess);
