@@ -377,6 +377,88 @@
   end;
 
   { -------------------------------------------------------------------------- }
+  { GPU Compute Particle Simulation & Indirect Billboard Rendering (Phase 126) }
+  { -------------------------------------------------------------------------- }
+
+  TCastlePendingParticleSpawn = record
+    SlotIndex: Cardinal;
+    Particle: TCastleGPUParticle;
+  end;
+
+  { Production GPU-driven particle simulation & indirect billboard rendering subsystem.
+    Manages a persistent SSBO particle pool, compacted alive index SSBO, VkDrawIndirectCommand
+    SSBO/indirect buffer, compute simulation PSO, and camera-facing billboard graphics PSOs. }
+  TCastleVulkanComputeParticles = class
+  private
+    FDevice: TVulkanRHIDevice;
+    FParticleBuffer: TVulkanRHIBuffer;
+    FAliveIndexBuffer: TVulkanRHIBuffer;
+    FIndirectDrawBuffer: TVulkanRHIBuffer;
+    FParticleDescriptorLayout: TRHIDescriptorSetLayout;
+    FParticleDescriptorSet: TRHIDescriptorSet;
+    FSimComputeShader: TRHIShaderModule;
+    FBillboardVertShader: TRHIShaderModule;
+    FBillboardFragShader: TRHIShaderModule;
+    FSimulationPipeline: TRHIComputePipeline;
+    FMaxParticles: Cardinal;
+    FSpawnCursor: Cardinal;
+    FPendingSpawns: array of TCastlePendingParticleSpawn;
+    FPendingSpawnCount: Cardinal;
+    FPendingClearPool: Boolean;
+    FSimulationDispatchedOnce: Boolean;
+    FGravity: TVector3;
+    FDrag: Single;
+    FGroundPlaneY: Single;
+    FRestitution: Single;
+    FTotalSimulationDispatches: Cardinal;
+    FTotalRenderDraws: Cardinal;
+    procedure EnsureDescriptorSetAndShaders;
+    procedure RebindDescriptorBuffers;
+    procedure EnsureSimulationPipeline;
+    function GetHasPendingWork: Boolean;
+  public
+    constructor Create(const ADevice: TVulkanRHIDevice);
+    destructor Destroy; override;
+
+    procedure EnsureParticleBuffers(const AMaxParticles: Cardinal = CASTLE_DEFAULT_MAX_PARTICLES);
+    procedure ClearParticles;
+    function EmitParticle(const APosition, AVelocity, AColor: TVector3;
+      const ASize, AMaxLifetime: Single): Cardinal;
+    procedure EmitBurst(const ACount: Cardinal;
+      const AOrigin, AInitialVelocity, AVelocitySpread, AColor: TVector3;
+      const ASize, AMaxLifetime: Single;
+      var ARngSeed: Cardinal);
+    procedure UploadParticles(const AParticles: array of TCastleGPUParticle);
+
+    function DispatchParticleSimulation(const ACmd: TRHICommandList;
+      const ADeltaTime: Single): Cardinal;
+    procedure RenderParticles(const ACmd: TRHICommandList;
+      const AViewMatrix, AProjectionMatrix: TMatrix4;
+      const AAdditiveBlending: Boolean = True;
+      const ASoftness: Single = 1.5;
+      const AIntensity: Single = 1.0);
+    function ReadbackAliveCount: Cardinal;
+
+    { Simulates one Euler integration step with drag, ground-plane bounce, and age decay.
+      Returns True if the particle remains alive (Age < Lifetime). }
+    class function SimulateParticleStep(var AParticle: TCastleGPUParticle;
+      const AGravity: TVector3; const ADrag, AGroundY, ARestitution, ADeltaTime: Single): Boolean; static;
+
+    property ParticleBuffer: TVulkanRHIBuffer read FParticleBuffer;
+    property AliveIndexBuffer: TVulkanRHIBuffer read FAliveIndexBuffer;
+    property IndirectDrawBuffer: TVulkanRHIBuffer read FIndirectDrawBuffer;
+    property SimulationPipeline: TRHIComputePipeline read FSimulationPipeline;
+    property MaxParticles: Cardinal read FMaxParticles;
+    property Gravity: TVector3 read FGravity write FGravity;
+    property Drag: Single read FDrag write FDrag;
+    property GroundPlaneY: Single read FGroundPlaneY write FGroundPlaneY;
+    property Restitution: Single read FRestitution write FRestitution;
+    property TotalSimulationDispatches: Cardinal read FTotalSimulationDispatches;
+    property TotalRenderDraws: Cardinal read FTotalRenderDraws;
+    property HasPendingWork: Boolean read GetHasPendingWork;
+  end;
+
+  { -------------------------------------------------------------------------- }
   { Bindless GPU-Driven Indirect Multi-Draw Batch (Phase 110.3)                }
   { -------------------------------------------------------------------------- }
 

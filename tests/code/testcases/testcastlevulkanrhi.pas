@@ -344,6 +344,8 @@ type
     procedure TestUpstreamPRSliceManifestAndDocumentationCompletenessRHI;
     procedure TestExtractedSPIRVBinariesExternalOverrideAndModularUnitsRHI;
     procedure TestModularTestSuiteAndUpstreamSlice9ExperimentalIsolationRHI;
+    procedure TestGPUComputeParticleSimulationAndIndirectDrawRHI;
+    procedure TestRealLavapipeGpuComputeParticlesViewportBillboardPixelRenderRHI;
   private
     FPhase111ForwardSubPassCounter: Integer;
     FCapturedWarnings: TStringList;

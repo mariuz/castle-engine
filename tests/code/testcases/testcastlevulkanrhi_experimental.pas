@@ -37,7 +37,6 @@ type
   published
     procedure TestBoxProjectedParallaxReflectionProbesRHI;
     procedure TestOrientedBoxDecalProjectionRHI;
-    procedure TestGPUComputeParticleSimulationAndIndirectDrawRHI;
     procedure TestScreenSpaceRaymarchedContactShadowsRHI;
     procedure TestComputeSkinningAndMorphTargetsRHI;
     procedure TestGPUDrivenTerrainCDLODRHI;
@@ -266,72 +265,6 @@ begin
     AssertEquals('TotalUploads must be 1', 1, Decals.TotalUploads);
   finally
     FreeAndNil(Gen);
-    FreeAndNil(VkDev);
-  end;
-end;
-
-procedure TTestCastleVulkanRHIExperimental.TestGPUComputeParticleSimulationAndIndirectDrawRHI;
-var
-  VkDev: TVulkanRHIDevice;
-  CmdList: TVulkanRHICommandList;
-  Gen: TCastleShaderGeneratorRHI;
-  Particles: TCastleVulkanComputeParticles;
-  SimCS: String;
-  Particle: TCastleGPUParticle;
-  Alive: Boolean;
-  GroupsDispatched: Cardinal;
-begin
-  VkDev := TVulkanRHIDevice.CreateHeadless(nil, True, True, VK_API_VERSION_1_3);
-  CmdList := TVulkanRHICommandList.Create(VkDev, 0, cllPrimary);
-  Gen := TCastleShaderGeneratorRHI.Create(rbVulkan);
-  try
-    { 1. Verify TCastleGPUParticle (48B) & TCastleParticleSimPushConstants (48B) & Compute GLSL }
-    AssertEquals('TCastleGPUParticle must be 48 bytes (3 x vec4)',
-      48, SizeOf(TCastleGPUParticle));
-    AssertEquals('TCastleParticleSimPushConstants must be 48 bytes',
-      48, SizeOf(TCastleParticleSimPushConstants));
-
-    SimCS := Gen.GenerateParticleSimulationComputeShader(64);
-    AssertTrue('Particle simulation CS must use local_size_x = 64',
-      Pos('layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;', SimCS) > 0);
-    AssertTrue('Particle simulation CS must atomically compact alive particles via atomicAdd',
-      Pos('uint aliveSlot = atomicAdd(u_DrawCmd.instanceCount, 1u);', SimCS) > 0);
-
-    { 2. Verify Euler integration, drag, ground plane bounce, and lifetime expiration }
-    Particle.PositionAndAge := Vector4(0.0, 0.05, 0.0, 0.0);
-    Particle.VelocityAndMaxLife := Vector4(1.0, -4.0, 0.0, 1.0);
-    Particle.ColorAndSize := Vector4(1.0, 0.5, 0.1, 0.25);
-
-    Alive := TCastleVulkanComputeParticles.SimulateParticleStep(
-      Particle, Vector3(0.0, -9.81, 0.0), 0.1, 0.0, 0.6, 0.1);
-    AssertTrue('Particle must remain alive at Age=0.1 / MaxLife=1.0', Alive);
-    AssertSameValue(0.0, Particle.PositionAndAge.Y, 1e-4);
-    AssertTrue('Particle Y velocity must bounce upward (> 0) after hitting GroundY=0',
-      Particle.VelocityAndMaxLife.Y > 0.0);
-
-    Alive := TCastleVulkanComputeParticles.SimulateParticleStep(
-      Particle, Vector3(0.0, -9.81, 0.0), 0.1, 0.0, 0.6, 1.0);
-    AssertFalse('Particle must expire when Age >= MaxLife', Alive);
-
-    { 3. Verify GPU particle buffers and simulation dispatch }
-    Particles := VkDev.ComputeParticles;
-    AssertTrue('ComputeParticles must be lazily created by TVulkanRHIDevice', Particles <> nil);
-    Particles.EnsureParticleBuffers(4096);
-    AssertEquals('MaxParticles must be 4096', 4096, Particles.MaxParticles);
-    AssertTrue('ParticleBuffer must be allocated', Particles.ParticleBuffer <> nil);
-    AssertTrue('AliveIndexBuffer must be allocated', Particles.AliveIndexBuffer <> nil);
-    AssertTrue('IndirectDrawBuffer must be allocated', Particles.IndirectDrawBuffer <> nil);
-
-    CmdList.BeginRecording;
-    GroupsDispatched := Particles.DispatchParticleSimulation(CmdList, 1.0 / 60.0);
-    CmdList.EndRecording;
-
-    AssertEquals('4096 particles / 64 threads = 64 workgroups', 64, GroupsDispatched);
-    AssertEquals('TotalSimulationDispatches must be 1', 1, Particles.TotalSimulationDispatches);
-    AssertTrue('SimulationPipeline must be compiled and cached', Particles.SimulationPipeline <> nil);
-  finally
-    FreeAndNil(Gen);
-    FreeAndNil(CmdList);
     FreeAndNil(VkDev);
   end;
 end;
