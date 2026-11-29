@@ -1502,6 +1502,102 @@ type
       Action: TCollectionNotification); override;
   end deprecated 'internal for TCastleSceneManager';
 
+  { GPU-driven particle emitter transform (Phase 126).
+    Simulates up to MaxParticles particles on the GPU via a Vulkan compute shader
+    (semi-implicit Euler velocity, gravity, linear air drag, ground-plane bounce,
+    lifetime decay, and atomic alive-list compaction into a VkDrawIndirectCommand buffer)
+    and renders camera-facing soft radial billboards via vkCmdDrawIndirect. }
+  TCastleGpuParticleEmitter = class(TCastleTransform)
+  strict private
+    type
+      TPreInitParticleSpawn = record
+        WorldPos: TVector3;
+        WorldVel: TVector3;
+        Color: TCastleColorRGB;
+        Size: Single;
+        Lifetime: Single;
+      end;
+    var
+      FMaxParticles: Cardinal;
+      FEmissionRate: Single;
+      FEmissionAccumulator: Single;
+      FInitialVelocity: TVector3;
+      FVelocitySpread: TVector3;
+      FGravity: TVector3;
+      FDrag: Single;
+      FGroundPlaneY: Single;
+      FRestitution: Single;
+      FParticleLifetime: Single;
+      FParticleColor: TCastleColorRGB;
+      FParticleSize: Single;
+      FSoftness: Single;
+      FIntensity: Single;
+      FAdditiveBlending: Boolean;
+      FEmitting: Boolean;
+      FRngSeed: Cardinal;
+      FGpuParticles: TObject;
+      FParticleOwnerDevice: TObject;
+      FPendingDeltaTime: Single;
+      FPreInitSpawns: array of TPreInitParticleSpawn;
+      FPreInitSpawnCount: Cardinal;
+      procedure SetMaxParticles(const AValue: Cardinal);
+      function EnsureGpuParticles: TObject;
+      procedure FlushPreInitSpawns(const AGpuParticles: TObject);
+  public
+    const
+      DefaultMaxParticles = 4096;
+      DefaultEmissionRate = 120.0;
+      DefaultDrag = 0.20;
+      DefaultGroundPlaneY = -1000.0;
+      DefaultRestitution = 0.50;
+      DefaultParticleLifetime = 2.0;
+      DefaultParticleSize = 0.15;
+      DefaultSoftness = 1.5;
+      DefaultIntensity = 1.5;
+
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+    procedure GLContextClose; override;
+    procedure Update(const SecondsPassed: Single; var RemoveMe: TRemoveType); override;
+    function PropertySections(const PropertyName: String): TPropertySections; override;
+
+    { Immediately emits a burst of ACount particles at this transform's WorldTranslation. }
+    procedure Burst(const ACount: Cardinal);
+    { Spawns a single particle with explicit world position, velocity, RGB color, radius, and lifetime. }
+    procedure EmitSingleParticle(const AWorldPos, AWorldVelocity: TVector3;
+      const AColor: TCastleColorRGB; const ASize, ALifetime: Single);
+    { Clears all active particles in this emitter's GPU pool. }
+    procedure ClearParticles;
+    { Reads back the current alive particle count compacted by the GPU compute shader. }
+    function ReadbackAliveParticleCount: Cardinal;
+    { Total number of GPU compute simulation dispatches executed by this emitter. }
+    function TotalSimulationDispatches: Cardinal;
+    { Total number of GPU indirect billboard draw calls executed by this emitter. }
+    function TotalRenderDraws: Cardinal;
+
+    { Internal hooks invoked by TCastleViewport before and during 3D rendering. }
+    procedure InternalSimulateGpuParticles(const ACommandList: TObject);
+    procedure InternalRenderGpuParticles(const ACommandList: TObject;
+      const AViewMatrix, AProjectionMatrix: TMatrix4);
+
+    property InitialVelocity: TVector3 read FInitialVelocity write FInitialVelocity;
+    property VelocitySpread: TVector3 read FVelocitySpread write FVelocitySpread;
+    property Gravity: TVector3 read FGravity write FGravity;
+    property ParticleColor: TCastleColorRGB read FParticleColor write FParticleColor;
+  published
+    property MaxParticles: Cardinal read FMaxParticles write SetMaxParticles default DefaultMaxParticles;
+    property EmissionRate: Single read FEmissionRate write FEmissionRate {$ifdef FPC}default DefaultEmissionRate{$endif};
+    property Drag: Single read FDrag write FDrag {$ifdef FPC}default DefaultDrag{$endif};
+    property GroundPlaneY: Single read FGroundPlaneY write FGroundPlaneY {$ifdef FPC}default DefaultGroundPlaneY{$endif};
+    property Restitution: Single read FRestitution write FRestitution {$ifdef FPC}default DefaultRestitution{$endif};
+    property ParticleLifetime: Single read FParticleLifetime write FParticleLifetime {$ifdef FPC}default DefaultParticleLifetime{$endif};
+    property ParticleSize: Single read FParticleSize write FParticleSize {$ifdef FPC}default DefaultParticleSize{$endif};
+    property Softness: Single read FSoftness write FSoftness {$ifdef FPC}default DefaultSoftness{$endif};
+    property Intensity: Single read FIntensity write FIntensity {$ifdef FPC}default DefaultIntensity{$endif};
+    property AdditiveBlending: Boolean read FAdditiveBlending write FAdditiveBlending default True;
+    property Emitting: Boolean read FEmitting write FEmitting default True;
+  end;
+
 {$define read_interface}
 {$I castleviewport_autonavigation.inc}
 {$I castleviewport_scenemanager.inc}
@@ -2958,6 +3054,32 @@ procedure TCastleViewport.RenderFromView3D(const Params: TRenderParams);
       {$ifdef FPC}@{$endif}RenderShadowVolume);
   end;
 
+  procedure RenderViewportGpuParticleEmitters;
+  var
+    ProjMat: TMatrix4;
+
+    procedure TraverseRenderEmitters(const ATransform: TCastleTransform);
+    var
+      I: Integer;
+    begin
+      if (ATransform = nil) or (not ATransform.Exists) then
+        Exit;
+      if ATransform is TCastleGpuParticleEmitter then
+        TCastleGpuParticleEmitter(ATransform).InternalRenderGpuParticles(
+          ActiveCommandList, Params.RenderingCamera.Matrix, ProjMat);
+      for I := 0 to ATransform.Count - 1 do
+        TraverseRenderEmitters(ATransform[I]);
+    end;
+
+  begin
+    if (RHIDevice is TVulkanRHIDevice) and (ActiveCommandList <> nil) and
+       not (Params.RenderingCamera.Target in [rtVarianceShadowMap, rtShadowMap]) then
+    begin
+      ProjMat := RenderContext.ProjectionMatrix;
+      TraverseRenderEmitters(Items);
+    end;
+  end;
+
 var
   MainLightPosition: TVector4;
 begin
@@ -2979,6 +3101,8 @@ begin
     RenderWithShadowVolumes(MainLightPosition)
   else
     RenderNoShadowVolumes;
+
+  RenderViewportGpuParticleEmitters;
 end;
 
 function TCastleViewport.GetBackgroundRenderer: TBackgroundRenderer;
@@ -3095,9 +3219,30 @@ procedure TCastleViewport.RenderFromViewEverything(const RenderingCamera: TRende
     end;
   end;
 
+  procedure SimulateViewportGpuParticleEmitters;
+
+    procedure TraverseSimulateEmitters(const ATransform: TCastleTransform);
+    var
+      I: Integer;
+    begin
+      if (ATransform = nil) or (not ATransform.Exists) then
+        Exit;
+      if ATransform is TCastleGpuParticleEmitter then
+        TCastleGpuParticleEmitter(ATransform).InternalSimulateGpuParticles(ActiveCommandList);
+      for I := 0 to ATransform.Count - 1 do
+        TraverseSimulateEmitters(ATransform[I]);
+    end;
+
+  begin
+    if (RHIDevice is TVulkanRHIDevice) and (ActiveCommandList <> nil) and
+       (RenderingCamera.Target = rtScreen) then
+      TraverseSimulateEmitters(Items);
+  end;
+
 var
   SceneCastingLights: TCastleScene;
 begin
+  SimulateViewportGpuParticleEmitters;
   RenderClear;
   RenderBackground;
 
@@ -3659,6 +3804,9 @@ begin
 
   if ShapesRenderer <> nil then
     ShapesRenderer.GLContextClose;
+
+  if Items <> nil then
+    Items.GLContextClose;
 
   inherited;
 end;
@@ -5286,6 +5434,304 @@ begin
   end;
 end;
 
+{ TCastleGpuParticleEmitter -------------------------------------------- }
+
+constructor TCastleGpuParticleEmitter.Create(AOwner: TComponent);
+begin
+  inherited;
+  FMaxParticles := DefaultMaxParticles;
+  FEmissionRate := DefaultEmissionRate;
+  FEmissionAccumulator := 0.0;
+  FInitialVelocity := Vector3(0.0, 2.5, 0.0);
+  FVelocitySpread := Vector3(1.0, 0.75, 1.0);
+  FGravity := Vector3(0.0, -9.81, 0.0);
+  FDrag := DefaultDrag;
+  FGroundPlaneY := DefaultGroundPlaneY;
+  FRestitution := DefaultRestitution;
+  FParticleLifetime := DefaultParticleLifetime;
+  FParticleColor := Vector3(1.0, 0.55, 0.15);
+  FParticleSize := DefaultParticleSize;
+  FSoftness := DefaultSoftness;
+  FIntensity := DefaultIntensity;
+  FAdditiveBlending := True;
+  FEmitting := True;
+  FRngSeed := $13579BDF;
+  FGpuParticles := nil;
+  FParticleOwnerDevice := nil;
+  FPendingDeltaTime := 0.0;
+  FPreInitSpawnCount := 0;
+end;
+
+destructor TCastleGpuParticleEmitter.Destroy;
+begin
+  FreeAndNil(FGpuParticles);
+  FParticleOwnerDevice := nil;
+  SetLength(FPreInitSpawns, 0);
+  inherited;
+end;
+
+procedure TCastleGpuParticleEmitter.GLContextClose;
+begin
+  FreeAndNil(FGpuParticles);
+  FParticleOwnerDevice := nil;
+  inherited;
+end;
+
+procedure TCastleGpuParticleEmitter.SetMaxParticles(const AValue: Cardinal);
+var
+  Clamped: Cardinal;
+begin
+  Clamped := Max(Cardinal(64), AValue);
+  if FMaxParticles <> Clamped then
+  begin
+    FMaxParticles := Clamped;
+    if FGpuParticles is TCastleVulkanComputeParticles then
+      TCastleVulkanComputeParticles(FGpuParticles).EnsureParticleBuffers(FMaxParticles);
+  end;
+end;
+
+procedure TCastleGpuParticleEmitter.FlushPreInitSpawns(const AGpuParticles: TObject);
+var
+  Particles: TCastleVulkanComputeParticles;
+  I: Cardinal;
+begin
+  if (FPreInitSpawnCount = 0) or not (AGpuParticles is TCastleVulkanComputeParticles) then
+    Exit;
+  Particles := TCastleVulkanComputeParticles(AGpuParticles);
+  for I := 0 to FPreInitSpawnCount - 1 do
+    Particles.EmitParticle(
+      FPreInitSpawns[I].WorldPos,
+      FPreInitSpawns[I].WorldVel,
+      FPreInitSpawns[I].Color,
+      FPreInitSpawns[I].Size,
+      FPreInitSpawns[I].Lifetime);
+  FPreInitSpawnCount := 0;
+end;
+
+function TCastleGpuParticleEmitter.EnsureGpuParticles: TObject;
+var
+  Particles: TCastleVulkanComputeParticles;
+begin
+  if not (RHIDevice is TVulkanRHIDevice) then
+  begin
+    if FGpuParticles <> nil then
+    begin
+      FreeAndNil(FGpuParticles);
+      FParticleOwnerDevice := nil;
+    end;
+    Exit(nil);
+  end;
+
+  if (FGpuParticles <> nil) and (FParticleOwnerDevice <> RHIDevice) then
+  begin
+    FreeAndNil(FGpuParticles);
+    FParticleOwnerDevice := nil;
+  end;
+
+  if FGpuParticles = nil then
+  begin
+    Particles := TCastleVulkanComputeParticles.Create(TVulkanRHIDevice(RHIDevice));
+    Particles.EnsureParticleBuffers(FMaxParticles);
+    FGpuParticles := Particles;
+    FParticleOwnerDevice := RHIDevice;
+    FlushPreInitSpawns(Particles);
+  end;
+  Result := FGpuParticles;
+end;
+
+procedure TCastleGpuParticleEmitter.EmitSingleParticle(
+  const AWorldPos, AWorldVelocity: TVector3;
+  const AColor: TCastleColorRGB; const ASize, ALifetime: Single);
+var
+  ParticlesObj: TObject;
+  Cap: Cardinal;
+begin
+  ParticlesObj := EnsureGpuParticles;
+  if ParticlesObj is TCastleVulkanComputeParticles then
+    TCastleVulkanComputeParticles(ParticlesObj).EmitParticle(
+      AWorldPos, AWorldVelocity, AColor, ASize, ALifetime)
+  else
+  begin
+    if FPreInitSpawnCount >= Cardinal(Length(FPreInitSpawns)) then
+    begin
+      Cap := Max(Cardinal(64), Cardinal(Length(FPreInitSpawns)) * 2);
+      SetLength(FPreInitSpawns, Cap);
+    end;
+    FPreInitSpawns[FPreInitSpawnCount].WorldPos := AWorldPos;
+    FPreInitSpawns[FPreInitSpawnCount].WorldVel := AWorldVelocity;
+    FPreInitSpawns[FPreInitSpawnCount].Color := AColor;
+    FPreInitSpawns[FPreInitSpawnCount].Size := ASize;
+    FPreInitSpawns[FPreInitSpawnCount].Lifetime := ALifetime;
+    Inc(FPreInitSpawnCount);
+  end;
+  VisibleChangeHere([vcVisibleNonGeometry]);
+end;
+
+procedure TCastleGpuParticleEmitter.Burst(const ACount: Cardinal);
+
+  function NextSignedUnit(var ASeed: Cardinal): Single; inline;
+  begin
+    if ASeed = 0 then
+      ASeed := $9E3779B9;
+    ASeed := ASeed xor (ASeed shl 13);
+    ASeed := ASeed xor (ASeed shr 17);
+    ASeed := ASeed xor (ASeed shl 5);
+    Result := (Single(ASeed and $00FFFFFF) / Single($007FFFFF)) - 1.0;
+  end;
+
+var
+  Origin, Vel, JitterPos: TVector3;
+  ParticlesObj: TObject;
+  I: Cardinal;
+  LifeJitter: Single;
+begin
+  if ACount = 0 then
+    Exit;
+  if HasWorldTransform then
+    Origin := WorldTranslation
+  else
+    Origin := Translation;
+
+  ParticlesObj := EnsureGpuParticles;
+  if ParticlesObj is TCastleVulkanComputeParticles then
+    TCastleVulkanComputeParticles(ParticlesObj).EmitBurst(
+      ACount, Origin, FInitialVelocity, FVelocitySpread,
+      FParticleColor, FParticleSize, FParticleLifetime, FRngSeed)
+  else
+  begin
+    for I := 0 to ACount - 1 do
+    begin
+      Vel := Vector3(
+        FInitialVelocity.X + NextSignedUnit(FRngSeed) * FVelocitySpread.X,
+        FInitialVelocity.Y + NextSignedUnit(FRngSeed) * FVelocitySpread.Y,
+        FInitialVelocity.Z + NextSignedUnit(FRngSeed) * FVelocitySpread.Z);
+      JitterPos := Vector3(
+        Origin.X + NextSignedUnit(FRngSeed) * FParticleSize * 0.15,
+        Origin.Y + NextSignedUnit(FRngSeed) * FParticleSize * 0.15,
+        Origin.Z + NextSignedUnit(FRngSeed) * FParticleSize * 0.15);
+      LifeJitter := FParticleLifetime * (0.85 + 0.30 * ((NextSignedUnit(FRngSeed) + 1.0) * 0.5));
+      EmitSingleParticle(JitterPos, Vel, FParticleColor, FParticleSize, Max(0.05, LifeJitter));
+    end;
+  end;
+  VisibleChangeHere([vcVisibleNonGeometry]);
+end;
+
+procedure TCastleGpuParticleEmitter.ClearParticles;
+begin
+  FPreInitSpawnCount := 0;
+  FEmissionAccumulator := 0.0;
+  FPendingDeltaTime := 0.0;
+  if FGpuParticles is TCastleVulkanComputeParticles then
+    TCastleVulkanComputeParticles(FGpuParticles).ClearParticles;
+  VisibleChangeHere([vcVisibleNonGeometry]);
+end;
+
+function TCastleGpuParticleEmitter.ReadbackAliveParticleCount: Cardinal;
+begin
+  if FGpuParticles is TCastleVulkanComputeParticles then
+    Result := TCastleVulkanComputeParticles(FGpuParticles).ReadbackAliveCount
+  else
+    Result := 0;
+end;
+
+function TCastleGpuParticleEmitter.TotalSimulationDispatches: Cardinal;
+begin
+  if FGpuParticles is TCastleVulkanComputeParticles then
+    Result := TCastleVulkanComputeParticles(FGpuParticles).TotalSimulationDispatches
+  else
+    Result := 0;
+end;
+
+function TCastleGpuParticleEmitter.TotalRenderDraws: Cardinal;
+begin
+  if FGpuParticles is TCastleVulkanComputeParticles then
+    Result := TCastleVulkanComputeParticles(FGpuParticles).TotalRenderDraws
+  else
+    Result := 0;
+end;
+
+procedure TCastleGpuParticleEmitter.Update(const SecondsPassed: Single;
+  var RemoveMe: TRemoveType);
+var
+  SpawnCount: Integer;
+begin
+  inherited;
+  if not Exists then
+    Exit;
+
+  if SecondsPassed > 0.0 then
+  begin
+    FPendingDeltaTime := FPendingDeltaTime + SecondsPassed;
+    if FEmitting and (FEmissionRate > 0.0) then
+    begin
+      FEmissionAccumulator := FEmissionAccumulator + FEmissionRate * SecondsPassed;
+      SpawnCount := Trunc(FEmissionAccumulator);
+      if SpawnCount > 0 then
+      begin
+        FEmissionAccumulator := FEmissionAccumulator - SpawnCount;
+        Burst(Cardinal(SpawnCount));
+      end;
+    end;
+    VisibleChangeHere([vcVisibleNonGeometry]);
+  end;
+end;
+
+function TCastleGpuParticleEmitter.PropertySections(
+  const PropertyName: String): TPropertySections;
+begin
+  if ArrayContainsString(PropertyName, [
+        'MaxParticles', 'EmissionRate', 'Drag', 'GroundPlaneY', 'Restitution',
+        'ParticleLifetime', 'ParticleSize', 'Softness', 'Intensity',
+        'AdditiveBlending', 'Emitting'
+      ]) then
+    Result := [psBasic]
+  else
+    Result := inherited PropertySections(PropertyName);
+end;
+
+procedure TCastleGpuParticleEmitter.InternalSimulateGpuParticles(
+  const ACommandList: TObject);
+var
+  ParticlesObj: TObject;
+  Particles: TCastleVulkanComputeParticles;
+  StepDt: Single;
+begin
+  if not (ACommandList is TVulkanRHICommandList) then
+    Exit;
+  ParticlesObj := EnsureGpuParticles;
+  if not (ParticlesObj is TCastleVulkanComputeParticles) then
+    Exit;
+
+  Particles := TCastleVulkanComputeParticles(ParticlesObj);
+  Particles.EnsureParticleBuffers(FMaxParticles);
+  Particles.Gravity := FGravity;
+  Particles.Drag := FDrag;
+  Particles.GroundPlaneY := FGroundPlaneY;
+  Particles.Restitution := FRestitution;
+
+  StepDt := FPendingDeltaTime;
+  FPendingDeltaTime := 0.0;
+  if (StepDt > 0.0) or Particles.HasPendingWork then
+    Particles.DispatchParticleSimulation(TVulkanRHICommandList(ACommandList), StepDt);
+end;
+
+procedure TCastleGpuParticleEmitter.InternalRenderGpuParticles(
+  const ACommandList: TObject;
+  const AViewMatrix, AProjectionMatrix: TMatrix4);
+var
+  Particles: TCastleVulkanComputeParticles;
+begin
+  if not (ACommandList is TVulkanRHICommandList) then
+    Exit;
+  if not (FGpuParticles is TCastleVulkanComputeParticles) then
+    Exit;
+  Particles := TCastleVulkanComputeParticles(FGpuParticles);
+  Particles.RenderParticles(
+    TVulkanRHICommandList(ACommandList),
+    AViewMatrix, AProjectionMatrix,
+    FAdditiveBlending, FSoftness, FIntensity);
+end;
+
 var
   R: TRegisteredComponent;
 initialization
@@ -5301,6 +5747,7 @@ initialization
   RegisterSerializableComponent(R);
 
   RegisterSerializableComponent(TCastleTouchNavigation, 'Touch Navigation');
+  RegisterSerializableComponent(TCastleGpuParticleEmitter, 'GPU Particle Emitter');
 
   R := TRegisteredComponent.Create;
   R.ComponentClass := TCastleViewport;

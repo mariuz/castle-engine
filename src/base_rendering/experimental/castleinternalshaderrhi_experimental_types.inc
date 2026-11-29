@@ -20,9 +20,6 @@ const
   CASTLE_MAX_REFLECTION_PROBES = 16;
   CASTLE_MAX_PROJECTED_DECALS  = 64;
 
-  { Phase 18.1: Default GPU compute particle pool capacity }
-  CASTLE_DEFAULT_MAX_PARTICLES = 65536;
-
   { Phase 19.1 & 19.2: Default compute skinning vertex capacity and max CDLOD terrain quadtree nodes }
   CASTLE_DEFAULT_MAX_SKINNED_VERTICES = 16384;
   CASTLE_MAX_TERRAIN_CDLOD_NODES      = 256;
@@ -66,25 +63,6 @@ type
     DecalNormalAndRoughness: TVector4; // 16 bytes (xyz = world projection normal axis, w = roughness modulation)
     UVScaleOffset: TVector4;           // 16 bytes (xy = UV scale, zw = UV offset in decal atlas)
   end; // Total = 96 bytes
-
-  { Phase 18.1: GPU std430 entry for a single simulated particle (48 bytes) }
-  PCastleGPUParticle = ^TCastleGPUParticle;
-  TCastleGPUParticle = packed record
-    PositionAndAge: TVector4;     // 16 bytes (xyz = world position, w = current age in seconds)
-    VelocityAndMaxLife: TVector4; // 16 bytes (xyz = world velocity, w = maximum lifetime in seconds)
-    ColorAndSize: TVector4;       // 16 bytes (rgb = particle emissive/tint color, w = billboard radius)
-  end; // Total = 48 bytes
-
-  { Phase 18.1: Push constants for GPU Compute Particle Simulation & Alive-List Compaction (48 bytes) }
-  PCastleParticleSimPushConstants = ^TCastleParticleSimPushConstants;
-  TCastleParticleSimPushConstants = packed record
-    GravityAndDeltaTime: TVector4; // 16 bytes (xyz = gravity vector, w = deltaTime)
-    EmitterOriginAndDrag: TVector4;// 16 bytes (xyz = emitter world origin, w = linear air drag)
-    GroundPlaneY: Single;          // 4 bytes (Ground collision plane Y)
-    Restitution: Single;           // 4 bytes (Bounce restitution factor in [0..1])
-    MaxParticles: Cardinal;        // 4 bytes (Total particle capacity)
-    SpawnSeed: Cardinal;           // 4 bytes (Per-frame random hash seed)
-  end; // Total = 48 bytes
 
   { Phase 18.3: Push constants for Screen-Space Raymarched Contact Shadows (48 bytes) }
   PCastleContactShadowsPushConstants = ^TCastleContactShadowsPushConstants;
@@ -219,12 +197,6 @@ type
     { Phase 17.3: Generates GLSL 450 functions and UBO/SSBO bindings for Oriented Bounding Box (OBB)
       Decal Projection (ProjectWorldPointToDecalUV, EvaluateDecalAngleAndBoxFade). }
     function GenerateClusteredDecalProjectionFunctions: String;
-
-    { Phase 18.1: Generates a GLSL 450 compute shader for GPU particle simulation (semi-implicit
-      Euler gravity/drag integration, ground-plane bounce collision, and atomic alive-list
-      compaction populating VkDrawIndirectCommand). }
-    function GenerateParticleSimulationComputeShader(
-      const AWorkgroupSizeX: Cardinal = 64): String;
 
     { Phase 18.3: Generates a GLSL 450 compute shader for Screen-Space Raymarched Contact Shadows
       along the primary directional light vector with depth-thickness validation and edge fade. }
