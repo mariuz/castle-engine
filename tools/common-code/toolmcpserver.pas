@@ -233,6 +233,22 @@ begin
     Result := DefaultMode;
 end;
 
+function JsonGetFloat(const Obj: TJSONObject; const AName: String;
+  const ADefault: Double): Double;
+var
+  D: TJSONData;
+begin
+  if Obj = nil then
+    Exit(ADefault);
+  D := Obj.Find(AName);
+  if D = nil then
+    Exit(ADefault);
+  if (D is TJSONNumber) or (D.JSONType = jtNumber) then
+    Result := D.AsFloat
+  else
+    Result := StrToFloatDefDot(D.AsString, ADefault);
+end;
+
 { TCastleMcpServer.THttpListenerThread --------------------------------------- }
 
 constructor TCastleMcpServer.THttpListenerThread.Create(
@@ -1806,8 +1822,8 @@ begin
       Exit(MakeToolTextResult('Missing "targets" component name array.', true));
     end;
     ActionName := LowerCase(Trim(ArgsObj.Get('action', '')));
-    GridStep := ArgsObj.Get('gridStep', 1.0);
-    RadiusVal := ArgsObj.Get('radius', 5.0);
+    GridStep := JsonGetFloat(ArgsObj, 'gridStep', 1.0);
+    RadiusVal := JsonGetFloat(ArgsObj, 'radius', 5.0);
     ColumnsCount := Max(1, ArgsObj.Get('columns', 3));
     TargetsArr := TJSONArray(ArgsObj.Find('targets'));
 
@@ -2240,7 +2256,7 @@ begin
       ActionName := LowerCase(Trim(ArgsObj.Get('action', 'list')));
       BaseName := Trim(ArgsObj.Get('userId', ''));
       CompName := Trim(ArgsObj.Get('subtree', ''));
-      CollabLeaseSec := ArgsObj.Get('leaseSec', 30.0);
+      CollabLeaseSec := JsonGetFloat(ArgsObj, 'leaseSec', 30.0);
     end;
     if SameText(ActionName, 'list') then
     begin
@@ -2301,7 +2317,7 @@ begin
     begin
       ActionName := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       FilterStr := Trim(ArgsObj.Get('targetFilter', ''));
-      MacroMult := ArgsObj.Get('multiplier', 1.0);
+      MacroMult := JsonGetFloat(ArgsObj, 'multiplier', 1.0);
     end;
 
     if SameText(ActionName, 'status') then
@@ -2331,10 +2347,10 @@ begin
           MacroStepKind,
           FilterStr,
           Vector3(
-            ArgsObj.Get('vecX', 0.0),
-            ArgsObj.Get('vecY', 0.0),
-            ArgsObj.Get('vecZ', 0.0)),
-          ArgsObj.Get('scalarParam', 0.0),
+            JsonGetFloat(ArgsObj, 'vecX', 0.0),
+            JsonGetFloat(ArgsObj, 'vecY', 0.0),
+            JsonGetFloat(ArgsObj, 'vecZ', 0.0)),
+          JsonGetFloat(ArgsObj, 'scalarParam', 0.0),
           ArgsObj.Get('strParam', ''));
     end else if SameText(ActionName, 'import_json') then
     begin
@@ -2470,10 +2486,10 @@ begin
     if ArgsObj <> nil then
     begin
       ActionName := ArgsObj.Get('action', 'audit_viewport');
-      BudgetLimitVal := ArgsObj.Get('budgetLimitKB', 8192.0);
-      NodeCapVal := ArgsObj.Get('perNodeCapKB', 2048.0);
-      TreemapW := ArgsObj.Get('canvasWidth', 640.0);
-      TreemapH := ArgsObj.Get('canvasHeight', 360.0);
+      BudgetLimitVal := JsonGetFloat(ArgsObj, 'budgetLimitKB', 8192.0);
+      NodeCapVal := JsonGetFloat(ArgsObj, 'perNodeCapKB', 2048.0);
+      TreemapW := JsonGetFloat(ArgsObj, 'canvasWidth', 640.0);
+      TreemapH := JsonGetFloat(ArgsObj, 'canvasHeight', 360.0);
     end;
     ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
     if SameText(ActionName, 'status') then
@@ -2528,7 +2544,7 @@ begin
     begin
       ActionName := ArgsObj.Get('action', 'analyze_scene');
       MinBatchInstVal := ArgsObj.Get('minBatchInstances', 2);
-      LodFovVal := ArgsObj.Get('verticalFovDeg', 60.0);
+      LodFovVal := JsonGetFloat(ArgsObj, 'verticalFovDeg', 60.0);
       LodMinTrisVal := ArgsObj.Get('lodMinTriangles', 500);
     end;
     ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
@@ -2646,7 +2662,7 @@ begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
       BpEventStr := Trim(ArgsObj.Get('eventName', 'begin_play'));
-      MacroMult := ArgsObj.Get('deltaSec', 0.25);
+      MacroMult := JsonGetFloat(ArgsObj, 'deltaSec', 0.25);
       if SameText(ArgsObj.Get('preset', ''), 'door_timeline') then
         BpPresetVal := bppSlidingDoorTimelineAndGate
       else if SameText(ArgsObj.Get('preset', ''), 'warmup_branch') then
@@ -2819,7 +2835,7 @@ begin
     begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
-      MacroMult := ArgsObj.Get('deltaSec', 0.25);
+      MacroMult := JsonGetFloat(ArgsObj, 'deltaSec', 0.25);
       if SameText(ArgsObj.Get('preset', ''), 'combat_slot') then
         AnimBpPresetVal := abpCombatSlotMontageOverride
       else if SameText(ArgsObj.Get('preset', ''), 'jump_air') then
@@ -2898,7 +2914,7 @@ begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
       BtKeyStr := Trim(ArgsObj.Get('bbKey', 'HasLineOfSight'));
-      MacroMult := ArgsObj.Get('deltaSec', 0.25);
+      MacroMult := JsonGetFloat(ArgsObj, 'deltaSec', 0.25);
       if SameText(ArgsObj.Get('preset', ''), 'simple_parallel') then
         BtPresetVal := btpSimpleParallelSuppressAndMove
       else if SameText(ArgsObj.Get('preset', ''), 'ammo_reload') then
@@ -2973,7 +2989,7 @@ begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
       NiagModId := Trim(ArgsObj.Get('moduleId', ''));
-      MacroMult := ArgsObj.Get('deltaSec', 0.25);
+      MacroMult := JsonGetFloat(ArgsObj, 'deltaSec', 0.25);
       if SameText(ArgsObj.Get('preset', ''), 'collision_sparks') then
         NiagPresetVal := nspAnvilSparksCollisionBurst
       else if SameText(ArgsObj.Get('preset', ''), 'campfire_embers') then
@@ -3046,7 +3062,7 @@ begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
       UmgClipStr := Trim(ArgsObj.Get('clipName', 'Anim_ModalOpen'));
-      UmgTimeVal := ArgsObj.Get('timeSec', 0.30);
+      UmgTimeVal := JsonGetFloat(ArgsObj, 'timeSec', 0.30);
       if SameText(ArgsObj.Get('preset', ''), 'hud_damage') then
         UmgPresetVal := uwapHudDamageToastAndHealthFlash
       else if SameText(ArgsObj.Get('preset', ''), 'boss_banner') then
@@ -3120,7 +3136,7 @@ begin
     begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
-      MacroMult := ArgsObj.Get('deltaSec', 0.25);
+      MacroMult := JsonGetFloat(ArgsObj, 'deltaSec', 0.25);
       if SameText(ArgsObj.Get('preset', ''), 'brute_ogre') then
         IkRtgPresetVal := irpMannequinToBruteOgre
       else if SameText(ArgsObj.Get('preset', ''), 'two_hand_ik') then
@@ -3193,7 +3209,7 @@ begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
       PhAtBodyStr := Trim(ArgsObj.Get('bodyName', 'LowerArm_L'));
-      MacroMult := ArgsObj.Get('deltaSec', 0.04);
+      MacroMult := JsonGetFloat(ArgsObj, 'deltaSec', 0.04);
       if SameText(ArgsObj.Get('preset', ''), 'pinned_test') then
         PhAtPresetVal := papKinematicPinnedUpperBodyTest
       else if SameText(ArgsObj.Get('preset', ''), 'heavy_brute') then
@@ -3429,7 +3445,7 @@ begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
       MiParamStr := Trim(ArgsObj.Get('paramName', 'Roughness'));
-      MiScalarVal := ArgsObj.Get('scalarValue', 0.25);
+      MiScalarVal := JsonGetFloat(ArgsObj, 'scalarValue', 0.25);
       if SameText(ArgsObj.Get('mpcPreset', ''), 'dry_noon') then
         MpcPresetVal := mpcpClearNoonDry
       else if SameText(ArgsObj.Get('mpcPreset', ''), 'blizzard_snow') then
@@ -3621,7 +3637,7 @@ begin
     begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
-      RecastAgentH := ArgsObj.Get('agentHeight', 1.80);
+      RecastAgentH := JsonGetFloat(ArgsObj, 'agentHeight', 1.80);
       if SameText(ArgsObj.Get('preset', ''), 'dungeon_keep') then
         RecastPresetVal := rnpMultiFloorDungeonKeep
       else if SameText(ArgsObj.Get('preset', ''), 'canyon_parkour') then
@@ -3708,7 +3724,7 @@ begin
       CompName := Trim(ArgsObj.Get('name', ''));
       LandLayerStr := Trim(ArgsObj.Get('layerName', '02_LandscapeSplines'));
       LandVisVal := ArgsObj.Get('visible', True);
-      LandOpVal := ArgsObj.Get('opacity', 1.0);
+      LandOpVal := JsonGetFloat(ArgsObj, 'opacity', 1.0);
       if SameText(ArgsObj.Get('preset', ''), 'desert_causeway') then
         LandPresetVal := llpDesertCanyonHighwayCauseway
       else if SameText(ArgsObj.Get('preset', ''), 'citadel_moat') then
@@ -3790,7 +3806,7 @@ begin
     begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
-      BpBoomLen := ArgsObj.Get('armLength', 6.2);
+      BpBoomLen := JsonGetFloat(ArgsObj, 'armLength', 6.2);
     end;
 
     if SameText(ActionStr, 'spawn_showcase') or SameText(ActionStr, 'override_boom') or
@@ -3872,8 +3888,8 @@ begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
       VpChanStr := LowerCase(Trim(ArgsObj.Get('channel', 'green')));
-      VpRadius := ArgsObj.Get('radius', 2.5);
-      VpStrength := ArgsObj.Get('strength', 0.90);
+      VpRadius := JsonGetFloat(ArgsObj, 'radius', 2.5);
+      VpStrength := JsonGetFloat(ArgsObj, 'strength', 0.90);
       if SameText(ArgsObj.Get('preset', ''), 'bastion_wall') then
         VpPresetVal := vppRuinedArchwaySootWear
       else if SameText(ArgsObj.Get('preset', ''), 'alpine_cliff') then
@@ -3995,7 +4011,7 @@ begin
     begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
-      TakePosTol := ArgsObj.Get('posToleranceM', 0.015);
+      TakePosTol := JsonGetFloat(ArgsObj, 'posToleranceM', 0.015);
       if SameText(ArgsObj.Get('preset', ''), 'vehicle_chase') then
         TakePresetVal := trpVehicleChasePhysicsTake
       else if SameText(ArgsObj.Get('preset', ''), 'arkit_closeup') then
@@ -4243,7 +4259,7 @@ begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       CompName := Trim(ArgsObj.Get('name', ''));
       RcIdStr := ArgsObj.Get('exposedId', 'KeySun_Intensity');
-      RcVal := ArgsObj.Get('value', 5.0);
+      RcVal := JsonGetFloat(ArgsObj, 'value', 5.0);
       RcLocked := ArgsObj.Get('locked', True);
       if SameText(ArgsObj.Get('preset', ''), 'archviz_lookdev') then
         RcPresetVal := rcpArchVizLookDevLighting
@@ -4407,7 +4423,7 @@ begin
       ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
       SubVpShapeStr := LowerCase(Trim(ArgsObj.Get('shape', '')));
       SubVpModeStr := LowerCase(Trim(ArgsObj.Get('viewMode', '')));
-      SubVpEnvDelta := ArgsObj.Get('envDeltaYawDeg', 0.0);
+      SubVpEnvDelta := JsonGetFloat(ArgsObj, 'envDeltaYawDeg', 0.0);
     end;
 
     SubVpRig := TSubEditorPreviewSceneRig.SharedRig;

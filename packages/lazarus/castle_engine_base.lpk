@@ -60,7 +60,7 @@ This is the same license as used by Lazarus LCL and FPC RTL.
 See https://castle-engine.io/license for details.
 "/>
     <Version Major="6" Minor="93" Release="1"/>
-    <Files Count="1334">
+    <Files Count="1338">
       <Item1>
         <Filename Value="../../src/audio/castleinternalabstractsoundbackend.pas"/>
         <UnitName Value="CastleInternalAbstractSoundBackend"/>
@@ -5427,6 +5427,22 @@ See https://castle-engine.io/license for details.
         <Filename Value="../../src/scene/castleremotecontrol.pas"/>
         <UnitName Value="CastleRemoteControl"/>
       </Item1334>
+      <Item1335>
+        <Filename Value="../../src/scene/x3d/auto_generated_node_helpers/x3dnodes_x3dtangentnode.inc"/>
+        <Type Value="Include"/>
+      </Item1335>
+      <Item1336>
+        <Filename Value="../../src/scene/x3d/auto_generated_node_helpers/x3dnodes_morphtarget.inc"/>
+        <Type Value="Include"/>
+      </Item1336>
+      <Item1337>
+        <Filename Value="../../src/scene/x3d/auto_generated_node_helpers/x3dnodes_morphtargets.inc"/>
+        <Type Value="Include"/>
+      </Item1337>
+      <Item1338>
+        <Filename Value="../../src/scene/x3d/auto_generated_node_helpers/x3dnodes_coordinateinterpolator1d.inc"/>
+        <Type Value="Include"/>
+      </Item1338>
     </Files>
     <CompatibilityMode Value="True"/>
     <RequiredPkgs Count="1">

@@ -321,6 +321,7 @@ begin
     RespStr := Server.HandleJsonRpcString(Format(
       '{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"cge_execute_layout_action","arguments":{"action":"snap_to_grid","gridStep":1.0,"targets":["%s"]}}}',
       [CrateB.Name]));
+    AssertTrue('snap_to_grid response: ' + RespStr, Pos('affectedCount', RespStr) > 0);
     AssertVectorEquals(Vector3(5.0, 4.0, -3.0), CrateB.Translation, 0.001);
 
     { Save is denied in mamEditWithUndo }
