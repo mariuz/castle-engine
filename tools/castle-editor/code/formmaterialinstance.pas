@@ -28,7 +28,7 @@ uses
   SysUtils, Classes, Math,
   Controls, Forms, StdCtrls, ExtCtrls, Graphics, Clipbrd,
   CastleUtils, CastleVectors, CastleTransform,
-  CastleMaterialInstance, ToolMaterialInstance;
+  CastleMaterialInstance, ToolMaterialInstance, ToolSubEditorViewport, FormSubEditorViewport;
 
 type
   TMatInstModifiedCallback = procedure(const UndoComment: String) of object;
@@ -46,12 +46,14 @@ type
 
     FLblStatus: TLabel;
     FPaintViewport: TPaintBox;
+    FHardwareViewportHost: TSubEditor3DViewportHostPanel;
     FPaintDetails: TPaintBox;
     FMemoReport: TMemo;
 
     procedure BuildUi;
     procedure RefreshFromScene;
     procedure NotifyChanged(const AComment: String);
+    procedure BtnToggleHardware3DClick(Sender: TObject);
 
     procedure PaintShaderSphereAndChain(Sender: TObject);
     procedure PaintParameterDetailsTable(Sender: TObject);
@@ -161,8 +163,9 @@ begin
   BtnRain := MakeToolbarBtn('MPC: Monsoon Rain', 146, @BtnMpcRainClick);
   BtnSnow := MakeToolbarBtn('MPC: Blizzard Snow', 148, @BtnMpcSnowClick);
   BtnNeon := MakeToolbarBtn('MPC: Neon Night', 132, @BtnMpcNeonClick);
-  BtnReset := MakeToolbarBtn('Reset Overrides', 132, @BtnResetChildClick);
-  BtnCopy := MakeToolbarBtn('Copy Report', 104, @BtnCopyMarkdownClick);
+  BtnReset := MakeToolbarBtn('Reset Overrides', 122, @BtnResetChildClick);
+  MakeToolbarBtn('3D GL View', 92, @BtnToggleHardware3DClick);
+  BtnCopy := MakeToolbarBtn('Copy Report', 98, @BtnCopyMarkdownClick);
   BtnClose := MakeToolbarBtn('Close', 72, nil);
   BtnClose.ModalResult := mrOk;
   if (BtnSpawn <> nil) and (BtnSelParent <> nil) and (BtnSelChild <> nil) and
@@ -201,6 +204,21 @@ begin
   FPaintViewport.Parent := Self;
   FPaintViewport.Align := alClient;
   FPaintViewport.OnPaint := @PaintShaderSphereAndChain;
+end;
+
+procedure TMaterialInstanceForm.BtnToggleHardware3DClick(Sender: TObject);
+begin
+  if FHardwareViewportHost = nil then
+  begin
+    FHardwareViewportHost := TSubEditor3DViewportHostPanel.CreateHost(Self, nil);
+    FHardwareViewportHost.Parent := Self;
+    FHardwareViewportHost.Align := alClient;
+    FHardwareViewportHost.Visible := False;
+  end;
+  FHardwareViewportHost.Visible := not FHardwareViewportHost.Visible;
+  FPaintViewport.Visible := not FHardwareViewportHost.Visible;
+  if FHardwareViewportHost.Visible and (FActiveMi <> nil) then
+    FHardwareViewportHost.Rig.BindMaterialInstance(FActiveMi, FActiveMpc);
 end;
 
 procedure TMaterialInstanceForm.NotifyChanged(const AComment: String);

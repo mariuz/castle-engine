@@ -228,6 +228,7 @@ uses
   TestToolLightmassBaker,
   TestToolRemoteControl,
   TestToolDockableWorkspace,
+  TestToolSubEditorViewport,
   TestCastleVulkanRHI;
 
 implementation

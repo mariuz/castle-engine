@@ -203,7 +203,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1277,6 +1277,16 @@ begin
   AddToolDef('cge_manage_workspace_layout',
     'Manage non-modal Slate FTabManager studio tabs, apply UE5 Workspace Layout Presets, toggle the Ctrl+Space Content Drawer, tear off floating windows, or save/load custom layouts.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('action', MakePropSchema('string', 'Sub-editor 3D viewport operation: status, configure, focus_bounds, or reset (default status).'));
+  P.Add('shape', MakePropSchema('string', 'Preview mesh shape: sphere, cube, quad, cylinder, or mannequin (default sphere).'));
+  P.Add('viewMode', MakePropSchema('string', 'Shading mode: lit, unlit, wireframe, lit_wireframe, or clay (default lit).'));
+  P.Add('envDeltaYawDeg', MakePropSchema('number', 'Optional L+Drag environment rig azimuth delta in degrees (default 0).'));
+  P.Add('floorGrid', MakePropSchema('boolean', 'Whether the 10x10m 1m-stepped floor grid is visible (default true).'));
+  AddToolDef('cge_configure_subeditor_viewport',
+    'Configure embedded hardware-accelerated 3D TCastleControl sub-editor viewports (SEditorViewport / FAdvancedPreviewScene preview mesh, shading mode, L+Drag HDR lighting rig & F-key focus).',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1508,6 +1518,9 @@ var
   WsPresetVal: TWorkspaceLayoutPreset;
   WsStudioId, WsLayoutName, WsPresetStr: String;
   WsPinned: Boolean;
+  SubVpRig: TSubEditorPreviewSceneRig;
+  SubVpShapeStr, SubVpModeStr: String;
+  SubVpEnvDelta: Single;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4375,6 +4388,70 @@ begin
       OutPayload.Add('recommendedContextStudioId', WS.RecommendedContextStudioId);
       OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
       OutPayload.Add('summaryBadge', WS.WorkspaceSummaryBadge);
+      Result := MakeToolTextResult(OutPayload.FormatJSON);
+    finally
+      FreeAndNil(OutPayload);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_configure_subeditor_viewport' then
+  begin
+    if not RequireAutonomy(mamReadOnly, Result) then Exit;
+    ActionStr := 'status';
+    SubVpShapeStr := '';
+    SubVpModeStr := '';
+    SubVpEnvDelta := 0.0;
+    if ArgsObj <> nil then
+    begin
+      ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'status')));
+      SubVpShapeStr := LowerCase(Trim(ArgsObj.Get('shape', '')));
+      SubVpModeStr := LowerCase(Trim(ArgsObj.Get('viewMode', '')));
+      SubVpEnvDelta := ArgsObj.Get('envDeltaYawDeg', 0.0);
+    end;
+
+    SubVpRig := TSubEditorPreviewSceneRig.SharedRig;
+    if ActionStr <> 'status' then
+    begin
+      if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+      if ActionStr = 'reset' then
+        SubVpRig.ResetToDefaultLookDev
+      else if ActionStr = 'focus_bounds' then
+        SubVpRig.FocusCameraOnPreviewBounds
+      else
+      begin
+        if SubVpShapeStr = 'cube' then SubVpRig.SetPreviewShape(sepmChamferCube)
+        else if SubVpShapeStr = 'quad' then SubVpRig.SetPreviewShape(sepmPlanarQuad)
+        else if SubVpShapeStr = 'cylinder' then SubVpRig.SetPreviewShape(sepmCylinderColumn)
+        else if SubVpShapeStr = 'mannequin' then SubVpRig.SetPreviewShape(sepmMannequinRig)
+        else if SubVpShapeStr = 'sphere' then SubVpRig.SetPreviewShape(sepmShaderSphere);
+
+        if SubVpModeStr = 'unlit' then SubVpRig.SetViewMode(sevmUnlitBaseColor)
+        else if SubVpModeStr = 'wireframe' then SubVpRig.SetViewMode(sevmWireframeOnly)
+        else if SubVpModeStr = 'lit_wireframe' then SubVpRig.SetViewMode(sevmLitWireframe)
+        else if SubVpModeStr = 'clay' then SubVpRig.SetViewMode(sevmClayMatcap)
+        else if SubVpModeStr = 'lit' then SubVpRig.SetViewMode(sevmLitPbr);
+
+        if Abs(SubVpEnvDelta) > 0.001 then
+          SubVpRig.RotateEnvironmentRig(SubVpEnvDelta);
+        if (ArgsObj <> nil) and (ArgsObj.Find('floorGrid') <> nil) then
+          SubVpRig.SetShowFloorGrid(ArgsObj.Get('floorGrid', True));
+      end;
+    end;
+
+    OutPayload := TJSONObject.Create;
+    try
+      OutPayload.Add('ok', True);
+      OutPayload.Add('action', ActionStr);
+      OutPayload.Add('shape', PreviewShapeDisplayName(SubVpRig.PreviewShape));
+      OutPayload.Add('viewMode', SubEditorViewModeDisplayName(SubVpRig.ViewMode));
+      OutPayload.Add('vertexCount', SubVpRig.LastVertexCount);
+      OutPayload.Add('triangleCount', SubVpRig.LastTriangleCount);
+      OutPayload.Add('environmentYawDeg', SubVpRig.EnvironmentYawDeg);
+      OutPayload.Add('orbitDistanceMeters', SubVpRig.OrbitDistanceMeters);
+      OutPayload.Add('floorGrid', SubVpRig.ShowFloorGrid);
+      OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+      OutPayload.Add('summaryBadge', SubVpRig.ViewportSummaryBadge);
       Result := MakeToolTextResult(OutPayload.FormatJSON);
     finally
       FreeAndNil(OutPayload);

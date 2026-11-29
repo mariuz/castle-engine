@@ -611,6 +611,9 @@ begin
   Reg('dockable_workspace', 'Non-Modal Multi-Tab Workspace & Layout Studio (FTabManager)', 'Workspace',
     shcPerformanceQaDeploy, 401, 'dockable workspace ftabmanager flayoutsaverestore non modal studio tabs layout preset ctrl space content drawer tear off floating window selection sync mcp',
     'Non-modal multi-tab studio docking, Ctrl+Space Content Drawer, floating tear-off & 6 UE5 Layout Presets (44th MCP).');
+  Reg('subeditor_3d_viewports', 'Embedded 3D TCastleControl Sub-Editor Viewport Studio (SEditorViewport)', '3DSubVP',
+    shcMaterialsVfxLighting, 402, 'embedded 3d tcastlecontrol tcastleviewport seditorviewport fadvancedpreviewscene orbit camera l drag environment light rig wireframe lit unlit mannequin shader ball mcp',
+    'Hardware-accelerated OpenGL/Vulkan TCastleControl sub-editor viewports, L+Drag HDR lighting rig & F-key framing (45th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

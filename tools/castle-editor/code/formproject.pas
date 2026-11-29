@@ -715,6 +715,7 @@ type
       MenuItemLightmassBaker: TMenuItem;
       MenuItemRemoteControl: TMenuItem;
       MenuItemDockableWorkspace: TMenuItem;
+      MenuItemSubEditorViewport: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -850,6 +851,7 @@ type
     procedure MenuItemLightmassBakerClick(Sender: TObject);
     procedure MenuItemRemoteControlClick(Sender: TObject);
     procedure MenuItemDockableWorkspaceClick(Sender: TObject);
+    procedure MenuItemSubEditorViewportClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3085,6 +3087,11 @@ begin
   MenuItemDockableWorkspace.Caption := 'Non-Modal Multi-Tab Workspace & Layout Studio (FTabManager)...';
   MenuItemDockableWorkspace.OnClick := @MenuItemDockableWorkspaceClick;
   MenuItemDesign.Add(MenuItemDockableWorkspace);
+
+  MenuItemSubEditorViewport := TMenuItem.Create(MenuItemDesign);
+  MenuItemSubEditorViewport.Caption := 'Embedded 3D TCastleControl Sub-Editor Viewport Studio (SEditorViewport)...';
+  MenuItemSubEditorViewport.OnClick := @MenuItemSubEditorViewportClick;
+  MenuItemDesign.Add(MenuItemSubEditorViewport);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6787,6 +6794,12 @@ procedure TProjectForm.MenuItemDockableWorkspaceClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowDockableWorkspaceDialog;
+end;
+
+procedure TProjectForm.MenuItemSubEditorViewportClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowSubEditorViewportDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

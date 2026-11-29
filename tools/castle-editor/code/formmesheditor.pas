@@ -27,7 +27,7 @@ uses
   SysUtils, Classes, Math,
   Controls, Forms, StdCtrls, ExtCtrls, Graphics, Clipbrd,
   CastleUtils, CastleVectors, CastleTransform,
-  CastleMeshEditor, ToolMeshEditor;
+  CastleMeshEditor, ToolMeshEditor, ToolSubEditorViewport, FormSubEditorViewport;
 
 type
   TMeshEdModifiedCallback = procedure(const UndoComment: String) of object;
@@ -44,12 +44,14 @@ type
 
     FLblStatus: TLabel;
     FPaintViewport: TPaintBox;
+    FHardwareViewportHost: TSubEditor3DViewportHostPanel;
     FPaintInspector: TPaintBox;
     FMemoReport: TMemo;
 
     procedure BuildUi;
     procedure RefreshFromScene;
     procedure NotifyChanged(const AComment: String);
+    procedure BtnToggleHardware3DClick(Sender: TObject);
 
     procedure PaintMeshHullsSocketsAndLods(Sender: TObject);
     procedure PaintSocketsAndTangentInspector(Sender: TObject);
@@ -147,8 +149,9 @@ begin
   BtnHullN := MakeToolbarBtn('V-HACD Decompose', 148, @BtnMultiHullClick);
   Btn26Dop := MakeToolbarBtn('Fit 26-DOP', 96, @Btn26DopClick);
   BtnAttach := MakeToolbarBtn('Attach Socket Props', 150, @BtnAttachPropsClick);
-  BtnMikk := MakeToolbarBtn('Recompute MikkTSpace', 174, @BtnRecomputeTangentsClick);
-  BtnCopy := MakeToolbarBtn('Copy Report', 100, @BtnCopyReportClick);
+  BtnMikk := MakeToolbarBtn('Recompute MikkTSpace', 156, @BtnRecomputeTangentsClick);
+  MakeToolbarBtn('3D GL View', 90, @BtnToggleHardware3DClick);
+  BtnCopy := MakeToolbarBtn('Copy Report', 96, @BtnCopyReportClick);
   BtnClose := MakeToolbarBtn('Close', 68, nil);
   BtnClose.ModalResult := mrOk;
   if (BtnArch <> nil) and (BtnHalberd <> nil) and (BtnTurret <> nil) and
@@ -186,6 +189,24 @@ begin
   FPaintViewport.Parent := Self;
   FPaintViewport.Align := alClient;
   FPaintViewport.OnPaint := @PaintMeshHullsSocketsAndLods;
+end;
+
+procedure TMeshEditorForm.BtnToggleHardware3DClick(Sender: TObject);
+begin
+  if FHardwareViewportHost = nil then
+  begin
+    FHardwareViewportHost := TSubEditor3DViewportHostPanel.CreateHost(Self, nil);
+    FHardwareViewportHost.Parent := Self;
+    FHardwareViewportHost.Align := alClient;
+    FHardwareViewportHost.Visible := False;
+  end;
+  FHardwareViewportHost.Visible := not FHardwareViewportHost.Visible;
+  FPaintViewport.Visible := not FHardwareViewportHost.Visible;
+  if FHardwareViewportHost.Visible and (FActiveMesh <> nil) then
+  begin
+    FHardwareViewportHost.Rig.SetPreviewShape(sepmChamferCube);
+    FHardwareViewportHost.Rig.BindMeshEditorAsset(FActiveMesh);
+  end;
 end;
 
 procedure TMeshEditorForm.NotifyChanged(const AComment: String);
