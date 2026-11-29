@@ -2307,7 +2307,7 @@ begin
       CountTextLines(IncText) < 3200);
   end;
 
-  { 3. Verify all 56 extracted binary .spv files exist on disk and pass SPIR-V binary reflection }
+  { 3. Verify all 59 extracted binary .spv files exist on disk and pass SPIR-V binary reflection }
   SpvDir := ExtractFilePath(ShaderCompPath) + 'spirv';
   AssertTrue('src/base_rendering/vulkan/spirv directory must exist', DirectoryExists(SpvDir));
   SpvCount := 0;
@@ -2335,8 +2335,8 @@ begin
       FindClose(SR);
     end;
   end;
-  AssertEquals('Exactly 56 extracted binary .spv modules must exist in src/base_rendering/vulkan/spirv',
-    56, SpvCount);
+  AssertEquals('Exactly 59 extracted binary .spv modules must exist in src/base_rendering/vulkan/spirv',
+    59, SpvCount);
 
   { 4. Verify TryGetBuiltInSPIRV & GetMinimalValidSPIRVFallback match byte-for-byte with external .spv files }
   AssertTrue('TryGetBuiltInSPIRV(CastlePBR3DFrag) must succeed',
@@ -2462,6 +2462,321 @@ begin
     Pos('DirectoryExists(''src/base_rendering/experimental'')', FpmakeText) > 0);
   AssertTrue('tests/testcases.pas must guard experimental test unit under CASTLE_WITHOUT_EXPERIMENTAL',
     Pos('CASTLE_WITHOUT_EXPERIMENTAL', TestCasesText) > 0);
+end;
+
+procedure TTestCastleVulkanRHI.TestGPUComputeParticleSimulationAndIndirectDrawRHI;
+var
+  VkDev: TVulkanRHIDevice;
+  CmdList: TVulkanRHICommandList;
+  Gen: TCastleShaderGeneratorRHI;
+  Particles: TCastleVulkanComputeParticles;
+  SimCS, BillVS, BillFS: String;
+  Particle: TCastleGPUParticle;
+  Alive: Boolean;
+  GroupsDispatched: Cardinal;
+begin
+  VkDev := TVulkanRHIDevice.CreateHeadless(nil, True, True, VK_API_VERSION_1_3);
+  CmdList := TVulkanRHICommandList.Create(VkDev, 0, cllPrimary);
+  Gen := TCastleShaderGeneratorRHI.Create(rbVulkan);
+  try
+    { 1. Verify TCastleGPUParticle (48B), TCastleParticleSimPushConstants (48B),
+         TCastleParticleDrawPushConstants (96B) & Core RHI GLSL generators }
+    AssertEquals('TCastleGPUParticle must be 48 bytes (3 x vec4)',
+      48, SizeOf(TCastleGPUParticle));
+    AssertEquals('TCastleParticleSimPushConstants must be 48 bytes',
+      48, SizeOf(TCastleParticleSimPushConstants));
+    AssertEquals('TCastleParticleDrawPushConstants must be 96 bytes',
+      96, SizeOf(TCastleParticleDrawPushConstants));
+
+    SimCS := Gen.GenerateParticleSimulationComputeShader(64);
+    BillVS := Gen.GenerateParticleBillboardVertexShader;
+    BillFS := Gen.GenerateParticleBillboardFragmentShader;
+    AssertTrue('Particle simulation CS must use local_size_x = 64',
+      Pos('layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;', SimCS) > 0);
+    AssertTrue('Particle simulation CS must atomically compact alive particles via atomicAdd',
+      Pos('uint aliveSlot = atomicAdd(u_DrawCmd.instanceCount, 1u);', SimCS) > 0);
+    AssertTrue('Particle billboard VS must read compacted u_AliveParticleIndices',
+      Pos('u_AliveParticleIndices[uint(gl_InstanceIndex)]', BillVS) > 0);
+    AssertTrue('Particle billboard FS must discard outside unit disc',
+      Pos('if (r2 > 1.0)', BillFS) > 0);
+
+    { 2. Verify Euler integration, drag, ground plane bounce, and lifetime expiration }
+    Particle.PositionAndAge := Vector4(0.0, 0.05, 0.0, 0.0);
+    Particle.VelocityAndMaxLife := Vector4(1.0, -4.0, 0.0, 1.0);
+    Particle.ColorAndSize := Vector4(1.0, 0.5, 0.1, 0.25);
+
+    Alive := TCastleVulkanComputeParticles.SimulateParticleStep(
+      Particle, Vector3(0.0, -9.81, 0.0), 0.1, 0.0, 0.6, 0.1);
+    AssertTrue('Particle must remain alive at Age=0.1 / MaxLife=1.0', Alive);
+    AssertSameValue(0.0, Particle.PositionAndAge.Y, 1e-4);
+    AssertTrue('Particle Y velocity must bounce upward (> 0) after hitting GroundY=0',
+      Particle.VelocityAndMaxLife.Y > 0.0);
+
+    Alive := TCastleVulkanComputeParticles.SimulateParticleStep(
+      Particle, Vector3(0.0, -9.81, 0.0), 0.1, 0.0, 0.6, 1.0);
+    AssertFalse('Particle must expire when Age >= MaxLife', Alive);
+
+    { 3. Verify GPU particle buffers, emission, headless simulation mirror, and indirect draw }
+    Particles := VkDev.ComputeParticles;
+    AssertTrue('ComputeParticles must be lazily created by core TVulkanRHIDevice', Particles <> nil);
+    Particles.EnsureParticleBuffers(4096);
+    AssertEquals('MaxParticles must be 4096', 4096, Particles.MaxParticles);
+    AssertTrue('ParticleBuffer must be allocated', Particles.ParticleBuffer <> nil);
+    AssertTrue('AliveIndexBuffer must be allocated', Particles.AliveIndexBuffer <> nil);
+    AssertTrue('IndirectDrawBuffer must be allocated', Particles.IndirectDrawBuffer <> nil);
+
+    Particles.EmitParticle(Vector3(0.0, 1.0, 0.0), Vector3(0.0, 2.0, 0.0),
+      Vector3(1.0, 0.5, 0.1), 0.25, 2.0);
+    Particles.EmitParticle(Vector3(0.5, 1.0, 0.0), Vector3(-0.5, 1.5, 0.0),
+      Vector3(1.0, 0.8, 0.2), 0.20, 2.0);
+
+    CmdList.BeginRecording;
+    GroupsDispatched := Particles.DispatchParticleSimulation(CmdList, 1.0 / 60.0);
+    CmdList.EndRecording;
+
+    AssertEquals('4096 particles / 64 threads = 64 workgroups', 64, GroupsDispatched);
+    AssertEquals('TotalSimulationDispatches must be 1', 1, Particles.TotalSimulationDispatches);
+    AssertEquals('Headless simulation mirror must compact 2 alive particles',
+      2, Integer(Particles.ReadbackAliveCount));
+    AssertTrue('SimulationPipeline must be compiled and cached', Particles.SimulationPipeline <> nil);
+  finally
+    FreeAndNil(Gen);
+    FreeAndNil(CmdList);
+    FreeAndNil(VkDev);
+  end;
+end;
+
+procedure TTestCastleVulkanRHI.TestRealLavapipeGpuComputeParticlesViewportBillboardPixelRenderRHI;
+var
+  Gen: TCastleShaderGeneratorRHI;
+  SpvSim, SpvVert, SpvFrag, RuntimeSpv: TSPIRVBytecode;
+  ReflSim, ReflVert, ReflFrag: TSPIRVReflectionInfo;
+  RealDev: TVulkanRHIDevice;
+  RealCmd: TVulkanRHICommandList;
+  SavedRHI: TRHIDevice;
+  SavedCmd: TRHICommandList;
+  SavedBackend: TRenderBackend;
+  SavedCtx: TRenderContext;
+  SavedGLFeatures: TGLFeatures;
+  Container: TTestSizedVulkanContainer;
+  Viewport: TCastleViewport;
+  Emitter: TCastleGpuParticleEmitter;
+  ColorTex, DepthTex: TRHITexture;
+  PassInfo: TRHIRenderingInfo;
+  ShotGlow, ShotExpired, ShotContinuous: TRGBAlphaImage;
+  CornerPx, CenterPx, MidDiscPx, ExpiredCenterPx, ContCenterPx: TVector4Byte;
+  StepIdx: Integer;
+
+  procedure RenderOffscreenViewportFrame;
+  begin
+    RealCmd := RealDev.BeginOffscreenFrame as TVulkanRHICommandList;
+    PassInfo := Default(TRHIRenderingInfo);
+    PassInfo.RenderArea := Rectangle(0, 0, 128, 128);
+    SetLength(PassInfo.ColorAttachments, 1);
+    PassInfo.ColorAttachments[0].Texture := ColorTex;
+    PassInfo.ColorAttachments[0].LoadOp := loClear;
+    PassInfo.ColorAttachments[0].StoreOp := soStore;
+    PassInfo.ColorAttachments[0].ClearColor := Viewport.BackgroundColor;
+    PassInfo.HasDepthAttachment := True;
+    PassInfo.DepthAttachment.Texture := DepthTex;
+    PassInfo.DepthAttachment.LoadOp := loClear;
+    PassInfo.DepthAttachment.StoreOp := soStore;
+    PassInfo.DepthAttachment.ClearDepth := 1.0;
+
+    RealCmd.BeginRendering(PassInfo);
+    Container.EventRender;
+    if RealCmd.IsRendering then
+      RealCmd.EndRendering;
+    RealDev.EndOffscreenFrame;
+  end;
+
+begin
+  { Part A: Verify all 3 built-in particle SPIR-V modules & runtime GLSL compatibility }
+  Gen := TCastleShaderGeneratorRHI.Create(rbVulkan);
+  try
+    AssertTrue('TryGetBuiltInSPIRV must resolve ParticleSimulationCS',
+      TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssCompute,
+        Gen.GenerateParticleSimulationComputeShader(64), 'ParticleSimulationCS', SpvSim));
+    AssertTrue('BuiltInParticleSimCompSPIRV must pass InspectSPIRVBytecode',
+      InspectSPIRVBytecode(SpvSim, ReflSim) and ReflSim.IsValid and (ReflSim.Stage = ssCompute));
+
+    AssertTrue('TryGetBuiltInSPIRV must resolve ParticleBillboardVS',
+      TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssVertex,
+        Gen.GenerateParticleBillboardVertexShader, 'ParticleBillboardVS', SpvVert));
+    AssertTrue('BuiltInParticleBillboardVertSPIRV must pass InspectSPIRVBytecode',
+      InspectSPIRVBytecode(SpvVert, ReflVert) and ReflVert.IsValid and (ReflVert.Stage = ssVertex));
+
+    AssertTrue('TryGetBuiltInSPIRV must resolve ParticleBillboardFS',
+      TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssFragment,
+        Gen.GenerateParticleBillboardFragmentShader, 'ParticleBillboardFS', SpvFrag));
+    AssertTrue('BuiltInParticleBillboardFragSPIRV must pass InspectSPIRVBytecode',
+      InspectSPIRVBytecode(SpvFrag, ReflFrag) and ReflFrag.IsValid and (ReflFrag.Stage = ssFragment));
+
+    if TCastleShaderCompiler.Instance.IsRuntimeCompilationAvailable then
+    begin
+      RuntimeSpv := TCastleShaderCompiler.Instance.GetOrCompileSPIRV(
+        ssCompute, Gen.GenerateParticleSimulationComputeShader(64), 'ParticleSimRuntimeVerify');
+      AssertTrue('Runtime compiler must compile GenerateParticleSimulationComputeShader',
+        Length(RuntimeSpv) >= 20);
+      RuntimeSpv := TCastleShaderCompiler.Instance.GetOrCompileSPIRV(
+        ssVertex, Gen.GenerateParticleBillboardVertexShader, 'ParticleVertRuntimeVerify');
+      AssertTrue('Runtime compiler must compile GenerateParticleBillboardVertexShader',
+        Length(RuntimeSpv) >= 20);
+      RuntimeSpv := TCastleShaderCompiler.Instance.GetOrCompileSPIRV(
+        ssFragment, Gen.GenerateParticleBillboardFragmentShader, 'ParticleFragRuntimeVerify');
+      AssertTrue('Runtime compiler must compile GenerateParticleBillboardFragmentShader',
+        Length(RuntimeSpv) >= 20);
+    end;
+  finally
+    FreeAndNil(Gen);
+  end;
+
+  { Part B: Live GPU TCastleViewport + TCastleGpuParticleEmitter Compute Simulation & Indirect Billboard Render }
+  RealDev := nil;
+  if not TVulkanRHIDevice.TryCreateOffscreen(RealDev, True) then
+    Exit;
+
+  SavedRHI := RHIDevice;
+  SavedCmd := ActiveCommandList;
+  SavedBackend := ApplicationProperties.RenderBackend;
+  SavedCtx := RenderContext;
+  SavedGLFeatures := GLFeatures;
+
+  Container := TTestSizedVulkanContainer.Create(nil);
+  Viewport := nil;
+  ColorTex := nil;
+  DepthTex := nil;
+  ShotGlow := nil;
+  ShotExpired := nil;
+  ShotContinuous := nil;
+  try
+    GLFeatures := nil;
+    ApplicationProperties.RenderBackend := backendVulkan;
+    SetRHIDevice(RealDev);
+    RealDev.ResetValidationCounters;
+
+    Container.TestWidth := 128;
+    Container.TestHeight := 128;
+    RenderContext := Container.Context;
+    RenderContext.Viewport := Rectangle(0, 0, 128, 128);
+
+    ColorTex := RealDev.CreateTexture(TRHITextureDesc.Create2D(128, 128, pfRGBA8_UNorm,
+      [tuColorAttachment, tuSampled, tuTransferSrc]));
+    DepthTex := RealDev.CreateTexture(TRHITextureDesc.Create2D(128, 128, pfD32_Float,
+      [tuDepthStencil]));
+
+    Viewport := TCastleViewport.Create(nil);
+    Viewport.FullSize := True;
+    Viewport.BackgroundColor := Vector4(0.02, 0.03, 0.08, 1.0);
+    Viewport.Camera.ProjectionType := ptPerspective;
+    Viewport.Camera.SetView(
+      Vector3(0.0, 0.0, 3.5),
+      Vector3(0.0, 0.0, -1.0),
+      Vector3(0.0, 1.0, 0.0));
+    Container.Controls.InsertFront(Viewport);
+
+    Emitter := TCastleGpuParticleEmitter.Create(Viewport);
+    Emitter.MaxParticles := 512;
+    Emitter.Emitting := False;
+    Emitter.Gravity := Vector3(0.0, -9.81, 0.0);
+    Emitter.Drag := 0.10;
+    Emitter.GroundPlaneY := -0.45;
+    Emitter.Restitution := 0.75;
+    Emitter.InitialVelocity := Vector3(0.0, -1.5, 0.0);
+    Emitter.VelocitySpread := Vector3(0.25, 0.20, 0.15);
+    Emitter.ParticleColor := Vector3(1.0, 0.45, 0.01);
+    Emitter.ParticleSize := 0.95;
+    Emitter.ParticleLifetime := 1.2;
+    Emitter.Softness := 1.2;
+    Emitter.Intensity := 1.0;
+    Emitter.AdditiveBlending := True;
+    Viewport.Items.Add(Emitter);
+
+    { 1. Spawn a bright centered particle + 15-particle burst and render Frame 1 }
+    Emitter.EmitSingleParticle(
+      Vector3(0.0, 0.0, 0.0),
+      Vector3(0.0, 0.0, 0.0),
+      Vector3(1.0, 0.45, 0.01),
+      1.10,
+      1.20);
+    Emitter.Burst(15);
+
+    RenderOffscreenViewportFrame;
+
+    AssertEquals('GPU compute shader must compact all 16 spawned particles into VkDrawIndirectCommand.instanceCount',
+      16, Integer(Emitter.ReadbackAliveParticleCount));
+    AssertTrue('Emitter must record >= 1 compute simulation dispatch',
+      Emitter.TotalSimulationDispatches >= 1);
+    AssertTrue('Emitter must record >= 1 indirect billboard draw',
+      Emitter.TotalRenderDraws >= 1);
+
+    ShotGlow := RealDev.GrabTextureImage(ColorTex, Rectangle(0, 0, 128, 128));
+    CornerPx := ShotGlow.PixelPtr(4, 4)^;
+    CenterPx := ShotGlow.PixelPtr(64, 64)^;
+    MidDiscPx := ShotGlow.PixelPtr(74, 64)^;
+
+    AssertTrue(Format('Corner background pixel (4,4) must stay dark navy, got (%d,%d,%d)',
+      [CornerPx.X, CornerPx.Y, CornerPx.Z]),
+      (CornerPx.X < 20) and (CornerPx.Y < 25) and (CornerPx.Z < 40));
+    AssertTrue(Format('Center billboard pixel (64,64) must glow bright orange/gold, got (%d,%d,%d)',
+      [CenterPx.X, CenterPx.Y, CenterPx.Z]),
+      (CenterPx.X > 180) and (CenterPx.Y > 90) and (Integer(CenterPx.X) > Integer(CenterPx.Z) + 100));
+    AssertTrue(Format('Mid-disc pixel (74,64) must exhibit soft radial glow above background, got (%d,%d,%d)',
+      [MidDiscPx.X, MidDiscPx.Y, MidDiscPx.Z]),
+      Integer(MidDiscPx.X) > Integer(CornerPx.X) + 40);
+
+    { 2. Step simulation past ParticleLifetime (5 x 0.35s = 1.75s > 1.2s) including ground-plane bounces,
+         verifying all 16 particles expire cleanly on the GPU and indirect draw renders 0 instances }
+    for StepIdx := 1 to 5 do
+    begin
+      Viewport.Items.UpdateIncreaseTime(0.35);
+      RenderOffscreenViewportFrame;
+    end;
+
+    AssertEquals('All 16 particles must expire on the GPU once Age >= MaxLife',
+      0, Integer(Emitter.ReadbackAliveParticleCount));
+    ShotExpired := RealDev.GrabTextureImage(ColorTex, Rectangle(0, 0, 128, 128));
+    ExpiredCenterPx := ShotExpired.PixelPtr(64, 64)^;
+    AssertTrue(Format('Expired frame center pixel (64,64) must return to dark navy background, got (%d,%d,%d)',
+      [ExpiredCenterPx.X, ExpiredCenterPx.Y, ExpiredCenterPx.Z]),
+      (ExpiredCenterPx.X < 20) and (ExpiredCenterPx.Y < 25) and (ExpiredCenterPx.Z < 40));
+
+    { 3. Enable continuous EmissionRate via TCastleRootTransform.UpdateIncreaseTime and verify automatic spawning & rendering }
+    Emitter.InitialVelocity := Vector3(0.0, 0.0, 0.0);
+    Emitter.VelocitySpread := Vector3(0.05, 0.05, 0.05);
+    Emitter.Gravity := Vector3(0.0, 0.0, 0.0);
+    Emitter.ParticleLifetime := 2.0;
+    Emitter.ParticleSize := 1.0;
+    Emitter.EmissionRate := 100.0;
+    Emitter.Emitting := True;
+
+    Viewport.Items.UpdateIncreaseTime(0.20); // 100 * 0.20 = 20 particles
+    RenderOffscreenViewportFrame;
+
+    AssertEquals('Continuous EmissionRate (100/s * 0.20s) must spawn & compact 20 alive particles on GPU',
+      20, Integer(Emitter.ReadbackAliveParticleCount));
+    ShotContinuous := RealDev.GrabTextureImage(ColorTex, Rectangle(0, 0, 128, 128));
+    ContCenterPx := ShotContinuous.PixelPtr(64, 64)^;
+    AssertTrue(Format('Continuously emitted particles must glow bright orange at viewport center, got (%d,%d,%d)',
+      [ContCenterPx.X, ContCenterPx.Y, ContCenterPx.Z]),
+      (ContCenterPx.X > 180) and (ContCenterPx.Y > 90));
+
+    RealDev.AssertZeroValidationErrors('TestRealLavapipeGpuComputeParticlesViewportBillboardPixelRenderRHI');
+  finally
+    FreeAndNil(ShotContinuous);
+    FreeAndNil(ShotExpired);
+    FreeAndNil(ShotGlow);
+    FreeAndNil(Viewport);
+    FreeAndNil(ColorTex);
+    FreeAndNil(DepthTex);
+    FreeAndNil(Container);
+    RenderContext := SavedCtx;
+    GLFeatures := SavedGLFeatures;
+    ApplicationProperties.RenderBackend := SavedBackend;
+    SetRHIDevice(SavedRHI);
+    SetActiveCommandList(SavedCmd);
+    FreeAndNil(RealDev);
+  end;
 end;
 
 {$endif read_implementation}

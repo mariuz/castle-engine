@@ -162,9 +162,9 @@ Existing CGE custom shaders continue to work without manual rewrites thanks to `
 | `CastleInternalRHI` | `src/base_rendering/rhi/castleinternalrhi.pas` (`+ 3 .inc`) | Backend-agnostic device, buffer, texture, sampler, descriptor, graphics/compute PSO, query pool, `TRHIRenderGraph`, and `TRHIVisualRegressionSuite` abstractions. |
 | `CastleInternalShaderRHI` | `src/base_rendering/rhi/castleinternalshaderrhi.pas` (`+ 3 .inc`) | Core Vulkan GLSL `#version 450` generator, `TUserEffectShaderLayout`, Cook-Torrance PBR/IBL, Clustered Forward+, HDR/GTAO/SSR/TAA/WBOIT, hardware ray-tracing & mesh-shader generators. |
 | `CastleInternalSPIRVReflection` | `src/base_rendering/vulkan/castleinternalspirvreflection.pas` | Pure Object Pascal SPIR-V binary header & instruction stream inspector (`InspectSPIRVBytecode`, `ValidateSPIRVDescriptorBindings`). |
-| `CastleInternalShaderCompiler` | `src/base_rendering/vulkan/castleinternalshadercompiler.pas` (`+ spirv/*.spv`) | Runtime `libshaderc` / `glslangValidator` compiler, `.spv` cache bundler, and 56 binary `.spv` fallback modules (`src/base_rendering/vulkan/spirv/*.spv` packed via `tools/internal/generate_vulkan_spirv/spv2pas.dpr` or loaded dynamically via `CASTLE_VULKAN_SPIRV_DIR`). |
-| `CastleInternalRHI_Vulkan` | `src/base_rendering/vulkan/castleinternalrhi_vulkan.pas` (`+ 11 .inc`) | Modular Vulkan 1.1–1.4 `TRHIDevice` implementation (`resources`, `commandlist`, `managers`, `hdr_shadows`, `lighting_post`, `raytracing_gi`, `gpu_driven`, `swapchain_lifecycle`, `device_init`, `device_frames`). |
-| `CastleInternalShaderRHI_Experimental` & `CastleInternalRHI_Vulkan_Experimental` | `src/base_rendering/experimental/` (`2 .pas + 6 .inc`) | Strictly opt-in UE5/RTX research & experimental subsystems (Lumen SDF/SurfaceCache, Nanite Cluster DAG, VSM, ReSTIR, TSR, VRS, SVGF, Neural Denoiser, XPBD, 3DGS, and 196 research shader/BSDF functions; zero core engine units depend on them). |
+| `CastleInternalShaderCompiler` | `src/base_rendering/vulkan/castleinternalshadercompiler.pas` (`+ spirv/*.spv`) | Runtime `libshaderc` / `glslangValidator` compiler, `.spv` cache bundler, and 59 binary `.spv` fallback modules (`src/base_rendering/vulkan/spirv/*.spv` packed via `tools/internal/generate_vulkan_spirv/spv2pas.dpr` or loaded dynamically via `CASTLE_VULKAN_SPIRV_DIR`). |
+| `CastleInternalRHI_Vulkan` | `src/base_rendering/vulkan/castleinternalrhi_vulkan.pas` (`+ 11 .inc`) | Modular Vulkan 1.1–1.4 `TRHIDevice` implementation (`resources`, `commandlist`, `managers`, `hdr_shadows`, `lighting_post`, `raytracing_gi`, `gpu_driven`, `swapchain_lifecycle`, `device_init`, `device_frames`) including production `TCastleVulkanComputeParticles`. |
+| `CastleInternalShaderRHI_Experimental` & `CastleInternalRHI_Vulkan_Experimental` | `src/base_rendering/experimental/` (`2 .pas + 6 .inc`) | Strictly opt-in UE5/RTX research & experimental subsystems (Lumen SDF/SurfaceCache, Nanite Cluster DAG, VSM, ReSTIR, TSR, VRS, SVGF, Neural Denoiser, XPBD, 3DGS, and 195 research shader/BSDF functions; zero core engine units depend on them). |
 | `CastleInternalBatch2DRHI` | `src/base_rendering/rhi/castleinternalbatch2drhi.pas` | Streaming 2D quad/UI/font batch renderer (`TCastleBatch2DRenderer`). |
 | `CastleInternalRHI_OpenGL` | `src/base_rendering/opengl/castleinternalrhi_opengl.pas` (`+ 3 .inc`) | Modular OpenGL 3.3–4.6 / GLES 3.0–3.2 `TRHIDevice` (`translator`, `resources`, `commands_device`) with compute, SSBO, storage-image, indirect-count multi-draw, query pool, and `TRHIRenderGraph` parity. |
 | `CastleInternalRenderDoc` | `src/base_rendering/rhi/castleinternalrenderdoc.pas` | In-application RenderDoc API frame capture trigger. |
@@ -186,7 +186,7 @@ CGE uses bottom-up 2D/viewport rectangles and right-handed Y-up 3D clip coordina
 
 ### 6.4 Per-Scene (`TCastleRenderOptions`) & Per-Viewport (`TCastleViewport`) Next-Gen Controls
 - **`TCastleScene.RenderOptions`**: `SpecularAntiAliasing`, `DualQuaternionSkinning`, `GpuDrivenMeshletCulling`, `TransparencyMode` (`tmAlphaBlending`, `tmWeightedBlendedOIT`, `tmPerPixelLinkedListOIT`), `ShadowMapSystemMode` (`smsStandardShadowMaps`, `smsPCSSContactHardening`, `smsVirtualShadowMaps`).
-- **`TCastleViewport`**: `GlobalIlluminationMode` (`giNone`, `giDDGIProbes`, `giVoxelConeTracing`, `giLumenSDFAndSurfaceCache`, `giReSTIRGI`), `TemporalAntiAliasingMode` (`taaNone`, `taaStandardTAA`, `taaTSRUpscaler`), `VariableRateShadingMode` (`vrsNone`, `vrsContrastAdaptive`, `vrsFoveatedStereo`), `NextGenToneMappingMode` (`ntmStandard`, `ntmAgXGamutCompressed`, `ntmHDR10Rec2020PQ`), `VolumetricFogEnabled`, `AutoExposureEnabled`, physical camera exposure (`CameraApertureFStops`, `CameraShutterSeconds`, `CameraISO`), `TargetFrameRateHz`, and multi-threaded recording (`ParallelCommandRecording`, `ParallelCommandRecordingMinShapes`, `ParallelCommandRecordingWorkerCount`).
+- **`TCastleViewport` & `TCastleGpuParticleEmitter`**: `GlobalIlluminationMode` (`giNone`, `giDDGIProbes`, `giVoxelConeTracing`, `giLumenSDFAndSurfaceCache`, `giReSTIRGI`), `TemporalAntiAliasingMode` (`taaNone`, `taaStandardTAA`, `taaTSRUpscaler`), `VariableRateShadingMode` (`vrsNone`, `vrsContrastAdaptive`, `vrsFoveatedStereo`), `NextGenToneMappingMode` (`ntmStandard`, `ntmAgXGamutCompressed`, `ntmHDR10Rec2020PQ`), `VolumetricFogEnabled`, `AutoExposureEnabled`, physical camera exposure (`CameraApertureFStops`, `CameraShutterSeconds`, `CameraISO`), `TargetFrameRateHz`, multi-threaded recording (`ParallelCommandRecording`, `ParallelCommandRecordingMinShapes`, `ParallelCommandRecordingWorkerCount`), and `TCastleGpuParticleEmitter` (`TCastleTransform` component simulating GPU compute Euler/gravity/drag/ground-bounce particles and compacting alive instances into `vkCmdDrawIndirect` camera-facing soft radial billboards).
 
 ---
 
@@ -203,11 +203,11 @@ CGE uses bottom-up 2D/viewport rectangles and right-handed Y-up 3D clip coordina
 
 ### 7.2 Running the `TTestCastleVulkanRHI` Suite
 ```bash
-# Compile and run all 394 Vulkan RHI tests (292 core TTestCastleVulkanRHI + 102 TTestCastleVulkanRHIExperimental):
+# Compile and run all 395 Vulkan RHI tests (294 core TTestCastleVulkanRHI + 101 TTestCastleVulkanRHIExperimental):
 CASTLE_VULKAN_VALIDATION=1 ./tools/build-tool/castle-engine --project ./tests/ compile --mode=debug
 CASTLE_VULKAN_VALIDATION=1 ./tools/build-tool/castle-engine --project ./tests/ run -- --console --filter=TTestCastleVulkanRHI*
 
-# Or compile & run strictly the 292 core production RHI tests without experimental units:
+# Or compile & run strictly the 294 core production RHI tests without experimental units:
 CASTLE_VULKAN_VALIDATION=1 ./tools/build-tool/castle-engine --project ./tests/ compile --mode=debug --compiler-option=-dCASTLE_WITHOUT_EXPERIMENTAL
 CASTLE_VULKAN_VALIDATION=1 ./tools/build-tool/castle-engine --project ./tests/ run -- --console --filter=TTestCastleVulkanRHI.*
 ```

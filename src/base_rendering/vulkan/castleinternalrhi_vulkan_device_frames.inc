@@ -875,7 +875,7 @@ end;
 
 function ShouldPreferBuiltInInternalPassSPIRV(const AGLSLSource, ADebugName: String): Boolean;
 const
-  InternalSubsystemPassNames: array[0..25] of String = (
+  InternalSubsystemPassNames: array[0..27] of String = (
     'CastleBatch2D.vert',
     'CastleBatch2D.frag',
     'GpuCullingCS',
@@ -897,6 +897,8 @@ const
     'VolumetricFogRaymarch_CS',
     'TAAResolve_CS',
     'ParticleSimulationCS',
+    'ParticleBillboardVS',
+    'ParticleBillboardFS',
     'ContactShadowsCS',
     'ComputeSkinningCS',
     'MaterialBinHistogramCS',

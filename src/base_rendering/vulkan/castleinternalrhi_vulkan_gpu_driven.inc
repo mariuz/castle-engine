@@ -1099,4 +1099,696 @@ begin
   Inc(FPacedFrameCount);
 end;
 
+{ ---------------------------------------------------------------------------- }
+{ TCastleVulkanComputeParticles (Phase 126: Core GPU Compute Particles)        }
+{ ---------------------------------------------------------------------------- }
+
+constructor TCastleVulkanComputeParticles.Create(const ADevice: TVulkanRHIDevice);
+begin
+  inherited Create;
+  FDevice := ADevice;
+  FMaxParticles := 0;
+  FSpawnCursor := 0;
+  FPendingSpawnCount := 0;
+  FPendingClearPool := False;
+  FSimulationDispatchedOnce := False;
+  FGravity := Vector3(0.0, -9.81, 0.0);
+  FDrag := 0.25;
+  FGroundPlaneY := 0.0;
+  FRestitution := 0.5;
+  FTotalSimulationDispatches := 0;
+  FTotalRenderDraws := 0;
+end;
+
+destructor TCastleVulkanComputeParticles.Destroy;
+begin
+  SetLength(FPendingSpawns, 0);
+  FSimulationPipeline := nil; // Owned by FDevice.FComputePipelineMap
+  FreeAndNil(FBillboardFragShader);
+  FreeAndNil(FBillboardVertShader);
+  FreeAndNil(FSimComputeShader);
+  FreeAndNil(FParticleDescriptorSet);
+  FreeAndNil(FParticleDescriptorLayout);
+  FreeAndNil(FParticleBuffer);
+  FreeAndNil(FAliveIndexBuffer);
+  FreeAndNil(FIndirectDrawBuffer);
+  inherited;
+end;
+
+function TCastleVulkanComputeParticles.GetHasPendingWork: Boolean;
+begin
+  Result := (FPendingSpawnCount > 0) or FPendingClearPool or (not FSimulationDispatchedOnce);
+end;
+
+procedure TCastleVulkanComputeParticles.RebindDescriptorBuffers;
+begin
+  if (FParticleDescriptorSet = nil) or (FParticleBuffer = nil) or
+     (FAliveIndexBuffer = nil) or (FIndirectDrawBuffer = nil) then
+    Exit;
+  FParticleDescriptorSet.BindStorageBuffer(0, FParticleBuffer, 0, FParticleBuffer.Desc.Size);
+  FParticleDescriptorSet.BindStorageBuffer(1, FAliveIndexBuffer, 0, FAliveIndexBuffer.Desc.Size);
+  FParticleDescriptorSet.BindStorageBuffer(2, FIndirectDrawBuffer, 0, FIndirectDrawBuffer.Desc.Size);
+  FParticleDescriptorSet.Update;
+end;
+
+procedure TCastleVulkanComputeParticles.EnsureDescriptorSetAndShaders;
+var
+  Bindings: array[0..2] of TRHIDescriptorBindingDesc;
+  Gen: TCastleShaderGeneratorRHI;
+begin
+  if FDevice = nil then
+    Exit;
+
+  if FParticleDescriptorLayout = nil then
+  begin
+    FillChar(Bindings, SizeOf(Bindings), 0);
+    Bindings[0].Binding := 0;
+    Bindings[0].DescriptorType := dtStorageBuffer;
+    Bindings[0].Count := 1;
+    Bindings[0].StageFlags := [ssCompute, ssVertex];
+    Bindings[1].Binding := 1;
+    Bindings[1].DescriptorType := dtStorageBuffer;
+    Bindings[1].Count := 1;
+    Bindings[1].StageFlags := [ssCompute, ssVertex];
+    Bindings[2].Binding := 2;
+    Bindings[2].DescriptorType := dtStorageBuffer;
+    Bindings[2].Count := 1;
+    Bindings[2].StageFlags := [ssCompute, ssVertex];
+    FParticleDescriptorLayout := FDevice.CreateDescriptorSetLayout(Bindings);
+  end;
+
+  if FParticleDescriptorSet = nil then
+  begin
+    FParticleDescriptorSet := FDevice.CreateDescriptorSet(FParticleDescriptorLayout);
+    RebindDescriptorBuffers;
+  end;
+
+  if (FSimComputeShader = nil) or (FBillboardVertShader = nil) or (FBillboardFragShader = nil) then
+  begin
+    Gen := TCastleShaderGeneratorRHI.Create(rbVulkan);
+    try
+      if FSimComputeShader = nil then
+        FSimComputeShader := FDevice.CreateShaderModuleFromGLSL(
+          ssCompute, Gen.GenerateParticleSimulationComputeShader(64), 'ParticleSimulationCS');
+      if FBillboardVertShader = nil then
+        FBillboardVertShader := FDevice.CreateShaderModuleFromGLSL(
+          ssVertex, Gen.GenerateParticleBillboardVertexShader, 'ParticleBillboardVS');
+      if FBillboardFragShader = nil then
+        FBillboardFragShader := FDevice.CreateShaderModuleFromGLSL(
+          ssFragment, Gen.GenerateParticleBillboardFragmentShader, 'ParticleBillboardFS');
+    finally
+      FreeAndNil(Gen);
+    end;
+  end;
+end;
+
+procedure TCastleVulkanComputeParticles.EnsureParticleBuffers(const AMaxParticles: Cardinal);
+var
+  EffectiveMax: Cardinal;
+  BufDesc: TRHIBufferDesc;
+  IndirectCmd: TRHIDrawIndirectCommand;
+  MappedPtr: Pointer;
+begin
+  if FDevice = nil then
+    Exit;
+  EffectiveMax := Max(Cardinal(64), AMaxParticles);
+  if (FMaxParticles = EffectiveMax) and (FParticleBuffer <> nil) and
+     (FAliveIndexBuffer <> nil) and (FIndirectDrawBuffer <> nil) then
+    Exit;
+
+  if FDevice.Handle <> nil then
+    FDevice.WaitIdle;
+
+  FreeAndNil(FParticleBuffer);
+  FreeAndNil(FAliveIndexBuffer);
+  FreeAndNil(FIndirectDrawBuffer);
+  FMaxParticles := EffectiveMax;
+  FSpawnCursor := 0;
+  FPendingSpawnCount := 0;
+  FPendingClearPool := True;
+  FSimulationDispatchedOnce := False;
+
+  BufDesc := TRHIBufferDesc.Create(
+    PtrUInt(FMaxParticles) * SizeOf(TCastleGPUParticle),
+    [buStorage, buTransferDst, buTransferSrc],
+    muCpuToGpu,
+    'ComputeParticlesPoolBuffer');
+  FParticleBuffer := FDevice.CreateBuffer(BufDesc) as TVulkanRHIBuffer;
+  MappedPtr := FParticleBuffer.Map;
+  if MappedPtr <> nil then
+  begin
+    FillChar(MappedPtr^, PtrUInt(FMaxParticles) * SizeOf(TCastleGPUParticle), 0);
+    FParticleBuffer.Unmap;
+    if FParticleBuffer.Allocation.IsValid and (FDevice.MemoryAllocator <> nil) then
+      FDevice.MemoryAllocator.FlushAllocation(FParticleBuffer.Allocation, 0, FParticleBuffer.Desc.Size);
+  end;
+
+  BufDesc := TRHIBufferDesc.Create(
+    PtrUInt(FMaxParticles) * SizeOf(Cardinal),
+    [buStorage, buVertex, buTransferDst],
+    muGpuOnly,
+    'ComputeParticlesAliveIndicesBuffer');
+  FAliveIndexBuffer := FDevice.CreateBuffer(BufDesc) as TVulkanRHIBuffer;
+
+  BufDesc := TRHIBufferDesc.Create(
+    SizeOf(TRHIDrawIndirectCommand),
+    [buStorage, buIndirect, buTransferDst, buTransferSrc],
+    muCpuToGpu,
+    'ComputeParticlesIndirectDrawBuffer');
+  FIndirectDrawBuffer := FDevice.CreateBuffer(BufDesc) as TVulkanRHIBuffer;
+
+  IndirectCmd.VertexCount := 6;
+  IndirectCmd.InstanceCount := 0;
+  IndirectCmd.FirstVertex := 0;
+  IndirectCmd.FirstInstance := 0;
+  MappedPtr := FIndirectDrawBuffer.Map;
+  if MappedPtr <> nil then
+  begin
+    Move(IndirectCmd, MappedPtr^, SizeOf(IndirectCmd));
+    FIndirectDrawBuffer.Unmap;
+    if FIndirectDrawBuffer.Allocation.IsValid and (FDevice.MemoryAllocator <> nil) then
+      FDevice.MemoryAllocator.FlushAllocation(FIndirectDrawBuffer.Allocation, 0, SizeOf(IndirectCmd));
+  end;
+
+  if FParticleDescriptorSet <> nil then
+    RebindDescriptorBuffers;
+end;
+
+procedure TCastleVulkanComputeParticles.ClearParticles;
+var
+  MappedPtr: Pointer;
+  IndirectCmd: TRHIDrawIndirectCommand;
+begin
+  FPendingSpawnCount := 0;
+  FSpawnCursor := 0;
+  FPendingClearPool := True;
+  if (FDevice <> nil) and (FDevice.Handle = nil) then
+  begin
+    if FParticleBuffer <> nil then
+    begin
+      MappedPtr := FParticleBuffer.Map;
+      if MappedPtr <> nil then
+      begin
+        FillChar(MappedPtr^, FParticleBuffer.Desc.Size, 0);
+        FParticleBuffer.Unmap;
+      end;
+    end;
+    if FIndirectDrawBuffer <> nil then
+    begin
+      IndirectCmd.VertexCount := 6;
+      IndirectCmd.InstanceCount := 0;
+      IndirectCmd.FirstVertex := 0;
+      IndirectCmd.FirstInstance := 0;
+      MappedPtr := FIndirectDrawBuffer.Map;
+      if MappedPtr <> nil then
+      begin
+        Move(IndirectCmd, MappedPtr^, SizeOf(IndirectCmd));
+        FIndirectDrawBuffer.Unmap;
+      end;
+    end;
+  end;
+end;
+
+function TCastleVulkanComputeParticles.EmitParticle(
+  const APosition, AVelocity, AColor: TVector3;
+  const ASize, AMaxLifetime: Single): Cardinal;
+var
+  P: TCastleGPUParticle;
+  Cap: Cardinal;
+begin
+  if FMaxParticles = 0 then
+    EnsureParticleBuffers(CASTLE_DEFAULT_MAX_PARTICLES);
+  if FMaxParticles = 0 then
+    Exit(0);
+
+  Result := FSpawnCursor mod FMaxParticles;
+  FSpawnCursor := (Result + 1) mod FMaxParticles;
+
+  P.PositionAndAge := Vector4(APosition.X, APosition.Y, APosition.Z, 0.0);
+  P.VelocityAndMaxLife := Vector4(AVelocity.X, AVelocity.Y, AVelocity.Z, Max(1e-3, AMaxLifetime));
+  P.ColorAndSize := Vector4(Max(0.0, AColor.X), Max(0.0, AColor.Y), Max(0.0, AColor.Z), Max(1e-3, ASize));
+
+  if FPendingSpawnCount >= Cardinal(Length(FPendingSpawns)) then
+  begin
+    Cap := Max(Cardinal(64), Cardinal(Length(FPendingSpawns)) * 2);
+    SetLength(FPendingSpawns, Cap);
+  end;
+  FPendingSpawns[FPendingSpawnCount].SlotIndex := Result;
+  FPendingSpawns[FPendingSpawnCount].Particle := P;
+  Inc(FPendingSpawnCount);
+end;
+
+procedure TCastleVulkanComputeParticles.EmitBurst(const ACount: Cardinal;
+  const AOrigin, AInitialVelocity, AVelocitySpread, AColor: TVector3;
+  const ASize, AMaxLifetime: Single;
+  var ARngSeed: Cardinal);
+
+  function NextSignedUnit(var ASeed: Cardinal): Single; inline;
+  begin
+    if ASeed = 0 then
+      ASeed := $9E3779B9;
+    ASeed := ASeed xor (ASeed shl 13);
+    ASeed := ASeed xor (ASeed shr 17);
+    ASeed := ASeed xor (ASeed shl 5);
+    Result := (Single(ASeed and $00FFFFFF) / Single($007FFFFF)) - 1.0;
+  end;
+
+var
+  I: Cardinal;
+  Vel, JitterPos: TVector3;
+  LifeJitter: Single;
+begin
+  if ACount = 0 then
+    Exit;
+  if FMaxParticles = 0 then
+    EnsureParticleBuffers(CASTLE_DEFAULT_MAX_PARTICLES);
+  for I := 0 to ACount - 1 do
+  begin
+    Vel := Vector3(
+      AInitialVelocity.X + NextSignedUnit(ARngSeed) * AVelocitySpread.X,
+      AInitialVelocity.Y + NextSignedUnit(ARngSeed) * AVelocitySpread.Y,
+      AInitialVelocity.Z + NextSignedUnit(ARngSeed) * AVelocitySpread.Z);
+    JitterPos := Vector3(
+      AOrigin.X + NextSignedUnit(ARngSeed) * ASize * 0.15,
+      AOrigin.Y + NextSignedUnit(ARngSeed) * ASize * 0.15,
+      AOrigin.Z + NextSignedUnit(ARngSeed) * ASize * 0.15);
+    LifeJitter := AMaxLifetime * (0.85 + 0.30 * ((NextSignedUnit(ARngSeed) + 1.0) * 0.5));
+    EmitParticle(JitterPos, Vel, AColor, ASize, Max(0.05, LifeJitter));
+  end;
+end;
+
+procedure TCastleVulkanComputeParticles.UploadParticles(
+  const AParticles: array of TCastleGPUParticle);
+var
+  Count, I: Cardinal;
+begin
+  if Length(AParticles) = 0 then
+    Exit;
+  if FMaxParticles < Cardinal(Length(AParticles)) then
+    EnsureParticleBuffers(Max(Cardinal(64), Cardinal(Length(AParticles))));
+  FPendingClearPool := True;
+  FPendingSpawnCount := 0;
+  FSpawnCursor := Cardinal(Length(AParticles)) mod FMaxParticles;
+  Count := Min(FMaxParticles, Cardinal(Length(AParticles)));
+  if Cardinal(Length(FPendingSpawns)) < Count then
+    SetLength(FPendingSpawns, Count);
+  for I := 0 to Count - 1 do
+  begin
+    FPendingSpawns[I].SlotIndex := I;
+    FPendingSpawns[I].Particle := AParticles[I];
+  end;
+  FPendingSpawnCount := Count;
+end;
+
+procedure TCastleVulkanComputeParticles.EnsureSimulationPipeline;
+var
+  PipeDesc: TRHIComputePipelineDesc;
+begin
+  EnsureDescriptorSetAndShaders;
+  if (FSimulationPipeline <> nil) or (FSimComputeShader = nil) then
+    Exit;
+
+  PipeDesc := Default(TRHIComputePipelineDesc);
+  PipeDesc.ComputeShader := FSimComputeShader;
+  SetLength(PipeDesc.DescriptorSetLayouts, 1);
+  PipeDesc.DescriptorSetLayouts[0] := FParticleDescriptorLayout;
+  PipeDesc.PushConstantSize := SizeOf(TCastleParticleSimPushConstants);
+  PipeDesc.PushConstantStages := [ssCompute];
+  PipeDesc.DebugName := 'ParticleSimulationPipeline';
+  FSimulationPipeline := FDevice.GetOrCreateComputePipeline(PipeDesc);
+end;
+
+function TCastleVulkanComputeParticles.DispatchParticleSimulation(
+  const ACmd: TRHICommandList; const ADeltaTime: Single): Cardinal;
+var
+  VkCmd: TVulkanRHICommandList;
+  WasRendering: Boolean;
+  SavedInfo, ResumeInfo: TRHIRenderingInfo;
+  SavedVp: TFloatRectangle;
+  SavedMinD, SavedMaxD: Single;
+  SavedScissor: TRectangle;
+  RingBuf: TCastleVulkanFrameRingBuffer;
+  RingSlice: TVulkanTransientAllocation;
+  CopyRegion: VkBufferCopy;
+  Idx, RunStartSlot, RunLen, AttIdx: Cardinal;
+  AttLoop: Integer;
+  Push: TCastleParticleSimPushConstants;
+  GroupsX: Cardinal;
+  MappedPool, MappedIndirect: Pointer;
+  PoolArr: PCastleGPUParticle;
+  AliveCount: Cardinal;
+  IndirectCmd: TRHIDrawIndirectCommand;
+begin
+  if FMaxParticles = 0 then
+    EnsureParticleBuffers(CASTLE_DEFAULT_MAX_PARTICLES);
+  if (ACmd = nil) or (FParticleBuffer = nil) or (FIndirectDrawBuffer = nil) then
+    Exit(0);
+
+  EnsureSimulationPipeline;
+  VkCmd := ACmd as TVulkanRHICommandList;
+
+  WasRendering := VkCmd.IsRendering;
+  if WasRendering then
+  begin
+    SavedInfo := VkCmd.ActiveRenderingInfo;
+    SavedInfo.ColorAttachments := Copy(VkCmd.ActiveRenderingInfo.ColorAttachments);
+    SavedVp := VkCmd.DynamicViewportRect;
+    SavedMinD := VkCmd.DynamicMinDepth;
+    SavedMaxD := VkCmd.DynamicMaxDepth;
+    SavedScissor := VkCmd.DynamicScissorRect;
+    VkCmd.EndRendering;
+  end;
+
+  try
+    if (VkCmd.Handle <> nil) and (FDevice <> nil) and (FDevice.MemoryAllocator <> nil) and
+       Assigned(vkCmdCopyBuffer) then
+    begin
+      RingBuf := FDevice.MemoryAllocator.GetFrameRingBuffer(FDevice.FrameIndex);
+      if FPendingClearPool then
+      begin
+        RingSlice := RingBuf.Allocate(FParticleBuffer.Desc.Size, 16);
+        if (RingSlice.Buffer <> VK_NULL_HANDLE) and (RingSlice.MappedPtr <> nil) then
+        begin
+          FillChar(RingSlice.MappedPtr^, FParticleBuffer.Desc.Size, 0);
+          FillChar(CopyRegion, SizeOf(CopyRegion), 0);
+          CopyRegion.srcOffset := RingSlice.Offset;
+          CopyRegion.dstOffset := 0;
+          CopyRegion.size := FParticleBuffer.Desc.Size;
+          vkCmdCopyBuffer(VkCmd.Handle, RingSlice.Buffer, FParticleBuffer.Handle, 1, @CopyRegion);
+          VkCmd.TransitionBuffer(FParticleBuffer, rsTransferDst, rsTransferDst);
+        end else
+        begin
+          FDevice.WaitIdle;
+          MappedPool := FParticleBuffer.Map;
+          if MappedPool <> nil then
+          begin
+            FillChar(MappedPool^, FParticleBuffer.Desc.Size, 0);
+            FParticleBuffer.Unmap;
+            if FParticleBuffer.Allocation.IsValid then
+              FDevice.MemoryAllocator.FlushAllocation(FParticleBuffer.Allocation, 0, FParticleBuffer.Desc.Size);
+          end;
+        end;
+        FPendingClearPool := False;
+      end;
+
+      if FPendingSpawnCount > 0 then
+      begin
+        Idx := 0;
+        while Idx < FPendingSpawnCount do
+        begin
+          RunStartSlot := FPendingSpawns[Idx].SlotIndex;
+          RunLen := 1;
+          while (Idx + RunLen < FPendingSpawnCount) and
+                (FPendingSpawns[Idx + RunLen].SlotIndex = RunStartSlot + RunLen) do
+            Inc(RunLen);
+
+          RingSlice := RingBuf.Allocate(VkDeviceSize(RunLen) * SizeOf(TCastleGPUParticle), 16);
+          if (RingSlice.Buffer <> VK_NULL_HANDLE) and (RingSlice.MappedPtr <> nil) then
+          begin
+            PoolArr := PCastleGPUParticle(RingSlice.MappedPtr);
+            for AttIdx := 0 to RunLen - 1 do
+              PoolArr[AttIdx] := FPendingSpawns[Idx + AttIdx].Particle;
+            FillChar(CopyRegion, SizeOf(CopyRegion), 0);
+            CopyRegion.srcOffset := RingSlice.Offset;
+            CopyRegion.dstOffset := VkDeviceSize(RunStartSlot) * SizeOf(TCastleGPUParticle);
+            CopyRegion.size := VkDeviceSize(RunLen) * SizeOf(TCastleGPUParticle);
+            vkCmdCopyBuffer(VkCmd.Handle, RingSlice.Buffer, FParticleBuffer.Handle, 1, @CopyRegion);
+          end;
+          Inc(Idx, RunLen);
+        end;
+        FPendingSpawnCount := 0;
+      end;
+
+      { Reset IndirectDrawBuffer (vertexCount = 6, instanceCount = 0, firstVertex = 0, firstInstance = 0) }
+      RingSlice := RingBuf.Allocate(SizeOf(TRHIDrawIndirectCommand), 16);
+      if (RingSlice.Buffer <> VK_NULL_HANDLE) and (RingSlice.MappedPtr <> nil) then
+      begin
+        IndirectCmd.VertexCount := 6;
+        IndirectCmd.InstanceCount := 0;
+        IndirectCmd.FirstVertex := 0;
+        IndirectCmd.FirstInstance := 0;
+        Move(IndirectCmd, RingSlice.MappedPtr^, SizeOf(IndirectCmd));
+        FillChar(CopyRegion, SizeOf(CopyRegion), 0);
+        CopyRegion.srcOffset := RingSlice.Offset;
+        CopyRegion.dstOffset := 0;
+        CopyRegion.size := SizeOf(IndirectCmd);
+        vkCmdCopyBuffer(VkCmd.Handle, RingSlice.Buffer, FIndirectDrawBuffer.Handle, 1, @CopyRegion);
+      end;
+      VkCmd.TransitionBuffer(FParticleBuffer, rsTransferDst, rsUnorderedAccess);
+      VkCmd.TransitionBuffer(FIndirectDrawBuffer, rsTransferDst, rsUnorderedAccess);
+      VkCmd.TransitionBuffer(FAliveIndexBuffer, rsUndefined, rsUnorderedAccess);
+    end else
+    begin
+      { Headless / simulated CPU execution mirror }
+      MappedPool := FParticleBuffer.Map;
+      if MappedPool <> nil then
+      begin
+        PoolArr := PCastleGPUParticle(MappedPool);
+        if FPendingClearPool then
+        begin
+          FillChar(PoolArr^, PtrUInt(FMaxParticles) * SizeOf(TCastleGPUParticle), 0);
+          FPendingClearPool := False;
+        end;
+        if FPendingSpawnCount > 0 then
+        begin
+          for Idx := 0 to FPendingSpawnCount - 1 do
+            if FPendingSpawns[Idx].SlotIndex < FMaxParticles then
+              PoolArr[FPendingSpawns[Idx].SlotIndex] := FPendingSpawns[Idx].Particle;
+          FPendingSpawnCount := 0;
+        end;
+        AliveCount := 0;
+        for Idx := 0 to FMaxParticles - 1 do
+          if SimulateParticleStep(PoolArr[Idx], FGravity, FDrag, FGroundPlaneY, FRestitution, ADeltaTime) then
+            Inc(AliveCount);
+        FParticleBuffer.Unmap;
+
+        MappedIndirect := FIndirectDrawBuffer.Map;
+        if MappedIndirect <> nil then
+        begin
+          IndirectCmd.VertexCount := 6;
+          IndirectCmd.InstanceCount := AliveCount;
+          IndirectCmd.FirstVertex := 0;
+          IndirectCmd.FirstInstance := 0;
+          Move(IndirectCmd, MappedIndirect^, SizeOf(IndirectCmd));
+          FIndirectDrawBuffer.Unmap;
+        end;
+      end;
+    end;
+
+    FillChar(Push, SizeOf(Push), 0);
+    Push.GravityAndDeltaTime := Vector4(FGravity.X, FGravity.Y, FGravity.Z, Max(0.0, ADeltaTime));
+    Push.EmitterOriginAndDrag := Vector4(0.0, 0.0, 0.0, Max(0.0, FDrag));
+    Push.GroundPlaneY := FGroundPlaneY;
+    Push.Restitution := EnsureRange(FRestitution, 0.0, 1.0);
+    Push.MaxParticles := FMaxParticles;
+    Push.SpawnSeed := FTotalSimulationDispatches + 1;
+
+    GroupsX := (FMaxParticles + 63) div 64;
+    VkCmd.BindComputePipeline(FSimulationPipeline);
+    if FParticleDescriptorSet <> nil then
+      VkCmd.BindComputeDescriptorSet(0, FParticleDescriptorSet, []);
+    VkCmd.PushConstants([ssCompute], 0, SizeOf(Push), Push);
+    VkCmd.Dispatch(GroupsX, 1, 1);
+
+    if VkCmd.Handle <> nil then
+    begin
+      VkCmd.TransitionBuffer(FParticleBuffer, rsUnorderedAccess, rsShaderRead);
+      VkCmd.TransitionBuffer(FAliveIndexBuffer, rsUnorderedAccess, rsShaderRead);
+      VkCmd.TransitionBuffer(FIndirectDrawBuffer, rsUnorderedAccess, rsIndirectRead);
+    end;
+
+    FSimulationDispatchedOnce := True;
+    Inc(FTotalSimulationDispatches);
+    Result := GroupsX;
+  finally
+    if WasRendering then
+    begin
+      ResumeInfo := SavedInfo;
+      ResumeInfo.ColorAttachments := Copy(SavedInfo.ColorAttachments);
+      for AttLoop := 0 to High(ResumeInfo.ColorAttachments) do
+        ResumeInfo.ColorAttachments[AttLoop].LoadOp := loLoad;
+      if ResumeInfo.HasDepthAttachment then
+        ResumeInfo.DepthAttachment.LoadOp := loLoad;
+      ResumeInfo.ContentsSecondaryCommandBuffers := False;
+      VkCmd.BeginRendering(ResumeInfo);
+      VkCmd.SetViewport(SavedVp, SavedMinD, SavedMaxD);
+      VkCmd.SetScissor(SavedScissor);
+    end;
+  end;
+end;
+
+procedure TCastleVulkanComputeParticles.RenderParticles(
+  const ACmd: TRHICommandList;
+  const AViewMatrix, AProjectionMatrix: TMatrix4;
+  const AAdditiveBlending: Boolean;
+  const ASoftness: Single;
+  const AIntensity: Single);
+var
+  VkCmd: TVulkanRHICommandList;
+  ColorFmt, DepthFmt: TRHIPixelFormat;
+  Samples: Cardinal;
+  PipeDesc: TRHIGraphicsPipelineDesc;
+  Pipeline: TRHIPipeline;
+  CamRight, CamUp: TVector3;
+  DrawPush: TCastleParticleDrawPushConstants;
+begin
+  if (ACmd = nil) or (FDevice = nil) or (FIndirectDrawBuffer = nil) or
+     (not FSimulationDispatchedOnce) then
+    Exit;
+
+  VkCmd := ACmd as TVulkanRHICommandList;
+  if not VkCmd.IsRendering then
+    Exit;
+
+  EnsureDescriptorSetAndShaders;
+  if (FBillboardVertShader = nil) or (FBillboardFragShader = nil) or
+     (FParticleDescriptorLayout = nil) or (FParticleDescriptorSet = nil) then
+    Exit;
+
+  ColorFmt := VkCmd.FActiveRenderingColorFormat;
+  if ColorFmt = pfUndefined then
+  begin
+    ColorFmt := FDevice.SwapchainFormat;
+    if ColorFmt = pfUndefined then
+      ColorFmt := pfBGRA8_UNorm;
+  end;
+  DepthFmt := VkCmd.FActiveRenderingDepthFormat;
+  Samples := Max(Cardinal(1), VkCmd.FActiveRenderingSampleCount);
+
+  PipeDesc := Default(TRHIGraphicsPipelineDesc);
+  PipeDesc.VertexShader := FBillboardVertShader;
+  PipeDesc.FragmentShader := FBillboardFragShader;
+  PipeDesc.Topology := ptTriangleList;
+  PipeDesc.Rasterizer.PolygonMode := pmFill;
+  PipeDesc.Rasterizer.CullMode := cmNone;
+  PipeDesc.Rasterizer.FrontFace := ffCounterClockwise;
+  PipeDesc.DepthStencil.DepthTestEnable := DepthFmt <> pfUndefined;
+  PipeDesc.DepthStencil.DepthWriteEnable := False;
+  PipeDesc.DepthStencil.DepthCompareOp := coLessOrEqual;
+  PipeDesc.BlendState.BlendEnable := True;
+  if AAdditiveBlending then
+  begin
+    PipeDesc.BlendState.SrcColorBlendFactor := bfSrcAlpha;
+    PipeDesc.BlendState.DstColorBlendFactor := bfOne;
+    PipeDesc.BlendState.ColorBlendOp := boAdd;
+    PipeDesc.BlendState.SrcAlphaBlendFactor := bfOne;
+    PipeDesc.BlendState.DstAlphaBlendFactor := bfOneMinusSrcAlpha;
+    PipeDesc.BlendState.AlphaBlendOp := boAdd;
+  end else
+  begin
+    PipeDesc.BlendState.SrcColorBlendFactor := bfSrcAlpha;
+    PipeDesc.BlendState.DstColorBlendFactor := bfOneMinusSrcAlpha;
+    PipeDesc.BlendState.ColorBlendOp := boAdd;
+    PipeDesc.BlendState.SrcAlphaBlendFactor := bfOne;
+    PipeDesc.BlendState.DstAlphaBlendFactor := bfOneMinusSrcAlpha;
+    PipeDesc.BlendState.AlphaBlendOp := boAdd;
+  end;
+  PipeDesc.BlendState.ColorWriteMask := $0F;
+  SetLength(PipeDesc.DescriptorSetLayouts, 1);
+  PipeDesc.DescriptorSetLayouts[0] := FParticleDescriptorLayout;
+  PipeDesc.PushConstantSize := SizeOf(TCastleParticleDrawPushConstants);
+  PipeDesc.PushConstantStages := [ssVertex];
+  SetLength(PipeDesc.ColorAttachmentFormats, 1);
+  PipeDesc.ColorAttachmentFormats[0] := ColorFmt;
+  PipeDesc.DepthAttachmentFormat := DepthFmt;
+  PipeDesc.SampleCount := Samples;
+  PipeDesc.DebugName := 'ParticleBillboardPSO';
+
+  Pipeline := FDevice.GetOrCreatePipeline(PipeDesc);
+  if Pipeline = nil then
+    Exit;
+
+  CamRight := Vector3(AViewMatrix.Data[0, 0], AViewMatrix.Data[1, 0], AViewMatrix.Data[2, 0]);
+  if CamRight.LengthSqr > 1e-8 then
+    CamRight := CamRight.Normalize
+  else
+    CamRight := Vector3(1.0, 0.0, 0.0);
+
+  CamUp := Vector3(AViewMatrix.Data[0, 1], AViewMatrix.Data[1, 1], AViewMatrix.Data[2, 1]);
+  if CamUp.LengthSqr > 1e-8 then
+    CamUp := CamUp.Normalize
+  else
+    CamUp := Vector3(0.0, 1.0, 0.0);
+
+  FillChar(DrawPush, SizeOf(DrawPush), 0);
+  DrawPush.ViewProjectionMatrix := AProjectionMatrix * AViewMatrix;
+  DrawPush.CameraRightAndSoftness := Vector4(CamRight.X, CamRight.Y, CamRight.Z, Max(0.25, ASoftness));
+  DrawPush.CameraUpAndIntensity := Vector4(CamUp.X, CamUp.Y, CamUp.Z, Max(0.0, AIntensity));
+
+  VkCmd.BindPipeline(Pipeline);
+  VkCmd.SetPrimitiveTopology(ptTriangleList);
+  VkCmd.SetCullMode(cmNone);
+  VkCmd.SetFrontFace(ffCounterClockwise);
+  VkCmd.SetDepthTestEnable(DepthFmt <> pfUndefined);
+  VkCmd.SetDepthWriteEnable(False);
+  VkCmd.SetDepthCompareOp(coLessOrEqual);
+  VkCmd.BindDescriptorSet(0, FParticleDescriptorSet, []);
+  VkCmd.PushConstants([ssVertex], 0, SizeOf(DrawPush), DrawPush);
+  VkCmd.DrawIndirect(FIndirectDrawBuffer, 0, 1, SizeOf(TRHIDrawIndirectCommand));
+  Inc(FTotalRenderDraws);
+end;
+
+function TCastleVulkanComputeParticles.ReadbackAliveCount: Cardinal;
+var
+  MappedPtr: Pointer;
+  Cmd: TRHIDrawIndirectCommand;
+begin
+  Result := 0;
+  if (FDevice = nil) or (FIndirectDrawBuffer = nil) then
+    Exit;
+  if FDevice.Handle <> nil then
+  begin
+    FDevice.WaitIdle;
+    if FIndirectDrawBuffer.Allocation.IsValid and (FDevice.MemoryAllocator <> nil) then
+      FDevice.MemoryAllocator.InvalidateAllocation(
+        FIndirectDrawBuffer.Allocation, 0, SizeOf(TRHIDrawIndirectCommand));
+  end;
+  MappedPtr := FIndirectDrawBuffer.Map;
+  if MappedPtr <> nil then
+  begin
+    Move(MappedPtr^, Cmd, SizeOf(Cmd));
+    FIndirectDrawBuffer.Unmap;
+    Result := Cmd.InstanceCount;
+  end;
+end;
+
+class function TCastleVulkanComputeParticles.SimulateParticleStep(
+  var AParticle: TCastleGPUParticle;
+  const AGravity: TVector3; const ADrag, AGroundY, ARestitution, ADeltaTime: Single): Boolean;
+var
+  Pos, Vel: TVector3;
+  Age, MaxLife, Damp: Single;
+begin
+  MaxLife := AParticle.VelocityAndMaxLife.W;
+  if MaxLife <= 0.0 then
+    Exit(False);
+
+  Pos := Vector3(AParticle.PositionAndAge.X, AParticle.PositionAndAge.Y, AParticle.PositionAndAge.Z);
+  Age := AParticle.PositionAndAge.W + Max(0.0, ADeltaTime);
+  Vel := Vector3(AParticle.VelocityAndMaxLife.X, AParticle.VelocityAndMaxLife.Y, AParticle.VelocityAndMaxLife.Z);
+
+  if Age >= MaxLife then
+  begin
+    AParticle.PositionAndAge.W := Age;
+    AParticle.VelocityAndMaxLife.W := 0.0;
+    Exit(False);
+  end;
+
+  Vel := Vel + AGravity * ADeltaTime;
+  Damp := Max(0.0, 1.0 - Max(0.0, ADrag) * ADeltaTime);
+  Vel := Vel * Damp;
+  Pos := Pos + Vel * ADeltaTime;
+
+  if Pos.Y < AGroundY then
+  begin
+    Pos.Y := AGroundY;
+    if Vel.Y < 0.0 then
+      Vel.Y := -Vel.Y * EnsureRange(ARestitution, 0.0, 1.0);
+  end;
+
+  AParticle.PositionAndAge := Vector4(Pos.X, Pos.Y, Pos.Z, Age);
+  AParticle.VelocityAndMaxLife := Vector4(Vel.X, Vel.Y, Vel.Z, MaxLife);
+  Result := True;
+end;
+
 {$endif read_implementation}
