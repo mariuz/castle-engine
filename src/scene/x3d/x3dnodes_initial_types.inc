@@ -65,6 +65,7 @@
   TTransformNode = class;
   TAbstractCoordinateNode = class;
   TAbstractNormalNode = class;
+  TAbstractTangentNode = class;
   TFogCoordinateNode = class;
   TAbstractTextureCoordinateNode = class;
   TAbstractEnvironmentTextureNode = class;
@@ -75,6 +76,7 @@
   TAbstractTextureTransformNode = class;
   TAbstractSingleTextureCoordinateNode = class;
   TTangentNode = class;
+  TMorphTargetsNode = class;
   TTransformFunctionality = class;
   TTimeDependentFunctionality = class;
   TGeneratedTextureFunctionality = class;
