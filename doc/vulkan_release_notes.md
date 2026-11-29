@@ -20,7 +20,7 @@ Castle Game Engine now includes a production-ready **Vulkan 1.3+ (Vulkan 1.1–1
 
 ### 2. Custom User Shaders & Build-Tool Cache Packaging
 - **Runtime GLSL -> SPIR-V Compilation**: Dynamically uses `libshaderc` or `glslangValidator` / `glslc` to compile arbitrary user X3D `Effect` (`PLUG_*` hooks across Appearance, Texture, Light, and State nodes), `ComposedShader`, `TCastleTerrain`, and `TCastleScreenEffects` shaders, automatically upgrading legacy GLSL constructs (`uniform`, `varying`, `attribute`, `texture2D`, per-light `FdEffects`) to Vulkan GLSL `#version 450`.
-- **56 Built-In Zero-Dependency SPIR-V Modules**: Standard 2D UI, 3D PBR/Phong/Unlit, shadow, skinning, skybox, IBL compute, post-processing, ray-tracing, and mesh-shader pipelines run out-of-the-box with **zero external shader compiler dependencies**.
+- **59 Built-In Zero-Dependency SPIR-V Modules**: Standard 2D UI, 3D PBR/Phong/Unlit, shadow, skinning, skybox, IBL compute, GPU compute particles + indirect billboards (`TCastleGpuParticleEmitter`), post-processing, ray-tracing, and mesh-shader pipelines run out-of-the-box with **zero external shader compiler dependencies**.
 - **`bundle_vulkan_caches="true"` Packaging**: `castle-engine package` (desktop archives, macOS `.app` bundles, and Android APKs) automatically pre-warms and bundles `castle-data:/shader_cache/*.spv` (indexed in `CastleDataInformation.xml`) and optional `vulkan_pipeline_cache.bin` seeds for stutter-free startup.
 
 ### 3. Explicit Vulkan 1.3+ Architecture & Next-Gen GPU Subsystems
@@ -46,7 +46,7 @@ Castle Game Engine now includes a production-ready **Vulkan 1.3+ (Vulkan 1.1–1
 
 ## Quality, Validation & Visual Parity Metrics
 
-- **394 Dedicated Vulkan & RHI Unit Tests** (`292` core production `TTestCastleVulkanRHI` tests across 8 modular `.inc` files + `102` isolated `TTestCastleVulkanRHIExperimental` tests, within the 971-test `castle_tester_standalone` suite) passing with **`0 unfreed memory blocks : 0`** (`Heaptrc`) and **`0` `VK_LAYER_KHRONOS_validation` errors** (`CASTLE_VULKAN_VALIDATION=1`).
+- **395 Dedicated Vulkan & RHI Unit Tests** (`294` core production `TTestCastleVulkanRHI` tests across 8 modular `.inc` files + `101` isolated `TTestCastleVulkanRHIExperimental` tests, within the 973-test `castle_tester_standalone` suite) passing with **`0 unfreed memory blocks : 0`** (`Heaptrc`) and **`0` `VK_LAYER_KHRONOS_validation` errors** (`CASTLE_VULKAN_VALIDATION=1`).
 - **3-OS Automated GitHub Actions Gate** (`.github/workflows/vulkan-rhi.yml`): Continuous compilation, `.spv` cache packaging, live Vulkan execution, and example catalog sweeps across **Ubuntu Linux (Mesa Lavapipe Vulkan 1.4)**, **macOS Apple Silicon (MoltenVK + `VK_KHR_portability_subset`)**, and **Windows x64**.
 - **Side-by-Side `rbOpenGL` vs `rbVulkan` Perceptual RMSE Parity**: Automated pixel-comparison suites (`TRHIVisualRegressionSuite`) verify visual parity across 2D UI, Unlit, Phong, glTF 2.0 Metallic-Roughness PBR, custom `Effect` & per-light `TEffectNode` shaders, flagship CGE demos (`explore_impressive_castle`, `platformer`, `terrain`), and broader catalog examples (`examples/animations`, `examples/shaders`, `examples/viewport_and_scenes`, `examples/physics`).
 

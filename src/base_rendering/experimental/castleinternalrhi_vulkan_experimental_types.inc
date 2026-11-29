@@ -98,51 +98,6 @@ type
   end;
 
   { -------------------------------------------------------------------------- }
-  { Phase 18.1: GPU Compute Particle Simulation & Indirect Billboard Rendering }
-  { -------------------------------------------------------------------------- }
-
-  { GPU-driven particle simulation subsystem managing the persistent SSBO particle pool,
-    compacted alive index buffer, VkDrawIndirectCommand buffer, and compute pipeline. }
-  TCastleVulkanComputeParticles = class
-  private
-    FDevice: TVulkanRHIDevice;
-    FParticleBuffer: TVulkanRHIBuffer;
-    FAliveIndexBuffer: TVulkanRHIBuffer;
-    FIndirectDrawBuffer: TVulkanRHIBuffer;
-    FSimulationPipeline: TRHIComputePipeline;
-    FMaxParticles: Cardinal;
-    FGravity: TVector3;
-    FDrag: Single;
-    FGroundPlaneY: Single;
-    FRestitution: Single;
-    FTotalSimulationDispatches: Cardinal;
-    procedure EnsureSimulationPipeline;
-  public
-    constructor Create(const ADevice: TVulkanRHIDevice);
-    destructor Destroy; override;
-
-    procedure EnsureParticleBuffers(const AMaxParticles: Cardinal = CASTLE_DEFAULT_MAX_PARTICLES);
-    function DispatchParticleSimulation(const ACmd: TRHICommandList;
-      const ADeltaTime: Single): Cardinal;
-
-    { Simulates one Euler integration step with drag, ground-plane bounce, and age decay.
-      Returns True if the particle remains alive (Age < Lifetime). }
-    class function SimulateParticleStep(var AParticle: TCastleGPUParticle;
-      const AGravity: TVector3; const ADrag, AGroundY, ARestitution, ADeltaTime: Single): Boolean; static;
-
-    property ParticleBuffer: TVulkanRHIBuffer read FParticleBuffer;
-    property AliveIndexBuffer: TVulkanRHIBuffer read FAliveIndexBuffer;
-    property IndirectDrawBuffer: TVulkanRHIBuffer read FIndirectDrawBuffer;
-    property SimulationPipeline: TRHIComputePipeline read FSimulationPipeline;
-    property MaxParticles: Cardinal read FMaxParticles;
-    property Gravity: TVector3 read FGravity write FGravity;
-    property Drag: Single read FDrag write FDrag;
-    property GroundPlaneY: Single read FGroundPlaneY write FGroundPlaneY;
-    property Restitution: Single read FRestitution write FRestitution;
-    property TotalSimulationDispatches: Cardinal read FTotalSimulationDispatches;
-  end;
-
-  { -------------------------------------------------------------------------- }
   { Phase 18.3: Screen-Space Raymarched Contact Shadows                        }
   { -------------------------------------------------------------------------- }
 
@@ -1651,7 +1606,6 @@ type
   private
     FReflectionProbeManager: TCastleVulkanReflectionProbeManager;
     FDecalManager: TCastleVulkanDecalManager;
-    FComputeParticles: TCastleVulkanComputeParticles;
     FContactShadows: TCastleVulkanContactShadows;
     FComputeSkinner: TCastleVulkanComputeSkinner;
     FTerrainCDLOD: TCastleVulkanTerrainCDLOD;
@@ -1695,7 +1649,6 @@ type
   private
     function GetReflectionProbeManager: TCastleVulkanReflectionProbeManager;
     function GetDecalManager: TCastleVulkanDecalManager;
-    function GetComputeParticles: TCastleVulkanComputeParticles;
     function GetContactShadows: TCastleVulkanContactShadows;
     function GetComputeSkinner: TCastleVulkanComputeSkinner;
     function GetTerrainCDLOD: TCastleVulkanTerrainCDLOD;
@@ -1733,7 +1686,6 @@ type
   public
     property ReflectionProbeManager: TCastleVulkanReflectionProbeManager read GetReflectionProbeManager;
     property DecalManager: TCastleVulkanDecalManager read GetDecalManager;
-    property ComputeParticles: TCastleVulkanComputeParticles read GetComputeParticles;
     property ContactShadows: TCastleVulkanContactShadows read GetContactShadows;
     property ComputeSkinner: TCastleVulkanComputeSkinner read GetComputeSkinner;
     property TerrainCDLOD: TCastleVulkanTerrainCDLOD read GetTerrainCDLOD;

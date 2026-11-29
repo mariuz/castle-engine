@@ -1452,6 +1452,173 @@ begin
     '}' + NL;
 end;
 
+function TCastleShaderGeneratorRHI.GenerateParticleSimulationComputeShader(
+  const AWorkgroupSizeX: Cardinal): String;
+var
+  LocalX: Cardinal;
+begin
+  if AWorkgroupSizeX = 0 then LocalX := 64 else LocalX := AWorkgroupSizeX;
+
+  Result :=
+    '#version 450' + NL +
+    Format('layout(local_size_x = %d, local_size_y = 1, local_size_z = 1) in;', [LocalX]) + NL +
+    NL +
+    'struct CastleGPUParticle {' + NL +
+    '  vec4 PositionAndAge;' + NL +
+    '  vec4 VelocityAndMaxLife;' + NL +
+    '  vec4 ColorAndSize;' + NL +
+    '};' + NL +
+    NL +
+    'layout(std430, set = 0, binding = 0) buffer CastleParticlePoolBuffer {' + NL +
+    '  CastleGPUParticle u_Particles[];' + NL +
+    '};' + NL +
+    NL +
+    'layout(std430, set = 0, binding = 1) buffer CastleAliveParticleIndexBuffer {' + NL +
+    '  uint u_AliveParticleIndices[];' + NL +
+    '};' + NL +
+    NL +
+    'layout(std430, set = 0, binding = 2) buffer CastleParticleIndirectDrawBuffer {' + NL +
+    '  uint vertexCount;' + NL +
+    '  uint instanceCount;' + NL +
+    '  uint firstVertex;' + NL +
+    '  uint firstInstance;' + NL +
+    '} u_DrawCmd;' + NL +
+    NL +
+    'layout(push_constant) uniform CastleParticleSimPushConstants {' + NL +
+    '  vec4  u_GravityAndDeltaTime;' + NL +
+    '  vec4  u_EmitterOriginAndDrag;' + NL +
+    '  float u_GroundPlaneY;' + NL +
+    '  float u_Restitution;' + NL +
+    '  uint  u_MaxParticles;' + NL +
+    '  uint  u_SpawnSeed;' + NL +
+    '} pc;' + NL +
+    NL +
+    'bool SimulateParticleStep(inout CastleGPUParticle p, vec3 gravity, float drag, float groundY, float restitution, float dt) {' + NL +
+    '  float maxLife = p.VelocityAndMaxLife.w;' + NL +
+    '  if (maxLife <= 0.0) {' + NL +
+    '    return false;' + NL +
+    '  }' + NL +
+    '  float age = p.PositionAndAge.w + max(dt, 0.0);' + NL +
+    '  if (age >= maxLife) {' + NL +
+    '    p.PositionAndAge.w = age;' + NL +
+    '    p.VelocityAndMaxLife.w = 0.0;' + NL +
+    '    return false;' + NL +
+    '  }' + NL +
+    '  vec3 vel = (p.VelocityAndMaxLife.xyz + gravity * dt) * max(1.0 - max(drag, 0.0) * dt, 0.0);' + NL +
+    '  vec3 pos = p.PositionAndAge.xyz + vel * dt;' + NL +
+    '  if (pos.y < groundY) {' + NL +
+    '    pos.y = groundY;' + NL +
+    '    if (vel.y < 0.0) {' + NL +
+    '      vel.y = -vel.y * clamp(restitution, 0.0, 1.0);' + NL +
+    '    }' + NL +
+    '  }' + NL +
+    '  p.PositionAndAge = vec4(pos, age);' + NL +
+    '  p.VelocityAndMaxLife.xyz = vel;' + NL +
+    '  return true;' + NL +
+    '}' + NL +
+    NL +
+    'void main() {' + NL +
+    '  uint idx = gl_GlobalInvocationID.x;' + NL +
+    '  if (idx == 0u) {' + NL +
+    '    u_DrawCmd.vertexCount = 6u;' + NL +
+    '    u_DrawCmd.firstVertex = 0u;' + NL +
+    '    u_DrawCmd.firstInstance = 0u;' + NL +
+    '  }' + NL +
+    '  if (idx >= pc.u_MaxParticles) return;' + NL +
+    '  CastleGPUParticle p = u_Particles[idx];' + NL +
+    '  if (SimulateParticleStep(p, pc.u_GravityAndDeltaTime.xyz, pc.u_EmitterOriginAndDrag.w,' + NL +
+    '      pc.u_GroundPlaneY, pc.u_Restitution, pc.u_GravityAndDeltaTime.w)) {' + NL +
+    '    uint aliveSlot = atomicAdd(u_DrawCmd.instanceCount, 1u);' + NL +
+    '    u_AliveParticleIndices[aliveSlot] = idx;' + NL +
+    '  }' + NL +
+    '  u_Particles[idx] = p;' + NL +
+    '}' + NL;
+end;
+
+function TCastleShaderGeneratorRHI.GenerateParticleBillboardVertexShader: String;
+begin
+  Result :=
+    '#version 450' + NL +
+    NL +
+    'struct CastleGPUParticle {' + NL +
+    '  vec4 PositionAndAge;' + NL +
+    '  vec4 VelocityAndMaxLife;' + NL +
+    '  vec4 ColorAndSize;' + NL +
+    '};' + NL +
+    NL +
+    'layout(std430, set = 0, binding = 0) readonly buffer CastleParticlePoolBuffer {' + NL +
+    '  CastleGPUParticle u_Particles[];' + NL +
+    '};' + NL +
+    NL +
+    'layout(std430, set = 0, binding = 1) readonly buffer CastleAliveParticleIndexBuffer {' + NL +
+    '  uint u_AliveParticleIndices[];' + NL +
+    '};' + NL +
+    NL +
+    'layout(std430, set = 0, binding = 2) readonly buffer CastleParticleIndirectDrawBuffer {' + NL +
+    '  uint vertexCount;' + NL +
+    '  uint instanceCount;' + NL +
+    '  uint firstVertex;' + NL +
+    '  uint firstInstance;' + NL +
+    '} u_DrawCmd;' + NL +
+    NL +
+    'layout(push_constant) uniform CastleParticleDrawPushConstants {' + NL +
+    '  mat4 u_ViewProjectionMatrix;' + NL +
+    '  vec4 u_CameraRightAndSoftness;' + NL +
+    '  vec4 u_CameraUpAndIntensity;' + NL +
+    '} pc;' + NL +
+    NL +
+    'layout(location = 0) out vec3 v_LocalUVAndSoftness;' + NL +
+    'layout(location = 1) out vec4 v_Color;' + NL +
+    NL +
+    'vec2 GetQuadCorner(uint vertIdx) {' + NL +
+    '  if (vertIdx == 0u) return vec2(-1.0, -1.0);' + NL +
+    '  if (vertIdx == 1u) return vec2( 1.0, -1.0);' + NL +
+    '  if (vertIdx == 2u) return vec2( 1.0,  1.0);' + NL +
+    '  if (vertIdx == 3u) return vec2(-1.0, -1.0);' + NL +
+    '  if (vertIdx == 4u) return vec2( 1.0,  1.0);' + NL +
+    '  return vec2(-1.0, 1.0);' + NL +
+    '}' + NL +
+    NL +
+    'void main() {' + NL +
+    '  uint particleIdx = u_AliveParticleIndices[uint(gl_InstanceIndex)];' + NL +
+    '  CastleGPUParticle p = u_Particles[particleIdx];' + NL +
+    '  vec2 corner = GetQuadCorner(uint(gl_VertexIndex) % 6u);' + NL +
+    '  float radius = max(p.ColorAndSize.w, 0.001);' + NL +
+    '  vec3 worldPos = p.PositionAndAge.xyz +' + NL +
+    '    (pc.u_CameraRightAndSoftness.xyz * corner.x + pc.u_CameraUpAndIntensity.xyz * corner.y) * radius;' + NL +
+    NL +
+    '  vec4 clipPos = pc.u_ViewProjectionMatrix * vec4(worldPos, 1.0);' + NL +
+    '  clipPos.z = (clipPos.z + clipPos.w) * 0.5;' + NL +
+    '  gl_Position = clipPos;' + NL +
+    NL +
+    '  float maxLife = max(p.VelocityAndMaxLife.w, 1e-4);' + NL +
+    '  float lifeNorm = clamp(p.PositionAndAge.w / maxLife, 0.0, 1.0);' + NL +
+    '  float lifeAlpha = 1.0 - lifeNorm * lifeNorm;' + NL +
+    '  v_LocalUVAndSoftness = vec3(corner, max(pc.u_CameraRightAndSoftness.w, 0.25));' + NL +
+    '  v_Color = vec4(p.ColorAndSize.rgb * max(pc.u_CameraUpAndIntensity.w, 0.0), lifeAlpha);' + NL +
+    '}' + NL;
+end;
+
+function TCastleShaderGeneratorRHI.GenerateParticleBillboardFragmentShader: String;
+begin
+  Result :=
+    '#version 450' + NL +
+    NL +
+    'layout(location = 0) in vec3 v_LocalUVAndSoftness;' + NL +
+    'layout(location = 1) in vec4 v_Color;' + NL +
+    'layout(location = 0) out vec4 out_Color;' + NL +
+    NL +
+    'void main() {' + NL +
+    '  float r2 = dot(v_LocalUVAndSoftness.xy, v_LocalUVAndSoftness.xy);' + NL +
+    '  if (r2 > 1.0) {' + NL +
+    '    discard;' + NL +
+    '  }' + NL +
+    '  float falloff = clamp(1.0 - r2, 0.0, 1.0);' + NL +
+    '  float radial = pow(falloff, max(v_LocalUVAndSoftness.z, 0.25));' + NL +
+    '  out_Color = vec4(v_Color.rgb * radial, clamp(v_Color.a * radial, 0.0, 1.0));' + NL +
+    '}' + NL;
+end;
+
 class function TCastleShaderGeneratorRHI.ComputeSourceHash(const FinalGLSL: String): UInt64;
 const
   FNV_OFFSET_BASIS: UInt64 = QWord($CBF29CE484222325);

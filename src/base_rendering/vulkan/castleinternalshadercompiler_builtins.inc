@@ -139,6 +139,13 @@ begin
           CopyWords('BuiltInMeshletFallbackVertSPIRV', BuiltInMeshletFallbackVertSPIRV);
           Exit;
         end;
+        if (ADebugName = 'ParticleBillboardVS') or
+           (ADebugName = 'ParticleBillboard_VS') or
+           ((Pos('CastleParticleDrawPushConstants', AGLSLSource) > 0) and (Pos('u_AliveParticleIndices', AGLSLSource) > 0)) then
+        begin
+          CopyWords('BuiltInParticleBillboardVertSPIRV', BuiltInParticleBillboardVertSPIRV);
+          Exit;
+        end;
         if (ADebugName = 'Primitive2D_VS') or
            ((Pos('viewport_size', AGLSLSource) > 0) and (Pos('point_size', AGLSLSource) > 0)) then
         begin
@@ -211,6 +218,13 @@ begin
            (ADebugName = 'Meshlet_FS') then
         begin
           CopyWords('BuiltInMeshletFragSPIRV', BuiltInMeshletFragSPIRV);
+          Exit;
+        end;
+        if (ADebugName = 'ParticleBillboardFS') or
+           (ADebugName = 'ParticleBillboard_FS') or
+           (Pos('v_LocalUVAndSoftness', AGLSLSource) > 0) then
+        begin
+          CopyWords('BuiltInParticleBillboardFragSPIRV', BuiltInParticleBillboardFragSPIRV);
           Exit;
         end;
         if (ADebugName = 'Primitive2D_FS') or
@@ -422,6 +436,13 @@ begin
            (Pos('OutExpandedVertices', AGLSLSource) > 0) then
         begin
           CopyWords('BuiltInMeshletCullCompSPIRV', BuiltInMeshletCullCompSPIRV);
+          Exit;
+        end;
+        if (ADebugName = 'ParticleSimulationCS') or
+           (ADebugName = 'ParticleSimulation_CS') or
+           ((Pos('CastleParticlePoolBuffer', AGLSLSource) > 0) and (Pos('SimulateParticleStep', AGLSLSource) > 0)) then
+        begin
+          CopyWords('BuiltInParticleSimCompSPIRV', BuiltInParticleSimCompSPIRV);
           Exit;
         end;
       end;

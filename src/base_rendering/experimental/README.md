@@ -5,7 +5,7 @@ This directory houses **opt-in research, Unreal Engine 5-inspired, and NVIDIA RT
 Keeping these prototypes isolated in `src/base_rendering/experimental/` guarantees that:
 1. **Zero Core Engine Coupling**: None of CGE's core rendering units (`src/base_rendering/rhi/`, `src/base_rendering/vulkan/`, `src/base_rendering/opengl/`, `src/scene/`, `src/window/`, `src/ui/`, `castle-editor`) import or link any unit from `src/base_rendering/experimental/`.
 2. **Smaller Core Units & Faster Compilation**: Production applications and upstream PR reviewers of `CastleInternalShaderRHI` and `CastleInternalRHI_Vulkan` only compile and review the active GPU pipelines actually used to render X3D / glTF 2.0 scenes and 2D UI.
-3. **100% Preserved Research & Test Coverage**: Every mathematical reference implementation, GLSL `#version 450` generator, and GPU buffer/texture manager scaffold remains available via Pascal `class helper` extensions, is isolated in optional upstream `Slice 9` (`experimental-ue5-rtx-research`), and continues to be verified across `102` dedicated tests in `TTestCastleVulkanRHIExperimental` (`tests/code/testcases/testcastlevulkanrhi_experimental.pas`).
+3. **100% Preserved Research & Test Coverage**: Every mathematical reference implementation, GLSL `#version 450` generator, and GPU buffer/texture manager scaffold remains available via Pascal `class helper` extensions, is isolated in optional upstream `Slice 9` (`experimental-ue5-rtx-research`), and continues to be verified across `101` dedicated tests in `TTestCastleVulkanRHIExperimental` (`tests/code/testcases/testcastlevulkanrhi_experimental.pas`).
 
 ---
 
@@ -13,8 +13,8 @@ Keeping these prototypes isolated in `src/base_rendering/experimental/` guarante
 
 | Unit | Include Modules | Contents |
 | :--- | :--- | :--- |
-| **`CastleInternalShaderRHI_Experimental`** | `castleinternalshaderrhi_experimental_types.inc`<br>`castleinternalshaderrhi_experimental_pbr_env.inc`<br>`castleinternalshaderrhi_experimental_nextgen.inc` | `TCastleShaderGeneratorRHIExperimentalHelper` (`class helper for TCastleShaderGeneratorRHI`) + `196` experimental GLSL `#version 450` shader generators, CPU reference math evaluators, and GPU `std140`/`std430` companion records. |
-| **`CastleInternalRHI_Vulkan_Experimental`** | `castleinternalrhi_vulkan_experimental_types.inc`<br>`castleinternalrhi_vulkan_experimental_lighting_gi.inc`<br>`castleinternalrhi_vulkan_experimental_gpu_driven.inc` | `37` experimental `TCastleVulkan*` subsystem managers attached lazily per device via `TVulkanExperimentalDeviceContext` (`TVulkanRHIDevice.ExperimentalContext`, automatically freed in `TVulkanRHIDevice.Destroy`) and exposed via `TVulkanRHIDeviceExperimentalHelper`. |
+| **`CastleInternalShaderRHI_Experimental`** | `castleinternalshaderrhi_experimental_types.inc`<br>`castleinternalshaderrhi_experimental_pbr_env.inc`<br>`castleinternalshaderrhi_experimental_nextgen.inc` | `TCastleShaderGeneratorRHIExperimentalHelper` (`class helper for TCastleShaderGeneratorRHI`) + `195` experimental GLSL `#version 450` shader generators, CPU reference math evaluators, and GPU `std140`/`std430` companion records. |
+| **`CastleInternalRHI_Vulkan_Experimental`** | `castleinternalrhi_vulkan_experimental_types.inc`<br>`castleinternalrhi_vulkan_experimental_lighting_gi.inc`<br>`castleinternalrhi_vulkan_experimental_gpu_driven.inc` | `36` experimental `TCastleVulkan*` subsystem managers attached lazily per device via `TVulkanExperimentalDeviceContext` (`TVulkanRHIDevice.ExperimentalContext`, automatically freed in `TVulkanRHIDevice.Destroy`) and exposed via `TVulkanRHIDeviceExperimentalHelper`. |
 
 ---
 
@@ -39,7 +39,7 @@ Keeping these prototypes isolated in `src/base_rendering/experimental/` guarante
 4. **Environment, Simulation, Particles & Novel Representations**:
    - `TCastleVulkanAtmosphereRenderer` (Rayleigh/Mie sky-view LUT), `TCastleVulkanOceanSimulator` (Gerstner wave spectrum), `TCastleVulkanTerrainCDLOD`, `TCastleVulkanSparseVolumeAtlas` (Planckian blackbody heterogeneous volumes)
    - `TCastleVulkanReflectionProbeManager`, `TCastleVulkanDecalManager`, `TCastleVulkanContactShadows`, `TCastleVulkanPerPixelLinkedListOIT`
-   - `TCastleVulkanComputeParticles`, `TCastleVulkanComputeSkinner`, `TCastleVulkanXPBDSimulator` (Chaos-style XPBD cloth/hair)
+   - `TCastleVulkanComputeSkinner`, `TCastleVulkanXPBDSimulator` (Chaos-style XPBD cloth/hair; note: `TCastleVulkanComputeParticles` graduated to core RHI + `TCastleGpuParticleEmitter` in Phase 126)
    - `TCastleVulkanGaussianSplatRenderer` (3D Gaussian Splatting EWA conic covariance & tile radix sorter)
 5. **Low-Level Driver Extensions & Advanced Shading Lobes**:
    - `TCastleVulkanDescriptorBufferManager` (`VK_EXT_descriptor_buffer`), `TCastleVulkanHostImageCopyManager` (`VK_EXT_host_image_copy`), `TCastleVulkanPipelineBinaryManager` (`VK_KHR_pipeline_binary`), `TCastleVulkanBreadcrumbTracker`, `TCastleVulkanBCnCompressor`, `TCastleVulkanStreamCompactor`, `TCastleVulkanIndirectComputeDispatcher`, `TCastleVulkanPerInstanceCustomData`

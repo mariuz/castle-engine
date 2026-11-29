@@ -20,6 +20,8 @@ const
   CASTLE_MAX_BONE_MATRICES = 256;
   { Maximum lights supported in Set 0 Binding 1 lights UBO }
   CASTLE_MAX_LIGHTS = 32;
+  { Default GPU compute particle pool capacity (Phase 126: Graduated to Core RHI) }
+  CASTLE_DEFAULT_MAX_PARTICLES = 65536;
 
 type
   { Standard CGE Vertex Attribute Locations (strictly fixed across all shaders) }
@@ -137,6 +139,33 @@ type
     ScreenPlanes: TVector2;  // x = near plane, y = far plane (8 bytes)
     ScreenCustom: TVector4;  // custom effect parameters (16 bytes)
   end; // Total = 32 bytes
+
+  { GPU std430 entry for a single simulated particle (48 bytes, Phase 126 Core RHI) }
+  PCastleGPUParticle = ^TCastleGPUParticle;
+  TCastleGPUParticle = packed record
+    PositionAndAge: TVector4;     // 16 bytes (xyz = world position, w = current age in seconds)
+    VelocityAndMaxLife: TVector4; // 16 bytes (xyz = world velocity, w = maximum lifetime in seconds)
+    ColorAndSize: TVector4;       // 16 bytes (rgb = particle emissive/tint color, w = billboard radius)
+  end; // Total = 48 bytes
+
+  { Push constants for GPU Compute Particle Simulation & Alive-List Compaction (48 bytes) }
+  PCastleParticleSimPushConstants = ^TCastleParticleSimPushConstants;
+  TCastleParticleSimPushConstants = packed record
+    GravityAndDeltaTime: TVector4; // 16 bytes (xyz = gravity vector, w = deltaTime)
+    EmitterOriginAndDrag: TVector4;// 16 bytes (xyz = emitter world origin, w = linear air drag)
+    GroundPlaneY: Single;          // 4 bytes (Ground collision plane Y)
+    Restitution: Single;           // 4 bytes (Bounce restitution factor in [0..1])
+    MaxParticles: Cardinal;        // 4 bytes (Total particle capacity)
+    SpawnSeed: Cardinal;           // 4 bytes (Per-frame random hash seed)
+  end; // Total = 48 bytes
+
+  { Push constants for GPU Indirect Camera-Facing Billboard Particle Rendering (96 bytes) }
+  PCastleParticleDrawPushConstants = ^TCastleParticleDrawPushConstants;
+  TCastleParticleDrawPushConstants = packed record
+    ViewProjectionMatrix: TMatrix4;   // 64 bytes (ProjectionMatrix * ViewMatrix)
+    CameraRightAndSoftness: TVector4; // 16 bytes (xyz = world camera right unit vector, w = radial softness exponent)
+    CameraUpAndIntensity: TVector4;   // 16 bytes (xyz = world camera up unit vector, w = emissive intensity multiplier)
+  end; // Total = 96 bytes
 
   { CPU-side mirror of Set 0, Binding 0 for GPU Compute Frustum/Distance/Hi-Z Culling (std140) }
   PCastleGpuCullingUniformBlock = ^TCastleGpuCullingUniformBlock;
@@ -744,6 +773,19 @@ type
     function GeneratePostProcessModulateComputeShader(
       const AWorkgroupSizeX: Cardinal = 8;
       const AWorkgroupSizeY: Cardinal = 8): String;
+
+    { Phase 126: Generates a GLSL 450 compute shader for GPU particle simulation (semi-implicit
+      Euler gravity/drag integration, ground-plane bounce collision, and atomic alive-list
+      compaction populating VkDrawIndirectCommand). }
+    function GenerateParticleSimulationComputeShader(
+      const AWorkgroupSizeX: Cardinal = 64): String;
+
+    { Phase 126: Generates a GLSL 450 vertex shader for GPU indirect camera-facing billboard
+      particle rendering (reading compacted u_AliveParticleIndices[gl_InstanceIndex]). }
+    function GenerateParticleBillboardVertexShader: String;
+
+    { Phase 126: Generates a GLSL 450 fragment shader for soft radial disc billboard particles. }
+    function GenerateParticleBillboardFragmentShader: String;
 
     { Computes the 64-bit FNV-1a hash of the final GLSL source for on-disk SPIR-V caching }
     class function ComputeSourceHash(const FinalGLSL: String): UInt64; static;

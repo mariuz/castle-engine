@@ -1221,7 +1221,6 @@ begin
   FreeAndNil(FTerrainCDLOD);
   FreeAndNil(FComputeSkinner);
   FreeAndNil(FContactShadows);
-  FreeAndNil(FComputeParticles);
   FreeAndNil(FDecalManager);
   FreeAndNil(FReflectionProbeManager);
   inherited;
@@ -1252,16 +1251,6 @@ begin
   if Ctx.FDecalManager = nil then
     Ctx.FDecalManager := TCastleVulkanDecalManager.Create(Self);
   Result := Ctx.FDecalManager;
-end;
-
-function TVulkanRHIDeviceExperimentalHelper.GetComputeParticles: TCastleVulkanComputeParticles;
-var
-  Ctx: TVulkanExperimentalDeviceContext;
-begin
-  Ctx := EnsureExperimentalContext(Self);
-  if Ctx.FComputeParticles = nil then
-    Ctx.FComputeParticles := TCastleVulkanComputeParticles.Create(Self);
-  Result := Ctx.FComputeParticles;
 end;
 
 function TVulkanRHIDeviceExperimentalHelper.GetContactShadows: TCastleVulkanContactShadows;

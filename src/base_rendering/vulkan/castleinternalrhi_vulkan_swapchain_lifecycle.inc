@@ -239,6 +239,7 @@
     FFramePacer: TCastleVulkanFramePacer;
     FWorkerCommandPoolManager: TCastleVulkanWorkerCommandPoolManager;
     FBindlessIndirectBatch: TCastleVulkanBindlessIndirectBatch;
+    FComputeParticles: TCastleVulkanComputeParticles;
     FExperimentalContext: TObject;
 
     { Descriptor, Pipeline, Compute Pipeline, VK_EXT_graphics_pipeline_library & Vulkan 1.1 RenderPass/Framebuffer Caches }
@@ -403,6 +404,7 @@
     function GetFramePacer: TCastleVulkanFramePacer;
     function GetWorkerCommandPoolManager: TCastleVulkanWorkerCommandPoolManager;
     function GetBindlessIndirectBatch: TCastleVulkanBindlessIndirectBatch;
+    function GetComputeParticles: TCastleVulkanComputeParticles;
     function GetSwapchainSurfaceCount: Cardinal;
     function GetVendorName: String;
   public
@@ -740,6 +742,7 @@
     property AutoExposureHistogram: TCastleVulkanAutoExposureHistogram read GetAutoExposureHistogram;
     property FramePacer: TCastleVulkanFramePacer read GetFramePacer;
     property WorkerCommandPoolManager: TCastleVulkanWorkerCommandPoolManager read GetWorkerCommandPoolManager;
+    property ComputeParticles: TCastleVulkanComputeParticles read GetComputeParticles;
     { Optional hook for opt-in experimental subsystems (src/base_rendering/experimental/).
       Returns 0 with zero overhead or unit coupling when experimental units are not linked. }
     function ExecuteExperimentalViewportSubsystems(
@@ -2854,6 +2857,13 @@ begin
   Result := FBindlessIndirectBatch;
 end;
 
+function TVulkanRHIDevice.GetComputeParticles: TCastleVulkanComputeParticles;
+begin
+  if FComputeParticles = nil then
+    FComputeParticles := TCastleVulkanComputeParticles.Create(Self);
+  Result := FComputeParticles;
+end;
+
 var
   GOnExecuteExperimentalViewportSubsystems: TVulkanExecuteExperimentalViewportCallback = nil;
   GOnExecuteExperimentalSceneSubsystems: TVulkanExecuteExperimentalSceneCallback = nil;
@@ -2902,6 +2912,7 @@ begin
   SetActiveCommandList(nil);
   WaitIdle;
   FreeAndNil(FExperimentalContext);
+  FreeAndNil(FComputeParticles);
   FreeAndNil(FBindlessIndirectBatch);
   FreeAndNil(FWorkerCommandPoolManager);
   FreeAndNil(FFramePacer);
