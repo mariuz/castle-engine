@@ -34,8 +34,7 @@ uses Classes,
 implementation
 
 uses SysUtils,
-  CastleLog, CastleUtils, CastleApplicationProperties,
-  CastleInternalRenderDoc;
+  CastleLog, CastleUtils, CastleApplicationProperties;
 
 {$define read_implementation}
 {$I castlerenderoptions_globals.inc}
