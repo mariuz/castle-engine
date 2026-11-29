@@ -263,6 +263,10 @@ ShaderTexture : X3DSingleTextureNode {
 # for effects of transparent shapes (glass, heat haze).
 ScreenTexture : X3DSingleTextureNode {
   node-is-extension: true
+
+  SFBool     []            depth     FALSE
+    change: chTextureRendererProperties
+    doc: The texture has the depths of everything rendered so far (the depth buffer, 0..1 in the red channel) instead of the colors: for shapes with blending that fade where they meet the opaque shapes (soft particles).
 }
 
 # See https://castle-engine.io/x3d_extensions.php#section_ext_blending

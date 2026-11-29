@@ -305,7 +305,22 @@
       vec2 screen_uv = clip.xy / clip.w * 0.5 + 0.5;
     #)
 
-    (castle_vertex_eye needs Phong shading). }
+    (castle_vertex_eye needs Phong shading).
+
+    With @link(Depth) the texture has the depth buffer instead
+    (the red channel: 0 at the projection's near plane, 1 at the far one),
+    e.g. to fade a shape with blending where it meets the opaque shapes
+    (soft particles). The eye-space distance of that depth,
+    with a perspective projection:
+
+    @longCode(#
+      float z_ndc = texture2D(screen_depth, screen_uv).r * 2.0 - 1.0;
+      float distance = castle_ProjectionMatrix[3][2] /
+        (z_ndc + castle_ProjectionMatrix[2][2]);
+    #)
+
+    When the depth buffer cannot be copied (a warning is logged once)
+    the texture is 1.0 everywhere, like the far plane. }
   TScreenTextureNode = class(TAbstractSingleTextureNode)
   {$I auto_generated_node_helpers/x3dnodes_screentexture.inc}
   end;
