@@ -28,7 +28,7 @@ interface
 uses
   SysUtils, Classes, Math, Generics.Collections, Generics.Defaults,
   CastleVectors, CastleColors, CastleRectangles, CastleImages, CastleLog,
-  CastleRenderOptions, CastleFrustum,
+  CastleRenderOptions,
   CastleInternalRHI, CastleInternalShaderRHI, CastleInternalShaderRHI_Experimental,
   CastleInternalVulkan, CastleInternalVulkanWSI,
   CastleInternalShaderCompiler, CastleInternalVulkanMemory,
