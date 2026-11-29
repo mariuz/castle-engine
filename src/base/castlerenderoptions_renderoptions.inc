@@ -634,6 +634,21 @@ type
 
   TCastleRenderOptionsClass = class of TCastleRenderOptions;
 
+  { @exclude }
+  TInternalRenderDocAvailableFunc = function: Boolean;
+  { @exclude }
+  TInternalRenderDocTriggerProc = procedure;
+  { @exclude }
+  TInternalRenderDocLaunchReplayFunc = function: Boolean;
+
+var
+  { @exclude }
+  OnInternalRenderDocAvailable: TInternalRenderDocAvailableFunc;
+  { @exclude }
+  OnInternalRenderDocTriggerCapture: TInternalRenderDocTriggerProc;
+  { @exclude }
+  OnInternalRenderDocLaunchReplayUI: TInternalRenderDocLaunchReplayFunc;
+
 {$endif read_interface}
 
 {$ifdef read_implementation}
@@ -1263,17 +1278,24 @@ end;
 
 function TCastleRenderOptions.RenderDocAvailable: Boolean;
 begin
-  Result := CastleInternalRenderDoc.RenderDocAvailable;
+  if Assigned(OnInternalRenderDocAvailable) then
+    Result := OnInternalRenderDocAvailable()
+  else
+    Result := False;
 end;
 
 procedure TCastleRenderOptions.TriggerRenderDocCapture;
 begin
-  CastleInternalRenderDoc.RenderDocTriggerCapture;
+  if Assigned(OnInternalRenderDocTriggerCapture) then
+    OnInternalRenderDocTriggerCapture();
 end;
 
 function TCastleRenderOptions.LaunchRenderDocReplayUI: Boolean;
 begin
-  Result := CastleInternalRenderDoc.RenderDocLaunchReplayUI;
+  if Assigned(OnInternalRenderDocLaunchReplayUI) then
+    Result := OnInternalRenderDocLaunchReplayUI()
+  else
+    Result := False;
 end;
 
 {$define read_implementation_methods}
