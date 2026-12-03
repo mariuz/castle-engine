@@ -477,6 +477,55 @@ begin
     SetEnvironmentLightUniforms(TEnvironmentLightNode(Node));
 end;
 
+{ The uniforms of a light's effects with TEffectNode.SharedUniforms: the
+  program is shared by effects with equal code (and equal uniform names and
+  types), the values are this light's effect's, set every time a shape is
+  rendered. Their uniform names are not per light: when several lights
+  have effects with a uniform of the same name, its value is the one of the
+  first light (so lights with equal effect code should give it equal
+  values, e.g. the same texture). }
+procedure SetLightSharedEffectUniforms(const Node: TAbstractLightNode;
+  const AProgram: TX3DShaderProgram);
+
+  function HasShapeTexture(const Name: String): Boolean;
+  var
+    I: Integer;
+  begin
+    for I := 0 to AProgram.ShapeTextures.Count - 1 do
+      if AProgram.ShapeTextures[I].X3DName = Name then
+        Exit(true);
+    Result := false;
+  end;
+
+var
+  I, J: Integer;
+  Effect: TEffectNode;
+  Field: TX3DField;
+begin
+  for I := 0 to Node.FdEffects.Count - 1 do
+    if (Node.FdEffects[I] is TEffectNode) and
+       TEffectNode(Node.FdEffects[I]).SharedUniforms and
+       TEffectNode(Node.FdEffects[I]).FdEnabled.Value and
+       (Node.FdEffects[I].InterfaceDeclarations <> nil) then
+    begin
+      Effect := TEffectNode(Node.FdEffects[I]);
+      for J := 0 to Effect.InterfaceDeclarations.Count - 1 do
+      begin
+        Field := Effect.InterfaceDeclarations[J].Field;
+        if Field = nil then
+          Continue;
+        if (Field is TSFNode) or (Field is TMFNode) then
+        begin
+          { bound by TX3DGLSLProgram.SetupUniforms, after this }
+          if not HasShapeTexture(Field.X3DName) then
+            AProgram.ShapeTextures.Add(Field);
+        end else
+          AProgram.SetUniformFromField(Field.X3DName, Field,
+            UniformMissingFromNode(Effect), false);
+      end;
+    end;
+end;
+
 procedure TLightShader.SetDynamicUniforms(AProgram: TX3DShaderProgram);
 
   { Pass the light node's custom fields as uniforms with the light number.
@@ -628,6 +677,8 @@ begin
   if (Node.InterfaceDeclarations <> nil) and
      (Node.InterfaceDeclarations.Count <> 0) then
     SetCustomFieldUniforms(Uniforms);
+
+  SetLightSharedEffectUniforms(Node, AProgram);
 end;
 
 { TLightShaders -------------------------------------------------------------- }
