@@ -167,7 +167,15 @@
 
       Only fields are supported as uniforms of such effect (not input
       events, they have no value to set before rendering). An effect with
-      an input event in its interface declarations doesn't share. }
+      an input event in its interface declarations doesn't share.
+
+      This works for effects of appearances, groups and lights. A light's
+      effect is in the shader once per light that has it, but its uniforms
+      (and textures) are not per light: when several lights' effects have
+      a uniform of the same name, the value of the first light is used.
+      So lights sharing effect code should give such uniforms equal values
+      (e.g. a texture with all the lights' images, each light picking its
+      part by a per-light value). }
     property SharedUniforms: Boolean read FSharedUniforms write FSharedUniforms default false;
 
     { Hash of the effect's shader code (language, shader libraries, parts'
