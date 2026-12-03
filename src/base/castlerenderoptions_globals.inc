@@ -528,6 +528,13 @@ const
     @code($if declared(BumpMappingNormalPlug)). }
   BumpMappingNormalPlug = 'bump_mapping_normal';
 
+  { Effects of lights support TEffectNode.SharedUniforms: their uniforms
+    and textures are set every time a shape is rendered, and lights with
+    equal effect code share shader programs.
+    Code that must also build with an engine without it can check
+    @code($if declared(LightEffectsSharedUniforms)). }
+  LightEffectsSharedUniforms = true;
+
   BumpMappingNames: array [TBumpMapping] of string = (
     'None',
     'Basic',
