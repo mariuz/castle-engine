@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **402+ Phases** (Horizons 1–13 Complete; Horizon 14 Active), **122 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub), and an embedded **45-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **403+ Phases** (Horizons 1–13 Complete; Horizon 14 Active), **123 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub), and an embedded **46-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -69,6 +69,41 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Non-Modal Multi-Tab Workspace & Layout Studio (Slate FTabManager, Docked Studio Tabs & Ctrl+Space Content Drawer)](docs/images/dockable_workspace_editor.png)
 
 ![Castle Game Engine — Embedded 3D TCastleControl Sub-Editor Viewport Studio (SEditorViewport / FAdvancedPreviewScene Live OpenGL Shader Ball, V-HACD Hulls & L+Drag HDR Rig)](docs/images/subeditor_3d_viewports_editor.png)
+
+![Castle Game Engine — glTF / X3D TSkinNode & USkeleton Live Scene Binding Studio (UE 5.5 Persona 3D Skinned Viewport, 16-Joint Tree & 4-Studio Sync)](docs/images/gltf_skin_binding_editor.png)
+
+<details>
+<summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>
+
+![Substrate Material Multi-Slab Studio](docs/images/substrate_studio_editor.png)
+
+![Niagara Grid2D Cellular Fire Spread Studio](docs/images/fire_grid_2d_editor.png)
+
+![Gameplay Message Subsystem Router Studio](docs/images/gameplay_messenger_editor.png)
+
+![Octahedral Impostor Baker Studio](docs/images/octahedral_impostor_editor.png)
+
+![Pose Snapshot & Skeletal Afterimage Studio](docs/images/pose_snapshot_editor.png)
+
+![Editor Utility Macro Recorder Studio](docs/images/macro_recorder_editor.png)
+
+![Custom Directional Gravity Field Studio](docs/images/gravity_field_editor.png)
+
+![Volumetric Cloud Shadows & Shafts Studio](docs/images/cloud_shadows_editor.png)
+
+![3-Way Prefab & Scene Merge Studio](docs/images/prefab_diff_merge_editor.png)
+
+![Projectile Ballistics & Penetration Studio](docs/images/ballistic_studio_editor.png)
+
+![Project Acoustics RT60 Reverb Studio](docs/images/acoustic_space_editor.png)
+
+![Squarified Asset Size Map & Budget Treemap Studio](docs/images/budget_treemap_editor.png)
+
+![Auto-ISM GPU Instancing & 4-Tier LOD Batcher Studio](docs/images/lod_instancing_editor.png)
+
+![Shader Complexity & Quad Overdraw Heatmap Studio](docs/images/shader_complexity_editor.png)
+
+</details>
 
 * **Blueprint Visual Scripting Editor (`TCastleBlueprint`)**: Interactive 2D **EventGraph** (`EventBeginPlay`, `EventTick`, `EventActorBeginOverlap`, `CustomEvent`) and live in-editor **Construction Script**, white `Exec` wires + color-coded typed `Data` pins, member variables (`Get`/`Set`), flow control (`Branch`, `Sequence`, `ForLoop`, `DoOnce`, `FlipFlop`, `Gate`), latent `Delay` & `Timeline` (`0..1` Hermite curve) schedulers, node **Breakpoints (`F9`)** with live Wire Watch & execution-trace highlighting, and **Blueprint Nativization** to FreePascal `TCastleBehavior` units.
 * **Animation Blueprint (`TCastleAnimBlueprint`), Behavior Tree (`TCastleBehaviorTree`), Skeletal IK Retargeter (`TCastleIkRetargeter`) & Physics Asset Editor (`TCastlePhysicsAsset`)**: Visual `AnimGraph` pose evaluation DAG (`State Machine`, `Layered Blend Per Bone`, `Cached Pose`, `Two-Bone IK`, looping `AnimNotify` & `AnimNotifyState` tracks), `UBehaviorTree` AI editor (`Selector`, `Sequence`, `SimpleParallel`, `ExecutionIndex` priority badges, Blackboard-driven `Decorators` with `Self`/`LowerPriority`/`Both` **Observer Aborts**, and periodic branch `Services`), 7-chain cross-skeleton `UIKRetargeter` (`T-Pose <-> A-Pose` reference delta compensation & pelvis stride scaling), and `PhAT` ragdoll body/joint-cone authoring (`Capsule`/`Sphere`/`Box` mass fitting, elliptical `Swing1`/`Swing2` & `Twist` cones, collision disable matrix, and limb poke testing).

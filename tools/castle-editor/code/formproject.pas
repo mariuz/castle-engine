@@ -716,6 +716,7 @@ type
       MenuItemRemoteControl: TMenuItem;
       MenuItemDockableWorkspace: TMenuItem;
       MenuItemSubEditorViewport: TMenuItem;
+      MenuItemGltfSkinBinding: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -852,6 +853,7 @@ type
     procedure MenuItemRemoteControlClick(Sender: TObject);
     procedure MenuItemDockableWorkspaceClick(Sender: TObject);
     procedure MenuItemSubEditorViewportClick(Sender: TObject);
+    procedure MenuItemGltfSkinBindingClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3092,6 +3094,11 @@ begin
   MenuItemSubEditorViewport.Caption := 'Embedded 3D TCastleControl Sub-Editor Viewport Studio (SEditorViewport)...';
   MenuItemSubEditorViewport.OnClick := @MenuItemSubEditorViewportClick;
   MenuItemDesign.Add(MenuItemSubEditorViewport);
+
+  MenuItemGltfSkinBinding := TMenuItem.Create(MenuItemDesign);
+  MenuItemGltfSkinBinding.Caption := 'glTF / X3D TSkinNode & USkeleton Live Scene Binding Studio (Persona)...';
+  MenuItemGltfSkinBinding.OnClick := @MenuItemGltfSkinBindingClick;
+  MenuItemDesign.Add(MenuItemGltfSkinBinding);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6800,6 +6807,12 @@ procedure TProjectForm.MenuItemSubEditorViewportClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowSubEditorViewportDialog;
+end;
+
+procedure TProjectForm.MenuItemGltfSkinBindingClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowGltfSkinBindingDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -614,6 +614,9 @@ begin
   Reg('subeditor_3d_viewports', 'Embedded 3D TCastleControl Sub-Editor Viewport Studio (SEditorViewport)', '3DSubVP',
     shcMaterialsVfxLighting, 402, 'embedded 3d tcastlecontrol tcastleviewport seditorviewport fadvancedpreviewscene orbit camera l drag environment light rig wireframe lit unlit mannequin shader ball mcp',
     'Hardware-accelerated OpenGL/Vulkan TCastleControl sub-editor viewports, L+Drag HDR lighting rig & F-key framing (45th MCP).');
+  Reg('gltf_skin_binding', 'glTF / X3D TSkinNode & USkeleton Live Scene Binding Studio (Persona)', 'GltfSkin',
+    shcCharactersAiGas, 403, 'gltf x3d tskinnode uskeleton persona bone hierarchy skinweights0 inversebindmatrices timesensor animation clips animblueprint ikretargeter phat mesh sockets live scene binding mcp',
+    'Direct glTF/X3D TSkinNode bone tree, SkinWeights0 audit & TTimeSensorNode clip binding across AnimBP, IKRetargeter, PhAT & Mesh Sockets (46th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

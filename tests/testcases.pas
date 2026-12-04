@@ -105,6 +105,7 @@ uses
   TestCastleInternalUrlUtils,
   TestCastleTransformManipulate,
   TestCastleSteam,
+  TestCastleInternalZStream,
   {$if defined(FPC) and (not defined(WASI))}TestToolMcpServer,{$endif}
   TestToolDesignSandboxDiff,
   TestCastleTerrain,
@@ -229,6 +230,7 @@ uses
   TestToolRemoteControl,
   TestToolDockableWorkspace,
   TestToolSubEditorViewport,
+  TestToolGltfSkinBinding,
   TestCastleVulkanRHI;
 
 implementation

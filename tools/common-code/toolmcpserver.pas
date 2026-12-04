@@ -69,6 +69,7 @@ type
       strict private
         FOwnerServer: TCastleMcpServer;
         FHttpServer: TFPHttpServer;
+        FStopping: Boolean;
         FPendingRequestBody: String;
         FPendingAuthHeader: String;
         FPendingResponseBody: String;
@@ -82,6 +83,7 @@ type
       public
         constructor Create(const AOwnerServer: TCastleMcpServer; const APort: Word);
         destructor Destroy; override;
+        procedure RequestStop;
         procedure StopServer;
       end;
 
@@ -203,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -269,8 +271,15 @@ begin
   inherited;
 end;
 
+procedure TCastleMcpServer.THttpListenerThread.RequestStop;
+begin
+  FStopping := true;
+  Terminate;
+end;
+
 procedure TCastleMcpServer.THttpListenerThread.StopServer;
 begin
+  FStopping := true;
   Terminate;
   if FHttpServer <> nil then
     FHttpServer.Active := false;
@@ -291,6 +300,18 @@ procedure TCastleMcpServer.THttpListenerThread.HandleHttpRequest(
 var
   RemoteAddr: String;
 begin
+  AResponse.SetCustomHeader('Connection', 'close');
+
+  if FStopping then
+  begin
+    AResponse.Code := 200;
+    AResponse.ContentType := 'application/json; charset=utf-8';
+    AResponse.Content := '{"status":"stopping"}';
+    if FHttpServer <> nil then
+      FHttpServer.Active := false;
+    Exit;
+  end;
+
   RemoteAddr := Trim(ARequest.RemoteAddress);
   if (RemoteAddr <> '') and
      (RemoteAddr <> '127.0.0.1') and
@@ -429,21 +450,47 @@ begin
 end;
 
 procedure TCastleMcpServer.StopListening;
+const
+  WakeHttpReq: AnsiString =
+    'GET /health HTTP/1.0'#13#10 +
+    'Host: 127.0.0.1'#13#10 +
+    'Connection: close'#13#10#13#10;
 var
   WakeSock: TInetSocket;
+  WaitStep: Integer;
 begin
   if FListenerThread <> nil then
   begin
-    FListenerThread.StopServer;
-    if not FListenerThread.Finished then
+    { Set FStopping BEFORE closing the listening socket: on macOS / BSD (Darwin),
+      calling close() on a listening socket from another thread does NOT wake a
+      thread blocked in fpAccept(), and causes subsequent wake connections to
+      fail with ECONNREFUSED. Sending a complete HTTP/1.0 loopback request while
+      the socket is still open wakes fpAccept() cleanly on macOS, Linux, and
+      Windows, and HandleHttpRequest deactivates FHttpServer on its own thread. }
+    FListenerThread.RequestStop;
+    for WaitStep := 1 to 25 do
     begin
-      try
-        WakeSock := TInetSocket.Create('127.0.0.1', FPort, 100);
-        FreeAndNil(WakeSock);
-      except
-        { Ignore connection refused if listener already closed socket }
+      if FListenerThread.Finished then
+        Break;
+      if (WaitStep = 1) or (WaitStep = 6) or (WaitStep = 15) then
+      begin
+        try
+          WakeSock := TInetSocket.Create('127.0.0.1', FPort, 150);
+          try
+            WakeSock.IOTimeout := 150;
+            WakeSock.Write(WakeHttpReq[1], Length(WakeHttpReq));
+          finally
+            FreeAndNil(WakeSock);
+          end;
+        except
+          { Ignore if listener has not bound yet or already closed socket }
+        end;
       end;
+      CheckSynchronize(10);
+      Sleep(10);
     end;
+    if not FListenerThread.Finished then
+      FListenerThread.StopServer;
     FListenerThread.WaitFor;
     FreeAndNil(FListenerThread);
   end;
@@ -1303,6 +1350,14 @@ begin
   AddToolDef('cge_configure_subeditor_viewport',
     'Configure embedded hardware-accelerated 3D TCastleControl sub-editor viewports (SEditorViewport / FAdvancedPreviewScene preview mesh, shading mode, L+Drag HDR lighting rig & F-key focus).',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('action', MakePropSchema('string', 'Action: inspect, bind_existing, or spawn_and_bind (default spawn_and_bind).'));
+  P.Add('sceneName', MakePropSchema('string', 'Optional target TCastleScene component name containing a TSkinNode.'));
+  P.Add('scaleFactor', MakePropSchema('number', 'Optional skeleton scale multiplier when spawning a procedural glTF skin rig (default 1.0).'));
+  AddToolDef('cge_bind_gltf_skin_skeleton',
+    'Inspect a live glTF/X3D TCastleScene TSkinNode bone hierarchy, SkinWeights0 partition & TTimeSensorNode clips, and bind directly across AnimBlueprint, IKRetargeter, PhAT & Mesh Sockets.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1537,6 +1592,10 @@ var
   SubVpRig: TSubEditorPreviewSceneRig;
   SubVpShapeStr, SubVpModeStr: String;
   SubVpEnvDelta: Single;
+  SkinScene: TCastleScene;
+  SkinRep: TGltfSkinInspectionReport;
+  SkinBind: TGltfSkinBindSummary;
+  SkinScaleVal: Single;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4468,6 +4527,83 @@ begin
       OutPayload.Add('floorGrid', SubVpRig.ShowFloorGrid);
       OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
       OutPayload.Add('summaryBadge', SubVpRig.ViewportSummaryBadge);
+      Result := MakeToolTextResult(OutPayload.FormatJSON);
+    finally
+      FreeAndNil(OutPayload);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_bind_gltf_skin_skeleton' then
+  begin
+    if not RequireAutonomy(mamReadOnly, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    ActionStr := 'spawn_and_bind';
+    CompName := '';
+    SkinScaleVal := 1.0;
+    if ArgsObj <> nil then
+    begin
+      ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'spawn_and_bind')));
+      CompName := Trim(ArgsObj.Get('sceneName', ''));
+      SkinScaleVal := JsonGetFloat(ArgsObj, 'scaleFactor', 1.0);
+    end;
+
+    SkinRep := Default(TGltfSkinInspectionReport);
+    SkinBind := Default(TGltfSkinBindSummary);
+    SkinScene := nil;
+    if CompName <> '' then
+    begin
+      TargetComp := FindComponentInDesign(DesignRoot, DesignOwner, CompName);
+      if TargetComp is TCastleScene then
+        SkinScene := TCastleScene(TargetComp);
+    end;
+    if SkinScene = nil then
+      SkinScene := TGltfSkinSceneBinder.FindFirstSkinnedSceneInDesign(DesignRoot);
+
+    if ActionStr = 'inspect' then
+    begin
+      if SkinScene <> nil then
+        TGltfSkinSceneBinder.InspectSceneSkinAndClips(SkinScene, SkinRep);
+    end else
+    begin
+      if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+      if (ActionStr = 'spawn_and_bind') and (SkinScene = nil) then
+        SkinScene := TGltfSkinSceneBinder.SpawnFullBoundCharacterPipelineInDesign(
+          DesignRoot, DesignOwner, SkinRep, SkinBind, SkinScaleVal)
+      else if SkinScene <> nil then
+        TGltfSkinSceneBinder.BindSceneSkinAcrossAllStudios(
+          SkinScene, DesignRoot, DesignOwner, SkinRep, SkinBind);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Bind glTF TSkinNode Skeleton');
+    end;
+
+    OutPayload := TJSONObject.Create;
+    try
+      OutPayload.Add('ok', SkinRep.HasSkinNode);
+      OutPayload.Add('action', ActionStr);
+      OutPayload.Add('sceneName', SkinRep.SceneName);
+      OutPayload.Add('skinNodeName', SkinRep.SkinNodeName);
+      OutPayload.Add('jointCount', Length(SkinRep.Joints));
+      OutPayload.Add('clipCount', Length(SkinRep.Clips));
+      OutPayload.Add('mappedChainCount', SkinRep.MappedChainCount);
+      OutPayload.Add('skinnedVertexCount', SkinRep.SkinnedVertexCount);
+      OutPayload.Add('validWeightPartitionVertices', SkinRep.ValidWeightPartitionVertices);
+      OutPayload.Add('maxInverseBindDriftMm', SkinRep.MaxInverseBindDriftMm);
+      OutPayload.Add('animBpSyncedClips', SkinBind.AnimBpSyncedClips);
+      OutPayload.Add('animBpLiveJointsDriven', SkinBind.AnimBpLiveJointsDriven);
+      OutPayload.Add('ikRetargetMappedChains', SkinBind.IkRetargetMappedChains);
+      OutPayload.Add('ikRetargetStrideScale', SkinBind.IkRetargetStrideScale);
+      OutPayload.Add('phAtGeneratedBodies', SkinBind.PhAtGeneratedBodies);
+      OutPayload.Add('phAtGeneratedConstraints', SkinBind.PhAtGeneratedConstraints);
+      OutPayload.Add('meshGeneratedSockets', SkinBind.MeshGeneratedSockets);
+      OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
       Result := MakeToolTextResult(OutPayload.FormatJSON);
     finally
       FreeAndNil(OutPayload);

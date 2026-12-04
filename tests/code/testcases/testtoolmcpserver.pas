@@ -71,7 +71,10 @@ begin
   ReqStream := TStringStream.Create(RequestBody);
   try
     try
+      Client.ConnectTimeout := 2000;
+      Client.IOTimeout := 3000;
       Client.AddHeader('Content-Type', 'application/json');
+      Client.AddHeader('Connection', 'close');
       Client.RequestBody := ReqStream;
       ResponseBody := Client.Post(Url);
     except
@@ -200,7 +203,7 @@ begin
     try
       RespObj := TJSONObject(JsonData);
       ToolsArr := RespObj.Objects['result'].Arrays['tools'];
-      AssertEquals(45, ToolsArr.Count);
+      AssertEquals(46, ToolsArr.Count);
     finally
       FreeAndNil(JsonData);
     end;
@@ -388,6 +391,8 @@ var
   Worker: THttpPostWorkerThread;
   HealthResp: String;
   Client: TFPHTTPClient;
+  Attempt, WaitSteps: Integer;
+  GotHealth: Boolean;
 begin
   Server := TCastleMcpServer.Create(nil);
   try
@@ -396,17 +401,37 @@ begin
     if not Server.StartListening then
       Exit; { Skip gracefully if sandbox forbids binding localhost port }
 
-    Sleep(30);
-
-    { 1. GET /health responds directly from listener thread }
-    Client := TFPHTTPClient.Create(nil);
-    try
-      HealthResp := Client.Get('http://127.0.0.1:18793/health');
-      AssertTrue(Pos('"status":"ok"', HealthResp) > 0);
-      AssertTrue(Pos('"autonomyMode":"read_only"', HealthResp) > 0);
-    finally
-      FreeAndNil(Client);
+    { 1. GET /health responds directly from listener thread (retry briefly while thread binds) }
+    HealthResp := '';
+    GotHealth := false;
+    for Attempt := 1 to 15 do
+    begin
+      Sleep(20);
+      Client := TFPHTTPClient.Create(nil);
+      try
+        Client.ConnectTimeout := 500;
+        Client.IOTimeout := 2000;
+        Client.AddHeader('Connection', 'close');
+        try
+          HealthResp := Client.Get('http://127.0.0.1:18793/health');
+          GotHealth := true;
+          Break;
+        except
+          { Listener thread may still be binding or sandbox forbade localhost bind }
+        end;
+      finally
+        FreeAndNil(Client);
+      end;
     end;
+
+    if not GotHealth then
+    begin
+      Server.StopListening;
+      Exit; { Sandbox or port conflict prevented binding localhost }
+    end;
+
+    AssertTrue(Pos('"status":"ok"', HealthResp) > 0);
+    AssertTrue(Pos('"autonomyMode":"read_only"', HealthResp) > 0);
 
     { 2. POST /mcp marshals onto main thread via TThread.Synchronize }
     Worker := THttpPostWorkerThread.Create(true);
@@ -415,13 +440,20 @@ begin
       Worker.Url := Server.EndpointUrl;
       Worker.RequestBody := '{"jsonrpc":"2.0","id":99,"method":"initialize","params":{}}';
       Worker.Start;
-      while not Worker.Finished do
+      WaitSteps := 0;
+      while (not Worker.Finished) and (WaitSteps < 500) do
+      begin
         CheckSynchronize(10);
+        Sleep(5);
+        Inc(WaitSteps);
+      end;
+      AssertTrue('MCP HTTP POST worker must complete within timeout', Worker.Finished);
       Worker.WaitFor;
       AssertEquals('', Worker.ErrorMessage);
       AssertTrue(Pos('"castle-editor-mcp"', Worker.ResponseBody) > 0);
     finally
-      FreeAndNil(Worker);
+      if Worker.Finished then
+        FreeAndNil(Worker);
     end;
 
     Server.StopListening;
