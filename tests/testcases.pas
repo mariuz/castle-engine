@@ -236,6 +236,7 @@ uses
   TestToolPieLiveGraphDebugger,
   TestToolGpuInstancedBatches,
   TestToolGpuNiagaraRenderer,
+  TestToolAssetReferenceViewer,
   TestCastleVulkanRHI;
 
 implementation

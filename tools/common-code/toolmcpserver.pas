@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1395,6 +1395,15 @@ begin
   AddToolDef('cge_stream_gpu_niagara_vfx',
     'Stream a TCastleNiagaraSystem modular emitter stack into a single-draw dynamic GPU VBO TCastleScene (camera-facing billboards, velocity-aligned sparks, or continuous mitered trail ribbons) with SubUV flipbook slicing.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('focusAsset', MakePropSchema('string', 'Target asset path in the Asset Registry (default Blueprints/BP_HeroKnight.castle-bp).'));
+  P.Add('depthLimit', MakePropSchema('integer', 'Bidirectional Reference Viewer hop depth 1..4 (default 2).'));
+  P.Add('dataDirPath', MakePropSchema('string', 'Optional project data/ directory path on disk to scan instead of the 12-asset showcase.'));
+  P.Add('routeDoubleClick', MakePropSchema('boolean', 'Whether to also route focusAsset to its owning non-modal Studio tab (default false).'));
+  AddToolDef('cge_inspect_asset_references',
+    'Inspect bidirectional Referencers & Dependencies in the UE 5.5 Reference Viewer, compute inclusive Size-Map byte rollups & Delete-Safety status, and optionally route custom assets (.castle-bp, .castle-mi, .castle-mpc, .castle-niagara, etc.) to their Studio tab.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1655,6 +1664,12 @@ var
   GpuNiagMode: TGpuNiagaraRenderMode;
   GpuNiagSubUv, GpuNiagWarmup: Integer;
   GpuNiagRep: TNiagaraGpuStreamReport;
+  RefViewReg: TAssetReferenceRegistry;
+  RefViewSnap: TReferenceViewerSnapshot;
+  RefViewRoute: TAssetDoubleClickRouteResult;
+  RefFocusStr, RefDataDirStr: String;
+  RefDepthVal: Integer;
+  RefDoRoute: Boolean;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4993,6 +5008,62 @@ begin
       end;
     finally
       FreeAndNil(GpuNiagHandle);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_inspect_asset_references' then
+  begin
+    if not RequireAutonomy(mamReadOnly, Result) then Exit;
+    RefFocusStr := 'Blueprints/BP_HeroKnight.castle-bp';
+    RefDepthVal := 2;
+    RefDataDirStr := '';
+    RefDoRoute := false;
+    if ArgsObj <> nil then
+    begin
+      RefFocusStr := Trim(ArgsObj.Get('focusAsset', 'Blueprints/BP_HeroKnight.castle-bp'));
+      RefDepthVal := EnsureRange(ArgsObj.Get('depthLimit', 2), 1, 4);
+      RefDataDirStr := Trim(ArgsObj.Get('dataDirPath', ''));
+      RefDoRoute := ArgsObj.Get('routeDoubleClick', false);
+    end;
+
+    RefViewReg := TAssetReferenceRegistry.Create;
+    try
+      if (RefDataDirStr <> '') and DirectoryExists(RefDataDirStr) then
+      begin
+        RefViewReg.ScanDirectoryOnDisk(RefDataDirStr);
+        if Length(RefViewReg.Items) = 0 then
+          RefViewReg.PopulateShowcaseProject;
+      end else
+        RefViewReg.PopulateShowcaseProject;
+
+      RefViewSnap := RefViewReg.BuildReferenceViewerSnapshot(RefFocusStr, RefDepthVal);
+      RefViewRoute := Default(TAssetDoubleClickRouteResult);
+      if RefDoRoute then
+        TAssetReferenceRegistry.RouteAssetDoubleClick(
+          RefViewSnap.FocusAssetId, TDockableWorkspaceManager.SharedWorkspace, RefViewRoute);
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', RefViewSnap.TotalRegisteredAssets > 0);
+        OutPayload.Add('focusAssetId', RefViewSnap.FocusAssetId);
+        OutPayload.Add('focusStudioId', RefViewSnap.FocusStudioId);
+        OutPayload.Add('totalRegisteredAssets', RefViewSnap.TotalRegisteredAssets);
+        OutPayload.Add('directReferencerCount', RefViewSnap.DirectReferencerCount);
+        OutPayload.Add('transitiveReferencerCount', RefViewSnap.TransitiveReferencerCount);
+        OutPayload.Add('directDependencyCount', RefViewSnap.DirectDependencyCount);
+        OutPayload.Add('transitiveDependencyCount', RefViewSnap.TransitiveDependencyCount);
+        OutPayload.Add('focusExclusiveBytes', RefViewSnap.FocusExclusiveBytes);
+        OutPayload.Add('focusInclusiveBytes', RefViewSnap.FocusInclusiveBytes);
+        OutPayload.Add('safeToDelete', RefViewSnap.SafeToDelete);
+        OutPayload.Add('routedStudioId', RefViewRoute.TargetStudioId);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(RefViewReg);
     end;
     Exit;
   end;

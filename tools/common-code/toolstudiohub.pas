@@ -632,6 +632,9 @@ begin
   Reg('gpu_niagara_renderer', 'GPU Niagara Sprite, Velocity-Spark & Trail-Ribbon Streamer (UNiagaraRendererProperties)', 'GPUNiag',
     shcMaterialsVfxLighting, 408, 'gpu niagara sprite ribbon renderer uniagaraspriterendererproperties uniagararibbonrendererproperties billboard velocity spark trail strip subuv flipbook dynamic vbo glsl soft particle mcp',
     'Single-draw dynamic GPU VBO billboard, velocity-aligned spark & mitered ribbon trail streamer with SubUV flipbook & soft-glow GLSL (51st MCP).');
+  Reg('asset_reference_viewer', 'Content Browser Custom Asset Thumbnails, Tab Router & Reference Viewer (EdGraph_ReferenceViewer)', 'RefView',
+    shcArchitecturePcg, 409, 'content browser custom asset thumbnails sassetthumbnail fassetregistrymodule edgraph reference viewer referencers dependencies size map delete safety double click studio tab routing castle-bp castle-mi castle-mpc castle-niagara mcp',
+    '12 native UE5/CGE custom asset procedural RGBA thumbnails, double-click Studio tab router & bidirectional Reference Viewer (52nd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

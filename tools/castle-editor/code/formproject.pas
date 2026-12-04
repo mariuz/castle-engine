@@ -722,6 +722,7 @@ type
       MenuItemPieLiveGraphDebugger: TMenuItem;
       MenuItemGpuInstancedBatches: TMenuItem;
       MenuItemGpuNiagaraRenderer: TMenuItem;
+      MenuItemAssetReferenceViewer: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -864,6 +865,7 @@ type
     procedure MenuItemPieLiveGraphDebuggerClick(Sender: TObject);
     procedure MenuItemGpuInstancedBatchesClick(Sender: TObject);
     procedure MenuItemGpuNiagaraRendererClick(Sender: TObject);
+    procedure MenuItemAssetReferenceViewerClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -986,7 +988,8 @@ uses TypInfo, LCLType, RegExpr, StrUtils, LCLVersion,
   CastleInternalArchitectures, CastleInternalProcess,
   FormAbout, FormChooseProject, FormPreferences, FormSpriteSheetEditor,
   FormSystemInformation, FormRestartCustomEditor, FormImportSketchfab, FormAssetGraph,
-  ToolCompilerInfo, ToolCommonUtils, ToolProcess, ToolFpcVersion, ToolProcessRun;
+  ToolCompilerInfo, ToolCommonUtils, ToolProcess, ToolFpcVersion, ToolProcessRun,
+  ToolAssetReferenceViewer;
 
 {$ifdef LCLGTK2}
   { TODO:
@@ -3135,6 +3138,11 @@ begin
   MenuItemGpuNiagaraRenderer.OnClick := @MenuItemGpuNiagaraRendererClick;
   MenuItemDesign.Add(MenuItemGpuNiagaraRenderer);
 
+  MenuItemAssetReferenceViewer := TMenuItem.Create(MenuItemDesign);
+  MenuItemAssetReferenceViewer.Caption := 'Content Browser Custom Asset Thumbnails, Tab Router & Reference Viewer (EdGraph_ReferenceViewer)...';
+  MenuItemAssetReferenceViewer.OnClick := @MenuItemAssetReferenceViewerClick;
+  MenuItemDesign.Add(MenuItemAssetReferenceViewer);
+
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
   MenuItemProjectOptions.OnClick := @MenuItemProjectOptionsClick;
@@ -5213,7 +5221,8 @@ procedure TProjectForm.ShellListViewDoubleClick(Sender: TObject);
   end;
 
 var
-  SelectedFileName, Ext, SelectedURL: String;
+  SelectedFileName, Ext, SelectedURL, RoutedStudioId: String;
+  RoutedKind: TCgeCustomAssetKind;
 begin
   { Forcefully stop dragging.
 
@@ -5256,6 +5265,16 @@ begin
 
     SelectedURL := FilenameToUriSafe(SelectedFileName);
     Ext := ExtractFileExt(SelectedFileName);
+
+    { Phase 409: Route UE5-style custom project assets (.castle-bp, .castle-mi,
+      .castle-mpc, .castle-bt, .castle-abp, .castle-pcg, .castle-niagara, etc.)
+      directly into their owning non-modal Studio tab on double-click. }
+    if (Design <> nil) and
+       TAssetReferenceRegistry.RouteAssetFileToStudioId(SelectedFileName, RoutedStudioId, RoutedKind) then
+    begin
+      Design.LaunchStudioById(RoutedStudioId);
+      Exit;
+    end;
 
     { Check for images first because TCastleScene can now load images. }
     if LoadImage_FileFilters.Matches(SelectedURL) then
@@ -6940,6 +6959,12 @@ procedure TProjectForm.MenuItemGpuNiagaraRendererClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowGpuNiagaraRendererDialog;
+end;
+
+procedure TProjectForm.MenuItemAssetReferenceViewerClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowAssetReferenceViewerDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

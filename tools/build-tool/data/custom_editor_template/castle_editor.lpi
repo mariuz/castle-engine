@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="290">
+    <Units Count="292">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1532,6 +1532,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormGpuNiagaraRenderer"/>
       </Unit289>
+      <Unit290>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolassetreferenceviewer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolAssetReferenceViewer"/>
+      </Unit290>
+      <Unit291>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formassetreferenceviewer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormAssetReferenceViewer"/>
+      </Unit291>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="290">
+    <Units Count="292">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1532,6 +1532,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormGpuNiagaraRenderer"/>
       </Unit289>
+      <Unit290>
+        <Filename Value="../common-code/toolassetreferenceviewer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolAssetReferenceViewer"/>
+      </Unit290>
+      <Unit291>
+        <Filename Value="code/formassetreferenceviewer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormAssetReferenceViewer"/>
+      </Unit291>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
