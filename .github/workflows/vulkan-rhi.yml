@@ -40,12 +40,13 @@ jobs:
         run: |
           cd /tmp/
           git clone https://github.com/castle-engine/castle-build-ci.git --depth=1 --single-branch --branch=master
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
           castle-build-ci/install_dependencies
           castle-build-ci/setup_castle_engine --install-castle-engine=false --install-fpc=true --install-lazarus=false
       - name: Install Vulkan Loader, Mesa Lavapipe, Validation Layers, libshaderc & glslang
         run: |
-          sudo apt-get update
-          sudo apt-get --no-install-recommends -y install \
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 --no-install-recommends -y install \
             libgl-dev libx11-dev libxmu-dev libxxf86vm-dev xvfb xauth \
             libvulkan1 libvulkan-dev mesa-vulkan-drivers vulkan-validationlayers vulkan-tools \
             libshaderc1 glslang-tools

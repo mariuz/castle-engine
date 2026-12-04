@@ -1,6 +1,6 @@
 # Upstream Maintainer PR Review & Slicing Guide (`castle-engine/castle-engine`)
 
-This guide documents how the `vulkan-renderer` branch (merge-base `735ee1be7248b5537feaf5556a467e7ceeb9e9b4` on `castle-engine/castle-engine` `master`) is partitioned into **8 strictly acyclic, dependency-ordered core pull request slices** (`PR #1` .. `PR #8`) — plus an **optional, zero-core-dependency `PR #9`** isolating experimental UE5/RTX research subsystems — so upstream maintainers can review, compile, and merge each subsystem incrementally with **zero risk to existing OpenGL / OpenGL ES users**.
+This guide documents how the `vulkan-renderer` branch (merge-base `3b9fb8630f56585ee0b37cbe987966d301d9142b` on `castle-engine/castle-engine` `master`) is partitioned into **8 strictly acyclic, dependency-ordered core pull request slices** (`PR #1` .. `PR #8`) — plus an **optional, zero-core-dependency `PR #9`** isolating experimental UE5/RTX research subsystems — so upstream maintainers can review, compile, and merge each subsystem incrementally with **zero risk to existing OpenGL / OpenGL ES users**.
 
 ---
 

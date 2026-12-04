@@ -200,6 +200,71 @@ type
     VarTypeId: Cardinal;
   end;
 
+procedure ClearSPIRVReflectedBinding(out ABinding: TSPIRVReflectedBinding);
+begin
+  ABinding.SetIndex := 0;
+  ABinding.Binding := 0;
+  ABinding.DescriptorType := dtUniformBuffer;
+  ABinding.Count := 0;
+  ABinding.BlockSize := 0;
+  ABinding.Name := '';
+end;
+
+procedure ClearSPIRVReflectedStageIO(out AIO: TSPIRVReflectedStageIO);
+begin
+  AIO.Location := 0;
+  AIO.IsOutput := False;
+  AIO.ComponentCount := 0;
+  AIO.Name := '';
+end;
+
+procedure ClearSPIRVReflectionInfo(out AInfo: TSPIRVReflectionInfo);
+begin
+  AInfo.IsValid := False;
+  AInfo.ByteSwapped := False;
+  AInfo.VersionMajor := 0;
+  AInfo.VersionMinor := 0;
+  AInfo.GeneratorMagic := 0;
+  AInfo.Bound := 0;
+  AInfo.Stage := ssVertex;
+  AInfo.EntryPointName := '';
+  AInfo.Bindings := nil;
+  AInfo.StageIO := nil;
+  AInfo.HasPushConstants := False;
+  AInfo.PushConstantOffset := 0;
+  AInfo.PushConstantSize := 0;
+  AInfo.PushConstantName := '';
+end;
+
+procedure ClearSPIRVIdInfo(out AId: TSPIRVIdInfo);
+begin
+  AId.Name := '';
+  AId.TypeKind := stkNone;
+  AId.BitWidth := 0;
+  AId.ComponentCount := 0;
+  AId.ElementTypeId := 0;
+  AId.ArrayLengthId := 0;
+  AId.StorageClass := 0;
+  AId.ImageDim := 0;
+  AId.ImageSampled := 0;
+  AId.ConstValue := 0;
+  AId.HasConstValue := False;
+  AId.HasDescriptorSet := False;
+  AId.DescriptorSet := 0;
+  AId.HasBinding := False;
+  AId.Binding := 0;
+  AId.HasLocation := False;
+  AId.Location := 0;
+  AId.IsBlock := False;
+  AId.IsBufferBlock := False;
+  AId.IsBuiltIn := False;
+  AId.StructMemberTypeIds := nil;
+  AId.StructMemberOffsets := nil;
+  AId.StructMemberHasOffset := nil;
+  AId.IsVariable := False;
+  AId.VarTypeId := 0;
+end;
+
 function TSPIRVReflectionInfo.FindBinding(const ASetIndex, ABinding: Cardinal;
   out AFound: TSPIRVReflectedBinding): Boolean;
 var
@@ -211,7 +276,7 @@ begin
       AFound := Bindings[I];
       Exit(True);
     end;
-  AFound := Default(TSPIRVReflectedBinding);
+  ClearSPIRVReflectedBinding(AFound);
   Result := False;
 end;
 
@@ -226,7 +291,7 @@ begin
       AFound := StageIO[I];
       Exit(True);
     end;
-  AFound := Default(TSPIRVReflectedStageIO);
+  ClearSPIRVReflectedStageIO(AFound);
   Result := False;
 end;
 
@@ -241,7 +306,7 @@ begin
       AFound := StageIO[I];
       Exit(True);
     end;
-  AFound := Default(TSPIRVReflectedStageIO);
+  ClearSPIRVReflectedStageIO(AFound);
   Result := False;
 end;
 
@@ -351,7 +416,7 @@ var
   NewIO, TempIO: TSPIRVReflectedStageIO;
   DescType: TRHIDescriptorType;
 begin
-  AInfo := Default(TSPIRVReflectionInfo);
+  ClearSPIRVReflectionInfo(AInfo);
   if (AData = nil) or (ASizeInBytes < 20) or ((ASizeInBytes mod 4) <> 0) then
     Exit(False);
 
@@ -383,6 +448,8 @@ begin
   if MaxId > SPIRV_MAX_TRACKED_IDS then
     MaxId := SPIRV_MAX_TRACKED_IDS;
   SetLength(Ids, MaxId);
+  for I := 0 to Integer(MaxId) - 1 do
+    ClearSPIRVIdInfo(Ids[I]);
 
   Pos := 5;
   while Pos < TotalWords do
@@ -756,7 +823,7 @@ begin
 
             if HasValidDescType then
             begin
-              NewBinding := Default(TSPIRVReflectedBinding);
+              ClearSPIRVReflectedBinding(NewBinding);
               if Ids[I].HasDescriptorSet then
                 NewBinding.SetIndex := Ids[I].DescriptorSet
               else
@@ -783,7 +850,7 @@ begin
           if Ids[I].HasLocation and (not Ids[I].IsBuiltIn) and
              (not Ids[BaseTypeId].IsBuiltIn) then
           begin
-            NewIO := Default(TSPIRVReflectedStageIO);
+            ClearSPIRVReflectedStageIO(NewIO);
             NewIO.Location := Ids[I].Location;
             NewIO.IsOutput := VarStorageClass = SpvStorageClassOutput;
             if Ids[BaseTypeId].TypeKind in [stkVector, stkMatrix] then
@@ -831,7 +898,7 @@ function InspectSPIRVBytecode(const ABytecode: TSPIRVBytecode;
 begin
   if Length(ABytecode) = 0 then
   begin
-    AInfo := Default(TSPIRVReflectionInfo);
+    ClearSPIRVReflectionInfo(AInfo);
     Exit(False);
   end;
   Result := InspectSPIRVBytecode(@ABytecode[0], Length(ABytecode), AInfo);
