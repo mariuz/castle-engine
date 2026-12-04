@@ -720,6 +720,7 @@ type
       MenuItemX3DMeshBufferBinding: TMenuItem;
       MenuItemGlslEffectCodegen: TMenuItem;
       MenuItemPieLiveGraphDebugger: TMenuItem;
+      MenuItemGpuInstancedBatches: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -860,6 +861,7 @@ type
     procedure MenuItemX3DMeshBufferBindingClick(Sender: TObject);
     procedure MenuItemGlslEffectCodegenClick(Sender: TObject);
     procedure MenuItemPieLiveGraphDebuggerClick(Sender: TObject);
+    procedure MenuItemGpuInstancedBatchesClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3120,6 +3122,11 @@ begin
   MenuItemPieLiveGraphDebugger.Caption := 'PIE Bi-Directional Blueprint, Behavior Tree, StateTree & AnimBP Live Wire Debugger...';
   MenuItemPieLiveGraphDebugger.OnClick := @MenuItemPieLiveGraphDebuggerClick;
   MenuItemDesign.Add(MenuItemPieLiveGraphDebugger);
+
+  MenuItemGpuInstancedBatches := TMenuItem.Create(MenuItemDesign);
+  MenuItemGpuInstancedBatches.Caption := 'Hardware-Instanced GPU Transform-Matrix Batch Studio (ISM / HISM & FInstanceSceneData)...';
+  MenuItemGpuInstancedBatches.OnClick := @MenuItemGpuInstancedBatchesClick;
+  MenuItemDesign.Add(MenuItemGpuInstancedBatches);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6914,6 +6921,12 @@ procedure TProjectForm.MenuItemPieLiveGraphDebuggerClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowPieLiveGraphDebuggerDialog;
+end;
+
+procedure TProjectForm.MenuItemGpuInstancedBatchesClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowGpuInstancedBatchesDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

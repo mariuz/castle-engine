@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="286">
+    <Units Count="288">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1512,6 +1512,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormPieLiveGraphDebugger"/>
       </Unit285>
+      <Unit286>
+        <Filename Value="../common-code/toolgpuinstancedbatches.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolGpuInstancedBatches"/>
+      </Unit286>
+      <Unit287>
+        <Filename Value="code/formgpuinstancedbatches.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormGpuInstancedBatches"/>
+      </Unit287>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

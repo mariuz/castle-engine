@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1379,6 +1379,13 @@ begin
   AddToolDef('cge_debug_pie_live_graphs',
     'Attach the UE 5.5 Play-In-Editor Bi-Directional Multi-Graph Live Wire Debugger across Blueprint, BehaviorTree, StateTree & AnimBP, step frames, trigger F9 breakpoints, or inspect live wire pulses & pin watches.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('domain', MakePropSchema('string', 'Producer domain: foliage, pcg, packed_level, or mass_crowd (default foliage).'));
+  P.Add('windStrength', MakePropSchema('number', 'Optional GPU vertex wind sway amplitude (default 1.0).'));
+  AddToolDef('cge_build_gpu_instanced_batches',
+    'Consolidate Packed Level Actors, PCG Spawners, Foliage Biomes, or MassEntity Crowds into a single-draw UE 5.5 FInstanceSceneData 64-byte GPU VBO TCastleScene with 4x4 HISM spatial cluster culling.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1628,6 +1635,11 @@ var
   PieFilterStr: String;
   PieDtVal: Single;
   PieAttachedCnt: Integer;
+  GpuBatchHandle: TGpuInstancedBatchHandle;
+  GpuDomStr: String;
+  GpuDomain: TGpuBatchSourceDomain;
+  GpuWindVal: Single;
+  GpuRep: TGpuBatchTelemetryReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4838,6 +4850,65 @@ begin
       end;
     finally
       FreeAndNil(PieSess);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_build_gpu_instanced_batches' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    GpuDomStr := 'foliage';
+    GpuWindVal := 1.0;
+    if ArgsObj <> nil then
+    begin
+      GpuDomStr := LowerCase(Trim(ArgsObj.Get('domain', 'foliage')));
+      GpuWindVal := Max(0.0, JsonGetFloat(ArgsObj, 'windStrength', 1.0));
+    end;
+
+    if (GpuDomStr = 'packed_level') or (GpuDomStr = 'packed') then
+      GpuDomain := gbsdPackedLevelActor
+    else if GpuDomStr = 'pcg' then
+      GpuDomain := gbsdPcgForestSpawner
+    else if (GpuDomStr = 'mass_crowd') or (GpuDomStr = 'crowd') then
+      GpuDomain := gbsdMassEntityCrowd
+    else
+      GpuDomain := gbsdFoliageBiome;
+
+    GpuBatchHandle := TGpuInstancedBatchHandle.Create;
+    try
+      TGpuInstancedBatchBuilder.SpawnGpuInstancedShowcaseInDesign(
+        DesignRoot, DesignOwner, GpuDomain, GpuBatchHandle, GpuRep);
+      TGpuInstancedBatchBuilder.UpdateInstanceTransformsOnGpu(
+        GpuBatchHandle, GpuBatchHandle.Instances, 0.5, GpuWindVal);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Build GPU Instanced Batch');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', GpuRep.TotalInstanceCount > 0);
+        OutPayload.Add('targetSceneName', GpuRep.TargetSceneName);
+        OutPayload.Add('domain', TGpuInstancedBatchBuilder.DomainTitle(GpuRep.SourceDomain));
+        OutPayload.Add('totalInstanceCount', GpuRep.TotalInstanceCount);
+        OutPayload.Add('naiveDrawCalls', GpuRep.NaiveDrawCalls);
+        OutPayload.Add('gpuBatchedDrawCalls', GpuRep.GpuBatchedDrawCalls);
+        OutPayload.Add('drawCallReductionPercent', GpuRep.DrawCallReductionPercent);
+        OutPayload.Add('totalHismClusters', GpuRep.TotalHismClusters);
+        OutPayload.Add('instanceBufferBytes', GpuRep.InstanceBufferBytes);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(GpuBatchHandle);
     end;
     Exit;
   end;

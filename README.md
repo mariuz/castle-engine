@@ -80,6 +80,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 
 ![Castle Game Engine — Play-In-Editor Bi-Directional Multi-Graph Live Wire Debugger (UE 5.5 FKismetDebugUtilities, F9 Breakpoint Halo, BehaviorTree Observer Aborts & VisLog Scrubber)](docs/images/pie_live_graph_debugger_editor.png)
 
+![Castle Game Engine — Hardware-Instanced GPU Transform-Matrix Batch Studio (UE 5.5 ISM / HISM 64-Byte FInstanceSceneData GPU VBO, 196->1 Draw Call & 4x4 Cluster Culling)](docs/images/gpu_instanced_batches_editor.png)
+
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>
 

@@ -234,6 +234,7 @@ uses
   TestToolX3DMeshBufferBinding,
   TestToolGlslEffectCodegen,
   TestToolPieLiveGraphDebugger,
+  TestToolGpuInstancedBatches,
   TestCastleVulkanRHI;
 
 implementation
