@@ -15,6 +15,48 @@
 }
 
 {$ifdef read_implementation}
+const
+  VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME = 'VK_EXT_validation_features';
+  VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT = VkStructureType(1000247000);
+  VK_VALIDATION_FEATURE_ENABLE_BEST_PRACTICES_EXT = 2;
+  VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT = 4;
+
+type
+  TVkValidationFeaturesEXTLocal = record
+    sType: VkStructureType;
+    pNext: Pointer;
+    enabledValidationFeatureCount: Cardinal;
+    pEnabledValidationFeatures: PInteger;
+    disabledValidationFeatureCount: Cardinal;
+    pDisabledValidationFeatures: PInteger;
+  end;
+
+  PVkBaseOutStructureHead = ^TVkBaseOutStructureHead;
+  TVkBaseOutStructureHead = record
+    sType: VkStructureType;
+    pNext: Pointer;
+  end;
+
+procedure PrependVkStructToPNext(var AHead: Pointer; const ANode: Pointer); inline;
+begin
+  PVkBaseOutStructureHead(ANode)^.pNext := AHead;
+  AHead := ANode;
+end;
+
+procedure AppendUniqueVkDeviceExt(var AExts: array of PAnsiChar;
+  var AExtCount: Cardinal; const AExtName: PAnsiChar);
+var
+  I: Integer;
+begin
+  if (AExtName = nil) or (AExtCount > Cardinal(High(AExts))) then
+    Exit;
+  for I := 0 to Integer(AExtCount) - 1 do
+    if AnsiString(AExts[I]) = AnsiString(AExtName) then
+      Exit;
+  AExts[AExtCount] := AExtName;
+  Inc(AExtCount);
+end;
+
 procedure TVulkanRHIDevice.CreateInstance(const EnableValidation: Boolean;
   const ARequireSurfaceExtensions: Boolean);
 const
@@ -28,11 +70,14 @@ var
   AppInfo: VkApplicationInfo;
   CreateInfo: VkInstanceCreateInfo;
   MessengerInfo: VkDebugUtilsMessengerCreateInfoEXT;
+  ValidationFeaturesInfo: TVkValidationFeaturesEXTLocal;
+  EnabledValidationFeatures: array[0..1] of Integer;
+  ValidationFeatureCount: Cardinal;
   ExtNames: TAnsiStringArray;
   ExtPtrs: array of PAnsiChar;
   LayerName: PAnsiChar;
   LoaderVer: Cardinal;
-  EnablePortabilityBit, WantValidation, HasDebugUtilsExt: Boolean;
+  EnablePortabilityBit, WantValidation, WantBestPractices, WantSyncValidation, HasDebugUtilsExt: Boolean;
   I: Integer;
   Res: VkResult;
 begin
@@ -41,6 +86,8 @@ begin
   FInstanceHasSurfaceExtension := False;
   FDebugMessenger := VK_NULL_HANDLE;
   WantValidation := ShouldEnableVulkanValidationByEnv(EnableValidation);
+  WantBestPractices := GetEnvironmentVariable('CASTLE_VULKAN_BEST_PRACTICES') = '1';
+  WantSyncValidation := GetEnvironmentVariable('CASTLE_VULKAN_SYNC_VALIDATION') = '1';
 
   LoaderVer := VK_API_VERSION_1_3;
   if Assigned(vkEnumerateInstanceVersion) then
@@ -84,7 +131,7 @@ begin
     for I := 0 to High(ExtNames) do
       if ExtNames[I] = VK_EXT_debug_utils then
       begin
-        HasDebugUtilsExt := False; { Already in list }
+        HasDebugUtilsExt := False;
         Break;
       end;
     if HasDebugUtilsExt then
@@ -93,6 +140,31 @@ begin
       ExtNames[High(ExtNames)] := VK_EXT_debug_utils;
     end;
     FDebugUtilsActive := True;
+  end;
+
+  ValidationFeatureCount := 0;
+  FillChar(ValidationFeaturesInfo, SizeOf(ValidationFeaturesInfo), 0);
+  if WantValidation and (WantBestPractices or WantSyncValidation) and
+     IsVulkanValidationLayerSupported then
+  begin
+    if IsVulkanInstanceExtensionSupported(VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME) then
+    begin
+      SetLength(ExtNames, Length(ExtNames) + 1);
+      ExtNames[High(ExtNames)] := VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME;
+    end;
+    if WantBestPractices then
+    begin
+      EnabledValidationFeatures[ValidationFeatureCount] := VK_VALIDATION_FEATURE_ENABLE_BEST_PRACTICES_EXT;
+      Inc(ValidationFeatureCount);
+    end;
+    if WantSyncValidation then
+    begin
+      EnabledValidationFeatures[ValidationFeatureCount] := VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT;
+      Inc(ValidationFeatureCount);
+    end;
+    ValidationFeaturesInfo.sType := VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT;
+    ValidationFeaturesInfo.enabledValidationFeatureCount := ValidationFeatureCount;
+    ValidationFeaturesInfo.pEnabledValidationFeatures := @EnabledValidationFeatures[0];
   end;
 
   SetLength(ExtPtrs, Length(ExtNames));
@@ -114,7 +186,13 @@ begin
   FillChar(CreateInfo, SizeOf(CreateInfo), 0);
   CreateInfo.sType := VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
   if FDebugUtilsActive then
+  begin
+    if ValidationFeatureCount > 0 then
+      MessengerInfo.pNext := @ValidationFeaturesInfo;
     CreateInfo.pNext := @MessengerInfo;
+  end else
+  if ValidationFeatureCount > 0 then
+    CreateInfo.pNext := @ValidationFeaturesInfo;
   if EnablePortabilityBit then
     CreateInfo.flags := CreateInfo.flags or VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
   CreateInfo.pApplicationInfo := @AppInfo;
@@ -136,6 +214,11 @@ begin
     CreateInfo.enabledLayerCount := 0;
     CreateInfo.ppEnabledLayerNames := nil;
     FValidationLayerActive := False;
+    MessengerInfo.pNext := nil;
+    if FDebugUtilsActive then
+      CreateInfo.pNext := @MessengerInfo
+    else
+      CreateInfo.pNext := nil;
     Res := vkCreateInstance(@CreateInfo, nil, @FInstance);
   end;
   if (Res = VK_ERROR_EXTENSION_NOT_PRESENT) and FDebugUtilsActive and (Length(ExtPtrs) > 0) then
@@ -781,6 +864,7 @@ var
   MeshShaderFeatures: VkPhysicalDeviceMeshShaderFeaturesEXT;
   ShaderDrawParamsFeatures: VkPhysicalDeviceShaderDrawParametersFeatures;
   PortabilityFeatures: VkPhysicalDevicePortabilitySubsetFeaturesKHR;
+  Features2: VkPhysicalDeviceFeatures2;
   PhysFeatures, EnabledFeatures: VkPhysicalDeviceFeatures;
   ReqDynRenderExts, ReqGplExts, ReqBindlessExts, ReqExtDynSync2Exts: TAnsiStringArray;
   DeviceExts: array[0..39] of PAnsiChar;
@@ -902,39 +986,24 @@ begin
   ExtCount := 0;
   if (FSurface <> VK_NULL_HANDLE) or
      (FInstanceHasSurfaceExtension and IsDeviceExtensionSupported(VK_KHR_swapchain)) then
-  begin
-    DeviceExts[ExtCount] := VK_KHR_swapchain;
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_swapchain);
   if FSupportsHostQueryReset and (FDeviceApiVersion < VK_API_VERSION_1_2) and
      IsDeviceExtensionSupported(VK_EXT_HOST_QUERY_RESET_EXTENSION_NAME) then
-  begin
-    DeviceExts[ExtCount] := VK_EXT_HOST_QUERY_RESET_EXTENSION_NAME;
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_EXT_HOST_QUERY_RESET_EXTENSION_NAME);
   if FSupportsDrawIndirectCountFeature and (FDeviceApiVersion < VK_API_VERSION_1_2) and
      IsDeviceExtensionSupported(VK_KHR_draw_indirect_count) then
-  begin
-    DeviceExts[ExtCount] := VK_KHR_draw_indirect_count;
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_draw_indirect_count);
   if FSupportsShaderDrawParameters and (FDeviceApiVersion < VK_API_VERSION_1_1) and
      IsDeviceExtensionSupported(VK_KHR_shader_draw_parameters) then
-  begin
-    DeviceExts[ExtCount] := VK_KHR_shader_draw_parameters;
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_shader_draw_parameters);
+
   FSupportsMemoryBudgetExt := IsDeviceExtensionSupported(VK_EXT_memory_budget);
   if FSupportsMemoryBudgetExt then
   begin
     if (FDeviceApiVersion < VK_API_VERSION_1_1) and
        IsDeviceExtensionSupported(VK_KHR_get_physical_device_properties2) then
-    begin
-      DeviceExts[ExtCount] := VK_KHR_get_physical_device_properties2;
-      Inc(ExtCount);
-    end;
-    DeviceExts[ExtCount] := VK_EXT_memory_budget;
-    Inc(ExtCount);
+      AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_get_physical_device_properties2);
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_EXT_memory_budget);
   end;
 
   ResolveVulkan11_12DeviceConfig(
@@ -944,12 +1013,8 @@ begin
     IsDeviceExtensionSupported(VK_KHR_create_renderpass2),
     FSupportsDynamicRendering,
     ReqDynRenderExts);
-
   for I := 0 to High(ReqDynRenderExts) do
-  begin
-    DeviceExts[ExtCount] := PAnsiChar(ReqDynRenderExts[I]);
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, PAnsiChar(ReqDynRenderExts[I]));
 
   ResolveGraphicsPipelineLibraryConfig(
     FDeviceApiVersion,
@@ -958,12 +1023,8 @@ begin
     FSupportsGraphicsPipelineLibrary,
     FSupportsGraphicsPipelineLibrary,
     ReqGplExts);
-
   for I := 0 to High(ReqGplExts) do
-  begin
-    DeviceExts[ExtCount] := PAnsiChar(ReqGplExts[I]);
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, PAnsiChar(ReqGplExts[I]));
 
   ResolveDescriptorIndexingConfig(
     FDeviceApiVersion,
@@ -976,12 +1037,8 @@ begin
     FSupportsBindlessUpdateAfterBind,
     FMaxBindlessTextures,
     ReqBindlessExts);
-
   for I := 0 to High(ReqBindlessExts) do
-  begin
-    DeviceExts[ExtCount] := PAnsiChar(ReqBindlessExts[I]);
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, PAnsiChar(ReqBindlessExts[I]));
 
   ResolveExtendedDynamicStateAndSync2Config(
     FDeviceApiVersion,
@@ -995,69 +1052,41 @@ begin
     FSupportsSynchronization2,
     FSupportsTimelineSemaphores,
     ReqExtDynSync2Exts);
-
   for I := 0 to High(ReqExtDynSync2Exts) do
-  begin
-    DeviceExts[ExtCount] := PAnsiChar(ReqExtDynSync2Exts[I]);
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, PAnsiChar(ReqExtDynSync2Exts[I]));
 
   if FSupportsBufferDeviceAddress and (FDeviceApiVersion < VK_API_VERSION_1_2) and
      IsDeviceExtensionSupported(VK_KHR_buffer_device_address) then
-  begin
-    DeviceExts[ExtCount] := VK_KHR_buffer_device_address;
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_buffer_device_address);
   if (FSupportsRayQuery or FSupportsRayTracingPipeline or FSupportsMeshShaders) and
      (FDeviceApiVersion < VK_API_VERSION_1_2) then
   begin
     if IsDeviceExtensionSupported(VK_KHR_shader_float_controls) then
-    begin
-      DeviceExts[ExtCount] := VK_KHR_shader_float_controls;
-      Inc(ExtCount);
-    end;
+      AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_shader_float_controls);
     if IsDeviceExtensionSupported(VK_KHR_spirv_1_4) then
-    begin
-      DeviceExts[ExtCount] := VK_KHR_spirv_1_4;
-      Inc(ExtCount);
-    end;
+      AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_spirv_1_4);
   end;
   if FSupportsAccelerationStructure then
   begin
-    DeviceExts[ExtCount] := VK_KHR_deferred_host_operations;
-    Inc(ExtCount);
-    DeviceExts[ExtCount] := VK_KHR_acceleration_structure;
-    Inc(ExtCount);
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_deferred_host_operations);
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_acceleration_structure);
   end;
   if FSupportsRayQuery then
-  begin
-    DeviceExts[ExtCount] := VK_KHR_ray_query;
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_ray_query);
   if FSupportsRayTracingPipeline then
-  begin
-    DeviceExts[ExtCount] := VK_KHR_ray_tracing_pipeline;
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_ray_tracing_pipeline);
   if FSupportsMeshShaders then
-  begin
-    DeviceExts[ExtCount] := VK_EXT_mesh_shader;
-    Inc(ExtCount);
-  end;
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_EXT_mesh_shader);
+
   { Per VUID-VkDeviceCreateInfo-pProperties-04451, VK_KHR_portability_subset MUST be enabled
     whenever advertised by the physical device (e.g. macOS / iOS MoltenVK). }
   if FIsPortabilitySubsetDevice or IsDeviceExtensionSupported(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME) then
   begin
     FIsPortabilitySubsetDevice := True;
     if (FDeviceApiVersion < VK_API_VERSION_1_1) and
-       (not FSupportsMemoryBudgetExt) and
        IsDeviceExtensionSupported(VK_KHR_get_physical_device_properties2) then
-    begin
-      DeviceExts[ExtCount] := VK_KHR_get_physical_device_properties2;
-      Inc(ExtCount);
-    end;
-    DeviceExts[ExtCount] := VK_KHR_portability_subset;
-    Inc(ExtCount);
+      AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_get_physical_device_properties2);
+    AppendUniqueVkDeviceExt(DeviceExts, ExtCount, VK_KHR_portability_subset);
   end;
 
   NextChainHead := nil;
@@ -1065,8 +1094,7 @@ begin
   begin
     PortabilityFeatures := FPortabilitySubsetFeatures;
     PortabilityFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR;
-    PortabilityFeatures.pNext := NextChainHead;
-    NextChainHead := @PortabilityFeatures;
+    PrependVkStructToPNext(NextChainHead, @PortabilityFeatures);
   end;
   if FDeviceApiVersion >= VK_API_VERSION_1_2 then
   begin
@@ -1093,32 +1121,21 @@ begin
       if FSupportsBindlessUpdateAfterBind then
         Vulkan12Features.descriptorBindingSampledImageUpdateAfterBind := VK_TRUE;
     end;
-    Vulkan12Features.pNext := NextChainHead;
-    NextChainHead := @Vulkan12Features;
+    PrependVkStructToPNext(NextChainHead, @Vulkan12Features);
   end else
   begin
     if FSupportsHostQueryReset then
-    begin
-      HostQueryResetFeatures.pNext := NextChainHead;
-      NextChainHead := @HostQueryResetFeatures;
-    end;
+      PrependVkStructToPNext(NextChainHead, @HostQueryResetFeatures);
     if FSupportsTimelineSemaphores then
-    begin
-      TimelineFeatures.pNext := NextChainHead;
-      NextChainHead := @TimelineFeatures;
-    end;
+      PrependVkStructToPNext(NextChainHead, @TimelineFeatures);
     if FSupportsBindlessTextures then
-    begin
-      DescIdxFeatures.pNext := NextChainHead;
-      NextChainHead := @DescIdxFeatures;
-    end;
+      PrependVkStructToPNext(NextChainHead, @DescIdxFeatures);
     if FSupportsBufferDeviceAddress then
     begin
       FillChar(BdaFeatures, SizeOf(BdaFeatures), 0);
       BdaFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES;
       BdaFeatures.bufferDeviceAddress := VK_TRUE;
-      BdaFeatures.pNext := NextChainHead;
-      NextChainHead := @BdaFeatures;
+      PrependVkStructToPNext(NextChainHead, @BdaFeatures);
     end;
   end;
   if FSupportsAccelerationStructure then
@@ -1126,24 +1143,21 @@ begin
     FillChar(AccelStructFeatures, SizeOf(AccelStructFeatures), 0);
     AccelStructFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR;
     AccelStructFeatures.accelerationStructure := VK_TRUE;
-    AccelStructFeatures.pNext := NextChainHead;
-    NextChainHead := @AccelStructFeatures;
+    PrependVkStructToPNext(NextChainHead, @AccelStructFeatures);
   end;
   if FSupportsRayQuery then
   begin
     FillChar(RayQueryFeatures, SizeOf(RayQueryFeatures), 0);
     RayQueryFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR;
     RayQueryFeatures.rayQuery := VK_TRUE;
-    RayQueryFeatures.pNext := NextChainHead;
-    NextChainHead := @RayQueryFeatures;
+    PrependVkStructToPNext(NextChainHead, @RayQueryFeatures);
   end;
   if FSupportsRayTracingPipeline then
   begin
     FillChar(RayTracingPipeFeatures, SizeOf(RayTracingPipeFeatures), 0);
     RayTracingPipeFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_FEATURES_KHR;
     RayTracingPipeFeatures.rayTracingPipeline := VK_TRUE;
-    RayTracingPipeFeatures.pNext := NextChainHead;
-    NextChainHead := @RayTracingPipeFeatures;
+    PrependVkStructToPNext(NextChainHead, @RayTracingPipeFeatures);
   end;
   if FSupportsMeshShaders then
   begin
@@ -1152,50 +1166,43 @@ begin
     MeshShaderFeatures.meshShader := VK_TRUE;
     if FSupportsTaskShaders then
       MeshShaderFeatures.taskShader := VK_TRUE;
-    MeshShaderFeatures.multiviewMeshShader := VK_FALSE;
-    MeshShaderFeatures.primitiveFragmentShadingRateMeshShader := VK_FALSE;
-    MeshShaderFeatures.pNext := NextChainHead;
-    NextChainHead := @MeshShaderFeatures;
+    PrependVkStructToPNext(NextChainHead, @MeshShaderFeatures);
   end;
   if FSupportsShaderDrawParameters and (FDeviceApiVersion >= VK_API_VERSION_1_1) then
   begin
     FillChar(ShaderDrawParamsFeatures, SizeOf(ShaderDrawParamsFeatures), 0);
     ShaderDrawParamsFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DRAW_PARAMETERS_FEATURES;
     ShaderDrawParamsFeatures.shaderDrawParameters := VK_TRUE;
-    ShaderDrawParamsFeatures.pNext := NextChainHead;
-    NextChainHead := @ShaderDrawParamsFeatures;
+    PrependVkStructToPNext(NextChainHead, @ShaderDrawParamsFeatures);
   end;
   if FSupportsSynchronization2 then
-  begin
-    Sync2Features.pNext := NextChainHead;
-    NextChainHead := @Sync2Features;
-  end;
+    PrependVkStructToPNext(NextChainHead, @Sync2Features);
   if FSupportsExtendedDynamicState then
-  begin
-    ExtDynFeatures.pNext := NextChainHead;
-    NextChainHead := @ExtDynFeatures;
-  end;
+    PrependVkStructToPNext(NextChainHead, @ExtDynFeatures);
   if FSupportsGraphicsPipelineLibrary then
-  begin
-    GplFeatures.pNext := NextChainHead;
-    NextChainHead := @GplFeatures;
-  end;
+    PrependVkStructToPNext(NextChainHead, @GplFeatures);
   if FSupportsDynamicRendering then
-  begin
-    DynRenderFeatures.pNext := NextChainHead;
-    NextChainHead := @DynRenderFeatures;
-  end else
-  begin
+    PrependVkStructToPNext(NextChainHead, @DynRenderFeatures)
+  else
     WritelnLog('Vulkan', Format('Device (Vulkan %d.%d) does not support VK_KHR_dynamic_rendering; using Vulkan 1.1/1.2 VkRenderPass / VkFramebuffer fallback.', [
       VK_VERSION_MAJOR(FDeviceApiVersion),
       VK_VERSION_MINOR(FDeviceApiVersion)
     ]));
-  end;
 
   FillChar(CreateInfo, SizeOf(CreateInfo), 0);
   CreateInfo.sType := VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+  { Khronos Vulkan 1.1+ Best Practice (BestPractices-vkCreateDevice-deprecated-pEnabledFeatures):
+    pass core features via VkPhysicalDeviceFeatures2 in pNext with pEnabledFeatures = nil. }
+  if FDeviceApiVersion >= VK_API_VERSION_1_1 then
+  begin
+    FillChar(Features2, SizeOf(Features2), 0);
+    Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+    Features2.features := EnabledFeatures;
+    PrependVkStructToPNext(NextChainHead, @Features2);
+    CreateInfo.pEnabledFeatures := nil;
+  end else
+    CreateInfo.pEnabledFeatures := @EnabledFeatures;
   CreateInfo.pNext := NextChainHead;
-  CreateInfo.pEnabledFeatures := @EnabledFeatures;
   if FPresentQueueFamily <> FGraphicsQueueFamily then
   begin
     QueueInfos[QueueInfoCount].sType := VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;

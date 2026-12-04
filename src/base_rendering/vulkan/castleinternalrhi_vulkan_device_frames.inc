@@ -1266,19 +1266,152 @@ begin
   Result := GetPipelineCount;
 end;
 
+function GetVkReadbackBytesPerPixel(const AFormat: TRHIPixelFormat;
+  const AIsDepth: Boolean): PtrUInt;
+begin
+  if AIsDepth then
+  begin
+    if AFormat = pfD16_UNorm then
+      Result := 2
+    else
+      Result := 4;
+    Exit;
+  end;
+  case AFormat of
+    pfRGBA32_Float: Result := 16;
+    pfRGBA16_Float: Result := 8;
+    pfRG16_Float, pfR32_Float: Result := 4;
+    pfR16_Float, pfRG8_UNorm: Result := 2;
+    pfR8_UNorm: Result := 1;
+  else
+    Result := 4;
+  end;
+end;
+
+function Float01ToReadbackByte(const AVal: Single): Byte; inline;
+begin
+  Result := Byte(Round(EnsureRange(AVal, 0.0, 1.0) * 255.0));
+end;
+
+procedure RecordSingleTimeImageStateBarrier(const ADevice: TVulkanRHIDevice;
+  const ACmd: VkCommandBuffer; const AVkTex: TVulkanRHITexture;
+  const AOldState, ANewState: TRHIResourceState);
+var
+  Barrier2: VkImageMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
+  Barrier: VkImageMemoryBarrier;
+  SrcStage, DstStage: VkPipelineStageFlags;
+begin
+  if (ACmd = nil) or (AVkTex = nil) or (AOldState = ANewState) then
+    Exit;
+  if (ADevice <> nil) and ADevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2) then
+  begin
+    FillChar(Barrier2, SizeOf(Barrier2), 0);
+    Barrier2.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+    RHIStateToVkLayoutAndAccess2(AOldState, Barrier2.oldLayout, Barrier2.srcAccessMask, Barrier2.srcStageMask);
+    RHIStateToVkLayoutAndAccess2(ANewState, Barrier2.newLayout, Barrier2.dstAccessMask, Barrier2.dstStageMask);
+    Barrier2.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+    Barrier2.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+    Barrier2.image := AVkTex.Image;
+    Barrier2.subresourceRange.aspectMask := AVkTex.AspectMask;
+    Barrier2.subresourceRange.baseMipLevel := 0;
+    Barrier2.subresourceRange.levelCount := Max(Cardinal(1), AVkTex.Desc.MipLevels);
+    Barrier2.subresourceRange.baseArrayLayer := 0;
+    Barrier2.subresourceRange.layerCount := Max(Cardinal(1), AVkTex.Desc.DepthOrArrayLayers);
+
+    FillChar(DepInfo, SizeOf(DepInfo), 0);
+    DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    DepInfo.imageMemoryBarrierCount := 1;
+    DepInfo.pImageMemoryBarriers := @Barrier2;
+    vkCmdPipelineBarrier2(ACmd, @DepInfo);
+    Inc(ADevice.FSync2BarrierCount);
+    AVkTex.CurrentState := ANewState;
+    Exit;
+  end;
+
+  if Assigned(vkCmdPipelineBarrier) then
+  begin
+    FillChar(Barrier, SizeOf(Barrier), 0);
+    Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+    RHIStateToVkLayoutAndAccess(AOldState, Barrier.oldLayout, Barrier.srcAccessMask, SrcStage);
+    RHIStateToVkLayoutAndAccess(ANewState, Barrier.newLayout, Barrier.dstAccessMask, DstStage);
+    Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+    Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+    Barrier.image := AVkTex.Image;
+    Barrier.subresourceRange.aspectMask := AVkTex.AspectMask;
+    Barrier.subresourceRange.baseMipLevel := 0;
+    Barrier.subresourceRange.levelCount := Max(Cardinal(1), AVkTex.Desc.MipLevels);
+    Barrier.subresourceRange.baseArrayLayer := 0;
+    Barrier.subresourceRange.layerCount := Max(Cardinal(1), AVkTex.Desc.DepthOrArrayLayers);
+    vkCmdPipelineBarrier(ACmd, SrcStage, DstStage, 0, 0, nil, 0, nil, 1, @Barrier);
+    AVkTex.CurrentState := ANewState;
+  end;
+end;
+
+function ReadbackVkTextureRegionToStaging(const ADevice: TVulkanRHIDevice;
+  const AVkTex: TVulkanRHITexture;
+  const AOffsetX, AOffsetY: Integer;
+  const ACopyW, ACopyH: Cardinal;
+  const AMipLevel, AArrayLayer: Cardinal;
+  const AByteSize: PtrUInt;
+  const ADebugName: String): TVulkanRHIBuffer;
+var
+  StagingDesc: TRHIBufferDesc;
+  Cmd: VkCommandBuffer;
+  Region: VkBufferImageCopy;
+  PrevState: TRHIResourceState;
+begin
+  if Assigned(vkDeviceWaitIdle) then
+  begin
+    vkDeviceWaitIdle(ADevice.FDevice);
+    Inc(ADevice.FCompletedIdleEpoch);
+  end;
+  ADevice.FlushStagingUploads;
+
+  StagingDesc := TRHIBufferDesc.Create(AByteSize, [buTransferDst], muGpuToCpu, ADebugName);
+  Result := TVulkanRHIBuffer.Create(ADevice, StagingDesc, nil);
+  PrevState := AVkTex.CurrentState;
+
+  Cmd := ADevice.BeginSingleTimeCommands;
+  if PrevState <> rsTransferSrc then
+    RecordSingleTimeImageStateBarrier(ADevice, Cmd, AVkTex, PrevState, rsTransferSrc);
+
+  FillChar(Region, SizeOf(Region), 0);
+  if (AVkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0 then
+    Region.imageSubresource.aspectMask := VK_IMAGE_ASPECT_DEPTH_BIT
+  else
+    Region.imageSubresource.aspectMask := VK_IMAGE_ASPECT_COLOR_BIT;
+  Region.imageSubresource.mipLevel := AMipLevel;
+  Region.imageSubresource.baseArrayLayer := AArrayLayer;
+  Region.imageSubresource.layerCount := 1;
+  Region.imageOffset.x := AOffsetX;
+  Region.imageOffset.y := AOffsetY;
+  Region.imageExtent.width := ACopyW;
+  Region.imageExtent.height := ACopyH;
+  Region.imageExtent.depth := 1;
+
+  vkCmdCopyImageToBuffer(Cmd, AVkTex.Image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+    Result.Handle, 1, @Region);
+
+  { Khronos Best Practice: restore active shader-read / attachment / UAV layouts after
+    host readback so subsequent draws or compute passes never sample TRANSFER_SRC_OPTIMAL. }
+  if PrevState in [rsShaderRead, rsColorAttachment, rsDepthStencilWrite, rsDepthStencilRead, rsUnorderedAccess] then
+    RecordSingleTimeImageStateBarrier(ADevice, Cmd, AVkTex, rsTransferSrc, PrevState);
+
+  ADevice.EndSingleTimeCommands(Cmd);
+
+  if Result.Allocation.IsValid and (ADevice.FMemoryAllocator <> nil) then
+    ADevice.FMemoryAllocator.InvalidateAllocation(Result.Allocation, 0, AByteSize);
+end;
+
 function TVulkanRHIDevice.GrabTextureFloatImage(const SourceTexture: TRHITexture;
   const ReadArea: TRectangle): TRGBAlphaFloatImage;
 var
   VkTex: TVulkanRHITexture;
-  StagingDesc: TRHIBufferDesc;
   StagingBuf: TVulkanRHIBuffer;
-  Cmd: VkCommandBuffer;
-  Region: VkBufferImageCopy;
-  Barrier: VkImageMemoryBarrier;
-  SrcStage: VkPipelineStageFlags;
   BytesPerPixel, ByteSize, SrcIndex, DstIndex, TotalPixels: PtrUInt;
   MappedPixels: Pointer;
-  RowY, ColX, SrcY, SrcW, SrcH, CopyW, CopyH: Integer;
+  RowY, ColX, SrcY, SrcW, SrcH, CopyW, CopyH, OffsetX, OffsetY: Integer;
   SrcBytePtr: PByte;
   SrcHalfPtr: PWord;
   SrcFloatPtr: PSingle;
@@ -1295,86 +1428,25 @@ begin
   if (FDevice = nil) or not Assigned(vkCmdCopyImageToBuffer) then
     Exit;
 
-  if Assigned(vkDeviceWaitIdle) then
-  begin
-    vkDeviceWaitIdle(FDevice);
-    Inc(FCompletedIdleEpoch);
-  end;
-  FlushStagingUploads;
-
   IsDepth := (VkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0;
   FlipVertical := VkTex.RenderedLayerMask <> 0;
   SrcW := Max(1, Integer(VkTex.Desc.Width));
   SrcH := Max(1, Integer(VkTex.Desc.Height));
   CopyW := EnsureRange(ReadArea.Width, 1, Max(1, SrcW - Max(0, ReadArea.Left)));
   CopyH := EnsureRange(ReadArea.Height, 1, Max(1, SrcH - Max(0, ReadArea.Bottom)));
+  OffsetX := EnsureRange(ReadArea.Left, 0, SrcW - CopyW);
+  if FlipVertical then
+    OffsetY := EnsureRange(SrcH - (Max(0, ReadArea.Bottom) + CopyH), 0, SrcH - CopyH)
+  else
+    OffsetY := EnsureRange(ReadArea.Bottom, 0, SrcH - CopyH);
+
   TotalPixels := PtrUInt(CopyW) * PtrUInt(CopyH);
-
-  if IsDepth then
-  begin
-    if VkTex.Desc.Format = pfD16_UNorm then
-      BytesPerPixel := 2
-    else
-      BytesPerPixel := 4;
-  end else
-  begin
-    case VkTex.Desc.Format of
-      pfRGBA32_Float: BytesPerPixel := 16;
-      pfRGBA16_Float: BytesPerPixel := 8;
-      pfRG16_Float, pfR32_Float: BytesPerPixel := 4;
-      pfR16_Float, pfRG8_UNorm: BytesPerPixel := 2;
-      pfR8_UNorm: BytesPerPixel := 1;
-    else
-      BytesPerPixel := 4;
-    end;
-  end;
-
+  BytesPerPixel := GetVkReadbackBytesPerPixel(VkTex.Desc.Format, IsDepth);
   ByteSize := TotalPixels * BytesPerPixel;
-  StagingDesc := TRHIBufferDesc.Create(ByteSize, [buTransferDst], muGpuToCpu, 'GrabTextureFloatStaging');
-  StagingBuf := TVulkanRHIBuffer.Create(Self, StagingDesc, nil);
+  StagingBuf := ReadbackVkTextureRegionToStaging(
+    Self, VkTex, OffsetX, OffsetY, Cardinal(CopyW), Cardinal(CopyH),
+    0, 0, ByteSize, 'GrabTextureFloatStaging');
   try
-    Cmd := BeginSingleTimeCommands;
-    if (VkTex.CurrentState <> rsTransferSrc) and Assigned(vkCmdPipelineBarrier) then
-    begin
-      FillChar(Barrier, SizeOf(Barrier), 0);
-      Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-      RHIStateToVkLayoutAndAccess(VkTex.CurrentState, Barrier.oldLayout, Barrier.srcAccessMask, SrcStage);
-      Barrier.newLayout := VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-      Barrier.dstAccessMask := VK_ACCESS_TRANSFER_READ_BIT;
-      Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.image := VkTex.Image;
-      Barrier.subresourceRange.aspectMask := VkTex.AspectMask;
-      Barrier.subresourceRange.baseMipLevel := 0;
-      Barrier.subresourceRange.levelCount := Max(Cardinal(1), VkTex.Desc.MipLevels);
-      Barrier.subresourceRange.baseArrayLayer := 0;
-      Barrier.subresourceRange.layerCount := Max(Cardinal(1), VkTex.Desc.DepthOrArrayLayers);
-      vkCmdPipelineBarrier(Cmd, SrcStage, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nil, 0, nil, 1, @Barrier);
-      VkTex.CurrentState := rsTransferSrc;
-    end;
-
-    FillChar(Region, SizeOf(Region), 0);
-    if IsDepth then
-      Region.imageSubresource.aspectMask := VK_IMAGE_ASPECT_DEPTH_BIT
-    else
-      Region.imageSubresource.aspectMask := VK_IMAGE_ASPECT_COLOR_BIT;
-    Region.imageSubresource.layerCount := 1;
-    Region.imageOffset.x := EnsureRange(ReadArea.Left, 0, SrcW - CopyW);
-    if FlipVertical then
-      Region.imageOffset.y := EnsureRange(SrcH - (Max(0, ReadArea.Bottom) + CopyH), 0, SrcH - CopyH)
-    else
-      Region.imageOffset.y := EnsureRange(ReadArea.Bottom, 0, SrcH - CopyH);
-    Region.imageExtent.width := Cardinal(CopyW);
-    Region.imageExtent.height := Cardinal(CopyH);
-    Region.imageExtent.depth := 1;
-
-    vkCmdCopyImageToBuffer(Cmd, VkTex.Image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-      StagingBuf.Handle, 1, @Region);
-    EndSingleTimeCommands(Cmd);
-
-    if StagingBuf.Allocation.IsValid and (FMemoryAllocator <> nil) then
-      FMemoryAllocator.InvalidateAllocation(StagingBuf.Allocation, 0, ByteSize);
-
     MappedPixels := StagingBuf.Map;
     try
       DstVecPtr := PVector4(Result.RawPixels);
@@ -1467,15 +1539,10 @@ function TVulkanRHIDevice.GrabTextureImage(const SourceTexture: TRHITexture;
   const ReadArea: TRectangle): TRGBAlphaImage;
 var
   VkTex: TVulkanRHITexture;
-  StagingDesc: TRHIBufferDesc;
   StagingBuf: TVulkanRHIBuffer;
-  Cmd: VkCommandBuffer;
-  Region: VkBufferImageCopy;
-  Barrier: VkImageMemoryBarrier;
-  SrcStage: VkPipelineStageFlags;
   BytesPerPixel, ByteSize, RowBytes: PtrUInt;
   MappedPixels: Pointer;
-  RowY, ColX, SrcX, SrcY, SrcW, SrcH, CopyW, CopyH: Integer;
+  RowY, ColX, SrcX, SrcY, SrcW, SrcH, CopyW, CopyH, OffsetX, OffsetY: Integer;
   SrcIndex, DstIndex, TotalPixels: PtrUInt;
   SrcBytePtr, DstPtr: PByte;
   DepthFloatPtr: PSingle;
@@ -1486,7 +1553,7 @@ var
 
   function Float01ToByte(const AVal: Single): Byte; inline;
   begin
-    Result := Byte(Round(EnsureRange(AVal, 0.0, 1.0) * 255.0));
+    Result := Float01ToReadbackByte(AVal);
   end;
 
 begin
@@ -1519,82 +1586,25 @@ begin
     Exit;
   end;
 
-  if Assigned(vkDeviceWaitIdle) then
-  begin
-    vkDeviceWaitIdle(FDevice);
-    Inc(FCompletedIdleEpoch);
-  end;
-  FlushStagingUploads;
   IsDepth := (VkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0;
   FlipVertical := VkTex.RenderedLayerMask <> 0;
   SrcW := Max(1, Integer(VkTex.Desc.Width));
   SrcH := Max(1, Integer(VkTex.Desc.Height));
   CopyW := EnsureRange(ReadArea.Width, 1, Max(1, SrcW - Max(0, ReadArea.Left)));
   CopyH := EnsureRange(ReadArea.Height, 1, Max(1, SrcH - Max(0, ReadArea.Bottom)));
+  OffsetX := EnsureRange(ReadArea.Left, 0, SrcW - CopyW);
+  if FlipVertical then
+    OffsetY := EnsureRange(SrcH - (Max(0, ReadArea.Bottom) + CopyH), 0, SrcH - CopyH)
+  else
+    OffsetY := EnsureRange(ReadArea.Bottom, 0, SrcH - CopyH);
+
   TotalPixels := PtrUInt(CopyW) * PtrUInt(CopyH);
-  if IsDepth then
-  begin
-    if VkTex.Desc.Format = pfD16_UNorm then
-      BytesPerPixel := 2
-    else
-      BytesPerPixel := 4;
-  end else
-  begin
-    case VkTex.Desc.Format of
-      pfRGBA32_Float: BytesPerPixel := 16;
-      pfRGBA16_Float: BytesPerPixel := 8;
-      pfRG16_Float, pfR32_Float: BytesPerPixel := 4;
-      pfR16_Float, pfRG8_UNorm: BytesPerPixel := 2;
-      pfR8_UNorm: BytesPerPixel := 1;
-    else
-      BytesPerPixel := 4;
-    end;
-  end;
+  BytesPerPixel := GetVkReadbackBytesPerPixel(VkTex.Desc.Format, IsDepth);
   ByteSize := TotalPixels * BytesPerPixel;
-  StagingDesc := TRHIBufferDesc.Create(ByteSize, [buTransferDst], muGpuToCpu, 'GrabTextureStaging');
-  StagingBuf := TVulkanRHIBuffer.Create(Self, StagingDesc, nil);
+  StagingBuf := ReadbackVkTextureRegionToStaging(
+    Self, VkTex, OffsetX, OffsetY, Cardinal(CopyW), Cardinal(CopyH),
+    0, 0, ByteSize, 'GrabTextureStaging');
   try
-    Cmd := BeginSingleTimeCommands;
-    if (VkTex.CurrentState <> rsTransferSrc) and Assigned(vkCmdPipelineBarrier) then
-    begin
-      FillChar(Barrier, SizeOf(Barrier), 0);
-      Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-      RHIStateToVkLayoutAndAccess(VkTex.CurrentState, Barrier.oldLayout, Barrier.srcAccessMask, SrcStage);
-      Barrier.newLayout := VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-      Barrier.dstAccessMask := VK_ACCESS_TRANSFER_READ_BIT;
-      Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.image := VkTex.Image;
-      Barrier.subresourceRange.aspectMask := VkTex.AspectMask;
-      Barrier.subresourceRange.baseMipLevel := 0;
-      Barrier.subresourceRange.levelCount := Max(Cardinal(1), VkTex.Desc.MipLevels);
-      Barrier.subresourceRange.baseArrayLayer := 0;
-      Barrier.subresourceRange.layerCount := Max(Cardinal(1), VkTex.Desc.DepthOrArrayLayers);
-      vkCmdPipelineBarrier(Cmd, SrcStage, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nil, 0, nil, 1, @Barrier);
-      VkTex.CurrentState := rsTransferSrc;
-    end;
-    FillChar(Region, SizeOf(Region), 0);
-    if IsDepth then
-      Region.imageSubresource.aspectMask := VK_IMAGE_ASPECT_DEPTH_BIT
-    else
-      Region.imageSubresource.aspectMask := VK_IMAGE_ASPECT_COLOR_BIT;
-    Region.imageSubresource.layerCount := 1;
-    Region.imageOffset.x := EnsureRange(ReadArea.Left, 0, SrcW - CopyW);
-    if FlipVertical then
-      Region.imageOffset.y := EnsureRange(SrcH - (Max(0, ReadArea.Bottom) + CopyH), 0, SrcH - CopyH)
-    else
-      Region.imageOffset.y := EnsureRange(ReadArea.Bottom, 0, SrcH - CopyH);
-    Region.imageExtent.width := Cardinal(CopyW);
-    Region.imageExtent.height := Cardinal(CopyH);
-    Region.imageExtent.depth := 1;
-
-    vkCmdCopyImageToBuffer(Cmd, VkTex.Image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-      StagingBuf.Handle, 1, @Region);
-    EndSingleTimeCommands(Cmd);
-
-    if StagingBuf.Allocation.IsValid and (FMemoryAllocator <> nil) then
-      FMemoryAllocator.InvalidateAllocation(StagingBuf.Allocation, 0, ByteSize);
-
     MappedPixels := StagingBuf.Map;
     try
       DstPtr := PByte(Result.RawPixels);
@@ -1822,21 +1832,15 @@ var
   ClampedMip, ClampedLayer: Cardinal;
   MipW, MipH, RowY, ColX: Integer;
   BytesPerPixel, ByteSize, TotalPixels, SrcIndex, DstIndex: PtrUInt;
-  StagingDesc: TRHIBufferDesc;
   StagingBuf: TVulkanRHIBuffer;
-  Cmd: VkCommandBuffer;
-  Region: VkBufferImageCopy;
-  Barrier: VkImageMemoryBarrier;
-  SrcStage: VkPipelineStageFlags;
   MappedPixels: Pointer;
   SrcBytePtr, DstPtr: PByte;
   SrcHalfPtr: PWord;
   SrcFloatPtr: PSingle;
-  PrevState: TRHIResourceState;
 
   function Float01ToByte(const AVal: Single): Byte; inline;
   begin
-    Result := Byte(Round(EnsureRange(AVal, 0.0, 1.0) * 255.0));
+    Result := Float01ToReadbackByte(AVal);
   end;
 
 begin
@@ -1870,91 +1874,15 @@ begin
     Exit;
   end;
 
-  if Assigned(vkDeviceWaitIdle) then
-  begin
-    vkDeviceWaitIdle(FDevice);
-    Inc(FCompletedIdleEpoch);
-  end;
-  FlushStagingUploads;
-
   TotalPixels := PtrUInt(MipW) * PtrUInt(MipH);
-  case VkTex.Desc.Format of
-    pfRGBA32_Float: BytesPerPixel := 16;
-    pfRGBA16_Float: BytesPerPixel := 8;
-    pfRG16_Float, pfR32_Float: BytesPerPixel := 4;
-    pfR16_Float, pfRG8_UNorm: BytesPerPixel := 2;
-    pfR8_UNorm: BytesPerPixel := 1;
-  else
-    BytesPerPixel := 4;
-  end;
+  BytesPerPixel := GetVkReadbackBytesPerPixel(VkTex.Desc.Format,
+    (VkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0);
   ByteSize := TotalPixels * BytesPerPixel;
 
-  StagingDesc := TRHIBufferDesc.Create(ByteSize, [buTransferDst], muGpuToCpu, 'GrabSubresourceStaging');
-  StagingBuf := TVulkanRHIBuffer.Create(Self, StagingDesc, nil);
+  StagingBuf := ReadbackVkTextureRegionToStaging(
+    Self, VkTex, 0, 0, Cardinal(MipW), Cardinal(MipH),
+    ClampedMip, ClampedLayer, ByteSize, 'GrabSubresourceStaging');
   try
-    PrevState := VkTex.CurrentState;
-    Cmd := BeginSingleTimeCommands;
-    if (PrevState <> rsTransferSrc) and Assigned(vkCmdPipelineBarrier) then
-    begin
-      FillChar(Barrier, SizeOf(Barrier), 0);
-      Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-      RHIStateToVkLayoutAndAccess(PrevState, Barrier.oldLayout, Barrier.srcAccessMask, SrcStage);
-      Barrier.newLayout := VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-      Barrier.dstAccessMask := VK_ACCESS_TRANSFER_READ_BIT;
-      Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.image := VkTex.Image;
-      Barrier.subresourceRange.aspectMask := VkTex.AspectMask;
-      Barrier.subresourceRange.baseMipLevel := 0;
-      Barrier.subresourceRange.levelCount := Max(Cardinal(1), VkTex.Desc.MipLevels);
-      Barrier.subresourceRange.baseArrayLayer := 0;
-      Barrier.subresourceRange.layerCount := Max(Cardinal(1), VkTex.Desc.DepthOrArrayLayers);
-      vkCmdPipelineBarrier(Cmd, SrcStage, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nil, 0, nil, 1, @Barrier);
-      VkTex.CurrentState := rsTransferSrc;
-    end;
-
-    FillChar(Region, SizeOf(Region), 0);
-    if (VkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0 then
-      Region.imageSubresource.aspectMask := VK_IMAGE_ASPECT_DEPTH_BIT
-    else
-      Region.imageSubresource.aspectMask := VK_IMAGE_ASPECT_COLOR_BIT;
-    Region.imageSubresource.mipLevel := ClampedMip;
-    Region.imageSubresource.baseArrayLayer := ClampedLayer;
-    Region.imageSubresource.layerCount := 1;
-    Region.imageExtent.width := Cardinal(MipW);
-    Region.imageExtent.height := Cardinal(MipH);
-    Region.imageExtent.depth := 1;
-
-    vkCmdCopyImageToBuffer(Cmd, VkTex.Image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-      StagingBuf.Handle, 1, @Region);
-
-    if (PrevState = rsShaderRead) and Assigned(vkCmdPipelineBarrier) then
-    begin
-      FillChar(Barrier, SizeOf(Barrier), 0);
-      Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-      Barrier.oldLayout := VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-      Barrier.newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-      Barrier.srcAccessMask := VK_ACCESS_TRANSFER_READ_BIT;
-      Barrier.dstAccessMask := VK_ACCESS_SHADER_READ_BIT;
-      Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.image := VkTex.Image;
-      Barrier.subresourceRange.aspectMask := VkTex.AspectMask;
-      Barrier.subresourceRange.baseMipLevel := 0;
-      Barrier.subresourceRange.levelCount := Max(Cardinal(1), VkTex.Desc.MipLevels);
-      Barrier.subresourceRange.baseArrayLayer := 0;
-      Barrier.subresourceRange.layerCount := Max(Cardinal(1), VkTex.Desc.DepthOrArrayLayers);
-      vkCmdPipelineBarrier(Cmd, VK_PIPELINE_STAGE_TRANSFER_BIT,
-        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-        0, 0, nil, 0, nil, 1, @Barrier);
-      VkTex.CurrentState := rsShaderRead;
-    end;
-
-    EndSingleTimeCommands(Cmd);
-
-    if StagingBuf.Allocation.IsValid and (FMemoryAllocator <> nil) then
-      FMemoryAllocator.InvalidateAllocation(StagingBuf.Allocation, 0, ByteSize);
-
     MappedPixels := StagingBuf.Map;
     try
       DstPtr := PByte(Result.RawPixels);

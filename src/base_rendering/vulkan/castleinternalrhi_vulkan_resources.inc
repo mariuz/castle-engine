@@ -403,6 +403,25 @@
     FDebugMarkerCount: Cardinal;
     FLastDebugLabelName: String;
     FRecordingGeneration: UInt64;
+    FLastNativeGraphicsPipeline: VkPipeline;
+    FLastNativeComputePipeline: VkPipeline;
+    FLastNativeGraphicsLayout: VkPipelineLayout;
+    FLastNativeDescSets: array[0..3] of VkDescriptorSet;
+    FHasNativeCullMode: Boolean;
+    FLastNativeCullMode: TRHICullMode;
+    FHasNativeFrontFace: Boolean;
+    FLastNativeFrontFace: TRHIFrontFace;
+    FHasNativeDepthTest: Boolean;
+    FLastNativeDepthTest: Boolean;
+    FHasNativeDepthWrite: Boolean;
+    FLastNativeDepthWrite: Boolean;
+    FHasNativeDepthCompare: Boolean;
+    FLastNativeDepthCompare: TRHICompareOp;
+    FHasNativeTopology: Boolean;
+    FLastNativeTopology: TRHIPrimitiveTopology;
+    procedure InvalidateNativeBoundState;
+    procedure EmitSameLayoutAttachmentBarrier(const AVkTex: TVulkanRHITexture;
+      const AIsDepth: Boolean);
     procedure ResetCommandTrackingState;
     function GetBoundDescriptorSet(const ASetIndex: Cardinal): TRHIDescriptorSet;
     procedure ComputeVkScissorRect(const ARect: TRectangle; out AVkRect: VkRect2D);
@@ -884,6 +903,134 @@ begin
   Result := TVulkanRHIDevice(Device);
 end;
 
+function NegotiateVulkanTextureDesc(const ADevice: TVulkanRHIDevice;
+  const ADesc: TRHITextureDesc): TRHITextureDesc;
+begin
+  Result := ADesc;
+  if Result.SampleCount = 0 then
+    Result.SampleCount := 1;
+  if ADevice <> nil then
+  begin
+    if (ADevice.Handle <> nil) or (not IsVulkanInstanceLoaded) then
+      Result.Format := NegotiateOptimalPixelFormat(
+        ADesc.Format, ADesc.Usage, ADevice.PhysicalDevice)
+    else
+      Result.Format := NegotiateOptimalPixelFormat(
+        ADesc.Format, ADesc.Usage, nil);
+    if ADevice.Capabilities.MaxFramebufferSampleCount > 0 then
+      Result.SampleCount := ClampSampleCountToCapabilities(
+        Result.SampleCount, ADevice.Capabilities.MaxFramebufferSampleCount);
+  end;
+  { Per VUID-VkImageCreateInfo-samples-02257, multisampled images must have mipLevels = 1 }
+  if Result.SampleCount > 1 then
+    Result.MipLevels := 1;
+end;
+
+function BuildVkImageCreateInfoFromDesc(const ADevice: TVulkanRHIDevice;
+  const ADesc: TRHITextureDesc; const AExtraFlags: VkFlags;
+  const AClampZeroExtent, AAllowPortabilityBlitRenderTarget: Boolean): VkImageCreateInfo;
+var
+  FmtProps: VkFormatProperties;
+begin
+  FillChar(Result, SizeOf(Result), 0);
+  Result.sType := VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+  Result.flags := AExtraFlags;
+  if ADesc.Dimension = td3D then
+    Result.imageType := VK_IMAGE_TYPE_3D
+  else
+    Result.imageType := VK_IMAGE_TYPE_2D;
+  if ADesc.Dimension in [tdCube, tdCubeArray] then
+    Result.flags := Result.flags or VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
+  Result.format := RHIToVkFormat(ADesc.Format);
+  if AClampZeroExtent then
+  begin
+    Result.extent.width := Max(Cardinal(1), ADesc.Width);
+    Result.extent.height := Max(Cardinal(1), ADesc.Height);
+    Result.mipLevels := Max(Cardinal(1), ADesc.MipLevels);
+  end else
+  begin
+    Result.extent.width := ADesc.Width;
+    Result.extent.height := ADesc.Height;
+    Result.mipLevels := ADesc.MipLevels;
+  end;
+  if ADesc.Dimension = td3D then
+  begin
+    Result.extent.depth := Max(Cardinal(1), ADesc.DepthOrArrayLayers);
+    Result.arrayLayers := 1;
+  end else
+  begin
+    Result.extent.depth := 1;
+    Result.arrayLayers := Max(Cardinal(1), ADesc.DepthOrArrayLayers);
+  end;
+  Result.samples := RHIToVkSampleCountFlags(ADesc.SampleCount);
+  Result.tiling := VK_IMAGE_TILING_OPTIMAL;
+  { Khronos Best Practice: use VK_SHARING_MODE_EXCLUSIVE (never CONCURRENT) so
+    discrete/TBDR GPUs keep hardware delta color compression (DCC / AFBC) enabled. }
+  Result.sharingMode := VK_SHARING_MODE_EXCLUSIVE;
+  Result.initialLayout := VK_IMAGE_LAYOUT_UNDEFINED;
+
+  if tuSampled in ADesc.Usage then Result.usage := Result.usage or VK_IMAGE_USAGE_SAMPLED_BIT;
+  if tuStorage in ADesc.Usage then Result.usage := Result.usage or VK_IMAGE_USAGE_STORAGE_BIT;
+  if tuColorAttachment in ADesc.Usage then Result.usage := Result.usage or VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+  if tuDepthStencil in ADesc.Usage then Result.usage := Result.usage or VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+  if tuTransferSrc in ADesc.Usage then Result.usage := Result.usage or VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+  if tuTransferDst in ADesc.Usage then Result.usage := Result.usage or VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+
+  { On Metal / MoltenVK (Portability Subset), scaled vkCmdBlitImage mipmap generation renders
+    via an internal MTLRenderCommandEncoder when MTLBlitCommandEncoder cannot filter-scale;
+    include COLOR_ATTACHMENT_BIT when supported by the optimal-tiling format so MTLTextureUsageRenderTarget is set. }
+  if AAllowPortabilityBlitRenderTarget and (ADevice <> nil) and
+     ADevice.IsPortabilitySubsetDevice and (ADesc.MipLevels > 1) and
+     (tuTransferSrc in ADesc.Usage) and (tuTransferDst in ADesc.Usage) and
+     ((Result.usage and VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) = 0) and
+     (ADevice.PhysicalDevice <> nil) and Assigned(vkGetPhysicalDeviceFormatProperties) then
+  begin
+    FillChar(FmtProps, SizeOf(FmtProps), 0);
+    vkGetPhysicalDeviceFormatProperties(ADevice.PhysicalDevice, Result.format, @FmtProps);
+    if (FmtProps.optimalTilingFeatures and VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT) <> 0 then
+      Result.usage := Result.usage or VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+  end;
+end;
+
+function BuildVkImageViewCreateInfoFromDesc(const AImage: VkImage;
+  const ADesc: TRHITextureDesc; const AVkFormat: VkFormat;
+  const AViewAspectMask: VkImageAspectFlags;
+  const AClampZeroMip: Boolean): VkImageViewCreateInfo;
+begin
+  FillChar(Result, SizeOf(Result), 0);
+  Result.sType := VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+  Result.image := AImage;
+  case ADesc.Dimension of
+    td2D: Result.viewType := VK_IMAGE_VIEW_TYPE_2D;
+    td2DArray: Result.viewType := VK_IMAGE_VIEW_TYPE_2D_ARRAY;
+    td3D: Result.viewType := VK_IMAGE_VIEW_TYPE_3D;
+    tdCube: Result.viewType := VK_IMAGE_VIEW_TYPE_CUBE;
+    tdCubeArray: Result.viewType := VK_IMAGE_VIEW_TYPE_CUBE_ARRAY;
+  end;
+  Result.format := AVkFormat;
+  Result.subresourceRange.aspectMask := AViewAspectMask;
+  Result.subresourceRange.baseMipLevel := 0;
+  if AClampZeroMip then
+    Result.subresourceRange.levelCount := Max(Cardinal(1), ADesc.MipLevels)
+  else
+    Result.subresourceRange.levelCount := ADesc.MipLevels;
+  Result.subresourceRange.baseArrayLayer := 0;
+  if ADesc.Dimension = td3D then
+    Result.subresourceRange.layerCount := 1
+  else
+    Result.subresourceRange.layerCount := Max(Cardinal(1), ADesc.DepthOrArrayLayers);
+end;
+
+procedure AssignVkImageDebugNames(const ADevice: TVulkanRHIDevice;
+  const AImage: VkImage; const AImageView: VkImageView;
+  const ADebugName, AImageSuffix, AViewSuffix: String);
+begin
+  if (ADevice = nil) or (ADebugName = '') then
+    Exit;
+  ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE, AImage, ADebugName + AImageSuffix);
+  ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE_VIEW, AImageView, ADebugName + AViewSuffix);
+end;
+
 constructor TVulkanRHITexture.Create(const ADevice: TVulkanRHIDevice; const ADesc: TRHITextureDesc);
 var
   NegotiatedDesc: TRHITextureDesc;
@@ -891,28 +1038,9 @@ var
   ViewInfo: VkImageViewCreateInfo;
   MemReq: VkMemoryRequirements;
   AllocInfo: VkMemoryAllocateInfo;
-  FmtProps: VkFormatProperties;
   ApproxBytes: VkDeviceSize;
 begin
-  NegotiatedDesc := ADesc;
-  if NegotiatedDesc.SampleCount = 0 then
-    NegotiatedDesc.SampleCount := 1;
-  if ADevice <> nil then
-  begin
-    if (ADevice.Handle <> nil) or (not IsVulkanInstanceLoaded) then
-      NegotiatedDesc.Format := NegotiateOptimalPixelFormat(
-        ADesc.Format, ADesc.Usage, ADevice.PhysicalDevice)
-    else
-      NegotiatedDesc.Format := NegotiateOptimalPixelFormat(
-        ADesc.Format, ADesc.Usage, nil);
-    if ADevice.Capabilities.MaxFramebufferSampleCount > 0 then
-      NegotiatedDesc.SampleCount := ClampSampleCountToCapabilities(
-        NegotiatedDesc.SampleCount, ADevice.Capabilities.MaxFramebufferSampleCount);
-  end;
-  { Per VUID-VkImageCreateInfo-samples-02257, multisampled images must have mipLevels = 1 }
-  if NegotiatedDesc.SampleCount > 1 then
-    NegotiatedDesc.MipLevels := 1;
-
+  NegotiatedDesc := NegotiateVulkanTextureDesc(ADevice, ADesc);
   inherited Create(ADevice, NegotiatedDesc);
   FOwnsImage := True;
   FOwnsAllocation := True;
@@ -944,59 +1072,11 @@ begin
       FAllocatedSize := FAllocation.Size;
       Inc(ADevice.FAllocatedMemoryBytes, FAllocatedSize);
     end;
-    if (ADevice <> nil) and (FDesc.DebugName <> '') then
-    begin
-      ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE, FImage, FDesc.DebugName);
-      ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE_VIEW, FImageView, FDesc.DebugName + '.View');
-    end;
+    AssignVkImageDebugNames(ADevice, FImage, FImageView, FDesc.DebugName, '', '.View');
     Exit;
   end;
 
-  FillChar(ImgInfo, SizeOf(ImgInfo), 0);
-  ImgInfo.sType := VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-  if FDesc.Dimension = td3D then
-    ImgInfo.imageType := VK_IMAGE_TYPE_3D
-  else
-    ImgInfo.imageType := VK_IMAGE_TYPE_2D;
-  if FDesc.Dimension in [tdCube, tdCubeArray] then
-    ImgInfo.flags := VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
-  ImgInfo.format := RHIToVkFormat(FDesc.Format);
-  ImgInfo.extent.width := FDesc.Width;
-  ImgInfo.extent.height := FDesc.Height;
-  if FDesc.Dimension = td3D then
-  begin
-    ImgInfo.extent.depth := Max(Cardinal(1), FDesc.DepthOrArrayLayers);
-    ImgInfo.arrayLayers := 1;
-  end else
-  begin
-    ImgInfo.extent.depth := 1;
-    ImgInfo.arrayLayers := Max(Cardinal(1), FDesc.DepthOrArrayLayers);
-  end;
-  ImgInfo.mipLevels := FDesc.MipLevels;
-  ImgInfo.samples := RHIToVkSampleCountFlags(FDesc.SampleCount);
-  ImgInfo.tiling := VK_IMAGE_TILING_OPTIMAL;
-  ImgInfo.initialLayout := VK_IMAGE_LAYOUT_UNDEFINED;
-
-  if tuSampled in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_SAMPLED_BIT;
-  if tuStorage in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_STORAGE_BIT;
-  if tuColorAttachment in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-  if tuDepthStencil in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
-  if tuTransferSrc in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-  if tuTransferDst in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-  { On Metal / MoltenVK (Portability Subset), scaled vkCmdBlitImage mipmap generation renders
-    via an internal MTLRenderCommandEncoder when MTLBlitCommandEncoder cannot filter-scale;
-    include COLOR_ATTACHMENT_BIT when supported by the optimal-tiling format so MTLTextureUsageRenderTarget is set. }
-  if ADevice.IsPortabilitySubsetDevice and (FDesc.MipLevels > 1) and
-     (tuTransferSrc in FDesc.Usage) and (tuTransferDst in FDesc.Usage) and
-     ((ImgInfo.usage and VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) = 0) and
-     (ADevice.PhysicalDevice <> nil) and Assigned(vkGetPhysicalDeviceFormatProperties) then
-  begin
-    FillChar(FmtProps, SizeOf(FmtProps), 0);
-    vkGetPhysicalDeviceFormatProperties(ADevice.PhysicalDevice, ImgInfo.format, @FmtProps);
-    if (FmtProps.optimalTilingFeatures and VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT) <> 0 then
-      ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-  end;
-
+  ImgInfo := BuildVkImageCreateInfoFromDesc(ADevice, FDesc, 0, False, True);
   CheckVk(vkCreateImage(ADevice.Handle, @ImgInfo, nil, @FImage), 'vkCreateImage');
 
   if ADevice.MemoryAllocator <> nil then
@@ -1025,32 +1105,9 @@ begin
     Inc(ADevice.FAllocatedMemoryBytes, FAllocatedSize);
   end;
 
-  FillChar(ViewInfo, SizeOf(ViewInfo), 0);
-  ViewInfo.sType := VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-  ViewInfo.image := FImage;
-  case FDesc.Dimension of
-    td2D: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_2D;
-    td2DArray: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_2D_ARRAY;
-    td3D: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_3D;
-    tdCube: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_CUBE;
-    tdCubeArray: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_CUBE_ARRAY;
-  end;
-  ViewInfo.format := ImgInfo.format;
-  ViewInfo.subresourceRange.aspectMask := FViewAspectMask;
-  ViewInfo.subresourceRange.baseMipLevel := 0;
-  ViewInfo.subresourceRange.levelCount := FDesc.MipLevels;
-  ViewInfo.subresourceRange.baseArrayLayer := 0;
-  if FDesc.Dimension = td3D then
-    ViewInfo.subresourceRange.layerCount := 1
-  else
-    ViewInfo.subresourceRange.layerCount := Max(Cardinal(1), FDesc.DepthOrArrayLayers);
-
+  ViewInfo := BuildVkImageViewCreateInfoFromDesc(FImage, FDesc, ImgInfo.format, FViewAspectMask, False);
   CheckVk(vkCreateImageView(ADevice.Handle, @ViewInfo, nil, @FImageView), 'vkCreateImageView');
-  if FDesc.DebugName <> '' then
-  begin
-    ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE, FImage, FDesc.DebugName);
-    ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE_VIEW, FImageView, FDesc.DebugName + '.View');
-  end;
+  AssignVkImageDebugNames(ADevice, FImage, FImageView, FDesc.DebugName, '', '.View');
 end;
 
 constructor TVulkanRHITexture.CreateCarrier(const ADevice: TVulkanRHIDevice;
@@ -1059,27 +1116,9 @@ var
   NegotiatedDesc: TRHITextureDesc;
   ImgInfo: VkImageCreateInfo;
   ViewInfo: VkImageViewCreateInfo;
-  FmtProps: VkFormatProperties;
   CarrierBytes: VkDeviceSize;
 begin
-  NegotiatedDesc := ADesc;
-  if NegotiatedDesc.SampleCount = 0 then
-    NegotiatedDesc.SampleCount := 1;
-  if ADevice <> nil then
-  begin
-    if (ADevice.Handle <> nil) or (not IsVulkanInstanceLoaded) then
-      NegotiatedDesc.Format := NegotiateOptimalPixelFormat(
-        ADesc.Format, ADesc.Usage, ADevice.PhysicalDevice)
-    else
-      NegotiatedDesc.Format := NegotiateOptimalPixelFormat(
-        ADesc.Format, ADesc.Usage, nil);
-    if ADevice.Capabilities.MaxFramebufferSampleCount > 0 then
-      NegotiatedDesc.SampleCount := ClampSampleCountToCapabilities(
-        NegotiatedDesc.SampleCount, ADevice.Capabilities.MaxFramebufferSampleCount);
-  end;
-  if NegotiatedDesc.SampleCount > 1 then
-    NegotiatedDesc.MipLevels := 1;
-
+  NegotiatedDesc := NegotiateVulkanTextureDesc(ADevice, ADesc);
   inherited Create(ADevice, NegotiatedDesc);
   FOwnsImage := True;
   FOwnsAllocation := True;
@@ -1105,52 +1144,7 @@ begin
     Exit;
   end;
 
-  FillChar(ImgInfo, SizeOf(ImgInfo), 0);
-  ImgInfo.sType := VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-  ImgInfo.flags := VK_IMAGE_CREATE_ALIAS_BIT;
-  if FDesc.Dimension = td3D then
-    ImgInfo.imageType := VK_IMAGE_TYPE_3D
-  else
-    ImgInfo.imageType := VK_IMAGE_TYPE_2D;
-  if FDesc.Dimension in [tdCube, tdCubeArray] then
-    ImgInfo.flags := ImgInfo.flags or VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
-  ImgInfo.format := RHIToVkFormat(FDesc.Format);
-  ImgInfo.extent.width := Max(Cardinal(1), FDesc.Width);
-  ImgInfo.extent.height := Max(Cardinal(1), FDesc.Height);
-  if FDesc.Dimension = td3D then
-  begin
-    ImgInfo.extent.depth := Max(Cardinal(1), FDesc.DepthOrArrayLayers);
-    ImgInfo.arrayLayers := 1;
-  end else
-  begin
-    ImgInfo.extent.depth := 1;
-    ImgInfo.arrayLayers := Max(Cardinal(1), FDesc.DepthOrArrayLayers);
-  end;
-  ImgInfo.mipLevels := Max(Cardinal(1), FDesc.MipLevels);
-  ImgInfo.samples := RHIToVkSampleCountFlags(FDesc.SampleCount);
-  ImgInfo.tiling := VK_IMAGE_TILING_OPTIMAL;
-  ImgInfo.initialLayout := VK_IMAGE_LAYOUT_UNDEFINED;
-
-  if tuSampled in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_SAMPLED_BIT;
-  if tuStorage in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_STORAGE_BIT;
-  if tuColorAttachment in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-  if tuDepthStencil in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
-  if tuTransferSrc in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-  if tuTransferDst in FDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-  { On Metal / MoltenVK (Portability Subset), scaled vkCmdBlitImage mipmap generation renders
-    via an internal MTLRenderCommandEncoder when MTLBlitCommandEncoder cannot filter-scale;
-    include COLOR_ATTACHMENT_BIT when supported by the optimal-tiling format so MTLTextureUsageRenderTarget is set. }
-  if ADevice.IsPortabilitySubsetDevice and (FDesc.MipLevels > 1) and
-     (tuTransferSrc in FDesc.Usage) and (tuTransferDst in FDesc.Usage) and
-     ((ImgInfo.usage and VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) = 0) and
-     (ADevice.PhysicalDevice <> nil) and Assigned(vkGetPhysicalDeviceFormatProperties) then
-  begin
-    FillChar(FmtProps, SizeOf(FmtProps), 0);
-    vkGetPhysicalDeviceFormatProperties(ADevice.PhysicalDevice, ImgInfo.format, @FmtProps);
-    if (FmtProps.optimalTilingFeatures and VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT) <> 0 then
-      ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-  end;
-
+  ImgInfo := BuildVkImageCreateInfoFromDesc(ADevice, FDesc, VK_IMAGE_CREATE_ALIAS_BIT, True, True);
   CheckVk(vkCreateImage(ADevice.Handle, @ImgInfo, nil, @FImage), 'vkCreateImage(Carrier)');
 
   if ADevice.MemoryAllocator <> nil then
@@ -1165,32 +1159,9 @@ begin
     Inc(ADevice.FAllocatedMemoryBytes, FAllocatedSize);
   end;
 
-  FillChar(ViewInfo, SizeOf(ViewInfo), 0);
-  ViewInfo.sType := VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-  ViewInfo.image := FImage;
-  case FDesc.Dimension of
-    td2D: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_2D;
-    td2DArray: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_2D_ARRAY;
-    td3D: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_3D;
-    tdCube: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_CUBE;
-    tdCubeArray: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_CUBE_ARRAY;
-  end;
-  ViewInfo.format := ImgInfo.format;
-  ViewInfo.subresourceRange.aspectMask := FViewAspectMask;
-  ViewInfo.subresourceRange.baseMipLevel := 0;
-  ViewInfo.subresourceRange.levelCount := Max(Cardinal(1), FDesc.MipLevels);
-  ViewInfo.subresourceRange.baseArrayLayer := 0;
-  if FDesc.Dimension = td3D then
-    ViewInfo.subresourceRange.layerCount := 1
-  else
-    ViewInfo.subresourceRange.layerCount := Max(Cardinal(1), FDesc.DepthOrArrayLayers);
-
+  ViewInfo := BuildVkImageViewCreateInfoFromDesc(FImage, FDesc, ImgInfo.format, FViewAspectMask, True);
   CheckVk(vkCreateImageView(ADevice.Handle, @ViewInfo, nil, @FImageView), 'vkCreateImageView(Carrier)');
-  if FDesc.DebugName <> '' then
-  begin
-    ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE, FImage, FDesc.DebugName + '.Carrier');
-    ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE_VIEW, FImageView, FDesc.DebugName + '.CarrierView');
-  end;
+  AssignVkImageDebugNames(ADevice, FImage, FImageView, FDesc.DebugName, '.Carrier', '.CarrierView');
 end;
 
 class function TVulkanRHITexture.TryCreateAliased(const ADevice: TVulkanRHIDevice;
@@ -1221,20 +1192,7 @@ begin
   if (ADevice = nil) or (ACarrier = nil) or (ACarrier.AllocatedSize = 0) then
     Exit;
 
-  NegotiatedDesc := ADesc;
-  if NegotiatedDesc.SampleCount = 0 then
-    NegotiatedDesc.SampleCount := 1;
-  if (ADevice.Handle <> nil) or (not IsVulkanInstanceLoaded) then
-    NegotiatedDesc.Format := NegotiateOptimalPixelFormat(
-      ADesc.Format, ADesc.Usage, ADevice.PhysicalDevice)
-  else
-    NegotiatedDesc.Format := NegotiateOptimalPixelFormat(
-      ADesc.Format, ADesc.Usage, nil);
-  if ADevice.Capabilities.MaxFramebufferSampleCount > 0 then
-    NegotiatedDesc.SampleCount := ClampSampleCountToCapabilities(
-      NegotiatedDesc.SampleCount, ADevice.Capabilities.MaxFramebufferSampleCount);
-  if NegotiatedDesc.SampleCount > 1 then
-    NegotiatedDesc.MipLevels := 1;
+  NegotiatedDesc := NegotiateVulkanTextureDesc(ADevice, ADesc);
 
   { Headless simulation mode: verify byte capacity & depth/color compatibility }
   if ADevice.Handle = nil then
@@ -1265,38 +1223,7 @@ begin
      (ACarrier.Allocation.IsValid and ACarrier.Allocation.IsDedicated) then
     Exit(nil);
 
-  FillChar(ImgInfo, SizeOf(ImgInfo), 0);
-  ImgInfo.sType := VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-  ImgInfo.flags := VK_IMAGE_CREATE_ALIAS_BIT;
-  if NegotiatedDesc.Dimension = td3D then
-    ImgInfo.imageType := VK_IMAGE_TYPE_3D
-  else
-    ImgInfo.imageType := VK_IMAGE_TYPE_2D;
-  if NegotiatedDesc.Dimension in [tdCube, tdCubeArray] then
-    ImgInfo.flags := ImgInfo.flags or VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
-  ImgInfo.format := RHIToVkFormat(NegotiatedDesc.Format);
-  ImgInfo.extent.width := Max(Cardinal(1), NegotiatedDesc.Width);
-  ImgInfo.extent.height := Max(Cardinal(1), NegotiatedDesc.Height);
-  if NegotiatedDesc.Dimension = td3D then
-  begin
-    ImgInfo.extent.depth := Max(Cardinal(1), NegotiatedDesc.DepthOrArrayLayers);
-    ImgInfo.arrayLayers := 1;
-  end else
-  begin
-    ImgInfo.extent.depth := 1;
-    ImgInfo.arrayLayers := Max(Cardinal(1), NegotiatedDesc.DepthOrArrayLayers);
-  end;
-  ImgInfo.mipLevels := Max(Cardinal(1), NegotiatedDesc.MipLevels);
-  ImgInfo.samples := RHIToVkSampleCountFlags(NegotiatedDesc.SampleCount);
-  ImgInfo.tiling := VK_IMAGE_TILING_OPTIMAL;
-  ImgInfo.initialLayout := VK_IMAGE_LAYOUT_UNDEFINED;
-
-  if tuSampled in NegotiatedDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_SAMPLED_BIT;
-  if tuStorage in NegotiatedDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_STORAGE_BIT;
-  if tuColorAttachment in NegotiatedDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-  if tuDepthStencil in NegotiatedDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
-  if tuTransferSrc in NegotiatedDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-  if tuTransferDst in NegotiatedDesc.Usage then ImgInfo.usage := ImgInfo.usage or VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+  ImgInfo := BuildVkImageCreateInfoFromDesc(ADevice, NegotiatedDesc, VK_IMAGE_CREATE_ALIAS_BIT, True, False);
 
   TempImg := VK_NULL_HANDLE;
   if vkCreateImage(ADevice.Handle, @ImgInfo, nil, @TempImg) <> VK_SUCCESS then
@@ -1345,25 +1272,9 @@ begin
     Exit(nil);
   end;
 
-  FillChar(ViewInfo, SizeOf(ViewInfo), 0);
-  ViewInfo.sType := VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-  ViewInfo.image := TempImg;
-  case NegotiatedDesc.Dimension of
-    td2D: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_2D;
-    td2DArray: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_2D_ARRAY;
-    td3D: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_3D;
-    tdCube: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_CUBE;
-    tdCubeArray: ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_CUBE_ARRAY;
-  end;
-  ViewInfo.format := ImgInfo.format;
-  ViewInfo.subresourceRange.aspectMask := GetFormatViewAspectMask(NegotiatedDesc.Format, NegotiatedDesc.Usage);
-  ViewInfo.subresourceRange.baseMipLevel := 0;
-  ViewInfo.subresourceRange.levelCount := Max(Cardinal(1), NegotiatedDesc.MipLevels);
-  ViewInfo.subresourceRange.baseArrayLayer := 0;
-  if NegotiatedDesc.Dimension = td3D then
-    ViewInfo.subresourceRange.layerCount := 1
-  else
-    ViewInfo.subresourceRange.layerCount := Max(Cardinal(1), NegotiatedDesc.DepthOrArrayLayers);
+  ViewInfo := BuildVkImageViewCreateInfoFromDesc(
+    TempImg, NegotiatedDesc, ImgInfo.format,
+    GetFormatViewAspectMask(NegotiatedDesc.Format, NegotiatedDesc.Usage), True);
 
   TempView := VK_NULL_HANDLE;
   if vkCreateImageView(ADevice.Handle, @ViewInfo, nil, @TempView) <> VK_SUCCESS then
@@ -1382,11 +1293,7 @@ begin
   Result.FDeviceMemory := ACarrier.DeviceMemory;
   Result.FMemoryOffset := AlignedOffset;
   Result.FAllocatedSize := MemReq.size;
-  if NegotiatedDesc.DebugName <> '' then
-  begin
-    ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE, TempImg, NegotiatedDesc.DebugName + '.Aliased');
-    ADevice.SetDebugObjectName(VK_OBJECT_TYPE_IMAGE_VIEW, TempView, NegotiatedDesc.DebugName + '.AliasedView');
-  end;
+  AssignVkImageDebugNames(ADevice, TempImg, TempView, NegotiatedDesc.DebugName, '.Aliased', '.AliasedView');
 end;
 
 constructor TVulkanRHITexture.CreateSwapchainWrapper(const ADevice: TVulkanRHIDevice;

@@ -83,8 +83,23 @@ begin
   inherited;
 end;
 
+procedure TVulkanRHICommandList.InvalidateNativeBoundState;
+begin
+  FLastNativeGraphicsPipeline := VK_NULL_HANDLE;
+  FLastNativeComputePipeline := VK_NULL_HANDLE;
+  FLastNativeGraphicsLayout := VK_NULL_HANDLE;
+  FillChar(FLastNativeDescSets, SizeOf(FLastNativeDescSets), 0);
+  FHasNativeCullMode := False;
+  FHasNativeFrontFace := False;
+  FHasNativeDepthTest := False;
+  FHasNativeDepthWrite := False;
+  FHasNativeDepthCompare := False;
+  FHasNativeTopology := False;
+end;
+
 procedure TVulkanRHICommandList.ResetCommandTrackingState;
 begin
+  InvalidateNativeBoundState;
   FActiveRenderingWidth := 0;
   FActiveRenderingHeight := 0;
   FViewportPendingReapply := False;
@@ -373,9 +388,10 @@ var
   DepInfo: VkDependencyInfo;
   MemBar: VkMemoryBarrier;
 begin
+  if (NewTexture = nil) and (OldTexture = nil) then
+    Exit;
   if NewTexture = nil then
     Exit;
-  if OldTexture = nil then ;
 
   Inc(FAliasingBarrierCount);
   if (FDevice <> nil) and FDevice.SupportsSynchronization2 then
@@ -494,6 +510,94 @@ begin
   Texture.CurrentState := rsShaderRead;
 end;
 
+procedure TVulkanRHICommandList.EmitSameLayoutAttachmentBarrier(
+  const AVkTex: TVulkanRHITexture; const AIsDepth: Boolean);
+var
+  Barrier2: VkImageMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
+  Barrier: VkImageMemoryBarrier;
+  LegacyStage: VkPipelineStageFlags;
+begin
+  if (FHandle = nil) or (AVkTex = nil) or (AVkTex.Image = VK_NULL_HANDLE) then
+    Exit;
+
+  if (FDevice <> nil) and FDevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2) then
+  begin
+    FillChar(Barrier2, SizeOf(Barrier2), 0);
+    Barrier2.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+    if AIsDepth then
+    begin
+      Barrier2.srcStageMask := VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT or
+        VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
+      Barrier2.srcAccessMask := VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+      Barrier2.dstStageMask := Barrier2.srcStageMask;
+      Barrier2.dstAccessMask := VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT or
+        VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+      Barrier2.oldLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+      Barrier2.newLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+    end else
+    begin
+      Barrier2.srcStageMask := VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+      Barrier2.srcAccessMask := VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+      Barrier2.dstStageMask := VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+      Barrier2.dstAccessMask := VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT or
+        VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+      Barrier2.oldLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+      Barrier2.newLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    end;
+    Barrier2.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+    Barrier2.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+    Barrier2.image := AVkTex.Image;
+    Barrier2.subresourceRange.aspectMask := AVkTex.AspectMask;
+    Barrier2.subresourceRange.baseMipLevel := 0;
+    Barrier2.subresourceRange.levelCount := AVkTex.Desc.MipLevels;
+    Barrier2.subresourceRange.baseArrayLayer := 0;
+    Barrier2.subresourceRange.layerCount := AVkTex.Desc.DepthOrArrayLayers;
+
+    FillChar(DepInfo, SizeOf(DepInfo), 0);
+    DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    DepInfo.imageMemoryBarrierCount := 1;
+    DepInfo.pImageMemoryBarriers := @Barrier2;
+    vkCmdPipelineBarrier2(FHandle, @DepInfo);
+    Inc(FSync2BarrierCount);
+    Inc(FDevice.FSync2BarrierCount);
+    Exit;
+  end;
+
+  if Assigned(vkCmdPipelineBarrier) then
+  begin
+    FillChar(Barrier, SizeOf(Barrier), 0);
+    Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+    if AIsDepth then
+    begin
+      Barrier.srcAccessMask := VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+      Barrier.dstAccessMask := VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT or
+        VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+      Barrier.oldLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+      Barrier.newLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+      LegacyStage := VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT or
+        VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    end else
+    begin
+      Barrier.srcAccessMask := VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+      Barrier.dstAccessMask := VK_ACCESS_COLOR_ATTACHMENT_READ_BIT or
+        VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+      Barrier.oldLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+      Barrier.newLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+      LegacyStage := VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    end;
+    Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+    Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+    Barrier.image := AVkTex.Image;
+    Barrier.subresourceRange.aspectMask := AVkTex.AspectMask;
+    Barrier.subresourceRange.baseMipLevel := 0;
+    Barrier.subresourceRange.levelCount := AVkTex.Desc.MipLevels;
+    Barrier.subresourceRange.baseArrayLayer := 0;
+    Barrier.subresourceRange.layerCount := AVkTex.Desc.DepthOrArrayLayers;
+    vkCmdPipelineBarrier(FHandle, LegacyStage, LegacyStage, 0, 0, nil, 0, nil, 1, @Barrier);
+  end;
+end;
+
 procedure TVulkanRHICommandList.BeginRendering(const Info: TRHIRenderingInfo);
 var
   RenderInfo: VkRenderingInfo;
@@ -512,8 +616,6 @@ var
   HasColorResolve, HasAnyResolve: Boolean;
   EffResolveMode: TRHIResolveMode;
   VkRenderAreaRect: VkRect2D;
-  WawImgBarrier: VkImageMemoryBarrier;
-  WawVkTex: TVulkanRHITexture;
   AttCount, ResolveBaseIdx, I: Integer;
 begin
   { Flush any pending staged buffer/image uploads outside the render pass instance
@@ -525,7 +627,7 @@ begin
     before beginning the render pass instance. When an attachment is ALREADY in attachment-optimal
     layout from an earlier dynamic rendering pass (e.g. suspended/resumed outer pass around RTT),
     VK_KHR_dynamic_rendering provides zero implicit synchronization between passes, so emit an
-    explicit same-layout WAW/RAW VkImageMemoryBarrier to prevent TBDR / Apple Paravirtual tile races. }
+    explicit same-layout WAW/RAW barrier (via Synchronization2 when supported) to prevent TBDR races. }
   if FHandle <> nil then
   begin
     for I := 0 to High(Info.ColorAttachments) do
@@ -533,61 +635,15 @@ begin
       begin
         if Info.ColorAttachments[I].Texture.CurrentState <> rsColorAttachment then
           TransitionTexture(Info.ColorAttachments[I].Texture, rsColorAttachment)
-        else if Assigned(vkCmdPipelineBarrier) then
-        begin
-          WawVkTex := Info.ColorAttachments[I].Texture as TVulkanRHITexture;
-          if WawVkTex.Image <> VK_NULL_HANDLE then
-          begin
-            FillChar(WawImgBarrier, SizeOf(WawImgBarrier), 0);
-            WawImgBarrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-            WawImgBarrier.srcAccessMask := VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-            WawImgBarrier.dstAccessMask := VK_ACCESS_COLOR_ATTACHMENT_READ_BIT or VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-            WawImgBarrier.oldLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-            WawImgBarrier.newLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-            WawImgBarrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-            WawImgBarrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-            WawImgBarrier.image := WawVkTex.Image;
-            WawImgBarrier.subresourceRange.aspectMask := WawVkTex.AspectMask;
-            WawImgBarrier.subresourceRange.baseMipLevel := 0;
-            WawImgBarrier.subresourceRange.levelCount := WawVkTex.Desc.MipLevels;
-            WawImgBarrier.subresourceRange.baseArrayLayer := 0;
-            WawImgBarrier.subresourceRange.layerCount := WawVkTex.Desc.DepthOrArrayLayers;
-            vkCmdPipelineBarrier(FHandle,
-              VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-              VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-              0, 0, nil, 0, nil, 1, @WawImgBarrier);
-          end;
-        end;
+        else
+          EmitSameLayoutAttachmentBarrier(Info.ColorAttachments[I].Texture as TVulkanRHITexture, False);
       end;
     if Info.HasDepthAttachment and (Info.DepthAttachment.Texture <> nil) then
     begin
       if Info.DepthAttachment.Texture.CurrentState <> rsDepthStencilWrite then
         TransitionTexture(Info.DepthAttachment.Texture, rsDepthStencilWrite)
-      else if Assigned(vkCmdPipelineBarrier) then
-      begin
-        WawVkTex := Info.DepthAttachment.Texture as TVulkanRHITexture;
-        if WawVkTex.Image <> VK_NULL_HANDLE then
-        begin
-          FillChar(WawImgBarrier, SizeOf(WawImgBarrier), 0);
-          WawImgBarrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-          WawImgBarrier.srcAccessMask := VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-          WawImgBarrier.dstAccessMask := VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT or VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-          WawImgBarrier.oldLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-          WawImgBarrier.newLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-          WawImgBarrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-          WawImgBarrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-          WawImgBarrier.image := WawVkTex.Image;
-          WawImgBarrier.subresourceRange.aspectMask := WawVkTex.AspectMask;
-          WawImgBarrier.subresourceRange.baseMipLevel := 0;
-          WawImgBarrier.subresourceRange.levelCount := WawVkTex.Desc.MipLevels;
-          WawImgBarrier.subresourceRange.baseArrayLayer := 0;
-          WawImgBarrier.subresourceRange.layerCount := WawVkTex.Desc.DepthOrArrayLayers;
-          vkCmdPipelineBarrier(FHandle,
-            VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT or VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT,
-            VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT or VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT,
-            0, 0, nil, 0, nil, 1, @WawImgBarrier);
-        end;
-      end;
+      else
+        EmitSameLayoutAttachmentBarrier(Info.DepthAttachment.Texture as TVulkanRHITexture, True);
     end;
   end;
 
@@ -980,6 +1036,7 @@ begin
   FCurrentPassHasCommands := False;
   FViewportPendingReapply := False;
   FScissorPendingReapply := False;
+  InvalidateNativeBoundState;
   if FInFallbackRenderPass then
   begin
     FInFallbackRenderPass := False;
@@ -1194,6 +1251,10 @@ procedure TVulkanRHICommandList.SetCullMode(const CullMode: TRHICullMode);
 begin
   FDynamicCullMode := CullMode;
   Inc(FDynamicStateChangeCount);
+  if FHasNativeCullMode and (FLastNativeCullMode = CullMode) then
+    Exit;
+  FHasNativeCullMode := True;
+  FLastNativeCullMode := CullMode;
   if (FHandle <> nil) and Assigned(vkCmdSetCullMode) then
     vkCmdSetCullMode(FHandle, RHIToVkCullMode(CullMode));
 end;
@@ -1202,6 +1263,10 @@ procedure TVulkanRHICommandList.SetFrontFace(const FrontFace: TRHIFrontFace);
 begin
   FDynamicFrontFace := FrontFace;
   Inc(FDynamicStateChangeCount);
+  if FHasNativeFrontFace and (FLastNativeFrontFace = FrontFace) then
+    Exit;
+  FHasNativeFrontFace := True;
+  FLastNativeFrontFace := FrontFace;
   if (FHandle <> nil) and Assigned(vkCmdSetFrontFace) then
     vkCmdSetFrontFace(FHandle, RHIToVkFrontFace(FrontFace));
 end;
@@ -1210,6 +1275,10 @@ procedure TVulkanRHICommandList.SetDepthTestEnable(const Enable: Boolean);
 begin
   FDynamicDepthTestEnable := Enable;
   Inc(FDynamicStateChangeCount);
+  if FHasNativeDepthTest and (FLastNativeDepthTest = Enable) then
+    Exit;
+  FHasNativeDepthTest := True;
+  FLastNativeDepthTest := Enable;
   if (FHandle <> nil) and Assigned(vkCmdSetDepthTestEnable) then
     vkCmdSetDepthTestEnable(FHandle, Ord(Enable));
 end;
@@ -1218,6 +1287,10 @@ procedure TVulkanRHICommandList.SetDepthWriteEnable(const Enable: Boolean);
 begin
   FDynamicDepthWriteEnable := Enable;
   Inc(FDynamicStateChangeCount);
+  if FHasNativeDepthWrite and (FLastNativeDepthWrite = Enable) then
+    Exit;
+  FHasNativeDepthWrite := True;
+  FLastNativeDepthWrite := Enable;
   if (FHandle <> nil) and Assigned(vkCmdSetDepthWriteEnable) then
     vkCmdSetDepthWriteEnable(FHandle, Ord(Enable));
 end;
@@ -1226,6 +1299,10 @@ procedure TVulkanRHICommandList.SetDepthCompareOp(const CompareOp: TRHICompareOp
 begin
   FDynamicDepthCompareOp := CompareOp;
   Inc(FDynamicStateChangeCount);
+  if FHasNativeDepthCompare and (FLastNativeDepthCompare = CompareOp) then
+    Exit;
+  FHasNativeDepthCompare := True;
+  FLastNativeDepthCompare := CompareOp;
   if (FHandle <> nil) and Assigned(vkCmdSetDepthCompareOp) then
     vkCmdSetDepthCompareOp(FHandle, RHIToVkCompareOp(CompareOp));
 end;
@@ -1234,17 +1311,37 @@ procedure TVulkanRHICommandList.SetPrimitiveTopology(const Topology: TRHIPrimiti
 begin
   FDynamicPrimitiveTopology := Topology;
   Inc(FDynamicStateChangeCount);
+  if FHasNativeTopology and (FLastNativeTopology = Topology) then
+    Exit;
+  FHasNativeTopology := True;
+  FLastNativeTopology := Topology;
   if (FHandle <> nil) and Assigned(vkCmdSetPrimitiveTopology) then
     vkCmdSetPrimitiveTopology(FHandle, RHIToVkTopology(Topology));
 end;
 
 procedure TVulkanRHICommandList.BindPipeline(const Pipeline: TRHIPipeline);
+var
+  PipeHandle: VkPipeline;
 begin
   FCurrentPipeline := Pipeline as TVulkanRHIPipeline;
   if FCurrentPipeline <> nil then
     Inc(FPipelineBindCount);
   if (FHandle <> nil) and (FCurrentPipeline <> nil) and Assigned(vkCmdBindPipeline) then
-    vkCmdBindPipeline(FHandle, VK_PIPELINE_BIND_POINT_GRAPHICS, FCurrentPipeline.Handle);
+  begin
+    PipeHandle := FCurrentPipeline.Handle;
+    { Khronos Best Practice (BestPractices-vkCmdBindPipeline-pipeline-already-bound):
+      skip redundant vkCmdBindPipeline when the exact VkPipeline handle is already bound. }
+    if (PipeHandle <> VK_NULL_HANDLE) and (FLastNativeGraphicsPipeline <> PipeHandle) then
+    begin
+      vkCmdBindPipeline(FHandle, VK_PIPELINE_BIND_POINT_GRAPHICS, PipeHandle);
+      FLastNativeGraphicsPipeline := PipeHandle;
+    end;
+    if FLastNativeGraphicsLayout <> FCurrentPipeline.PipelineLayout then
+    begin
+      FillChar(FLastNativeDescSets, SizeOf(FLastNativeDescSets), 0);
+      FLastNativeGraphicsLayout := FCurrentPipeline.PipelineLayout;
+    end;
+  end;
 
   if (FCurrentPipeline <> nil) and (FDevice <> nil) and FDevice.SupportsExtendedDynamicState then
   begin
@@ -1276,6 +1373,7 @@ end;
 procedure TVulkanRHICommandList.BindDescriptorSet(const SetIndex: Cardinal;
   const DescriptorSet: TRHIDescriptorSet; const DynamicOffsets: array of Cardinal);
 var
+  VkSet: TVulkanRHIDescriptorSet;
   SetHandle: VkDescriptorSet;
   OffsetPtr: PUInt32;
 begin
@@ -1283,7 +1381,8 @@ begin
   if SetIndex <= High(FBoundDescriptorSets) then
     FBoundDescriptorSets[SetIndex] := DescriptorSet;
   Inc(FDescriptorSetBindCount);
-  SetHandle := (DescriptorSet as TVulkanRHIDescriptorSet).Handle;
+  VkSet := DescriptorSet as TVulkanRHIDescriptorSet;
+  SetHandle := VkSet.Handle;
   if Length(DynamicOffsets) > 0 then
     OffsetPtr := @DynamicOffsets[0]
   else
@@ -1291,10 +1390,23 @@ begin
 
   if (FHandle <> nil) and (FCurrentPipeline <> nil) and Assigned(vkCmdBindDescriptorSets) then
   begin
-    (DescriptorSet as TVulkanRHIDescriptorSet).MarkBoundToLiveCommandBuffer;
+    VkSet.MarkBoundToLiveCommandBuffer;
+    if (Length(DynamicOffsets) = 0) and (SetIndex <= High(FLastNativeDescSets)) and
+       (SetHandle <> VK_NULL_HANDLE) and
+       (FLastNativeGraphicsLayout = FCurrentPipeline.PipelineLayout) and
+       (FLastNativeDescSets[SetIndex] = SetHandle) then
+      Exit;
     vkCmdBindDescriptorSets(FHandle, VK_PIPELINE_BIND_POINT_GRAPHICS,
       FCurrentPipeline.PipelineLayout, SetIndex, 1, @SetHandle,
       Length(DynamicOffsets), OffsetPtr);
+    if SetIndex <= High(FLastNativeDescSets) then
+    begin
+      FLastNativeGraphicsLayout := FCurrentPipeline.PipelineLayout;
+      if Length(DynamicOffsets) = 0 then
+        FLastNativeDescSets[SetIndex] := SetHandle
+      else
+        FLastNativeDescSets[SetIndex] := VK_NULL_HANDLE;
+    end;
   end;
 end;
 
@@ -1321,10 +1433,19 @@ begin
 end;
 
 procedure TVulkanRHICommandList.BindComputePipeline(const Pipeline: TRHIComputePipeline);
+var
+  PipeHandle: VkPipeline;
 begin
   FCurrentComputePipeline := Pipeline as TVulkanRHIComputePipeline;
   if (FHandle <> nil) and (FCurrentComputePipeline <> nil) and Assigned(vkCmdBindPipeline) then
-    vkCmdBindPipeline(FHandle, VK_PIPELINE_BIND_POINT_COMPUTE, FCurrentComputePipeline.Handle);
+  begin
+    PipeHandle := FCurrentComputePipeline.Handle;
+    if (PipeHandle <> VK_NULL_HANDLE) and (FLastNativeComputePipeline <> PipeHandle) then
+    begin
+      vkCmdBindPipeline(FHandle, VK_PIPELINE_BIND_POINT_COMPUTE, PipeHandle);
+      FLastNativeComputePipeline := PipeHandle;
+    end;
+  end;
 end;
 
 procedure TVulkanRHICommandList.BindComputeDescriptorSet(const SetIndex: Cardinal;
@@ -1782,24 +1903,47 @@ begin
   Inc(FSecondaryExecuteCount, Cardinal(OutCount));
   if (FHandle <> nil) and Assigned(vkCmdExecuteCommands) then
     vkCmdExecuteCommands(FHandle, Cardinal(OutCount), @CmdBuffers[0]);
+  { Vulkan spec (Command Buffer State): vkCmdExecuteCommands invalidates all bound
+    pipelines, descriptor sets, and dynamic states on the primary command buffer. }
+  InvalidateNativeBoundState;
 end;
 
 procedure TVulkanRHICommandList.ExecuteSecondaryCommandsInPass(
   const SecondaryCommandLists: array of TRHICommandList);
-type
-  TVkAttachmentMemBarrier = record
-    sType: VkStructureType;
-    pNext: Pointer;
-    srcAccessMask: VkAccessFlags;
-    dstAccessMask: VkAccessFlags;
-  end;
 
   procedure EmitAttachmentContinuationBarrier;
   var
-    MemBarrier: TVkAttachmentMemBarrier;
+    MemBarrier2: VkMemoryBarrier2;
+    DepInfo: VkDependencyInfo;
+    MemBarrier: VkMemoryBarrier;
     Stages: VkPipelineStageFlags;
   begin
     Inc(FBarrierCount);
+    if (FHandle <> nil) and (FDevice <> nil) and FDevice.SupportsSynchronization2 and
+       Assigned(vkCmdPipelineBarrier2) then
+    begin
+      FillChar(MemBarrier2, SizeOf(MemBarrier2), 0);
+      MemBarrier2.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+      MemBarrier2.srcStageMask := VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT or
+        VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT or
+        VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
+      MemBarrier2.srcAccessMask := VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT or
+        VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+      MemBarrier2.dstStageMask := MemBarrier2.srcStageMask;
+      MemBarrier2.dstAccessMask := VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT or
+        VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT or
+        VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT or
+        VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+
+      FillChar(DepInfo, SizeOf(DepInfo), 0);
+      DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+      DepInfo.memoryBarrierCount := 1;
+      DepInfo.pMemoryBarriers := @MemBarrier2;
+      vkCmdPipelineBarrier2(FHandle, @DepInfo);
+      Inc(FSync2BarrierCount);
+      Inc(FDevice.FSync2BarrierCount);
+      Exit;
+    end;
     if (FHandle <> nil) and Assigned(vkCmdPipelineBarrier) then
     begin
       FillChar(MemBarrier, SizeOf(MemBarrier), 0);
