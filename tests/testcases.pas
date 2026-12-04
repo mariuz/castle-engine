@@ -237,6 +237,7 @@ uses
   TestToolGpuInstancedBatches,
   TestToolGpuNiagaraRenderer,
   TestToolAssetReferenceViewer,
+  TestToolRhiComputeBridge,
   TestCastleVulkanRHI;
 
 implementation

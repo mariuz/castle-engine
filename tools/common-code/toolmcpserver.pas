@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1404,6 +1404,13 @@ begin
   AddToolDef('cge_inspect_asset_references',
     'Inspect bidirectional Referencers & Dependencies in the UE 5.5 Reference Viewer, compute inclusive Size-Map byte rollups & Delete-Safety status, and optionally route custom assets (.castle-bp, .castle-mi, .castle-mpc, .castle-niagara, etc.) to their Studio tab.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('kernel', MakePropSchema('string', 'RHI compute kernel: lightmass, lumen_sh2, or overdraw (default lightmass).'));
+  P.Add('spawnPreviewScene', MakePropSchema('boolean', 'Whether to also spawn the 3D Cornell Compute Showcase TCastleScene in the design (default true).'));
+  AddToolDef('cge_dispatch_rhi_compute',
+    'Record and dispatch a Vulkan 1.3 SPIR-V 1.5 RayQueryKHR / OpenGL 4.6 SSBO compute pass (TLAS/BLAS BVH SSBO, RGBA16F StorageImage UAV, DispatchIndirect & Sync2 barriers) bridging GPU Lightmass, Lumen Surface Cache SH2 GI, or Quad Overdraw.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1670,6 +1677,11 @@ var
   RefFocusStr, RefDataDirStr: String;
   RefDepthVal: Integer;
   RefDoRoute: Boolean;
+  RhiSess: TRhiComputeBridgeSession;
+  RhiKernelStr: String;
+  RhiKernel: TRhiComputeKernelKind;
+  RhiSpawnScene: Boolean;
+  RhiRep: TRhiComputeDispatchReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5064,6 +5076,65 @@ begin
       end;
     finally
       FreeAndNil(RefViewReg);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_dispatch_rhi_compute' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    RhiKernelStr := 'lightmass';
+    RhiSpawnScene := true;
+    if ArgsObj <> nil then
+    begin
+      RhiKernelStr := LowerCase(Trim(ArgsObj.Get('kernel', 'lightmass')));
+      RhiSpawnScene := ArgsObj.Get('spawnPreviewScene', true);
+    end;
+
+    if (RhiKernelStr = 'lumen_sh2') or (RhiKernelStr = 'lumen') then
+      RhiKernel := rckLumenSurfaceCacheSh2Gi
+    else if (RhiKernelStr = 'overdraw') or (RhiKernelStr = 'complexity') then
+      RhiKernel := rckQuadOverdrawComplexityHeatmap
+    else
+      RhiKernel := rckGpuLightmassUv2AtlasBaker;
+
+    RhiSess := TRhiComputeBridgeSession.Create;
+    try
+      RhiSess.DispatchComputeKernel(RhiKernel, DesignRoot, DesignOwner, RhiRep);
+      if RhiSpawnScene then
+        RhiSess.SpawnCornellComputeShowcaseScene(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Dispatch RHI Compute Kernel');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', RhiRep.TotalDispatchesRecorded > 0);
+        OutPayload.Add('entryPointName', RhiRep.EntryPointName);
+        OutPayload.Add('rhiBackendName', RhiRep.RhiBackendName);
+        OutPayload.Add('usedIndirectDispatch', RhiRep.UsedIndirectDispatch);
+        OutPayload.Add('totalThreadInvocations', RhiRep.TotalThreadInvocations);
+        OutPayload.Add('bvhNodeCount', RhiRep.BvhNodeCount);
+        OutPayload.Add('hardwareRayQueriesTraced', RhiRep.HardwareRayQueriesTraced);
+        OutPayload.Add('ssboAllocatedBytes', RhiRep.SsboAllocatedBytes);
+        OutPayload.Add('uavFormatSummary', RhiRep.UavFormatSummary);
+        OutPayload.Add('psoCacheHits', RhiRep.PsoCacheHits);
+        OutPayload.Add('psoCacheMisses', RhiRep.PsoCacheMisses);
+        OutPayload.Add('barrierTransitionsRecorded', RhiRep.BarrierTransitionsRecorded);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(RhiSess);
     end;
     Exit;
   end;

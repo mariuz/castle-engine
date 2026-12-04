@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="292">
+    <Units Count="294">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1542,6 +1542,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormAssetReferenceViewer"/>
       </Unit291>
+      <Unit292>
+        <Filename Value="../common-code/toolrhicomputebridge.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolRhiComputeBridge"/>
+      </Unit292>
+      <Unit293>
+        <Filename Value="code/formrhicomputebridge.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormRhiComputeBridge"/>
+      </Unit293>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

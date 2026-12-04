@@ -635,6 +635,9 @@ begin
   Reg('asset_reference_viewer', 'Content Browser Custom Asset Thumbnails, Tab Router & Reference Viewer (EdGraph_ReferenceViewer)', 'RefView',
     shcArchitecturePcg, 409, 'content browser custom asset thumbnails sassetthumbnail fassetregistrymodule edgraph reference viewer referencers dependencies size map delete safety double click studio tab routing castle-bp castle-mi castle-mpc castle-niagara mcp',
     '12 native UE5/CGE custom asset procedural RGBA thumbnails, double-click Studio tab router & bidirectional Reference Viewer (52nd MCP).');
+  Reg('rhi_compute_bridge', 'Vulkan 1.3 / OpenGL 4.6 RHI Compute & Hardware Ray-Query Bridge Studio (FRDGBuilder)', 'RHIComp',
+    shcPerformanceQaDeploy, 410, 'vulkan 1.3 opengl 4.6 rhi compute shader spirv 1.5 vk_khr_ray_query gl_ext_ray_query frdgbuilder ssbo rgba16f uav dispatchindirect pso cache sync2 barrier lumen sh2 gi gpu lightmass quad overdraw mcp',
+    'Vulkan 1.3 SPIR-V 1.5 RayQueryKHR & OpenGL 4.6 SSBO compute dispatches bridging Lumen SH2 GI, GPU Lightmass & Overdraw (53rd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
