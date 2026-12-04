@@ -232,6 +232,7 @@ uses
   TestToolSubEditorViewport,
   TestToolGltfSkinBinding,
   TestToolX3DMeshBufferBinding,
+  TestToolGlslEffectCodegen,
   TestCastleVulkanRHI;
 
 implementation

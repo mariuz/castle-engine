@@ -718,6 +718,7 @@ type
       MenuItemSubEditorViewport: TMenuItem;
       MenuItemGltfSkinBinding: TMenuItem;
       MenuItemX3DMeshBufferBinding: TMenuItem;
+      MenuItemGlslEffectCodegen: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -856,6 +857,7 @@ type
     procedure MenuItemSubEditorViewportClick(Sender: TObject);
     procedure MenuItemGltfSkinBindingClick(Sender: TObject);
     procedure MenuItemX3DMeshBufferBindingClick(Sender: TObject);
+    procedure MenuItemGlslEffectCodegenClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3106,6 +3108,11 @@ begin
   MenuItemX3DMeshBufferBinding.Caption := 'X3D IndexedFaceSet / IndexedTriangleSet Mesh, RGBA, Hull & UV1/UV2 Buffer Studio...';
   MenuItemX3DMeshBufferBinding.OnClick := @MenuItemX3DMeshBufferBindingClick;
   MenuItemDesign.Add(MenuItemX3DMeshBufferBinding);
+
+  MenuItemGlslEffectCodegen := TMenuItem.Create(MenuItemDesign);
+  MenuItemGlslEffectCodegen.Caption := 'Live GLSL TEffectNode Composable Shader Codegen Studio (FHLSLMaterialTranslator)...';
+  MenuItemGlslEffectCodegen.OnClick := @MenuItemGlslEffectCodegenClick;
+  MenuItemDesign.Add(MenuItemGlslEffectCodegen);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6826,6 +6833,12 @@ procedure TProjectForm.MenuItemX3DMeshBufferBindingClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowX3DMeshBufferBindingDialog;
+end;
+
+procedure TProjectForm.MenuItemGlslEffectCodegenClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowGlslEffectCodegenDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

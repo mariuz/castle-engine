@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1365,6 +1365,12 @@ begin
   AddToolDef('cge_bind_x3d_mesh_buffers',
     'Inspect & write live X3D TIndexedTriangleSetNode / TIndexedFaceSetNode geometry buffers (TEXCOORD_0 + UV2_LIGHTMAP, TColorRGBANode vertex paint, TTangentNode MikkTSpace, V-HACD hulls & Lightmass PixelTexture).',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('source', MakePropSchema('string', 'Material translator source: material_instance, substrate, or material_graph (default material_instance).'));
+  AddToolDef('cge_compile_glsl_effect',
+    'Compile live CGE GLSL TEffectNode / TEffectPartNode PLUG_* shaders and zero-recompile AddCustomField uniforms from MaterialInstance + MPC, Substrate Multi-Slab, or MaterialGraph onto a 3D TCastleScene.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1606,6 +1612,10 @@ var
   MeshBufScene: TCastleScene;
   MeshBufRep: TX3DMeshBufferReport;
   MeshBufBind: TX3DMeshBufferBindSummary;
+  GlslHandle: TCompiledGlslEffectHandle;
+  GlslSrcStr: String;
+  GlslSrcKind: TGlslCodegenSourceKind;
+  GlslRep: TGlslCodegenReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4692,6 +4702,57 @@ begin
       Result := MakeToolTextResult(OutPayload.FormatJSON);
     finally
       FreeAndNil(OutPayload);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_compile_glsl_effect' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    GlslSrcStr := 'material_instance';
+    if ArgsObj <> nil then
+      GlslSrcStr := LowerCase(Trim(ArgsObj.Get('source', 'material_instance')));
+
+    if GlslSrcStr = 'substrate' then
+      GlslSrcKind := gcskSubstrateMultiSlab
+    else if (GlslSrcStr = 'material_graph') or (GlslSrcStr = 'graph') then
+      GlslSrcKind := gcskMaterialGraphAndMpc
+    else
+      GlslSrcKind := gcskMaterialInstanceAndMpc;
+
+    GlslHandle := TCompiledGlslEffectHandle.Create;
+    try
+      TGlslEffectCodegenCompiler.SpawnGlslShaderShowcaseInDesign(
+        DesignRoot, DesignOwner, GlslHandle, GlslSrcKind, GlslRep);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Compile Live GLSL TEffectNode Shader');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', GlslRep.AttachedAppearanceCount > 0);
+        OutPayload.Add('targetSceneName', GlslRep.TargetSceneName);
+        OutPayload.Add('sourceKind', TGlslEffectCodegenCompiler.SourceKindTitle(GlslRep.SourceKind));
+        OutPayload.Add('permutationMaskHex', GlslRep.PermutationMaskHex);
+        OutPayload.Add('permutationCompileCount', GlslRep.PermutationCompileCount);
+        OutPayload.Add('uniformFastUpdateCount', GlslRep.UniformFastUpdateCount);
+        OutPayload.Add('vertexGlslLineCount', GlslRep.VertexGlslLineCount);
+        OutPayload.Add('fragmentGlslLineCount', GlslRep.FragmentGlslLineCount);
+        OutPayload.Add('attachedAppearanceCount', GlslRep.AttachedAppearanceCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(GlslHandle);
     end;
     Exit;
   end;

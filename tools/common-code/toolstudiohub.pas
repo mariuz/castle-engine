@@ -620,6 +620,9 @@ begin
   Reg('x3d_mesh_buffer_binding', 'X3D IndexedFaceSet / IndexedTriangleSet Mesh, RGBA, Hull & UV1/UV2 Buffer Studio', 'X3DBuf',
     shcArchitecturePcg, 404, 'x3d indexedfaceset indexedtriangleset fmeshdescription coordinate multitexturecoordinate uv0 uv2 lightmap colorrgba vertex paint mikktspace tangent vhacd convex collision pixeltexture live buffer binding mcp',
     'Direct TIndexedTriangleSetNode & TIndexedFaceSetNode UV0/UV2_LIGHTMAP, ColorRGBA, MikkTSpace Tangent, V-HACD & Lightmass PixelTexture binding (47th MCP).');
+  Reg('glsl_effect_codegen', 'Live GLSL TEffectNode Composable Shader Codegen Studio (FHLSLMaterialTranslator)', 'GLSLGen',
+    shcMaterialsVfxLighting, 405, 'glsl teffectnode teffectpartnode plug_main_texture_apply plug_material_metallic_roughness plug_lighting_apply fhlslmaterialtranslator fmaterialshadermap static switch permutation zero recompile uniforms mpc substrate material graph mcp',
+    'Live GLSL TEffectNode & AddCustomField zero-recompile uniform codegen for MaterialInstance, MPC, Substrate & MaterialGraph (48th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
