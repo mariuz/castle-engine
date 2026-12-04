@@ -427,9 +427,8 @@ begin
         FOptionsHandle, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_0);
       shaderc_compile_options_set_optimization_level(
         FOptionsHandle, shaderc_optimization_level_performance);
-      {$ifdef DEBUG}
-      shaderc_compile_options_set_generate_debug_info(FOptionsHandle);
-      {$endif}
+      if {$ifdef DEBUG}True{$else}(GetEnvironmentVariable('CASTLE_VULKAN_SHADER_DEBUG_INFO') = '1'){$endif} then
+        shaderc_compile_options_set_generate_debug_info(FOptionsHandle);
     end;
     if FOptionsVulkan13Handle <> nil then
     begin
@@ -437,9 +436,8 @@ begin
         FOptionsVulkan13Handle, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_3);
       shaderc_compile_options_set_optimization_level(
         FOptionsVulkan13Handle, shaderc_optimization_level_performance);
-      {$ifdef DEBUG}
-      shaderc_compile_options_set_generate_debug_info(FOptionsVulkan13Handle);
-      {$endif}
+      if {$ifdef DEBUG}True{$else}(GetEnvironmentVariable('CASTLE_VULKAN_SHADER_DEBUG_INFO') = '1'){$endif} then
+        shaderc_compile_options_set_generate_debug_info(FOptionsVulkan13Handle);
     end;
   end;
 
