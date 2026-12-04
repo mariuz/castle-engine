@@ -180,8 +180,11 @@ type
     procedure SetVelocity(const Value: TVector3); override;
     procedure SetLoop(const Value: boolean); override;
     procedure SetSpatial(const Value: boolean); override;
-    { Send the source to the reverb (when spatial) or not. }
+    { Send the source to the reverb (when spatial) or not,
+      through the low-pass filter when it is on. }
     procedure UpdateReverbSend;
+    { Set the source's direct filter: the low-pass filter when it is on. }
+    procedure UpdateDirectFilter;
     procedure SetVolume(const Value: Single); override;
     procedure SetMinGain(const Value: Single); override;
     procedure SetMaxGain(const Value: Single); override;
@@ -205,6 +208,7 @@ type
       when EFX is supported. 0 when not available. }
     FReverbSlot, FReverbEffect: TALuint;
     FReverbEAX: Boolean;
+    FLowPassGainHF: Single;
     { ContextOpen was already called once with result @true. }
     WasAlreadyOpen: Boolean;
     WasAlreadyOpenDevice: String;
@@ -212,6 +216,8 @@ type
 
     procedure CreateReverb;
     procedure FreeReverb;
+    procedure CreateLowPass;
+    procedure FreeLowPass;
 
     { Check ALC errors. Requires valid ALDevice. }
     procedure CheckALC(const Situation: string);
@@ -220,6 +226,12 @@ type
     function GetContextString(const Enum: TALCenum): String;
   private
     ALVersion11: Boolean;
+    { Low-pass filter, created by ContextOpen when EFX is supported.
+      0 when not available. }
+    FLowPassFilter: TALuint;
+    { Sources with an OpenAL source, to update when the low-pass filter changes.
+      Created when the first source is. }
+    FSources: TList;
 
     { Time since this backend started working.
 
@@ -243,9 +255,17 @@ type
     procedure SetListener(const Position, Direction, Up: TVector3); override;
     function ReverbSupported: Boolean; override;
     procedure SetReverb(const Value: TSoundReverbParameters); override;
+    function LowPassSupported: Boolean; override;
+    procedure SetLowPass(const GainHF: Single); override;
 
     { The auxiliary effect slot with the reverb, 0 if none. }
     property ReverbSlot: TALuint read FReverbSlot;
+
+    { The filter to use for the sources: the low-pass filter when it is on,
+      otherwise AL_FILTER_NULL. }
+    function SourceFilter: TALuint;
+
+    destructor Destroy; override;
 
     { Is the OpenAL version at least @code(AMajor.AMinor).
       Available only when OpenAL is initialized, that is:
@@ -560,7 +580,20 @@ begin
     raise EALError.Create(ErrorCode,
       'OpenAL error AL_xxx at creation of sound : ' + alGetString(ErrorCode));
 
+  if SoundEngine.FSources = nil then
+    SoundEngine.FSources := TList.Create;
+  SoundEngine.FSources.Add(Self);
   UpdateReverbSend;
+  UpdateDirectFilter;
+end;
+
+procedure TOpenALSoundSourceBackend.UpdateDirectFilter;
+begin
+  if SoundEngine.FLowPassFilter <> 0 then
+  begin
+    alSourcei(ALSource, AL_DIRECT_FILTER, SoundEngine.SourceFilter);
+    {$ifdef CASTLE_OPENAL_DEBUG} CheckAL('alSourcei(.., AL_DIRECT_FILTER, ..) ' + {$include %FILE%} + ':' + {$include %LINE%}, true); {$endif}
+  end;
 end;
 
 procedure TOpenALSoundSourceBackend.UpdateReverbSend;
@@ -570,7 +603,7 @@ begin
   if SoundEngine.ReverbSlot <> 0 then
   begin
     if FSpatial then
-      alSource3i(ALSource, AL_AUXILIARY_SEND_FILTER, SoundEngine.ReverbSlot, 0, AL_FILTER_NULL)
+      alSource3i(ALSource, AL_AUXILIARY_SEND_FILTER, SoundEngine.ReverbSlot, 0, SoundEngine.SourceFilter)
     else
       alSource3i(ALSource, AL_AUXILIARY_SEND_FILTER, AL_EFFECTSLOT_NULL, 0, AL_FILTER_NULL);
     {$ifdef CASTLE_OPENAL_DEBUG} CheckAL('alSource3i(.., AL_AUXILIARY_SEND_FILTER, ..) ' + {$include %FILE%} + ':' + {$include %LINE%}, true); {$endif}
@@ -579,6 +612,8 @@ end;
 
 procedure TOpenALSoundSourceBackend.ContextClose;
 begin
+  if SoundEngine.FSources <> nil then
+    SoundEngine.FSources.Remove(Self);
   FreeAndNil(Streaming);
   alDeleteSources(1, @ALSource);
   {$ifdef CASTLE_OPENAL_DEBUG} CheckAL('alDeleteSources ' + {$include %FILE%} + ':' + {$include %LINE%}, true); {$endif}
@@ -1106,6 +1141,82 @@ begin
   CheckAL('freeing reverb', true);
 end;
 
+procedure TOpenALSoundEngineBackend.CreateLowPass;
+begin
+  FLowPassFilter := 0;
+  FLowPassGainHF := 1.0;
+  if not FEFXSupported then
+    Exit;
+  CheckAL('before creating the low-pass filter', true);
+  alGenFilters(1, @FLowPassFilter);
+  if alGetError() <> AL_NO_ERROR then
+  begin
+    FLowPassFilter := 0;
+    Exit;
+  end;
+  alFilteri(FLowPassFilter, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
+  if alGetError() <> AL_NO_ERROR then
+  begin
+    alDeleteFilters(1, @FLowPassFilter);
+    FLowPassFilter := 0;
+    Exit;
+  end;
+  alFilterf(FLowPassFilter, AL_LOWPASS_GAIN, 1.0);
+  alFilterf(FLowPassFilter, AL_LOWPASS_GAINHF, FLowPassGainHF);
+  CheckAL('creating the low-pass filter', true);
+end;
+
+procedure TOpenALSoundEngineBackend.FreeLowPass;
+begin
+  if FLowPassFilter <> 0 then
+  begin
+    alDeleteFilters(1, @FLowPassFilter);
+    FLowPassFilter := 0;
+    CheckAL('freeing the low-pass filter', true);
+  end;
+end;
+
+function TOpenALSoundEngineBackend.SourceFilter: TALuint;
+begin
+  if (FLowPassFilter <> 0) and (FLowPassGainHF < 1.0) then
+    Result := FLowPassFilter
+  else
+    Result := AL_FILTER_NULL;
+end;
+
+function TOpenALSoundEngineBackend.LowPassSupported: Boolean;
+begin
+  Result := FLowPassFilter <> 0;
+end;
+
+procedure TOpenALSoundEngineBackend.SetLowPass(const GainHF: Single);
+var
+  I: Integer;
+begin
+  FLowPassGainHF := GainHF;
+  if (FLowPassFilter = 0) or (FSources = nil) then
+  begin
+    if FLowPassFilter <> 0 then
+      alFilterf(FLowPassFilter, AL_LOWPASS_GAINHF, Clamped(GainHF, 0.0, 1.0));
+    Exit;
+  end;
+  alFilterf(FLowPassFilter, AL_LOWPASS_GAINHF, Clamped(GainHF, 0.0, 1.0));
+  CheckAL('setting the low-pass filter', true);
+  { OpenAL copies the filter's parameters when it is set on a source,
+    so set it again on every source. }
+  for I := 0 to FSources.Count - 1 do
+  begin
+    TOpenALSoundSourceBackend(FSources[I]).UpdateDirectFilter;
+    TOpenALSoundSourceBackend(FSources[I]).UpdateReverbSend;
+  end;
+end;
+
+destructor TOpenALSoundEngineBackend.Destroy;
+begin
+  FreeAndNil(FSources);
+  inherited;
+end;
+
 function TOpenALSoundEngineBackend.ReverbSupported: Boolean;
 begin
   Result := FReverbSlot <> 0;
@@ -1337,6 +1448,7 @@ begin
 
     FEFXSupported := Load_EFX(ALDevice);
     CreateReverb;
+    CreateLowPass;
 
     ParseVersion(alGetString(AL_VERSION), FALMajorVersion, FALMinorVersion);
     ALVersion11 := ALVersionAtLeast(1, 1);
@@ -1357,6 +1469,7 @@ end;
 
 procedure TOpenALSoundEngineBackend.ContextClose;
 begin
+  FreeLowPass;
   FreeReverb;
   FEFXSupported := false;
 

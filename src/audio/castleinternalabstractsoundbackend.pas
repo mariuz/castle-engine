@@ -235,6 +235,18 @@ type
       By default does nothing. }
     procedure SetReverb(const Value: TSoundReverbParameters); virtual;
 
+    { Can this backend filter the high frequencies out of the sounds
+      (see @link(SetLowPass)).
+      Called only after successful ContextOpen.
+      By default @false. }
+    function LowPassSupported: Boolean; virtual;
+
+    { Set the low-pass filter on all sounds: GainHF is the gain of the high
+      frequencies, 1 means no filter.
+      Called after successful ContextOpen, and whenever the value changes.
+      By default does nothing. }
+    procedure SetLowPass(const GainHF: Single); virtual;
+
     { Do something when user interaction happens.
       Used to resume playback when user interacts with the page on WebAudio
       backend, likely not useful with other backends. }
@@ -396,6 +408,16 @@ begin
 end;
 
 procedure TSoundEngineBackend.SetReverb(const Value: TSoundReverbParameters);
+begin
+  // do nothing
+end;
+
+function TSoundEngineBackend.LowPassSupported: Boolean;
+begin
+  Result := false;
+end;
+
+procedure TSoundEngineBackend.SetLowPass(const GainHF: Single);
 begin
   // do nothing
 end;

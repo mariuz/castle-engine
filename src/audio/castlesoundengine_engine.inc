@@ -43,6 +43,7 @@
       FListenerPosition, FListenerDirection, FListenerUp: TVector3;
       FDopplerFactor: Single;
       FReverb: TCastleSoundReverb;
+      FLowPass: Single;
 
     procedure SetVolume(const Value: Single);
     procedure SetDistanceModel(const Value: TSoundDistanceModel);
@@ -61,6 +62,7 @@
     procedure SetInternalBackend(const Value: TSoundEngineBackend);
     procedure SetDopplerFactor(const Value: Single);
     procedure ReverbChanged(Sender: TObject);
+    procedure SetLowPass(const Value: Single);
 
     procedure ContextOpenCore; override;
     procedure ContextCloseCore; override;
@@ -371,6 +373,21 @@
       (you can call @link(ContextOpen) to initialize it).
       Otherwise it is @false. }
     function ReverbSupported: Boolean;
+
+    { Filter the high frequencies out of all sounds, making them muffled,
+      like heard through a helmet or a wall.
+      This is the gain of the high frequencies (above about 5 kHz),
+      from 0 (none) to 1 (the default: no filter).
+      The reverb, when enabled, gets the filtered sound too.
+
+      Only some sound backends support it, see @link(LowPassSupported).
+      When not supported, it is silently ignored. }
+    property LowPass: Single read FLowPass write SetLowPass {$ifdef FPC}default 1.0{$endif};
+
+    { Does the current sound backend support @link(LowPass).
+      Like @link(ReverbSupported): with the OpenAL backend when the
+      OpenAL implementation has the EFX extension. }
+    function LowPassSupported: Boolean;
   end;
 
 {$endif read_interface}
@@ -387,6 +404,7 @@ begin
   FDopplerFactor := 0.0;
   FReverb := TCastleSoundReverb.Create;
   FReverb.OnChange := {$ifdef FPC}@{$endif} ReverbChanged;
+  FLowPass := 1.0;
   FEnabled := DefaultEnabled;
   FDevice := DefaultDevice;
   LoadedBuffers := TInternalSoundBuffersList.Create(true);
@@ -512,6 +530,7 @@ begin
         Backend.SetDistanceModel(DistanceModel);
         Backend.SetDopplerFactor(DopplerFactor);
         Backend.SetReverb(Reverb.Parameters);
+        Backend.SetLowPass(LowPass);
         Backend.SetListener(
           FListenerPosition,
           FListenerDirection,
@@ -796,6 +815,24 @@ end;
 function TSoundEngine.ReverbSupported: Boolean;
 begin
   Result := IsContextOpenSuccess and Backend.ReverbSupported;
+end;
+
+procedure TSoundEngine.SetLowPass(const Value: Single);
+var
+  NewValue: Single;
+begin
+  NewValue := Clamped(Value, 0.0, 1.0);
+  if FLowPass <> NewValue then
+  begin
+    FLowPass := NewValue;
+    if IsContextOpenSuccess then
+      Backend.SetLowPass(FLowPass);
+  end;
+end;
+
+function TSoundEngine.LowPassSupported: Boolean;
+begin
+  Result := IsContextOpenSuccess and Backend.LowPassSupported;
 end;
 
 procedure TSoundEngine.SetDopplerFactor(const Value: Single);
