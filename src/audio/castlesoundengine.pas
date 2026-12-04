@@ -54,6 +54,11 @@ uses SysUtils, Classes, Math, Generics.Collections, DOM,
   CastleStringUtils, CastleSoundBase, CastleInternalSoundFile,
   CastleInternalAbstractSoundBackend, CastleXMLConfig;
 
+const
+  { The sound engine has @link(TSoundEngine.LowPass).
+    Lets code that must also build with older engines check for it. }
+  SoundEngineLowPass = true;
+
 {$define read_interface}
 type
 {$I castlesoundengine_initial_types.inc}
