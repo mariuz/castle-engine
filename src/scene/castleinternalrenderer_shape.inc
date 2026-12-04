@@ -2980,6 +2980,84 @@ begin
   Result.EmissiveTexIndex := AEmissiveTexIdx;
 end;
 
+function RegisterOptionalBindlessTexture(const ADevice: TRHIDevice;
+  const ATexture: TRHITexture): Cardinal; inline;
+begin
+  if (ADevice <> nil) and (ATexture <> nil) then
+    Result := ADevice.RegisterBindlessTexture(ATexture)
+  else
+    Result := 0;
+end;
+
+procedure SyncMultiTextureStageToCache(const ACache: TShapeCache;
+  const AStage: Cardinal; const AEnabled: Boolean;
+  const ATexture: TRHITexture; const AEnv: TTextureEnv;
+  const AConstColor: TVector4);
+begin
+  if AStage = 1 then
+    ACache.SetSecondTextureEnv(AEnabled, AEnv, AConstColor)
+  else
+    ACache.SetMultiTextureStageEnv(AStage, AEnabled, AEnv, AConstColor);
+  if AEnabled and (ATexture <> nil) then
+    ACache.SetMultiTextureStageDimension(AStage, ATexture.Desc.Dimension)
+  else
+    ACache.SetMultiTextureStageDimension(AStage, td2D);
+end;
+
+procedure UploadSkinnedShapeJointsToCache(const AState: TX3DGraphTraverseState;
+  const AGeometry: TAbstractGeometryNode; const ACache: TShapeCache);
+var
+  Weights0: TVector4List;
+  Joints0: TInt32List;
+  SkinTexRes: TTextureResource;
+  SkinImgRes: TImageTextureResource;
+  TempRenderOptions: TCastleRenderOptions;
+  JointCount: Integer;
+begin
+  if (ACache = nil) or (AState = nil) or (not AState.SkinnedAnimatedShape) or
+     (AState.Skin.InternalMeshCalculation = mcCpu) or
+     (AState.Skin.InternalJointMatrix = nil) or
+     (AState.Skin.InternalJointMatrix.Count <> AState.Skin.FdJoints.Count) or
+     (AGeometry = nil) or (not AGeometry.SkinWeightsJoints(Weights0, Joints0)) then
+    Exit;
+
+  JointCount := AState.Skin.InternalJointMatrix.Count;
+  if (AState.Skin.InternalMeshCalculation = mcGpuTexture) and
+     (AState.Skin.InternalJointTexture <> nil) then
+  begin
+    SkinTexRes := TTextureResources.Get(AState.Skin.InternalJointTexture);
+    if SkinTexRes = nil then
+    begin
+      if ACache.RenderOptions <> nil then
+        TTextureResources.Prepare(ACache.RenderOptions, AState.Skin.InternalJointTexture)
+      else
+      begin
+        TempRenderOptions := TCastleRenderOptions.Create(nil);
+        try
+          TTextureResources.Prepare(TempRenderOptions, AState.Skin.InternalJointTexture);
+        finally
+          FreeAndNil(TempRenderOptions);
+        end;
+      end;
+      SkinTexRes := TTextureResources.Get(AState.Skin.InternalJointTexture);
+    end;
+    if SkinTexRes is TImageTextureResource then
+    begin
+      SkinImgRes := TImageTextureResource(SkinTexRes);
+      if (SkinImgRes.AllocatedWidth <> 4) or
+         (SkinImgRes.AllocatedHeight <> Cardinal(JointCount)) then
+        SkinImgRes.UpdateTextureContentsRgbaFloat(4, JointCount, AState.Skin.InternalJointMatrix.L);
+      if (SkinImgRes.RHIJointFloatData <> nil) and
+         (SkinImgRes.RHIJointFloatSize = PtrUInt(JointCount) * SizeOf(TMatrix4)) then
+      begin
+        ACache.UploadJointMatrices(SkinImgRes.RHIJointFloatData, JointCount);
+        Exit;
+      end;
+    end;
+  end;
+  ACache.UploadJointMatrices(AState.Skin.InternalJointMatrix.L, JointCount);
+end;
+
 procedure TX3DRendererShape.UploadRHIMaterialToCache(out AShadingModel: TCastleShadingModelRHI);
 var
   MatBlock: TCastleMaterialUniformBlock;
@@ -3003,225 +3081,140 @@ var
     HasParallax, SteepParallax, SelfShadowParallax, HasShaderEffects, HasComposedShader,
     IsPhongMat, PhongHasSpecTex, PhongHasShinTex, PhongHasAmbTex, InvertAlpha: Boolean;
   BaseColorMapIdx, NormalMapIdx, MetallicRoughnessMapIdx, EmissiveMapIdx, OcclusionMapIdx: Cardinal;
-  BaseColorIdx, NormalIdx, MetallicRoughnessIdx, EmissiveIdx, UserUniformCount: Cardinal;
   BindlessEntry: TCastleBindlessMaterialEntry;
-  Weights0: TVector4List;
-  Joints0: TInt32List;
-  SkinTexRes: TTextureResource;
-  SkinImgRes: TImageTextureResource;
-  TempRenderOptions: TCastleRenderOptions;
+  UserSamplerCount: Integer;
 begin
   ExtractRHIMaterialBlock(MatBlock, AShadingModel);
   if Cache <> nil then
     Cache.UploadMaterialBlock(MatBlock);
-  if RHIDevice <> nil then
+  if RHIDevice = nil then
+    Exit;
+
+  UploadSkinnedShapeJointsToCache(State, Geometry, Cache);
+  ExtractRHIMaterialTextures(
+    BaseColorTex, NormalTex, MetallicRoughnessTex, EmissiveTex, OcclusionTex,
+    BaseColorSampler, NormalSampler, MetallicRoughnessSampler, EmissiveSampler, OcclusionSampler);
+  ExtractRHIPhongSurfaceParams(
+    IsPhongMat, PhongHasSpecTex, PhongHasShinTex, PhongHasAmbTex, PhongAmbIntensity);
+  ExtractRHISeparateShininessAndAlphaTextures(
+    SepShinTex, SepShinSamp, AlphaTex, AlphaSamp, InvertAlpha);
+  ExtractRHITextureCoordMappings(
+    BaseColorMapIdx, NormalMapIdx, MetallicRoughnessMapIdx, EmissiveMapIdx, OcclusionMapIdx);
+  HasTexTransform := ExtractRHITextureTransform(TexTransformMatrix);
+  HasTexTransform1 := ExtractRHITextureTransform1(TexTransform1Matrix);
+  HasSecondTex := ExtractRHISecondTexture(SecondTex, SecondSampler, SecondEnv, SecondConstColor);
+  HasMultiTex2 := ExtractRHIMultiTextureStage(2, MultiTex2, MultiSamp2, MultiEnv2, MultiConst2);
+  HasMultiTex3 := ExtractRHIMultiTextureStage(3, MultiTex3, MultiSamp3, MultiEnv3, MultiConst3);
+  ClipPlaneCount := ExtractRHIClipPlanes(ClipPlanes);
+  HasClipPlane := ClipPlaneCount > 0;
+  HasIBL := ExtractRHIEnvironmentLightTexture(
+    EnvCubemapTex, EnvCubemapSampler, EnvDiffuseTex, EnvDiffuseSampler, EnvColorIntensity);
+  HasShadowMap := ExtractRHIShadowMap(ShadowMapTex, ShadowMapSampler);
+  HasTexCoordGen := ExtractRHITexCoordGen(TexCoordGen, TexGenBoundsS, TexGenBoundsT, TexGenBoundsR);
+  HasPointSize := ExtractRHIPointSize(PointSize);
+  HasLineStipple := ExtractRHILineType(LineType, LineStipplePattern);
+  HasParallax := ExtractRHIParallaxBumpMapping(ParallaxHeight, SteepParallax, SelfShadowParallax);
+  HasShaderEffects := ExtractRHIShaderEffects(VertEffectCode, FragEffectCode, GeomEffectCode);
+  HasComposedShader := ExtractRHIComposedShader(ComposedVertCode, ComposedFragCode, ComposedGeomCode);
+
+  if Cache <> nil then
   begin
-    if (Cache <> nil) and (State <> nil) and
-       State.SkinnedAnimatedShape and
-       (State.Skin.InternalMeshCalculation <> mcCpu) and
-       (State.Skin.InternalJointMatrix <> nil) and
-       (State.Skin.InternalJointMatrix.Count = State.Skin.FdJoints.Count) and
-       (Geometry <> nil) and Geometry.SkinWeightsJoints(Weights0, Joints0) then
-    begin
-      if (State.Skin.InternalMeshCalculation = mcGpuTexture) and
-         (State.Skin.InternalJointTexture <> nil) then
-      begin
-        SkinTexRes := TTextureResources.Get(State.Skin.InternalJointTexture);
-        if SkinTexRes = nil then
-        begin
-          if Cache.RenderOptions <> nil then
-            TTextureResources.Prepare(Cache.RenderOptions, State.Skin.InternalJointTexture)
-          else
-          begin
-            TempRenderOptions := TCastleRenderOptions.Create(nil);
-            try
-              TTextureResources.Prepare(TempRenderOptions, State.Skin.InternalJointTexture);
-            finally
-              FreeAndNil(TempRenderOptions);
-            end;
-          end;
-          SkinTexRes := TTextureResources.Get(State.Skin.InternalJointTexture);
-        end;
-        if SkinTexRes is TImageTextureResource then
-        begin
-          SkinImgRes := TImageTextureResource(SkinTexRes);
-          if (SkinImgRes.AllocatedWidth <> 4) or
-             (SkinImgRes.AllocatedHeight <> Cardinal(State.Skin.InternalJointMatrix.Count)) then
-            SkinImgRes.UpdateTextureContentsRgbaFloat(
-              4, State.Skin.InternalJointMatrix.Count, State.Skin.InternalJointMatrix.L);
-          if (SkinImgRes.RHIJointFloatData <> nil) and
-             (SkinImgRes.RHIJointFloatSize = PtrUInt(State.Skin.InternalJointMatrix.Count) * SizeOf(TMatrix4)) then
-            Cache.UploadJointMatrices(
-              SkinImgRes.RHIJointFloatData,
-              State.Skin.InternalJointMatrix.Count)
-          else
-            Cache.UploadJointMatrices(
-              State.Skin.InternalJointMatrix.L,
-              State.Skin.InternalJointMatrix.Count);
-        end else
-          Cache.UploadJointMatrices(
-            State.Skin.InternalJointMatrix.L,
-            State.Skin.InternalJointMatrix.Count);
-      end else
-        Cache.UploadJointMatrices(
-          State.Skin.InternalJointMatrix.L,
-          State.Skin.InternalJointMatrix.Count);
-    end;
-    ExtractRHIMaterialTextures(
+    Cache.SetIsPhysicalMaterial(AShadingModel = smPBRMetallicRoughness);
+    Cache.SetPhongSurfaceParams(
+      IsPhongMat and (AShadingModel = smPhong),
+      PhongHasSpecTex, PhongHasShinTex, PhongHasAmbTex, PhongAmbIntensity);
+    Cache.SetPhongExtendedSurfaceParams(
+      IsPhongMat and (AShadingModel = smPhong) and (SepShinTex <> nil),
+      AlphaTex <> nil, InvertAlpha);
+    Cache.SetEnvironmentLightParams(
+      (EnvDiffuseTex <> nil) and (EnvDiffuseTex <> EnvCubemapTex),
+      EnvColorIntensity);
+    Cache.SetTextureCoordMappings(
+      BaseColorMapIdx, NormalMapIdx, MetallicRoughnessMapIdx, EmissiveMapIdx, OcclusionMapIdx);
+    Cache.SetTextureTransform(HasTexTransform, TexTransformMatrix);
+    Cache.SetTextureTransform1(HasTexTransform1, TexTransform1Matrix);
+    SyncMultiTextureStageToCache(Cache, 1, HasSecondTex, SecondTex, SecondEnv, SecondConstColor);
+    SyncMultiTextureStageToCache(Cache, 2, HasMultiTex2, MultiTex2, MultiEnv2, MultiConst2);
+    SyncMultiTextureStageToCache(Cache, 3, HasMultiTex3, MultiTex3, MultiEnv3, MultiConst3);
+    Cache.SetClipPlanes(ClipPlanes, ClipPlaneCount);
+    Cache.SetTexCoordGen(TexCoordGen, TexGenBoundsS, TexGenBoundsT, TexGenBoundsR);
+    if MirrorPlaneUniforms <> nil then
+      Cache.SetMirrorPlaneUniforms(
+        True,
+        MirrorPlaneUniforms.NormalizedPlane,
+        MirrorPlaneUniforms.CameraPositionOnPlane,
+        MirrorPlaneUniforms.CameraSide,
+        MirrorPlaneUniforms.CameraUp,
+        Vector4(
+          MirrorPlaneUniforms.FrustumDimensions.Left,
+          MirrorPlaneUniforms.FrustumDimensions.Bottom,
+          MirrorPlaneUniforms.FrustumDimensions.Width,
+          MirrorPlaneUniforms.FrustumDimensions.Height))
+    else
+      Cache.SetMirrorPlaneUniforms(
+        False, TVector4.Zero, TVector3.Zero, TVector3.Zero, TVector3.Zero, TVector4.Zero);
+    Cache.SetPointSize(PointSize);
+    Cache.SetLineType(LineType);
+    Cache.SetParallaxBumpMapping(HasParallax, SteepParallax, SelfShadowParallax, ParallaxHeight);
+    Cache.SetShaderEffects(VertEffectCode, FragEffectCode, GeomEffectCode);
+    Cache.SetComposedShader(ComposedVertCode, ComposedFragCode, ComposedGeomCode);
+    Cache.BindMaterialTexturesToDescriptorSet(
       BaseColorTex, NormalTex, MetallicRoughnessTex, EmissiveTex, OcclusionTex,
       BaseColorSampler, NormalSampler, MetallicRoughnessSampler, EmissiveSampler, OcclusionSampler);
-    ExtractRHIPhongSurfaceParams(
-      IsPhongMat, PhongHasSpecTex, PhongHasShinTex, PhongHasAmbTex, PhongAmbIntensity);
-    ExtractRHISeparateShininessAndAlphaTextures(
-      SepShinTex, SepShinSamp, AlphaTex, AlphaSamp, InvertAlpha);
-    ExtractRHITextureCoordMappings(
-      BaseColorMapIdx, NormalMapIdx, MetallicRoughnessMapIdx, EmissiveMapIdx, OcclusionMapIdx);
-    HasTexTransform := ExtractRHITextureTransform(TexTransformMatrix);
-    HasTexTransform1 := ExtractRHITextureTransform1(TexTransform1Matrix);
-    HasSecondTex := ExtractRHISecondTexture(
-      SecondTex, SecondSampler, SecondEnv, SecondConstColor);
-    HasMultiTex2 := ExtractRHIMultiTextureStage(
-      2, MultiTex2, MultiSamp2, MultiEnv2, MultiConst2);
-    HasMultiTex3 := ExtractRHIMultiTextureStage(
-      3, MultiTex3, MultiSamp3, MultiEnv3, MultiConst3);
-    ClipPlaneCount := ExtractRHIClipPlanes(ClipPlanes);
-    HasClipPlane := ClipPlaneCount > 0;
-    HasIBL := ExtractRHIEnvironmentLightTexture(
-      EnvCubemapTex, EnvCubemapSampler, EnvDiffuseTex, EnvDiffuseSampler, EnvColorIntensity);
-    HasShadowMap := ExtractRHIShadowMap(ShadowMapTex, ShadowMapSampler);
-    HasTexCoordGen := ExtractRHITexCoordGen(TexCoordGen, TexGenBoundsS, TexGenBoundsT, TexGenBoundsR);
-    HasPointSize := ExtractRHIPointSize(PointSize);
-    HasLineStipple := ExtractRHILineType(LineType, LineStipplePattern);
-    HasParallax := ExtractRHIParallaxBumpMapping(ParallaxHeight, SteepParallax, SelfShadowParallax);
-    HasShaderEffects := ExtractRHIShaderEffects(VertEffectCode, FragEffectCode, GeomEffectCode);
-    HasComposedShader := ExtractRHIComposedShader(ComposedVertCode, ComposedFragCode, ComposedGeomCode);
-    if Cache <> nil then
+    Cache.BindEnvironmentTexturesToDescriptorSet(EnvCubemapTex, EnvCubemapSampler);
+    Cache.EnsureRHIShaders(
+      Cache.RHIJointBuffer <> nil,
+      (Cache.Arrays <> nil) and Cache.Arrays.HasTangent,
+      BaseColorTex <> nil,
+      NormalTex <> nil,
+      MetallicRoughnessTex <> nil,
+      EmissiveTex <> nil,
+      OcclusionTex <> nil,
+      MatBlock.PBRParams.W > 0.0,
+      (Cache.Arrays <> nil) and (Cache.Arrays.ColorType <> ctNone),
+      HasTexTransform,
+      HasClipPlane,
+      HasIBL,
+      HasShadowMap,
+      HasTexCoordGen,
+      HasShaderEffects or HasPointSize or HasLineStipple,
+      HasComposedShader);
+    ExtractRHIUserEffectUniforms;
+    UserSamplerCount := Length(Cache.RHIUserEffectLayout.Samplers);
+    if (UserSamplerCount <= 0) and HasSecondTex and (SecondTex <> nil) then
+      Cache.BindUserEffectTexture(0, SecondTex, SecondSampler);
+    if UserSamplerCount <= 1 then
     begin
-      Cache.SetIsPhysicalMaterial(AShadingModel = smPBRMetallicRoughness);
-      Cache.SetPhongSurfaceParams(
-        IsPhongMat and (AShadingModel = smPhong),
-        PhongHasSpecTex, PhongHasShinTex, PhongHasAmbTex, PhongAmbIntensity);
-      Cache.SetPhongExtendedSurfaceParams(
-        IsPhongMat and (AShadingModel = smPhong) and (SepShinTex <> nil),
-        AlphaTex <> nil, InvertAlpha);
-      Cache.SetEnvironmentLightParams(
-        (EnvDiffuseTex <> nil) and (EnvDiffuseTex <> EnvCubemapTex),
-        EnvColorIntensity);
-      Cache.SetTextureCoordMappings(
-        BaseColorMapIdx, NormalMapIdx, MetallicRoughnessMapIdx, EmissiveMapIdx, OcclusionMapIdx);
-      Cache.SetTextureTransform(HasTexTransform, TexTransformMatrix);
-      Cache.SetTextureTransform1(HasTexTransform1, TexTransform1Matrix);
-      Cache.SetSecondTextureEnv(HasSecondTex, SecondEnv, SecondConstColor);
-      if HasSecondTex and (SecondTex <> nil) then
-        Cache.SetMultiTextureStageDimension(1, SecondTex.Desc.Dimension)
-      else
-        Cache.SetMultiTextureStageDimension(1, td2D);
-      Cache.SetMultiTextureStageEnv(2, HasMultiTex2, MultiEnv2, MultiConst2);
       if HasMultiTex2 and (MultiTex2 <> nil) then
-        Cache.SetMultiTextureStageDimension(2, MultiTex2.Desc.Dimension)
-      else
-        Cache.SetMultiTextureStageDimension(2, td2D);
-      Cache.SetMultiTextureStageEnv(3, HasMultiTex3, MultiEnv3, MultiConst3);
-      if HasMultiTex3 and (MultiTex3 <> nil) then
-        Cache.SetMultiTextureStageDimension(3, MultiTex3.Desc.Dimension)
-      else
-        Cache.SetMultiTextureStageDimension(3, td2D);
-      Cache.SetClipPlanes(ClipPlanes, ClipPlaneCount);
-      Cache.SetTexCoordGen(TexCoordGen, TexGenBoundsS, TexGenBoundsT, TexGenBoundsR);
-      if MirrorPlaneUniforms <> nil then
-        Cache.SetMirrorPlaneUniforms(
-          True,
-          MirrorPlaneUniforms.NormalizedPlane,
-          MirrorPlaneUniforms.CameraPositionOnPlane,
-          MirrorPlaneUniforms.CameraSide,
-          MirrorPlaneUniforms.CameraUp,
-          Vector4(
-            MirrorPlaneUniforms.FrustumDimensions.Left,
-            MirrorPlaneUniforms.FrustumDimensions.Bottom,
-            MirrorPlaneUniforms.FrustumDimensions.Width,
-            MirrorPlaneUniforms.FrustumDimensions.Height))
-      else
-        Cache.SetMirrorPlaneUniforms(
-          False, TVector4.Zero, TVector3.Zero, TVector3.Zero, TVector3.Zero, TVector4.Zero);
-      Cache.SetPointSize(PointSize);
-      Cache.SetLineType(LineType);
-      Cache.SetParallaxBumpMapping(HasParallax, SteepParallax, SelfShadowParallax, ParallaxHeight);
-      Cache.SetShaderEffects(VertEffectCode, FragEffectCode, GeomEffectCode);
-      Cache.SetComposedShader(ComposedVertCode, ComposedFragCode, ComposedGeomCode);
-      Cache.BindMaterialTexturesToDescriptorSet(
-        BaseColorTex, NormalTex, MetallicRoughnessTex, EmissiveTex, OcclusionTex,
-        BaseColorSampler, NormalSampler, MetallicRoughnessSampler, EmissiveSampler, OcclusionSampler);
-      Cache.BindEnvironmentTexturesToDescriptorSet(EnvCubemapTex, EnvCubemapSampler);
-      Cache.EnsureRHIShaders(
-        Cache.RHIJointBuffer <> nil,
-        (Cache.Arrays <> nil) and Cache.Arrays.HasTangent,
-        BaseColorTex <> nil,
-        NormalTex <> nil,
-        MetallicRoughnessTex <> nil,
-        EmissiveTex <> nil,
-        OcclusionTex <> nil,
-        MatBlock.PBRParams.W > 0.0,
-        (Cache.Arrays <> nil) and (Cache.Arrays.ColorType <> ctNone),
-        HasTexTransform,
-        HasClipPlane,
-        HasIBL,
-        HasShadowMap,
-        HasTexCoordGen,
-        HasShaderEffects or HasPointSize or HasLineStipple,
-        HasComposedShader);
-      UserUniformCount := ExtractRHIUserEffectUniforms;
-      if (0 >= Length(Cache.RHIUserEffectLayout.Samplers)) and HasSecondTex and (SecondTex <> nil) then
-        Cache.BindUserEffectTexture(0, SecondTex, SecondSampler);
-      if 1 >= Length(Cache.RHIUserEffectLayout.Samplers) then
-      begin
-        if HasMultiTex2 and (MultiTex2 <> nil) then
-          Cache.BindUserEffectTexture(1, MultiTex2, MultiSamp2)
-        else if AlphaTex <> nil then
-          Cache.BindUserEffectTexture(1, AlphaTex, AlphaSamp);
-      end;
-      if 2 >= Length(Cache.RHIUserEffectLayout.Samplers) then
-      begin
-        if HasMultiTex3 and (MultiTex3 <> nil) then
-          Cache.BindUserEffectTexture(2, MultiTex3, MultiSamp3)
-        else if SepShinTex <> nil then
-          Cache.BindUserEffectTexture(2, SepShinTex, SepShinSamp);
-      end;
-      if (EnvDiffuseTex <> nil) and (EnvDiffuseTex <> EnvCubemapTex) and
-         (3 >= Length(Cache.RHIUserEffectLayout.Samplers)) then
-        Cache.BindUserEffectTexture(3, EnvDiffuseTex, EnvDiffuseSampler);
+        Cache.BindUserEffectTexture(1, MultiTex2, MultiSamp2)
+      else if AlphaTex <> nil then
+        Cache.BindUserEffectTexture(1, AlphaTex, AlphaSamp);
     end;
-    if BaseColorTex <> nil then
-      BaseColorIdx := RHIDevice.RegisterBindlessTexture(BaseColorTex)
-    else
-      BaseColorIdx := 0;
-    if NormalTex <> nil then
-      NormalIdx := RHIDevice.RegisterBindlessTexture(NormalTex)
-    else
-      NormalIdx := 0;
-    if MetallicRoughnessTex <> nil then
-      MetallicRoughnessIdx := RHIDevice.RegisterBindlessTexture(MetallicRoughnessTex)
-    else
-      MetallicRoughnessIdx := 0;
-    if EmissiveTex <> nil then
-      EmissiveIdx := RHIDevice.RegisterBindlessTexture(EmissiveTex)
-    else
-      EmissiveIdx := 0;
-    if OcclusionTex <> nil then
-      RHIDevice.RegisterBindlessTexture(OcclusionTex);
-    BindlessEntry.BaseColor := MatBlock.BaseColor;
-    BindlessEntry.SpecularColor := MatBlock.SpecularColor;
-    BindlessEntry.EmissiveColor := MatBlock.EmissiveColor;
-    BindlessEntry.PBRParams := MatBlock.PBRParams;
-    BindlessEntry.BaseColorTexIndex := BaseColorIdx;
-    BindlessEntry.NormalTexIndex := NormalIdx;
-    BindlessEntry.MetallicRoughnessTexIndex := MetallicRoughnessIdx;
-    BindlessEntry.EmissiveTexIndex := EmissiveIdx;
-    RHIDevice.RegisterOrUpdateBindlessMaterial(
-      RHIBindlessMaterialIndex,
-      RHIBindlessMaterialRegistered,
-      BindlessEntry,
-      SizeOf(BindlessEntry));
+    if UserSamplerCount <= 2 then
+    begin
+      if HasMultiTex3 and (MultiTex3 <> nil) then
+        Cache.BindUserEffectTexture(2, MultiTex3, MultiSamp3)
+      else if SepShinTex <> nil then
+        Cache.BindUserEffectTexture(2, SepShinTex, SepShinSamp);
+    end;
+    if (UserSamplerCount <= 3) and (EnvDiffuseTex <> nil) and (EnvDiffuseTex <> EnvCubemapTex) then
+      Cache.BindUserEffectTexture(3, EnvDiffuseTex, EnvDiffuseSampler);
   end;
+
+  RegisterOptionalBindlessTexture(RHIDevice, OcclusionTex);
+  BindlessEntry.BaseColor := MatBlock.BaseColor;
+  BindlessEntry.SpecularColor := MatBlock.SpecularColor;
+  BindlessEntry.EmissiveColor := MatBlock.EmissiveColor;
+  BindlessEntry.PBRParams := MatBlock.PBRParams;
+  BindlessEntry.BaseColorTexIndex := RegisterOptionalBindlessTexture(RHIDevice, BaseColorTex);
+  BindlessEntry.NormalTexIndex := RegisterOptionalBindlessTexture(RHIDevice, NormalTex);
+  BindlessEntry.MetallicRoughnessTexIndex := RegisterOptionalBindlessTexture(RHIDevice, MetallicRoughnessTex);
+  BindlessEntry.EmissiveTexIndex := RegisterOptionalBindlessTexture(RHIDevice, EmissiveTex);
+  RHIDevice.RegisterOrUpdateBindlessMaterial(
+    RHIBindlessMaterialIndex,
+    RHIBindlessMaterialRegistered,
+    BindlessEntry,
+    SizeOf(BindlessEntry));
 end;
 
 function TX3DRendererShape.RecordRHIDraw(const ACmd: TRHICommandList;
@@ -3231,32 +3224,24 @@ var
   PushConstants: TCastlePushConstantsBlock;
   NormalMat: TMatrix3;
   Arrays: TGeometryArrays;
-  First, I: Integer;
+  ShadowModeOrd, First, I: Integer;
 begin
   Result := 0;
   if (ACmd = nil) or (Cache = nil) then
     Exit;
 
-  PushConstants.ModelViewMatrix := AModelView;
   NormalMat := ModelViewToNormalMatrix(AModelView);
-  PushConstants.NormalMatrixRow0 := Vector4(NormalMat.Columns[0], 0);
-  PushConstants.NormalMatrixRow1 := Vector4(NormalMat.Columns[1], 0);
-  PushConstants.NormalMatrixRow2 := Vector4(NormalMat.Columns[2], 0);
-  if Cache.RHIJointBuffer <> nil then
-    PushConstants.ObjectParams := Vector4(Single(AMaterialIndex), 1.0, 0.0, 0.0)
-  else
-    PushConstants.ObjectParams := Vector4(Single(AMaterialIndex), 0.0, 0.0, 0.0);
   if Cache.RenderOptions <> nil then
-    I := Ord(Cache.RenderOptions.ShadowMapSystemMode)
+    ShadowModeOrd := Ord(Cache.RenderOptions.ShadowMapSystemMode)
   else
-    I := 0;
+    ShadowModeOrd := 0;
   PushConstants := TCastleShaderGeneratorRHI.BuildShapeRHIPushConstants(
     AModelView,
     NormalMat,
     Cache.RHIJointBuffer <> nil,
     (Cache.RenderOptions <> nil) and Cache.RenderOptions.DualQuaternionSkinning,
     (Cache.RenderOptions = nil) or Cache.RenderOptions.SpecularAntiAliasing,
-    I,
+    ShadowModeOrd,
     AMaterialIndex);
   if Cache.RHIGeometryShader <> nil then
     ACmd.PushConstants([ssVertex, ssGeometry, ssFragment], 0, SizeOf(PushConstants), PushConstants)
