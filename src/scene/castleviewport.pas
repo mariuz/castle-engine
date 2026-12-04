@@ -5568,17 +5568,6 @@ begin
 end;
 
 procedure TCastleGpuParticleEmitter.Burst(const ACount: Cardinal);
-
-  function NextSignedUnit(var ASeed: Cardinal): Single; inline;
-  begin
-    if ASeed = 0 then
-      ASeed := $9E3779B9;
-    ASeed := ASeed xor (ASeed shl 13);
-    ASeed := ASeed xor (ASeed shr 17);
-    ASeed := ASeed xor (ASeed shl 5);
-    Result := (Single(ASeed and $00FFFFFF) / Single($007FFFFF)) - 1.0;
-  end;
-
 var
   Origin, Vel, JitterPos: TVector3;
   ParticlesObj: TObject;
@@ -5598,21 +5587,14 @@ begin
       ACount, Origin, FInitialVelocity, FVelocitySpread,
       FParticleColor, FParticleSize, FParticleLifetime, FRngSeed)
   else
-  begin
     for I := 0 to ACount - 1 do
     begin
-      Vel := Vector3(
-        FInitialVelocity.X + NextSignedUnit(FRngSeed) * FVelocitySpread.X,
-        FInitialVelocity.Y + NextSignedUnit(FRngSeed) * FVelocitySpread.Y,
-        FInitialVelocity.Z + NextSignedUnit(FRngSeed) * FVelocitySpread.Z);
-      JitterPos := Vector3(
-        Origin.X + NextSignedUnit(FRngSeed) * FParticleSize * 0.15,
-        Origin.Y + NextSignedUnit(FRngSeed) * FParticleSize * 0.15,
-        Origin.Z + NextSignedUnit(FRngSeed) * FParticleSize * 0.15);
-      LifeJitter := FParticleLifetime * (0.85 + 0.30 * ((NextSignedUnit(FRngSeed) + 1.0) * 0.5));
-      EmitSingleParticle(JitterPos, Vel, FParticleColor, FParticleSize, Max(0.05, LifeJitter));
+      TCastleVulkanComputeParticles.GenerateBurstSample(
+        Origin, FInitialVelocity, FVelocitySpread,
+        FParticleSize, FParticleLifetime, FRngSeed,
+        JitterPos, Vel, LifeJitter);
+      EmitSingleParticle(JitterPos, Vel, FParticleColor, FParticleSize, LifeJitter);
     end;
-  end;
   VisibleChangeHere([vcVisibleNonGeometry]);
 end;
 
