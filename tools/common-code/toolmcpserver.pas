@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1358,6 +1358,13 @@ begin
   AddToolDef('cge_bind_gltf_skin_skeleton',
     'Inspect a live glTF/X3D TCastleScene TSkinNode bone hierarchy, SkinWeights0 partition & TTimeSensorNode clips, and bind directly across AnimBlueprint, IKRetargeter, PhAT & Mesh Sockets.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('action', MakePropSchema('string', 'Action: inspect, bind_existing, or spawn_and_bind (default spawn_and_bind).'));
+  P.Add('sceneName', MakePropSchema('string', 'Optional target TCastleScene component name containing IndexedTriangleSet / IndexedFaceSet geometry.'));
+  AddToolDef('cge_bind_x3d_mesh_buffers',
+    'Inspect & write live X3D TIndexedTriangleSetNode / TIndexedFaceSetNode geometry buffers (TEXCOORD_0 + UV2_LIGHTMAP, TColorRGBANode vertex paint, TTangentNode MikkTSpace, V-HACD hulls & Lightmass PixelTexture).',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1596,6 +1603,9 @@ var
   SkinRep: TGltfSkinInspectionReport;
   SkinBind: TGltfSkinBindSummary;
   SkinScaleVal: Single;
+  MeshBufScene: TCastleScene;
+  MeshBufRep: TX3DMeshBufferReport;
+  MeshBufBind: TX3DMeshBufferBindSummary;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4603,6 +4613,81 @@ begin
       OutPayload.Add('phAtGeneratedBodies', SkinBind.PhAtGeneratedBodies);
       OutPayload.Add('phAtGeneratedConstraints', SkinBind.PhAtGeneratedConstraints);
       OutPayload.Add('meshGeneratedSockets', SkinBind.MeshGeneratedSockets);
+      OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+      Result := MakeToolTextResult(OutPayload.FormatJSON);
+    finally
+      FreeAndNil(OutPayload);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_bind_x3d_mesh_buffers' then
+  begin
+    if not RequireAutonomy(mamReadOnly, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    ActionStr := 'spawn_and_bind';
+    CompName := '';
+    if ArgsObj <> nil then
+    begin
+      ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'spawn_and_bind')));
+      CompName := Trim(ArgsObj.Get('sceneName', ''));
+    end;
+
+    MeshBufRep := Default(TX3DMeshBufferReport);
+    MeshBufBind := Default(TX3DMeshBufferBindSummary);
+    MeshBufScene := nil;
+    if CompName <> '' then
+    begin
+      TargetComp := FindComponentInDesign(DesignRoot, DesignOwner, CompName);
+      if TargetComp is TCastleScene then
+        MeshBufScene := TCastleScene(TargetComp);
+    end;
+    if MeshBufScene = nil then
+      MeshBufScene := TX3DMeshBufferBinder.FindFirstPolygonalSceneInDesign(DesignRoot);
+
+    if ActionStr = 'inspect' then
+    begin
+      if MeshBufScene <> nil then
+        TX3DMeshBufferBinder.InspectSceneMeshBuffers(MeshBufScene, MeshBufRep);
+    end else
+    begin
+      if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+      if (ActionStr = 'spawn_and_bind') and (MeshBufScene = nil) then
+        MeshBufScene := TX3DMeshBufferBinder.SpawnFullBoundX3DMeshPipelineInDesign(
+          DesignRoot, DesignOwner, MeshBufRep, MeshBufBind)
+      else if MeshBufScene <> nil then
+        TX3DMeshBufferBinder.BindSceneMeshBuffersAcrossAllStudios(
+          MeshBufScene, DesignRoot, DesignOwner, MeshBufRep, MeshBufBind);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Bind X3D Mesh Buffers');
+    end;
+
+    OutPayload := TJSONObject.Create;
+    try
+      OutPayload.Add('ok', MeshBufRep.ShapeCount > 0);
+      OutPayload.Add('action', ActionStr);
+      OutPayload.Add('sceneName', MeshBufRep.SceneName);
+      OutPayload.Add('shapeCount', MeshBufRep.ShapeCount);
+      OutPayload.Add('indexedTriangleSetCount', MeshBufRep.IndexedTriangleSetCount);
+      OutPayload.Add('indexedFaceSetCount', MeshBufRep.IndexedFaceSetCount);
+      OutPayload.Add('totalVertexCount', MeshBufRep.TotalVertexCount);
+      OutPayload.Add('totalTriangleCount', MeshBufRep.TotalTriangleCount);
+      OutPayload.Add('uv0VerticesWritten', MeshBufBind.Uv0VerticesWritten);
+      OutPayload.Add('uv2LightmapVerticesWritten', MeshBufBind.Uv2LightmapVerticesWritten);
+      OutPayload.Add('uv2OverlapPairCount', MeshBufBind.Uv2OverlapPairCount);
+      OutPayload.Add('colorRgbaVerticesWritten', MeshBufBind.ColorRgbaVerticesWritten);
+      OutPayload.Add('mikkTangentsWritten', MeshBufBind.MikkTangentsWritten);
+      OutPayload.Add('convexHullsGenerated', MeshBufBind.ConvexHullsGenerated);
+      OutPayload.Add('doorwayWalkableClear', MeshBufBind.DoorwayWalkableClear);
+      OutPayload.Add('lightmassAtlasResolution', MeshBufBind.LightmassAtlasResolution);
+      OutPayload.Add('lightmassUndilatedGutters', MeshBufBind.LightmassUndilatedGutters);
       OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
       Result := MakeToolTextResult(OutPayload.FormatJSON);
     finally

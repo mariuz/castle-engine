@@ -617,6 +617,9 @@ begin
   Reg('gltf_skin_binding', 'glTF / X3D TSkinNode & USkeleton Live Scene Binding Studio (Persona)', 'GltfSkin',
     shcCharactersAiGas, 403, 'gltf x3d tskinnode uskeleton persona bone hierarchy skinweights0 inversebindmatrices timesensor animation clips animblueprint ikretargeter phat mesh sockets live scene binding mcp',
     'Direct glTF/X3D TSkinNode bone tree, SkinWeights0 audit & TTimeSensorNode clip binding across AnimBP, IKRetargeter, PhAT & Mesh Sockets (46th MCP).');
+  Reg('x3d_mesh_buffer_binding', 'X3D IndexedFaceSet / IndexedTriangleSet Mesh, RGBA, Hull & UV1/UV2 Buffer Studio', 'X3DBuf',
+    shcArchitecturePcg, 404, 'x3d indexedfaceset indexedtriangleset fmeshdescription coordinate multitexturecoordinate uv0 uv2 lightmap colorrgba vertex paint mikktspace tangent vhacd convex collision pixeltexture live buffer binding mcp',
+    'Direct TIndexedTriangleSetNode & TIndexedFaceSetNode UV0/UV2_LIGHTMAP, ColorRGBA, MikkTSpace Tangent, V-HACD & Lightmass PixelTexture binding (47th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

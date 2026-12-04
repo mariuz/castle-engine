@@ -231,6 +231,7 @@ uses
   TestToolDockableWorkspace,
   TestToolSubEditorViewport,
   TestToolGltfSkinBinding,
+  TestToolX3DMeshBufferBinding,
   TestCastleVulkanRHI;
 
 implementation

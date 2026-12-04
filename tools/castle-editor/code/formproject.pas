@@ -717,6 +717,7 @@ type
       MenuItemDockableWorkspace: TMenuItem;
       MenuItemSubEditorViewport: TMenuItem;
       MenuItemGltfSkinBinding: TMenuItem;
+      MenuItemX3DMeshBufferBinding: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -854,6 +855,7 @@ type
     procedure MenuItemDockableWorkspaceClick(Sender: TObject);
     procedure MenuItemSubEditorViewportClick(Sender: TObject);
     procedure MenuItemGltfSkinBindingClick(Sender: TObject);
+    procedure MenuItemX3DMeshBufferBindingClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3099,6 +3101,11 @@ begin
   MenuItemGltfSkinBinding.Caption := 'glTF / X3D TSkinNode & USkeleton Live Scene Binding Studio (Persona)...';
   MenuItemGltfSkinBinding.OnClick := @MenuItemGltfSkinBindingClick;
   MenuItemDesign.Add(MenuItemGltfSkinBinding);
+
+  MenuItemX3DMeshBufferBinding := TMenuItem.Create(MenuItemDesign);
+  MenuItemX3DMeshBufferBinding.Caption := 'X3D IndexedFaceSet / IndexedTriangleSet Mesh, RGBA, Hull & UV1/UV2 Buffer Studio...';
+  MenuItemX3DMeshBufferBinding.OnClick := @MenuItemX3DMeshBufferBindingClick;
+  MenuItemDesign.Add(MenuItemX3DMeshBufferBinding);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6813,6 +6820,12 @@ procedure TProjectForm.MenuItemGltfSkinBindingClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowGltfSkinBindingDialog;
+end;
+
+procedure TProjectForm.MenuItemX3DMeshBufferBindingClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowX3DMeshBufferBindingDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

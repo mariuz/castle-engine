@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **403+ Phases** (Horizons 1–13 Complete; Horizon 14 Active), **123 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub), and an embedded **46-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **404+ Phases** (Horizons 1–13 Complete; Horizon 14 Active), **124 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub), and an embedded **47-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -71,6 +71,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Embedded 3D TCastleControl Sub-Editor Viewport Studio (SEditorViewport / FAdvancedPreviewScene Live OpenGL Shader Ball, V-HACD Hulls & L+Drag HDR Rig)](docs/images/subeditor_3d_viewports_editor.png)
 
 ![Castle Game Engine — glTF / X3D TSkinNode & USkeleton Live Scene Binding Studio (UE 5.5 Persona 3D Skinned Viewport, 16-Joint Tree & 4-Studio Sync)](docs/images/gltf_skin_binding_editor.png)
+
+![Castle Game Engine — X3D IndexedFaceSet / IndexedTriangleSet Mesh, RGBA, Hull & UV1/UV2 Buffer Studio (UE 5.5 Modeling Mode FMeshDescription, ColorRGBA, V-HACD Hulls & UV2 Lightmass Atlas)](docs/images/x3d_mesh_buffer_binding_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

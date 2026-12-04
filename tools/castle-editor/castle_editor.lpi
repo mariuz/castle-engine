@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="279">
+    <Units Count="281">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1477,6 +1477,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormGltfSkinBinding"/>
       </Unit278>
+      <Unit279>
+        <Filename Value="../common-code/toolx3dmeshbufferbinding.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolX3DMeshBufferBinding"/>
+      </Unit279>
+      <Unit280>
+        <Filename Value="code/formx3dmeshbufferbinding.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormX3DMeshBufferBinding"/>
+      </Unit280>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
