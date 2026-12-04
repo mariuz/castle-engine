@@ -623,6 +623,9 @@ begin
   Reg('glsl_effect_codegen', 'Live GLSL TEffectNode Composable Shader Codegen Studio (FHLSLMaterialTranslator)', 'GLSLGen',
     shcMaterialsVfxLighting, 405, 'glsl teffectnode teffectpartnode plug_main_texture_apply plug_material_metallic_roughness plug_lighting_apply fhlslmaterialtranslator fmaterialshadermap static switch permutation zero recompile uniforms mpc substrate material graph mcp',
     'Live GLSL TEffectNode & AddCustomField zero-recompile uniform codegen for MaterialInstance, MPC, Substrate & MaterialGraph (48th MCP).');
+  Reg('pie_live_graph_debugger', 'PIE Bi-Directional Blueprint, Behavior Tree, StateTree & AnimBP Live Wire Debugger', 'PIEDebug',
+    shcCharactersAiGas, 406, 'play in editor pie live wire debugger fkismetdebugutilities fgameplaydebugger visual logger vislog f9 breakpoint continue f5 step over f10 pin watch blackboard observer abort statetree animblueprint pose heat mcp',
+    'Synchronized 4-graph Play-In-Editor live wire heat pulses, F9/Data breakpoints, F5/F10 stepping & 240-frame VisLog scrubber (49th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

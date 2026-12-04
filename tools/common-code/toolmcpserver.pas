@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1371,6 +1371,14 @@ begin
   AddToolDef('cge_compile_glsl_effect',
     'Compile live CGE GLSL TEffectNode / TEffectPartNode PLUG_* shaders and zero-recompile AddCustomField uniforms from MaterialInstance + MPC, Substrate Multi-Slab, or MaterialGraph onto a 3D TCastleScene.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('action', MakePropSchema('string', 'PIE debugger operation: spawn_sandbox, step_pie, trigger_overlap, resume_f5, toggle_alert, or inspect (default spawn_sandbox).'));
+  P.Add('debugFilter', MakePropSchema('string', 'Optional Debug Object component/actor name filter (default empty = all PIE graphs).'));
+  P.Add('dtSec', MakePropSchema('number', 'PIE frame delta seconds for step_pie (default 0.0333).'));
+  AddToolDef('cge_debug_pie_live_graphs',
+    'Attach the UE 5.5 Play-In-Editor Bi-Directional Multi-Graph Live Wire Debugger across Blueprint, BehaviorTree, StateTree & AnimBP, step frames, trigger F9 breakpoints, or inspect live wire pulses & pin watches.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1616,6 +1624,10 @@ var
   GlslSrcStr: String;
   GlslSrcKind: TGlslCodegenSourceKind;
   GlslRep: TGlslCodegenReport;
+  PieSess: TPieLiveGraphDebuggerSession;
+  PieFilterStr: String;
+  PieDtVal: Single;
+  PieAttachedCnt: Integer;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4753,6 +4765,79 @@ begin
       end;
     finally
       FreeAndNil(GlslHandle);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_debug_pie_live_graphs' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    ActionStr := 'spawn_sandbox';
+    PieFilterStr := '';
+    PieDtVal := 1.0 / 30.0;
+    if ArgsObj <> nil then
+    begin
+      ActionStr := LowerCase(Trim(ArgsObj.Get('action', 'spawn_sandbox')));
+      PieFilterStr := Trim(ArgsObj.Get('debugFilter', ''));
+      PieDtVal := Max(0.001, JsonGetFloat(ArgsObj, 'dtSec', 1.0 / 30.0));
+    end;
+
+    PieSess := TPieLiveGraphDebuggerSession.Create;
+    try
+      if SameText(ActionStr, 'spawn_sandbox') then
+      begin
+        SpawnMultiGraphPieDebugSandboxInDesign(
+          DesignRoot, DesignOwner, PieSess);
+        FStandaloneDesignModified := true;
+        if Assigned(FOnAfterModify) then
+          FOnAfterModify('MCP Spawn 4-Graph PIE Live Debugger Rig');
+      end else
+      begin
+        PieAttachedCnt := PieSess.AttachToDesignRoot(
+          DesignRoot, PieFilterStr);
+        if (PieAttachedCnt = 0) and (DesignOwner <> nil) then
+          SpawnMultiGraphPieDebugSandboxInDesign(
+            DesignRoot, DesignOwner, PieSess);
+
+        if SameText(ActionStr, 'step_pie') then
+          PieSess.StepPieFrame(PieDtVal)
+        else if SameText(ActionStr, 'trigger_overlap') then
+          PieSess.TriggerOverlapEventInPie('McpPlayerIntruder')
+        else if SameText(ActionStr, 'resume_f5') then
+        begin
+          PieSess.TriggerOverlapEventInPie('McpPlayerIntruder');
+          PieSess.ResumeContinueF5;
+        end else
+        if SameText(ActionStr, 'toggle_alert') then
+          PieSess.TriggerBehaviorTreeAlertStimulus(True);
+      end;
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', true);
+        OutPayload.Add('action', ActionStr);
+        OutPayload.Add('sessionState',
+          TPieLiveGraphDebuggerSession.SessionStateDisplayName(PieSess.SessionState));
+        OutPayload.Add('pausedAtBreakpoint', PieSess.SessionState <> pdsRunning);
+        OutPayload.Add('pauseReason', PieSess.PauseReasonSummary);
+        OutPayload.Add('frameIndex', PieSess.FrameIndex);
+        OutPayload.Add('glowingWireCount', PieSess.ActiveGlowingWireCount(0.05));
+        OutPayload.Add('pinWatchCount', Length(PieSess.PinWatches));
+        OutPayload.Add('visLogFrameCount', Length(PieSess.FrameHistory));
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(PieSess);
     end;
     Exit;
   end;

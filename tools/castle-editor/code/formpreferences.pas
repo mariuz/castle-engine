@@ -131,7 +131,7 @@ uses CastleOpenDocument, CastleUtils, CastleLog, CastleSoundEngine,
   CastleInternalProcess,
   ToolCompilerInfo, ToolFpcVersion, ToolCommonUtils, ToolManifest,
   ToolProcessRun,
-  EditorUtils, ProjectUtils;
+  EditorUtils, ProjectUtils, EditorUeTheme;
 
 {$R *.lfm}
 
@@ -145,6 +145,8 @@ end;
 procedure TPreferencesForm.ListPagesClick(Sender: TObject);
 begin
   UpdatePageVisible;
+  if UnrealStarshipThemeEnabled then
+    ApplyUnrealThemeToControlTree(Self, True);
 end;
 
 procedure TPreferencesForm.RadioCodeEditorAnyChange(Sender: TObject);

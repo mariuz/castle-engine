@@ -83,7 +83,7 @@ uses Math,
   CastleApplicationProperties, CastleInternalTools,
   ProjectUtils, EditorUtils, FormNewProject, FormPreferences, DesignSteam,
   ToolCompilerInfo, ToolFpcVersion, ToolManifest, ToolCommonUtils,
-  FormProject, FormNewUnit;
+  FormProject, FormNewUnit, EditorUeTheme;
 
 { TChooseProjectForm ------------------------------------------------------------- }
 
@@ -317,6 +317,8 @@ begin
   {$ifdef LCLGTK3}
   FixGtk3Layout;
   {$endif}
+  if UnrealStarshipThemeEnabled then
+    ApplyUnrealThemeToControlTree(Self, True);
 end;
 
 procedure TChooseProjectForm.FormDestroy(Sender: TObject);

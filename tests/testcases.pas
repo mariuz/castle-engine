@@ -233,6 +233,7 @@ uses
   TestToolGltfSkinBinding,
   TestToolX3DMeshBufferBinding,
   TestToolGlslEffectCodegen,
+  TestToolPieLiveGraphDebugger,
   TestCastleVulkanRHI;
 
 implementation

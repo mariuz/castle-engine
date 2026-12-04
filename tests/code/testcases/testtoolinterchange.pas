@@ -168,7 +168,7 @@ var
   FoundTool: Boolean;
   I: Integer;
 begin
-  AssertEquals(125, TStudioHubManager.StudioCount);
+  AssertEquals(126, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('interchange_pipeline', Entry));
   AssertEquals(398, Entry.PhaseNumber);
 
@@ -190,7 +190,7 @@ begin
     try
       ToolsArr := ParsedResp.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(48, ToolsArr.Count);
+      AssertEquals(49, ToolsArr.Count);
       FoundTool := False;
       for I := 0 to ToolsArr.Count - 1 do
         if TJSONObject(ToolsArr.Items[I]).Get('name', '') = 'cge_run_interchange_import' then
@@ -209,7 +209,7 @@ begin
       try
         AssertEquals(1, TJSONObject(InnerData).Get('pipelineCount', 0));
         AssertEquals(4, TJSONObject(InnerData).Get('extractedColliders', 0));
-        AssertEquals(125, TJSONObject(InnerData).Get('studioCatalogCount', 0));
+        AssertEquals(126, TJSONObject(InnerData).Get('studioCatalogCount', 0));
       finally
         FreeAndNil(InnerData);
       end;
@@ -237,7 +237,7 @@ begin
     end;
 
     MdReport := TStudioHubManager.BuildExecutiveMarkdownReport(RootUi, OwnerComp);
-    AssertTrue(Pos('`125` across `6` domains', MdReport) > 0);
+    AssertTrue(Pos('`126` across `6` domains', MdReport) > 0);
   finally
     FreeAndNil(Mcp);
     FreeAndNil(OwnerComp);

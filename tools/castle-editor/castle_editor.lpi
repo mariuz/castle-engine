@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="283">
+    <Units Count="286">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1497,6 +1497,21 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormGlslEffectCodegen"/>
       </Unit282>
+      <Unit283>
+        <Filename Value="code/editoruetheme.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="EditorUeTheme"/>
+      </Unit283>
+      <Unit284>
+        <Filename Value="../common-code/toolpielivegraphdebugger.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolPieLiveGraphDebugger"/>
+      </Unit284>
+      <Unit285>
+        <Filename Value="code/formpielivegraphdebugger.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormPieLiveGraphDebugger"/>
+      </Unit285>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

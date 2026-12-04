@@ -39,11 +39,11 @@ uses
   CastlePrefabOverrides, CastleStreamingZone, CastleSequencer, CastleStateGraph, CastleParticles,
   CastleNavNetwork, CastleAudioMixer, CastlePostProcessVolume, CastleLocalizationTable, CastleVariantSet, CastleSplinePath, CastleDecalProjector, CastleTimeOfDayWeather, CastleDataTable, CastleModularSnap, CastleDialogueQuest, CastleFoliageBiome, CastleIkRig, CastleDestructible, CastleScalability, CastleMaterialGraph, CastleWaterSystem, CastleCsgModeler, CastleGameplayAbility, CastleEnhancedInput, CastleVirtualCamera, CastleClothRope, CastleUtilityAi, CastleSaveReplay, CastleVehicleSystem, CastleBlendMontage, CastleEqsTactical, CastleInventoryCraft, CastleNetcodeIris, CastleMetaSound, CastleTilemap2DPlus, CastleVolumetrics, CastleGeometryScript, CastleMotionMatching, CastleMassEntity, CastleVoxelTerrain, CastleShallowFluid, CastleRagdollHit, CastleCommonUiMvvm, CastleHlodBaker, CastleRibbonTrail, CastlePcgSettlement, CastleStateTree, CastleControlRig, CastleSpringArm, CastleErosionBaker, CastleMegaLights, CastleGameplayCue, CastleDataLayers, CastleJiggleBone, CastleSoundscape, CastleChooserTable, CastleGroomHair, CastleTraversalParkour, CastleRuntimeVt, CastleMover2, CastleCameraRigRail, CastleMeshletCluster, CastleTetSoftBody, CastleMassTraffic, CastleSurfaceGi, CastleContextualAnim, CastleTargetingSystem, CastleMutableCharacter, CastleRiverSpline, CastleOccluderFader, CastleGameplayDebugger, CastleWindField, CastleAssetPreloader, CastleSubstrateMaterial, CastleFireGrid2D, CastleGameplayMessenger, CastleOctahedralImpostor, CastlePoseSnapshot, CastleGravityField, CastleCloudShadows, CastleBallisticSolver, CastleAcousticSpace, CastleBlueprint, CastlePcgGraph, CastleAnimBlueprint, CastleBehaviorTree, CastleNiagaraStack, CastleWidgetAnim, CastleIkRetargeter, CastlePhysicsAsset, CastleUvEditor, CastleLevelInstance, CastleMaterialInstance, CastleMeshEditor, CastleRecastNavMesh, CastleLandscapeLayers, CastleBlueprintScs, CastleVertexPaint, CastleTakeRecorder, CastleInterchange, CastleLightmassBaker, CastleRemoteControl,
   // editor units
-  FrameAnchors, CastleShellCtrls, EditorUtils,
+  FrameAnchors, CastleShellCtrls, EditorUtils, EditorUeTheme,
   CastleTransformManipulate, DesignUndoSystem, DesignCameraPreview,
   DesignObjectInspector, ToolDesignSandboxDiff, ToolNprShaderStudio, ToolDesignAnnotations,
   ToolPrefabOverrides, ToolWorldStreaming, ToolSequencer, ToolStateGraph, ToolParticleStudio,
-  ToolNavNetwork, ToolAudioMixer, ToolAssetGraph, ToolPostProcessStudio, ToolLocalization, ToolResponsiveSim, ToolVariantManager, ToolSplineStudio, ToolDecalStudio, ToolTimeOfDayStudio, ToolDataTableStudio, ToolModularSnap, ToolDialogueQuest, ToolFoliageBiome, ToolIkRig, ToolDestructible, ToolFrameProfiler, ToolMaterialGraph, ToolWaterStudio, ToolCsgStudio, ToolAbilityStudio, ToolInputStudio, ToolVirtualCamera, ToolClothStudio, ToolUtilityAi, ToolSaveReplay, ToolStudioHub, ToolVehicleStudio, ToolBlendMontage, ToolEqsStudio, ToolInventoryStudio, ToolNetcodeStudio, ToolMetaSoundStudio, ToolTilemapStudio, ToolVolumetricStudio, ToolGeometryScript, ToolPlaytestGauntlet, ToolMotionMatching, ToolMassEntity, ToolVoxelStudio, ToolFluidStudio, ToolRagdollStudio, ToolCommonUiStudio, ToolHlodStudio, ToolRibbonStudio, ToolSettlementStudio, ToolTelemetryInsights, ToolStateTree, ToolControlRig, ToolSpringArm, ToolErosionStudio, ToolMegaLights, ToolGameplayCue, ToolDataLayers, ToolJiggleBone, ToolSoundscape, ToolRegressionHarness, ToolChooserTable, ToolGroomStudio, ToolTraversalStudio, ToolRvtStudio, ToolMoverStudio, ToolCameraRail, ToolMeshletStudio, ToolTetSoftBody, ToolMassTraffic, ToolLiveCookAuditor, ToolSurfaceGi, ToolContextualAnim, ToolTargetingStudio, ToolMutableStudio, ToolRiverStudio, ToolOccluderFader, ToolGameplayDebugger, ToolWindStudio, ToolPreloadStudio, ToolCollabPresence, ToolSubstrateStudio, ToolFireGrid2D, ToolGameplayMessenger, ToolOctahedralImpostor, ToolPoseSnapshot, ToolMacroRecorder, ToolGravityField, ToolCloudShadows, ToolPrefabDiffMerge, ToolBallisticStudio, ToolAcousticSpace, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, ToolBlueprintEditor, ToolPcgGraph, ToolAnimBlueprint, ToolBehaviorTree, ToolNiagaraStack, ToolWidgetAnim, ToolIkRetargeter, ToolPhysicsAsset, ToolUvEditor, ToolLevelInstance, ToolMaterialInstance, ToolMeshEditor, ToolRecastNavMesh, ToolLandscapeLayers, ToolBlueprintScs, ToolVertexPaint, ToolTakeRecorder, ToolInterchange, ToolLightmassBaker, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen;
+  ToolNavNetwork, ToolAudioMixer, ToolAssetGraph, ToolPostProcessStudio, ToolLocalization, ToolResponsiveSim, ToolVariantManager, ToolSplineStudio, ToolDecalStudio, ToolTimeOfDayStudio, ToolDataTableStudio, ToolModularSnap, ToolDialogueQuest, ToolFoliageBiome, ToolIkRig, ToolDestructible, ToolFrameProfiler, ToolMaterialGraph, ToolWaterStudio, ToolCsgStudio, ToolAbilityStudio, ToolInputStudio, ToolVirtualCamera, ToolClothStudio, ToolUtilityAi, ToolSaveReplay, ToolStudioHub, ToolVehicleStudio, ToolBlendMontage, ToolEqsStudio, ToolInventoryStudio, ToolNetcodeStudio, ToolMetaSoundStudio, ToolTilemapStudio, ToolVolumetricStudio, ToolGeometryScript, ToolPlaytestGauntlet, ToolMotionMatching, ToolMassEntity, ToolVoxelStudio, ToolFluidStudio, ToolRagdollStudio, ToolCommonUiStudio, ToolHlodStudio, ToolRibbonStudio, ToolSettlementStudio, ToolTelemetryInsights, ToolStateTree, ToolControlRig, ToolSpringArm, ToolErosionStudio, ToolMegaLights, ToolGameplayCue, ToolDataLayers, ToolJiggleBone, ToolSoundscape, ToolRegressionHarness, ToolChooserTable, ToolGroomStudio, ToolTraversalStudio, ToolRvtStudio, ToolMoverStudio, ToolCameraRail, ToolMeshletStudio, ToolTetSoftBody, ToolMassTraffic, ToolLiveCookAuditor, ToolSurfaceGi, ToolContextualAnim, ToolTargetingStudio, ToolMutableStudio, ToolRiverStudio, ToolOccluderFader, ToolGameplayDebugger, ToolWindStudio, ToolPreloadStudio, ToolCollabPresence, ToolSubstrateStudio, ToolFireGrid2D, ToolGameplayMessenger, ToolOctahedralImpostor, ToolPoseSnapshot, ToolMacroRecorder, ToolGravityField, ToolCloudShadows, ToolPrefabDiffMerge, ToolBallisticStudio, ToolAcousticSpace, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, ToolBlueprintEditor, ToolPcgGraph, ToolAnimBlueprint, ToolBehaviorTree, ToolNiagaraStack, ToolWidgetAnim, ToolIkRetargeter, ToolPhysicsAsset, ToolUvEditor, ToolLevelInstance, ToolMaterialInstance, ToolMeshEditor, ToolRecastNavMesh, ToolLandscapeLayers, ToolBlueprintScs, ToolVertexPaint, ToolTakeRecorder, ToolInterchange, ToolLightmassBaker, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -976,6 +976,23 @@ type
       MenuTreeViewItemX3DMeshBufferBinding: TMenuItem;
       ButtonGlslEffectCodegen: TSpeedButton;
       MenuTreeViewItemGlslEffectCodegen: TMenuItem;
+      ButtonPieLiveGraphDebugger: TSpeedButton;
+      MenuTreeViewItemPieLiveGraphDebugger: TMenuItem;
+      ButtonToggleStudioShelf: TSpeedButton;
+      FStudioShelfExpanded: Boolean;
+      PanelUeLevelToolbar: TPanel;
+      PanelUeStatusBar: TPanel;
+      EditUeCmdConsole: TEdit;
+      PopupUeModes: TPopupMenu;
+      PopupUeQuickAdd: TPopupMenu;
+      PopupUeBlueprints: TPopupMenu;
+      PopupUeCinematics: TPopupMenu;
+      PopupUeMaterialsFx: TPopupMenu;
+      BtnUeModeSelect: TUeSlateButton;
+      BtnUePlayPie: TUeSlateButton;
+      FOnSaveDesignRequest: TNotifyEvent;
+      FOnFocusContentDrawerRequest: TNotifyEvent;
+      FOnFocusOutputLogRequest: TNotifyEvent;
       FOpenNonModalStudios: TComponentList;
       FShowResponsiveSafeAreaGuides: Boolean;
       FActiveResponsiveProfile: TResponsiveDeviceProfileKind;
@@ -1650,6 +1667,18 @@ type
     procedure MenuTreeViewItemX3DMeshBufferBindingClick(Sender: TObject);
     procedure ButtonGlslEffectCodegenClick(Sender: TObject);
     procedure MenuTreeViewItemGlslEffectCodegenClick(Sender: TObject);
+    procedure ButtonPieLiveGraphDebuggerClick(Sender: TObject);
+    procedure MenuTreeViewItemPieLiveGraphDebuggerClick(Sender: TObject);
+    procedure ButtonToggleStudioShelfClick(Sender: TObject);
+    procedure BuildUnrealEditorBars;
+    procedure SyncStudioShelfVisibility;
+    procedure HandleUeSaveClick(Sender: TObject);
+    procedure HandleUeStudioMenuItemClick(Sender: TObject);
+    procedure HandleUeModeMenuItemClick(Sender: TObject);
+    procedure HandleUePlayPieClick(Sender: TObject);
+    procedure HandleUeContentDrawerClick(Sender: TObject);
+    procedure HandleUeOutputLogClick(Sender: TObject);
+    procedure HandleUeCmdKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     function FindOpenNonModalStudio(const AStudioId: String): TForm;
     procedure BindNonModalCloseButtons(const ARoot: TWinControl);
     procedure NonModalStudioCloseBtnClick(Sender: TObject);
@@ -3212,7 +3241,11 @@ type
     procedure ShowGltfSkinBindingDialog;
     procedure ShowX3DMeshBufferBindingDialog;
     procedure ShowGlslEffectCodegenDialog;
+    procedure ShowPieLiveGraphDebuggerDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
+    property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
+    property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
+    property OnFocusOutputLogRequest: TNotifyEvent read FOnFocusOutputLogRequest write FOnFocusOutputLogRequest;
   end;
 
 implementation
@@ -3233,7 +3266,7 @@ uses
   EditorRegisterAllComponents,
   FormProject, FormDesignSandboxDiff, FormNprShaderStudio, FormDesignAnnotations,
   FormPrefabOverrides, FormWorldMinimap, FormSequencer, FormStateGraph, FormParticleStudio,
-  FormNavNetwork, FormAudioMixer, FormAssetGraph, FormPostProcessStudio, FormLocalization, FormResponsiveSim, FormVariantManager, FormSplineStudio, FormDecalStudio, FormTimeOfDayStudio, FormDataTableStudio, FormModularSnap, FormDialogueQuest, FormFoliageBiome, FormIkRig, FormDestructible, FormFrameProfiler, FormMaterialGraph, FormWaterStudio, FormCsgStudio, FormAbilityStudio, FormInputStudio, FormVirtualCamera, FormClothStudio, FormUtilityAi, FormSaveReplay, FormStudioHub, FormVehicleStudio, FormBlendMontage, FormEqsStudio, FormInventoryStudio, FormNetcodeStudio, FormMetaSoundStudio, FormTilemapStudio, FormVolumetricStudio, FormGeometryScript, FormPlaytestGauntlet, FormMotionMatching, FormMassEntity, FormVoxelStudio, FormFluidStudio, FormRagdollStudio, FormCommonUiStudio, FormHlodStudio, FormRibbonStudio, FormSettlementStudio, FormTelemetryInsights, FormStateTree, FormControlRig, FormSpringArm, FormErosionStudio, FormMegaLights, FormGameplayCue, FormDataLayers, FormJiggleBone, FormSoundscape, FormRegressionHarness, FormChooserTable, FormGroomStudio, FormTraversalStudio, FormRvtStudio, FormMoverStudio, FormCameraRail, FormMeshletStudio, FormTetSoftBody, FormMassTraffic, FormLiveCookAuditor, FormSurfaceGiStudio, FormContextualAnim, FormTargetingStudio, FormMutableStudio, FormRiverStudio, FormOccluderFader, FormGameplayDebugger, FormWindStudio, FormPreloadStudio, FormCollabPresence, FormSubstrateStudio, FormFireGrid2D, FormGameplayMessenger, FormOctahedralImpostor, FormPoseSnapshot, FormMacroRecorder, FormGravityField, FormCloudShadows, FormPrefabDiffMerge, FormBallisticStudio, FormAcousticSpace, FormBudgetTreemap, FormLodInstancing, FormShaderComplexity, FormBlueprintEditor, FormPcgGraph, FormAnimBlueprint, FormBehaviorTree, FormNiagaraStack, FormWidgetAnim, FormIkRetargeter, FormPhysicsAsset, FormUvEditor, FormLevelInstance, FormMaterialInstance, FormMeshEditor, FormRecastNavMesh, FormLandscapeLayers, FormBlueprintScs, FormVertexPaint, FormTakeRecorder, FormInterchange, FormLightmassBaker, FormRemoteControl, FormDockableWorkspace, FormSubEditorViewport, FormGltfSkinBinding, FormX3DMeshBufferBinding, FormGlslEffectCodegen, CastleComponentEditorDesigner;
+  FormNavNetwork, FormAudioMixer, FormAssetGraph, FormPostProcessStudio, FormLocalization, FormResponsiveSim, FormVariantManager, FormSplineStudio, FormDecalStudio, FormTimeOfDayStudio, FormDataTableStudio, FormModularSnap, FormDialogueQuest, FormFoliageBiome, FormIkRig, FormDestructible, FormFrameProfiler, FormMaterialGraph, FormWaterStudio, FormCsgStudio, FormAbilityStudio, FormInputStudio, FormVirtualCamera, FormClothStudio, FormUtilityAi, FormSaveReplay, FormStudioHub, FormVehicleStudio, FormBlendMontage, FormEqsStudio, FormInventoryStudio, FormNetcodeStudio, FormMetaSoundStudio, FormTilemapStudio, FormVolumetricStudio, FormGeometryScript, FormPlaytestGauntlet, FormMotionMatching, FormMassEntity, FormVoxelStudio, FormFluidStudio, FormRagdollStudio, FormCommonUiStudio, FormHlodStudio, FormRibbonStudio, FormSettlementStudio, FormTelemetryInsights, FormStateTree, FormControlRig, FormSpringArm, FormErosionStudio, FormMegaLights, FormGameplayCue, FormDataLayers, FormJiggleBone, FormSoundscape, FormRegressionHarness, FormChooserTable, FormGroomStudio, FormTraversalStudio, FormRvtStudio, FormMoverStudio, FormCameraRail, FormMeshletStudio, FormTetSoftBody, FormMassTraffic, FormLiveCookAuditor, FormSurfaceGiStudio, FormContextualAnim, FormTargetingStudio, FormMutableStudio, FormRiverStudio, FormOccluderFader, FormGameplayDebugger, FormWindStudio, FormPreloadStudio, FormCollabPresence, FormSubstrateStudio, FormFireGrid2D, FormGameplayMessenger, FormOctahedralImpostor, FormPoseSnapshot, FormMacroRecorder, FormGravityField, FormCloudShadows, FormPrefabDiffMerge, FormBallisticStudio, FormAcousticSpace, FormBudgetTreemap, FormLodInstancing, FormShaderComplexity, FormBlueprintEditor, FormPcgGraph, FormAnimBlueprint, FormBehaviorTree, FormNiagaraStack, FormWidgetAnim, FormIkRetargeter, FormPhysicsAsset, FormUvEditor, FormLevelInstance, FormMaterialInstance, FormMeshEditor, FormRecastNavMesh, FormLandscapeLayers, FormBlueprintScs, FormVertexPaint, FormTakeRecorder, FormInterchange, FormLightmassBaker, FormRemoteControl, FormDockableWorkspace, FormSubEditorViewport, FormGltfSkinBinding, FormX3DMeshBufferBinding, FormGlslEffectCodegen, FormPieLiveGraphDebugger, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -3275,7 +3308,9 @@ begin
   InsertFront(LayerPhysicsSimulation);
 
   RectHover := TCastleRectangleControl.Create(Self);
-  RectHover.Color := Vector4(0, 0, 0, 0.25);
+  RectHover.Color := Vector4(0.06, 0.28, 0.56, 0.22);
+  RectHover.Border.AllSides := 1;
+  RectHover.BorderColor := Vector4(0.20, 0.62, 1.0, 0.85);
   RectHover.Exists := false;
   { LabelHover with scaling sometimes looks too tiny.
     Also, positioning RectHover is easier without UI scaling. }
@@ -3285,12 +3320,15 @@ begin
   LabelHover := TCastleLabel.Create(Self);
   LabelHover.Anchor(hpMiddle);
   LabelHover.Anchor(vpMiddle);
-  LabelHover.FontSize := 15;
+  LabelHover.FontSize := 14;
+  LabelHover.Color := Vector4(0.75, 0.90, 1.0, 1.0);
   LabelHover.EnableUIScaling := false;
   RectHover.InsertFront(LabelHover);
 
   RectSelected := TCastleRectangleControl.Create(Self);
-  RectSelected.Color := Vector4(0, 0, 0, 0.25);
+  RectSelected.Color := Vector4(1.0, 0.55, 0.10, 0.14);
+  RectSelected.Border.AllSides := 2;
+  RectSelected.BorderColor := Vector4(1.0, 0.55, 0.10, 0.95);
   RectSelected.Exists := false;
   RectSelected.EnableUIScaling := false;
   InsertFront(RectSelected);
@@ -3298,26 +3336,29 @@ begin
   LabelSelected := TCastleLabel.Create(Self);
   LabelSelected.Anchor(hpMiddle);
   LabelSelected.Anchor(vpMiddle);
-  LabelSelected.FontSize := 15;
+  LabelSelected.FontSize := 14;
+  LabelSelected.Color := Vector4(1.0, 0.82, 0.45, 1.0);
   LabelSelected.EnableUIScaling := false;
   RectSelected.InsertFront(LabelSelected);
 
   RectStatistics := TCastleRectangleControl.Create(Self);
-  RectStatistics.Color := Vector4(0, 0, 0, 0.25);
+  RectStatistics.Color := Vector4(0.07, 0.08, 0.10, 0.84);
+  RectStatistics.Border.AllSides := 1;
+  RectStatistics.BorderColor := Vector4(0.24, 0.27, 0.32, 0.90);
   RectStatistics.Exists := false;
   RectStatistics.EnableUIScaling := false;
-  RectStatistics.Anchor(hpRight, -5);
-  RectStatistics.Anchor(vpTop, -5);
+  RectStatistics.Anchor(hpRight, -8);
+  RectStatistics.Anchor(vpTop, -8);
   RectStatistics.AutoSizeToChildren := true;
   InsertFront(RectStatistics);
 
   LabelStatistics := TCastleLabel.Create(Self);
-  LabelStatistics.Border.AllSides := 5;
+  LabelStatistics.Border.AllSides := 7;
   LabelStatistics.Anchor(hpMiddle);
   LabelStatistics.Anchor(vpMiddle);
-  LabelStatistics.FontSize := 15;
+  LabelStatistics.FontSize := 14;
   LabelStatistics.EnableUIScaling := false;
-  LabelStatistics.Color := White;
+  LabelStatistics.Color := Vector4(0.38, 0.94, 0.58, 1.0);
   LabelStatistics.Alignment := hpRight;
   RectStatistics.InsertFront(LabelStatistics);
 
@@ -9084,6 +9125,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonGlslEffectCodegen,
       PanelMiddleTop.GetControlIndex(ButtonX3DMeshBufferBinding) + 1);
 
+  ButtonPieLiveGraphDebugger := TSpeedButton.Create(Self);
+  ButtonPieLiveGraphDebugger.Caption := 'PIE Debug';
+  ButtonPieLiveGraphDebugger.Hint := 'UE 5.5 Play-In-Editor Bi-Directional Multi-Graph Live Wire Debugger' + NL +
+    'Inspect live Blueprint, BehaviorTree, StateTree & AnimBP glowing wires, F9/Data breakpoints, F5/F10 & VisLog scrubber';
+  ButtonPieLiveGraphDebugger.ShowHint := true;
+  ButtonPieLiveGraphDebugger.AutoSize := true;
+  ButtonPieLiveGraphDebugger.Constraints.MinHeight := 30;
+  ButtonPieLiveGraphDebugger.Constraints.MinWidth := 68;
+  ButtonPieLiveGraphDebugger.BorderSpacing.Left := 2;
+  ButtonPieLiveGraphDebugger.OnClick := @ButtonPieLiveGraphDebuggerClick;
+  ButtonPieLiveGraphDebugger.Parent := PanelMiddleTop;
+  if ButtonGlslEffectCodegen.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonPieLiveGraphDebugger,
+      PanelMiddleTop.GetControlIndex(ButtonGlslEffectCodegen) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -12562,6 +12618,11 @@ begin
   MenuTreeViewItemGlslEffectCodegen.OnClick := @MenuTreeViewItemGlslEffectCodegenClick;
   MenuTreeView.Items.Add(MenuTreeViewItemGlslEffectCodegen);
 
+  MenuTreeViewItemPieLiveGraphDebugger := TMenuItem.Create(Self);
+  MenuTreeViewItemPieLiveGraphDebugger.Caption := 'PIE Bi-Directional Blueprint, Behavior Tree, StateTree & AnimBP Live Wire Debugger...';
+  MenuTreeViewItemPieLiveGraphDebugger.OnClick := @MenuTreeViewItemPieLiveGraphDebuggerClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemPieLiveGraphDebugger);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -12602,10 +12663,38 @@ begin
   UpdateEditorDataForPropertyEditors;
 
   FindActive := true;
-  EditFindInHierarchy.TextHint := 'Search Hierarchy (Name or +Class)...';
-  EditFindInHierarchy.Hint := 'Filter Hierarchy by component name or class (use +ClassName to filter by class). Press F3 for next match.';
+  if UnrealStarshipThemeEnabled then
+  begin
+    FindActive := true;
+    LabelHierarchy.Caption := 'World Outliner';
+    LabelHierarchy.Font.Style := [Graphics.fsBold];
+    TabBasic.Caption := 'Details';
+    ButtonStudioHub.Caption := 'Studios (126)';
+  end;
+
+  EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
+  EditFindInHierarchy.Hint := 'Filter World Outliner by actor/component name or class (use +ClassName to filter by class). Press F3 for next match.';
   EditFindInHierarchy.ShowHint := true;
   SetEnabledVisible(EditFindInHierarchy, FindActive);
+
+  ButtonToggleStudioShelf := TSpeedButton.Create(Self);
+  ButtonToggleStudioShelf.Caption := 'Tools +';
+  ButtonToggleStudioShelf.Hint := 'Expand or collapse all 126 individual Studio shortcut pills in the Viewport header';
+  ButtonToggleStudioShelf.ShowHint := true;
+  ButtonToggleStudioShelf.AutoSize := true;
+  ButtonToggleStudioShelf.Constraints.MinHeight := 30;
+  ButtonToggleStudioShelf.Constraints.MinWidth := 56;
+  ButtonToggleStudioShelf.BorderSpacing.Left := 4;
+  ButtonToggleStudioShelf.OnClick := @ButtonToggleStudioShelfClick;
+  ButtonToggleStudioShelf.Parent := PanelMiddleTop;
+
+  if UnrealStarshipThemeEnabled then
+  begin
+    FStudioShelfExpanded := false;
+    SyncStudioShelfVisibility;
+    BuildUnrealEditorBars;
+    ApplyUnrealThemeToControlTree(Self, True);
+  end;
 
   { Synchronize ActionListDesign and action-backed TSpeedButtons with dark theme
     icon sets. Note that LCL TSpeedButton caches its own Images reference when
@@ -12618,6 +12707,11 @@ begin
     UpdateButtonForDarkTheme(ButtonSimulationPlayStop);
     UpdateButtonForDarkTheme(ButtonSimulationPause);
     UpdateButtonForDarkTheme(ButtonApiReferenceForCurrent);
+    UpdateButtonForDarkTheme(ButtonInteractMode);
+    UpdateButtonForDarkTheme(ButtonSelectMode);
+    UpdateButtonForDarkTheme(ButtonTranslateMode);
+    UpdateButtonForDarkTheme(ButtonRotateMode);
+    UpdateButtonForDarkTheme(ButtonScaleMode);
   end;
 end;
 
@@ -18041,9 +18135,48 @@ var
     end
     else if IsHidden then
       C.Font.Color := clGray
-    else
+    else if UnrealStarshipThemeEnabled then
+    begin
+      if (NodeObj is TCastleBlueprint) or (NodeObj is TCastleBlueprintScsActor) then
+        C.Font.Color := RGBToColor(104, 182, 255)
+      else if (NodeObj is TCastleBehaviorTree) or (NodeObj is TCastleStateTreeBehavior) or
+              (NodeObj is TCastleAnimBlueprint) then
+        C.Font.Color := RGBToColor(196, 148, 255)
+      else if (NodeObj is TCastleAbstractLight) or (NodeObj is TCastleTimeOfDayWeather) then
+        C.Font.Color := RGBToColor(245, 196, 82)
+      else if (NodeObj is TCastleScene) or (NodeObj is TCastleTerrain) then
+        C.Font.Color := RGBToColor(102, 214, 158)
+      else
+        C.Font.Color := RGBToColor(136, 146, 162);
+    end else
       C.Font.Color := clLtGray;
     C.TextOut(TextRect.Right, TextRect.Top, Suffix);
+  end;
+
+  procedure DrawUeOutlinerRowBackground;
+  var
+    RowR: TRect;
+  begin
+    RowR := Node.DisplayRect(false);
+    C.Brush.Style := bsSolid;
+    if cdsSelected in State then
+      C.Brush.Color := UeColorSelectionRow
+    else if (Node.AbsoluteIndex mod 2) = 1 then
+      C.Brush.Color := UeColorZebraRowBg
+    else
+      C.Brush.Color := UeColorInputBg;
+    C.FillRect(RowR);
+  end;
+
+  procedure DrawUeOutlinerSelectionAccent;
+  var
+    RowR: TRect;
+  begin
+    if not (cdsSelected in State) then Exit;
+    RowR := Node.DisplayRect(false);
+    C.Brush.Style := bsSolid;
+    C.Brush.Color := UeColorAccentBlue;
+    C.FillRect(Rect(RowR.Left, RowR.Top, RowR.Left + 3, RowR.Bottom));
   end;
 
 begin
@@ -18051,6 +18184,14 @@ begin
   DefaultDraw := true;
 
   case Stage of
+    cdPrePaint:
+      begin
+        if UnrealStarshipThemeEnabled then
+        begin
+          DrawUeOutlinerRowBackground;
+          C.Font.Color := UeColorTextPrimary;
+        end;
+      end;
     cdPostPaint:
       begin
         if Node = ControlsTreeNodeUnderMouse then
@@ -18059,6 +18200,9 @@ begin
         { Guard against painting Node.Data while InternalCastleDesignInvalidate
           is set (e.g. if a joint freed an associated anchor before UpdateDesign
           completed its BeginUpdate/EndUpdate rebuild). }
+        if UnrealStarshipThemeEnabled then
+          DrawUeOutlinerSelectionAccent;
+
         if (not InternalCastleDesignInvalidate) and
            (Node.Data <> nil) then
           DrawTreeNodeClassName(TObject(Node.Data));
@@ -58336,6 +58480,7 @@ begin
   else if SameText(AStudioId, 'gltf_skin_binding') then ShowGltfSkinBindingDialog
   else if SameText(AStudioId, 'x3d_mesh_buffer_binding') then ShowX3DMeshBufferBindingDialog
   else if SameText(AStudioId, 'glsl_effect_codegen') then ShowGlslEffectCodegenDialog
+  else if SameText(AStudioId, 'pie_live_graph_debugger') then ShowPieLiveGraphDebuggerDialog
   else
     Result := False;
 end;
@@ -60190,6 +60335,9 @@ var
   WS: TDockableWorkspaceManager;
   TabIdx: Integer;
 begin
+  if UnrealStarshipThemeEnabled then
+    ApplyUnrealThemeToControlTree(Dlg, True);
+
   WS := TDockableWorkspaceManager.SharedWorkspace;
   if not WS.NonModalStudiosEnabled then
   begin
@@ -60978,6 +61126,328 @@ end;
 procedure TDesignFrame.MenuTreeViewItemGlslEffectCodegenClick(Sender: TObject);
 begin
   ShowGlslEffectCodegenDialog;
+end;
+
+procedure TDesignFrame.ShowPieLiveGraphDebuggerDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('pie_live_graph_debugger');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pie_live_graph_debugger');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TPieLiveGraphDebuggerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('pie_live_graph_debugger', Dlg);
+end;
+
+procedure TDesignFrame.ButtonPieLiveGraphDebuggerClick(Sender: TObject);
+begin
+  ShowPieLiveGraphDebuggerDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemPieLiveGraphDebuggerClick(Sender: TObject);
+begin
+  ShowPieLiveGraphDebuggerDialog;
+end;
+
+procedure TDesignFrame.SyncStudioShelfVisibility;
+var
+  I, FirstStudioIdx, LastStudioIdx: Integer;
+  Ctrl: TControl;
+begin
+  if (PanelMiddleTop = nil) or (ButtonScatterBrushMode = nil) or
+     (ButtonCoordSpace = nil) then
+    Exit;
+  FirstStudioIdx := PanelMiddleTop.GetControlIndex(ButtonScatterBrushMode) + 1;
+  LastStudioIdx := PanelMiddleTop.GetControlIndex(ButtonCoordSpace) - 1;
+  for I := FirstStudioIdx to LastStudioIdx do
+  begin
+    Ctrl := PanelMiddleTop.Controls[I];
+    if Ctrl = ButtonPieLiveGraphDebugger then
+      Ctrl.Visible := True
+    else
+      Ctrl.Visible := FStudioShelfExpanded;
+  end;
+  if ButtonToggleStudioShelf <> nil then
+    ButtonToggleStudioShelf.Caption := IfThen(FStudioShelfExpanded, 'Tools -', 'Tools +');
+end;
+
+procedure TDesignFrame.ButtonToggleStudioShelfClick(Sender: TObject);
+begin
+  FStudioShelfExpanded := not FStudioShelfExpanded;
+  SyncStudioShelfVisibility;
+  PanelMiddleTop.Invalidate;
+end;
+
+procedure TDesignFrame.HandleUeSaveClick(Sender: TObject);
+begin
+  if Assigned(FOnSaveDesignRequest) then
+    FOnSaveDesignRequest(Self);
+end;
+
+procedure TDesignFrame.HandleUeStudioMenuItemClick(Sender: TObject);
+begin
+  if Sender is TMenuItem then
+    LaunchStudioById(TMenuItem(Sender).Hint);
+end;
+
+procedure TDesignFrame.HandleUeModeMenuItemClick(Sender: TObject);
+begin
+  if not (Sender is TMenuItem) then Exit;
+  case TMenuItem(Sender).Tag of
+    0: ChangeMode(moSelect);
+    1: ToggleTerrainBrushMode;
+    2: ToggleScatterBrushMode;
+    3: ShowVertexPaintDialog;
+    4: ChangeMode(moInteract);
+  end;
+  if BtnUeModeSelect <> nil then
+    BtnUeModeSelect.Caption := TMenuItem(Sender).Caption;
+end;
+
+procedure TDesignFrame.HandleUePlayPieClick(Sender: TObject);
+begin
+  ActionSimulationPlayStop.Execute;
+  if BtnUePlayPie <> nil then
+  begin
+    if CastleApplicationMode in [appSimulation, appSimulationPaused] then
+    begin
+      BtnUePlayPie.Caption := 'Stop PIE';
+      BtnUePlayPie.Glyph := ubgStopSquare;
+      BtnUePlayPie.Accent := ubaStopCrimson;
+    end else
+    begin
+      BtnUePlayPie.Caption := 'Play PIE';
+      BtnUePlayPie.Glyph := ubgPlayTriangle;
+      BtnUePlayPie.Accent := ubaPlayEmerald;
+    end;
+  end;
+end;
+
+procedure TDesignFrame.HandleUeContentDrawerClick(Sender: TObject);
+begin
+  if Assigned(FOnFocusContentDrawerRequest) then
+    FOnFocusContentDrawerRequest(Self);
+end;
+
+procedure TDesignFrame.HandleUeOutputLogClick(Sender: TObject);
+begin
+  if Assigned(FOnFocusOutputLogRequest) then
+    FOnFocusOutputLogRequest(Self);
+end;
+
+procedure TDesignFrame.HandleUeCmdKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+var
+  Cmd: String;
+begin
+  if Key <> VK_RETURN then Exit;
+  Key := 0;
+  Cmd := LowerCase(Trim(EditUeCmdConsole.Text));
+  if Cmd = '' then Exit;
+  EditUeCmdConsole.Text := '';
+
+  if (Cmd = 'stat fps') or (Cmd = 'stats') then
+    ButtonShowStatsClick(Self)
+  else if Cmd = 'wireframe' then
+    ButtonViewModeClick(Self)
+  else if (Cmd = 'studios') or (Cmd = 'hub') then
+    ShowStudioHubDialog
+  else if (Cmd = 'blueprint') or (Cmd = 'bp') then
+    ShowBlueprintEditorDialog
+  else if (Cmd = 'niagara') or (Cmd = 'vfx') then
+    ShowNiagaraStackDialog
+  else if (Cmd = 'pie') or (Cmd = 'piedebug') then
+    ShowPieLiveGraphDebuggerDialog
+  else
+    LaunchStudioById(Cmd);
+end;
+
+procedure TDesignFrame.BuildUnrealEditorBars;
+
+  procedure AddStudioMenuEntry(const AMenu: TPopupMenu; const ACaption, AStudioId: String);
+  var
+    Mi: TMenuItem;
+  begin
+    Mi := TMenuItem.Create(Self);
+    Mi.Caption := ACaption;
+    Mi.Hint := AStudioId;
+    Mi.OnClick := @HandleUeStudioMenuItemClick;
+    AMenu.Items.Add(Mi);
+  end;
+
+  procedure AddModeEntry(const ACaption: String; const ATag: Integer);
+  var
+    Mi: TMenuItem;
+  begin
+    Mi := TMenuItem.Create(Self);
+    Mi.Caption := ACaption;
+    Mi.Tag := ATag;
+    Mi.OnClick := @HandleUeModeMenuItemClick;
+    PopupUeModes.Items.Add(Mi);
+  end;
+
+  function MakeBarBtn(const AParent: TWinControl; const ACaption, AHint: String;
+    const AAlign: TAlign; const AGlyph: TUeButtonGlyph;
+    const AAccent: TUeButtonAccent; const AOnClick: TNotifyEvent;
+    const APopup: TPopupMenu = nil): TUeSlateButton;
+  begin
+    Result := TUeSlateButton.Create(Self);
+    Result.Parent := AParent;
+    if AAlign = alLeft then
+      Result.Left := 10000 + AParent.ControlCount * 160
+    else if AAlign = alRight then
+      Result.Left := 0;
+    Result.Align := AAlign;
+    Result.AutoSize := True;
+    Result.BorderSpacing.Left := 4;
+    Result.BorderSpacing.Right := 2;
+    Result.BorderSpacing.Top := 4;
+    Result.BorderSpacing.Bottom := 4;
+    Result.Caption := ACaption;
+    Result.Hint := AHint;
+    Result.ShowHint := True;
+    Result.Glyph := AGlyph;
+    Result.Accent := AAccent;
+    Result.DropdownMenu := APopup;
+    Result.ShowDropdownArrow := APopup <> nil;
+    Result.OnClick := AOnClick;
+  end;
+
+var
+  LblCmd, LblStatusRight: TLabel;
+begin
+  { Build UE 5.5 Top-Level Categorized Menus }
+  PopupUeModes := TPopupMenu.Create(Self);
+  AddModeEntry('Selection Mode', 0);
+  AddModeEntry('Landscape Sculpt Mode', 1);
+  AddModeEntry('Foliage / PCG Scatter Mode', 2);
+  AddModeEntry('Mesh Vertex Paint Mode', 3);
+  AddModeEntry('UI Interact Mode', 4);
+
+  PopupUeQuickAdd := TPopupMenu.Create(Self);
+  AddStudioMenuEntry(PopupUeQuickAdd, 'Quick-Add Component Palette (Ctrl+P)...', '');
+  PopupUeQuickAdd.Items[0].OnClick := @ButtonQuickAddClick;
+  AddStudioMenuEntry(PopupUeQuickAdd, 'Blueprint Actor Class (UBlueprint)...', 'blueprint_editor');
+  AddStudioMenuEntry(PopupUeQuickAdd, 'PCG Procedural Biome Graph...', 'pcg_graph');
+  AddStudioMenuEntry(PopupUeQuickAdd, 'Niagara VFX Emitter System...', 'niagara_stack');
+  AddStudioMenuEntry(PopupUeQuickAdd, 'Landscape Edit Layers & Splines...', 'landscape_layers_splines');
+
+  PopupUeBlueprints := TPopupMenu.Create(Self);
+  AddStudioMenuEntry(PopupUeBlueprints, 'Blueprint Visual Scripting Editor (EventGraph & Nativizer)...', 'blueprint_editor');
+  AddStudioMenuEntry(PopupUeBlueprints, 'Blueprint Components Viewport (SCS Subobject Tree)...', 'blueprint_scs_viewport');
+  AddStudioMenuEntry(PopupUeBlueprints, 'PIE Multi-Graph Live Wire Debugger (F9 / F5 / F10 / VisLog)...', 'pie_live_graph_debugger');
+  AddStudioMenuEntry(PopupUeBlueprints, 'Behavior Tree & Blackboard Editor (Observer Aborts)...', 'behavior_tree');
+  AddStudioMenuEntry(PopupUeBlueprints, 'Hierarchical StateTree AI Studio...', 'state_tree');
+  AddStudioMenuEntry(PopupUeBlueprints, 'Animation Blueprint Editor (AnimGraph & Notifies)...', 'anim_blueprint');
+
+  PopupUeCinematics := TPopupMenu.Create(Self);
+  AddStudioMenuEntry(PopupUeCinematics, 'Level Sequencer Multi-Track Director...', 'sequencer');
+  AddStudioMenuEntry(PopupUeCinematics, 'Take Recorder & Live Link Streaming Studio...', 'take_recorder_livelink');
+  AddStudioMenuEntry(PopupUeCinematics, 'Virtual Camera Priority Brain & Shake Studio...', 'virtual_camera');
+  AddStudioMenuEntry(PopupUeCinematics, 'Cinematics Camera Rig Rail & Crane Studio...', 'camera_rig_rail');
+  AddStudioMenuEntry(PopupUeCinematics, 'Remote Control Web Production Deck...', 'remote_control_preset');
+
+  PopupUeMaterialsFx := TPopupMenu.Create(Self);
+  AddStudioMenuEntry(PopupUeMaterialsFx, 'PBR Material Node Graph Studio...', 'material_graph');
+  AddStudioMenuEntry(PopupUeMaterialsFx, 'Material Instance & Global MPC Studio...', 'material_instance');
+  AddStudioMenuEntry(PopupUeMaterialsFx, 'Substrate Multi-Slab Layered Material Studio...', 'substrate_studio');
+  AddStudioMenuEntry(PopupUeMaterialsFx, 'Live GLSL TEffectNode Shader Codegen Studio...', 'glsl_effect_codegen');
+  AddStudioMenuEntry(PopupUeMaterialsFx, 'Niagara Modular VFX Stack & Curve Editor...', 'niagara_stack');
+  AddStudioMenuEntry(PopupUeMaterialsFx, 'GPU Lightmass Static Lightmap & AO Baker...', 'lightmass_baker');
+  AddStudioMenuEntry(PopupUeMaterialsFx, 'glTF TSkinNode & X3D Mesh Buffer Studios...', 'gltf_skin_binding');
+
+  { 1. Top UE 5.5 Level Editor Toolbar }
+  PanelUeLevelToolbar := TPanel.Create(Self);
+  PanelUeLevelToolbar.Parent := PanelMiddle;
+  PanelUeLevelToolbar.Align := alTop;
+  PanelUeLevelToolbar.Height := 38;
+  PanelUeLevelToolbar.BevelOuter := bvNone;
+  PanelUeLevelToolbar.Color := RGBToColor(26, 26, 26);
+  PanelMiddle.SetControlIndex(PanelUeLevelToolbar, 0);
+
+  MakeBarBtn(PanelUeLevelToolbar, 'Save', 'Save Current Design (Ctrl+S)',
+    alLeft, ubgSaveDisk, ubaDefault, @HandleUeSaveClick);
+  BtnUeModeSelect := MakeBarBtn(PanelUeLevelToolbar, 'Selection Mode',
+    'Switch UE5 Editor Mode (Selection, Landscape, Foliage/PCG, Mesh Paint, UI Interact)',
+    alLeft, ubgGridStudios, ubaDefault, nil, PopupUeModes);
+  MakeBarBtn(PanelUeLevelToolbar, 'Quick Add',
+    'Quickly Add Actors, Blueprints, Lights, VFX & Components to the Level',
+    alLeft, ubgPlusCube, ubaPrimaryBlue, nil, PopupUeQuickAdd);
+  MakeBarBtn(PanelUeLevelToolbar, 'Blueprints',
+    'Open Blueprint EventGraph, SCS Viewport, PIE Live Wire Debugger, BehaviorTree & AnimBP',
+    alLeft, ubgBlueprintNode, ubaDefault, nil, PopupUeBlueprints);
+  MakeBarBtn(PanelUeLevelToolbar, 'Cinematics',
+    'Open Level Sequencer, Take Recorder, Virtual Camera & Camera Rig Rail',
+    alLeft, ubgFilmClapper, ubaDefault, nil, PopupUeCinematics);
+  MakeBarBtn(PanelUeLevelToolbar, 'Materials & FX',
+    'Open Material Graph, Material Instance/MPC, Substrate, Live GLSL Codegen, Niagara & Lightmass',
+    alLeft, ubgSparklesFx, ubaDefault, nil, PopupUeMaterialsFx);
+  MakeBarBtn(PanelUeLevelToolbar, 'Studios Hub',
+    'Open Unified 126-Studio Search Launcher & World Health Dashboard',
+    alLeft, ubgGridStudios, ubaDefault, @ButtonStudioHubClick);
+
+  { Right-aligned UE 5.5 Play-In-Editor & Build Transport Cluster }
+  MakeBarBtn(PanelUeLevelToolbar, 'Build & Run',
+    'Compile & Launch Standalone Game Executable (F9)',
+    alRight, ubgRocketBuild, ubaPrimaryBlue, @ActionPlayStopExecute);
+  MakeBarBtn(PanelUeLevelToolbar, 'PIE Wire Debug',
+    'Open Real-Time Play-In-Editor Bi-Directional Multi-Graph Live Wire Debugger',
+    alRight, ubgBlueprintNode, ubaDefault, @ButtonPieLiveGraphDebuggerClick);
+  BtnUePlayPie := MakeBarBtn(PanelUeLevelToolbar, 'Play PIE',
+    'Start or Stop In-Editor Simulation / Play-In-Editor (PIE)',
+    alRight, ubgPlayTriangle, ubaPlayEmerald, @HandleUePlayPieClick);
+
+  { 2. Bottom UE 5.5 Status Bar (Content Drawer Ctrl+Space + Output Log + Cmd Console) }
+  PanelUeStatusBar := TPanel.Create(Self);
+  PanelUeStatusBar.Parent := PanelMiddle;
+  PanelUeStatusBar.Align := alBottom;
+  PanelUeStatusBar.Height := 30;
+  PanelUeStatusBar.BevelOuter := bvNone;
+  PanelUeStatusBar.Color := UeColorStatusBarBg;
+
+  MakeBarBtn(PanelUeStatusBar, 'Content Drawer  Ctrl+Space',
+    'Toggle or Focus the Content Drawer / Asset Browser (Ctrl+Space)',
+    alLeft, ubgFolderDrawer, ubaDefault, @HandleUeContentDrawerClick);
+  MakeBarBtn(PanelUeStatusBar, 'Output Log',
+    'Focus the Compiler & Runtime Output Log Drawer',
+    alLeft, ubgTerminalLog, ubaDefault, @HandleUeOutputLogClick);
+
+  LblCmd := TLabel.Create(Self);
+  LblCmd.Parent := PanelUeStatusBar;
+  LblCmd.Left := 15000;
+  LblCmd.Align := alLeft;
+  LblCmd.Layout := tlCenter;
+  LblCmd.BorderSpacing.Left := 10;
+  LblCmd.BorderSpacing.Right := 4;
+  LblCmd.Font.Style := [Graphics.fsBold];
+  LblCmd.Font.Color := UeColorTextMuted;
+  LblCmd.Caption := 'Cmd';
+
+  LblStatusRight := TLabel.Create(Self);
+  LblStatusRight.Parent := PanelUeStatusBar;
+  LblStatusRight.Align := alRight;
+  LblStatusRight.Layout := tlCenter;
+  LblStatusRight.BorderSpacing.Left := 10;
+  LblStatusRight.BorderSpacing.Right := 10;
+  LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
+  LblStatusRight.Caption := '● MCP Ready  |  126 UE Studios  |  UE 5.5 Starship UI';
+
+  EditUeCmdConsole := TEdit.Create(Self);
+  EditUeCmdConsole.Parent := PanelUeStatusBar;
+  EditUeCmdConsole.Align := alClient;
+  EditUeCmdConsole.BorderSpacing.Around := 4;
+  EditUeCmdConsole.Color := RGBToColor(14, 14, 14);
+  EditUeCmdConsole.Font.Color := UeColorTextPrimary;
+  EditUeCmdConsole.TextHint := 'Enter Console Command or Studio ID (stat fps, wireframe, blueprint, niagara, pie)...';
+  EditUeCmdConsole.OnKeyDown := @HandleUeCmdKeyDown;
 end;
 
 procedure TDesignFrame.ButtonSplineStudioClick(Sender: TObject);

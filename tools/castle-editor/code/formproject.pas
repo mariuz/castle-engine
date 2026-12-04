@@ -33,7 +33,7 @@ uses
   ProjectUtils, Types, Contnrs, CastleControl, CastleUIControls,
   CastlePropEdits, CastleDialogs, X3DNodes, CastleFindFiles,
   DataModuleIcons, CastleClassUtils,
-  EditorUtils, FrameDesign, FrameViewFile, FormNewUnit, ToolManifest,
+  EditorUtils, EditorUeTheme, FrameDesign, FrameViewFile, FormNewUnit, ToolManifest,
   ToolPackageFormat, ToolEditorUtils, ToolMcpServer, EditorMcpServer, ToolWasmPreviewServer, FormWasmPreview;
 
 const
@@ -719,6 +719,7 @@ type
       MenuItemGltfSkinBinding: TMenuItem;
       MenuItemX3DMeshBufferBinding: TMenuItem;
       MenuItemGlslEffectCodegen: TMenuItem;
+      MenuItemPieLiveGraphDebugger: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -858,6 +859,7 @@ type
     procedure MenuItemGltfSkinBindingClick(Sender: TObject);
     procedure MenuItemX3DMeshBufferBindingClick(Sender: TObject);
     procedure MenuItemGlslEffectCodegenClick(Sender: TObject);
+    procedure MenuItemPieLiveGraphDebuggerClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3114,6 +3116,11 @@ begin
   MenuItemGlslEffectCodegen.OnClick := @MenuItemGlslEffectCodegenClick;
   MenuItemDesign.Add(MenuItemGlslEffectCodegen);
 
+  MenuItemPieLiveGraphDebugger := TMenuItem.Create(MenuItemDesign);
+  MenuItemPieLiveGraphDebugger.Caption := 'PIE Bi-Directional Blueprint, Behavior Tree, StateTree & AnimBP Live Wire Debugger...';
+  MenuItemPieLiveGraphDebugger.OnClick := @MenuItemPieLiveGraphDebuggerClick;
+  MenuItemDesign.Add(MenuItemPieLiveGraphDebugger);
+
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
   MenuItemProjectOptions.OnClick := @MenuItemProjectOptionsClick;
@@ -3144,15 +3151,17 @@ begin
   begin
     // Create dockable forms
     //  DockMaster.DockSitesCanBeMinimized := True;
+    if UnrealStarshipThemeEnabled then
+      RegisterUnrealAnchorDockHeaderStyle;
     DockMaster.MakeDockSite(Self, [akBottom], admrpNone);
     DesignForm := TForm.CreateNew(nil);
     DesignForm.Name := 'DesignForm';
-    DesignForm.Caption := 'Design';
+    DesignForm.Caption := 'Viewport';
     DesignForm.DesignTimePPI := DesignTimePPI;
     DesignForm.OnActivate := @ApplicationProperties1Activate;
     DesignHierarchyForm := TForm.CreateNew(nil);
     DesignHierarchyForm.Name := 'DesignHierarchyForm';
-    DesignHierarchyForm.Caption := 'Hierarchy';
+    DesignHierarchyForm.Caption := 'Outliner';
     { We need to set the DesignTimePPI on new forms,
       otherwise when user has system-wide font scaling 125% then the layout
       from the initial LoadDockLayout call is not correct (and only calling
@@ -3161,27 +3170,27 @@ begin
     DesignHierarchyForm.OnActivate := @ApplicationProperties1Activate;
     DesignPropertiesForm := TForm.CreateNew(nil);
     DesignPropertiesForm.Name := 'DesignPropertiesForm';
-    DesignPropertiesForm.Caption := 'Properties';
+    DesignPropertiesForm.Caption := 'Details';
     DesignPropertiesForm.DesignTimePPI := DesignTimePPI;
     DesignPropertiesForm.OnActivate := @ApplicationProperties1Activate;
     DesignExplorerForm := TForm.CreateNew(nil);
     DesignExplorerForm.Name := 'DesignExplorerForm';
-    DesignExplorerForm.Caption := 'Explorer';
+    DesignExplorerForm.Caption := 'Content Browser';
     DesignExplorerForm.DesignTimePPI := DesignTimePPI;
     DesignExplorerForm.OnActivate := @ApplicationProperties1Activate;
     DesignFilesForm := TForm.CreateNew(nil);
     DesignFilesForm.Name := 'DesignFilesForm';
-    DesignFilesForm.Caption := 'Files';
+    DesignFilesForm.Caption := 'Content Drawer';
     DesignFilesForm.DesignTimePPI := DesignTimePPI;
     DesignFilesForm.OnActivate := @ApplicationProperties1Activate;
     DesignOutputForm := TForm.CreateNew(nil);
     DesignOutputForm.Name := 'DesignOutputForm';
-    DesignOutputForm.Caption := 'Output';
+    DesignOutputForm.Caption := 'Output Log';
     DesignOutputForm.DesignTimePPI := DesignTimePPI;
     DesignOutputForm.OnActivate := @ApplicationProperties1Activate;
     DesignWarningsForm := TForm.CreateNew(nil);
     DesignWarningsForm.Name := 'DesignWarningsForm';
-    DesignWarningsForm.Caption := 'Warnings';
+    DesignWarningsForm.Caption := 'Message Log';
     DesignWarningsForm.DesignTimePPI := DesignTimePPI;
     DesignWarningsForm.OnActivate := @ApplicationProperties1Activate;
     DockMaster.MakeDockable(DesignForm, true, true);
@@ -3218,6 +3227,32 @@ begin
   MenuItemUIFiles.Enabled := Docking;
   MenuItemUIOutput.Enabled := Docking;
   MenuItemUIWarnings.Enabled := Docking;
+
+  if UnrealStarshipThemeEnabled then
+  begin
+    TabFiles.Caption := 'Content Drawer';
+    TabOutput.Caption := 'Output Log';
+    if Screen.Width >= 1440 then
+    begin
+      Position := poDesigned;
+      Left := 0;
+      Top := 0;
+      Width := Screen.Width;
+      Height := Screen.Height;
+    end;
+    ApplyUnrealThemeToControlTree(Self, True);
+    if Docking then
+    begin
+      ApplyUnrealThemeToControlTree(DesignForm, True);
+      ApplyUnrealThemeToControlTree(DesignHierarchyForm, True);
+      ApplyUnrealThemeToControlTree(DesignPropertiesForm, True);
+      ApplyUnrealThemeToControlTree(DesignExplorerForm, True);
+      ApplyUnrealThemeToControlTree(DesignFilesForm, True);
+      ApplyUnrealThemeToControlTree(DesignOutputForm, True);
+      ApplyUnrealThemeToControlTree(DesignWarningsForm, True);
+      ApplyUnrealThemeToDockSites;
+    end;
+  end;
 end;
 
 procedure TProjectForm.FormDestroy(Sender: TObject);
@@ -3302,6 +3337,16 @@ end;
 procedure TProjectForm.FormKeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 begin
+  { UE 5.5 Ctrl+Space Content Drawer shortcut }
+  if (Key = VK_SPACE) and (Shift = [ssCtrl]) then
+  begin
+    if Docking then
+      MenuItemUIFilesClick(nil)
+    else
+      PageControlBottom.ActivePage := TabFiles;
+    Key := 0;
+    Exit;
+  end;
   { See CastleLclEditHack for an expanation of this hack. }
   ProcessKeyToPerformEdit(ActiveControl, Key, Shift);
 end;
@@ -3363,6 +3408,8 @@ begin
       else ; // do not restore other state, like wsMinimized
     end;
   end;
+  if UnrealStarshipThemeEnabled and Docking then
+    ApplyUnrealThemeToDockSites;
 end;
 
 procedure TProjectForm.ListOpenExistingViewDblClick(Sender: TObject);
@@ -3517,7 +3564,13 @@ end;
 
 procedure TProjectForm.MenuItemUIFilesClick(Sender: TObject);
 begin
-  DockMaster.MakeDockable(DesignFilesForm, True, True);
+  if Docking then
+    DockMaster.MakeDockable(DesignFilesForm, True, True)
+  else
+  begin
+    SetEnabledVisible(PageControlBottom, true);
+    PageControlBottom.ActivePage := TabFiles;
+  end;
 end;
 
 procedure TProjectForm.MenuItemUIHierarchyClick(Sender: TObject);
@@ -3527,7 +3580,13 @@ end;
 
 procedure TProjectForm.MenuItemUIOutputClick(Sender: TObject);
 begin
-  DockMaster.MakeDockable(DesignOutputForm, True, True);
+  if Docking then
+    DockMaster.MakeDockable(DesignOutputForm, True, True)
+  else
+  begin
+    SetEnabledVisible(PageControlBottom, true);
+    PageControlBottom.ActivePage := TabOutput;
+  end;
 end;
 
 procedure TProjectForm.MenuItemUIPropertiesClick(Sender: TObject);
@@ -3949,6 +4008,9 @@ begin
     Design.OnShowStatistics  := @ShowStatistics;
     Design.OnRunningToggle  := @RunningToggle;
     Design.OnApiReferenceOfCurrent := @MenuItemReferenceOfCurrentClick;
+    Design.OnSaveDesignRequest := @MenuItemSaveDesignClick;
+    Design.OnFocusContentDrawerRequest := @MenuItemUIFilesClick;
+    Design.OnFocusOutputLogRequest := @MenuItemUIOutputClick;
     Design.MaximizePreview := ActionMaximizePreview.Checked;
 
     { on GTK3, changing Align on a control with Parent may result in calling
@@ -3974,6 +4036,13 @@ begin
       // Hide splitters, as they dont need anymore since we use docked forms
       Design.SplitterLeft.Visible := False;
       Design.SplitterRight.Visible := False;
+      if UnrealStarshipThemeEnabled then
+      begin
+        ApplyUnrealThemeToControlTree(DesignForm, True);
+        ApplyUnrealThemeToControlTree(DesignHierarchyForm, True);
+        ApplyUnrealThemeToControlTree(DesignPropertiesForm, True);
+        ApplyUnrealThemeToDockSites;
+      end;
     end;
   end;
 end;
@@ -6839,6 +6908,12 @@ procedure TProjectForm.MenuItemGlslEffectCodegenClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowGlslEffectCodegenDialog;
+end;
+
+procedure TProjectForm.MenuItemPieLiveGraphDebuggerClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowPieLiveGraphDebuggerDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

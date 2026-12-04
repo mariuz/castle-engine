@@ -292,8 +292,12 @@ function CgePathStatus(const CgePath: String): Boolean;
 procedure PrepareSaveDesignDialog(const SaveDialog: TSaveDialog;
   const ComponentToSave: TComponent);
 
-{ Should we use colors and icons for dark theme. Based on luminance. }
+{ Should we use colors and icons for dark theme. Based on Unreal Starship theme or OS luminance. }
 function UseIconsAndColorsForDarkTheme: Boolean;
+
+var
+  { Enable Unreal Engine 5.5 "Starship" Dark Slate theme across Castle Editor. }
+  UnrealStarshipThemeEnabled: Boolean = True;
 
 type
   { Saved selection state,
@@ -809,6 +813,43 @@ begin
         OutputInfo = nil
   }
 
+  if UnrealStarshipThemeEnabled then
+  begin
+    if List.ItemIndex = Index then
+      C.Brush.Color := RGBToColor(22, 68, 124)
+    else if (Index mod 2) = 1 then
+      C.Brush.Color := RGBToColor(23, 23, 23)
+    else
+      C.Brush.Color := RGBToColor(18, 18, 18);
+    C.Font.Color := RGBToColor(218, 222, 228);
+    C.Font.Bold := false;
+
+    if OutputInfo <> nil then
+    begin
+      case OutputInfo.Kind of
+        okImportantInfo:
+          begin
+            C.Font.Bold := true;
+            C.Font.Color := RGBToColor(112, 192, 255);
+          end;
+        okWarning:
+          begin
+            if List.ItemIndex <> Index then
+              C.Brush.Color := RGBToColor(58, 44, 16);
+            C.Font.Color := RGBToColor(248, 194, 78);
+          end;
+        okError:
+          begin
+            if List.ItemIndex <> Index then
+              C.Brush.Color := RGBToColor(68, 24, 24);
+            C.Font.Color := RGBToColor(255, 118, 118);
+            C.Font.Bold := true;
+          end;
+        else ;
+      end;
+    end else
+      C.Font.Bold := true;
+  end else
   if OutputInfo <> nil then
   begin
     case OutputInfo.Kind of
@@ -1681,6 +1722,8 @@ function UseIconsAndColorsForDarkTheme: Boolean;
 var
   Luminance: Single;
 begin
+  if UnrealStarshipThemeEnabled then
+    Exit(true);
   Luminance := GrayscaleValue(ColorToVector3(clForm));
   Result := Luminance < 180 / 255;
 end;

@@ -76,6 +76,10 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 
 ![Castle Game Engine — Live GLSL TEffectNode Composable Shader Codegen Studio (UE 5.5 FHLSLMaterialTranslator / FMaterialShaderMap, Zero-Recompile MPC Uniforms & Live OpenGL Shader Ball)](docs/images/glsl_effect_codegen_editor.png)
 
+![Castle Game Engine — Unreal Engine 5.5 Starship Dark Slate Editor Workspace (Outliner, Level Editor Toolbar, 3D Viewport, Details Inspector, Content Drawer & Cmd Console)](docs/images/ue5_starship_editor_workspace.png)
+
+![Castle Game Engine — Play-In-Editor Bi-Directional Multi-Graph Live Wire Debugger (UE 5.5 FKismetDebugUtilities, F9 Breakpoint Halo, BehaviorTree Observer Aborts & VisLog Scrubber)](docs/images/pie_live_graph_debugger_editor.png)
+
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>
 
