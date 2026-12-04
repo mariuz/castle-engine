@@ -156,13 +156,13 @@ type
 
 
 function InspectSPIRVBytecode(const AData: Pointer; const ASizeInBytes: PtrUInt;
-  out AInfo: TSPIRVReflectionInfo): Boolean; overload; inline;
+  out AInfo: TSPIRVReflectionInfo): Boolean; overload;
 function InspectSPIRVBytecode(const ABytecode: TSPIRVBytecode;
-  out AInfo: TSPIRVReflectionInfo): Boolean; overload; inline;
+  out AInfo: TSPIRVReflectionInfo): Boolean; overload;
 function ValidateSPIRVDescriptorBindings(const AInfo: TSPIRVReflectionInfo;
   const ASetIndex: Cardinal;
   const AExpectedBindings: array of TRHIDescriptorBindingDesc;
-  out ADiagnosticMessage: String): Boolean; inline;
+  out ADiagnosticMessage: String): Boolean;
 
 implementation
 
