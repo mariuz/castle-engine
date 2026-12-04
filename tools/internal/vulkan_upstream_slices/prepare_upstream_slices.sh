@@ -19,7 +19,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 MANIFEST_FILE="${SCRIPT_DIR}/slice_manifest.tsv"
-DEFAULT_MERGE_BASE="735ee1be7248b5537feaf5556a467e7ceeb9e9b4"
+DEFAULT_MERGE_BASE="3b9fb8630f56585ee0b37cbe987966d301d9142b"
 
 DO_VERIFY=0
 DO_SUMMARY=0
@@ -40,7 +40,7 @@ Options:
                            Core + Optional Slice 9 Experimental + Slice 0 Meta).
   --base=<commit-or-ref>   Explicit base commit/ref for git diff verification
                            and patch export (default: auto-detect upstream/master
-                           merge-base or 735ee1be7248b5537feaf5556a467e7ceeb9e9b4).
+                           merge-base or 3b9fb8630f56585ee0b37cbe987966d301d9142b).
   --export-patches=<dir>   Export clean per-slice .patch files (Slices 1..8 Core,
                            with Slice 3 split into core vs 03b-examples-auto-dproj,
                            plus optional 09-experimental-ue5-rtx-research.patch)
