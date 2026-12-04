@@ -449,7 +449,7 @@ begin
 end;
 
 function TryReadBoundedId(const AWords: PUInt32; const AWordIdx, AMaxId: Cardinal;
-  const AByteSwapped: Boolean; out AId: Cardinal): Boolean; inline;
+  const AByteSwapped: Boolean; out AId: Cardinal): Boolean;
 begin
   AId := ReadSPIRVWord(AWords, AWordIdx, AByteSwapped);
   Result := AId < AMaxId;
