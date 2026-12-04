@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1386,6 +1386,15 @@ begin
   AddToolDef('cge_build_gpu_instanced_batches',
     'Consolidate Packed Level Actors, PCG Spawners, Foliage Biomes, or MassEntity Crowds into a single-draw UE 5.5 FInstanceSceneData 64-byte GPU VBO TCastleScene with 4x4 HISM spatial cluster culling.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('preset', MakePropSchema('string', 'Niagara preset: arcane_vortex, anvil_sparks, or campfire (default arcane_vortex).'));
+  P.Add('renderMode', MakePropSchema('string', 'GPU Niagara renderer mode: billboards, sparks, or ribbons (default ribbons).'));
+  P.Add('subUvDim', MakePropSchema('integer', 'SubUV flipbook grid dimension 1, 2, or 4 (default 2).'));
+  P.Add('warmupSteps', MakePropSchema('integer', 'Initial deterministic simulation steps to stream into GPU VBO (default 8).'));
+  AddToolDef('cge_stream_gpu_niagara_vfx',
+    'Stream a TCastleNiagaraSystem modular emitter stack into a single-draw dynamic GPU VBO TCastleScene (camera-facing billboards, velocity-aligned sparks, or continuous mitered trail ribbons) with SubUV flipbook slicing.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1640,6 +1649,12 @@ var
   GpuDomain: TGpuBatchSourceDomain;
   GpuWindVal: Single;
   GpuRep: TGpuBatchTelemetryReport;
+  GpuNiagHandle: TGpuNiagaraRendererHandle;
+  GpuNiagPresetStr, GpuNiagModeStr: String;
+  GpuNiagPreset: TNiagaraSystemPreset;
+  GpuNiagMode: TGpuNiagaraRenderMode;
+  GpuNiagSubUv, GpuNiagWarmup: Integer;
+  GpuNiagRep: TNiagaraGpuStreamReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -4909,6 +4924,75 @@ begin
       end;
     finally
       FreeAndNil(GpuBatchHandle);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_stream_gpu_niagara_vfx' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    GpuNiagPresetStr := 'arcane_vortex';
+    GpuNiagModeStr := 'ribbons';
+    GpuNiagSubUv := 2;
+    GpuNiagWarmup := 8;
+    if ArgsObj <> nil then
+    begin
+      GpuNiagPresetStr := LowerCase(Trim(ArgsObj.Get('preset', 'arcane_vortex')));
+      GpuNiagModeStr := LowerCase(Trim(ArgsObj.Get('renderMode', 'ribbons')));
+      GpuNiagSubUv := EnsureRange(ArgsObj.Get('subUvDim', 2), 1, 4);
+      GpuNiagWarmup := EnsureRange(ArgsObj.Get('warmupSteps', 8), 2, 60);
+    end;
+
+    if (GpuNiagPresetStr = 'anvil_sparks') or (GpuNiagPresetStr = 'sparks') then
+      GpuNiagPreset := nspAnvilSparksCollisionBurst
+    else if GpuNiagPresetStr = 'campfire' then
+      GpuNiagPreset := nspCampfireEmberColumn
+    else
+      GpuNiagPreset := nspArcaneVortexPortal;
+
+    if (GpuNiagModeStr = 'billboards') or (GpuNiagModeStr = 'sprites') then
+      GpuNiagMode := gnrmCameraFacingSprites
+    else if (GpuNiagModeStr = 'sparks') or (GpuNiagModeStr = 'velocity') then
+      GpuNiagMode := gnrmVelocityAlignedSparks
+    else
+      GpuNiagMode := gnrmContinuousTrailRibbons;
+
+    GpuNiagHandle := TGpuNiagaraRendererHandle.Create;
+    try
+      TGpuNiagaraBatchStreamer.SpawnGpuNiagaraShowcaseInDesign(
+        DesignRoot, DesignOwner, GpuNiagPreset, GpuNiagMode,
+        GpuNiagSubUv, GpuNiagWarmup, GpuNiagHandle, GpuNiagRep);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Stream GPU Niagara VFX');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', GpuNiagRep.ActiveParticles > 0);
+        OutPayload.Add('systemName', GpuNiagRep.SystemName);
+        OutPayload.Add('targetSceneName', GpuNiagRep.TargetSceneName);
+        OutPayload.Add('renderMode', TGpuNiagaraBatchStreamer.RenderModeTitle(GpuNiagRep.RenderMode));
+        OutPayload.Add('activeParticles', GpuNiagRep.ActiveParticles);
+        OutPayload.Add('subSparkParticles', GpuNiagRep.SubSparkParticles);
+        OutPayload.Add('ribbonSegmentsEmitted', GpuNiagRep.RibbonSegmentsEmitted);
+        OutPayload.Add('verticesStreamed', GpuNiagRep.VerticesStreamed);
+        OutPayload.Add('trianglesStreamed', GpuNiagRep.TrianglesStreamed);
+        OutPayload.Add('gpuBatchedDrawCalls', GpuNiagRep.GpuBatchedDrawCalls);
+        OutPayload.Add('dynamicVboBytes', GpuNiagRep.DynamicVboBytes);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(GpuNiagHandle);
     end;
     Exit;
   end;

@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="288">
+    <Units Count="290">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1522,6 +1522,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormGpuInstancedBatches"/>
       </Unit287>
+      <Unit288>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolgpuniagararenderer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolGpuNiagaraRenderer"/>
+      </Unit288>
+      <Unit289>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formgpuniagararenderer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormGpuNiagaraRenderer"/>
+      </Unit289>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

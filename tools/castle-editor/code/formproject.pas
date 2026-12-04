@@ -721,6 +721,7 @@ type
       MenuItemGlslEffectCodegen: TMenuItem;
       MenuItemPieLiveGraphDebugger: TMenuItem;
       MenuItemGpuInstancedBatches: TMenuItem;
+      MenuItemGpuNiagaraRenderer: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -862,6 +863,7 @@ type
     procedure MenuItemGlslEffectCodegenClick(Sender: TObject);
     procedure MenuItemPieLiveGraphDebuggerClick(Sender: TObject);
     procedure MenuItemGpuInstancedBatchesClick(Sender: TObject);
+    procedure MenuItemGpuNiagaraRendererClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3127,6 +3129,11 @@ begin
   MenuItemGpuInstancedBatches.Caption := 'Hardware-Instanced GPU Transform-Matrix Batch Studio (ISM / HISM & FInstanceSceneData)...';
   MenuItemGpuInstancedBatches.OnClick := @MenuItemGpuInstancedBatchesClick;
   MenuItemDesign.Add(MenuItemGpuInstancedBatches);
+
+  MenuItemGpuNiagaraRenderer := TMenuItem.Create(MenuItemDesign);
+  MenuItemGpuNiagaraRenderer.Caption := 'GPU Niagara Sprite, Velocity-Spark & Trail-Ribbon Streamer (UNiagaraRendererProperties)...';
+  MenuItemGpuNiagaraRenderer.OnClick := @MenuItemGpuNiagaraRendererClick;
+  MenuItemDesign.Add(MenuItemGpuNiagaraRenderer);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6927,6 +6934,12 @@ procedure TProjectForm.MenuItemGpuInstancedBatchesClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowGpuInstancedBatchesDialog;
+end;
+
+procedure TProjectForm.MenuItemGpuNiagaraRendererClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowGpuNiagaraRendererDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

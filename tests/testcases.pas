@@ -235,6 +235,7 @@ uses
   TestToolGlslEffectCodegen,
   TestToolPieLiveGraphDebugger,
   TestToolGpuInstancedBatches,
+  TestToolGpuNiagaraRenderer,
   TestCastleVulkanRHI;
 
 implementation

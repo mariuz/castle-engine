@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **405+ Phases** (Horizons 1–13 Complete; Horizon 14 Active), **125 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub), and an embedded **48-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **408+ Phases** (Horizons 1–13 Complete; Horizon 14 Active), **128 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub), and an embedded **51-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -81,6 +81,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Play-In-Editor Bi-Directional Multi-Graph Live Wire Debugger (UE 5.5 FKismetDebugUtilities, F9 Breakpoint Halo, BehaviorTree Observer Aborts & VisLog Scrubber)](docs/images/pie_live_graph_debugger_editor.png)
 
 ![Castle Game Engine — Hardware-Instanced GPU Transform-Matrix Batch Studio (UE 5.5 ISM / HISM 64-Byte FInstanceSceneData GPU VBO, 196->1 Draw Call & 4x4 Cluster Culling)](docs/images/gpu_instanced_batches_editor.png)
+
+![Castle Game Engine — GPU Niagara Sprite, Velocity-Spark & Trail-Ribbon Streamer (UE 5.5 UNiagaraRendererProperties, Mitered Plasma Ribbons, SubUV Flipbook & Dynamic 48B VBO)](docs/images/gpu_niagara_renderer_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

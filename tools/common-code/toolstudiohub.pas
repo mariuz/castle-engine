@@ -629,6 +629,9 @@ begin
   Reg('gpu_instanced_batches', 'Hardware-Instanced GPU Transform-Matrix Batch Studio (ISM / HISM & FInstanceSceneData)', 'GPUISM',
     shcPerformanceQaDeploy, 407, 'gpu instanced static mesh ism hism uinstancedstaticmeshcomponent uhierarchicalinstancedstaticmeshcomponent finstancescenedata 64b vbo cluster frustum cull lod packed level actor pcg foliage mass crowd mcp',
     'Single-draw 64B FInstanceSceneData GPU VBO batching, zero-recompile crowd/wind updates & 4x4 HISM cluster frustum/LOD culling (50th MCP).');
+  Reg('gpu_niagara_renderer', 'GPU Niagara Sprite, Velocity-Spark & Trail-Ribbon Streamer (UNiagaraRendererProperties)', 'GPUNiag',
+    shcMaterialsVfxLighting, 408, 'gpu niagara sprite ribbon renderer uniagaraspriterendererproperties uniagararibbonrendererproperties billboard velocity spark trail strip subuv flipbook dynamic vbo glsl soft particle mcp',
+    'Single-draw dynamic GPU VBO billboard, velocity-aligned spark & mitered ribbon trail streamer with SubUV flipbook & soft-glow GLSL (51st MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
