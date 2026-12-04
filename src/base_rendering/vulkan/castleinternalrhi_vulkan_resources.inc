@@ -2985,13 +2985,114 @@ begin
   end;
 end;
 
+function CreateVkPipelineLayoutFromRHI(const ADevice: TVulkanRHIDevice;
+  const ASetLayoutsDesc: array of TRHIDescriptorSetLayout;
+  const APushConstantSize: Cardinal;
+  const APushConstantStages: TRHIShaderStageFlags;
+  const ADefaultPushStageFlags: VkShaderStageFlags;
+  const ALayoutFlags: VkFlags;
+  const AContextLabel: String): VkPipelineLayout;
+var
+  SetLayouts: array of VkDescriptorSetLayout;
+  TempEmptySetLayout: VkDescriptorSetLayout;
+  EmptySetLayoutInfo: VkDescriptorSetLayoutCreateInfo;
+  PushRange: VkPushConstantRange;
+  LayoutInfo: VkPipelineLayoutCreateInfo;
+  I: Integer;
+begin
+  Result := VK_NULL_HANDLE;
+  TempEmptySetLayout := VK_NULL_HANDLE;
+  try
+    SetLength(SetLayouts, Length(ASetLayoutsDesc));
+    for I := 0 to High(ASetLayoutsDesc) do
+      if ASetLayoutsDesc[I] <> nil then
+        SetLayouts[I] := (ASetLayoutsDesc[I] as TVulkanRHIDescriptorSetLayout).Handle
+      else
+      begin
+        if TempEmptySetLayout = VK_NULL_HANDLE then
+        begin
+          FillChar(EmptySetLayoutInfo, SizeOf(EmptySetLayoutInfo), 0);
+          EmptySetLayoutInfo.sType := VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+          CheckVk(vkCreateDescriptorSetLayout(ADevice.Handle, @EmptySetLayoutInfo, nil, @TempEmptySetLayout),
+            'vkCreateDescriptorSetLayout(' + AContextLabel + ')');
+        end;
+        SetLayouts[I] := TempEmptySetLayout;
+      end;
+
+    FillChar(LayoutInfo, SizeOf(LayoutInfo), 0);
+    LayoutInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    LayoutInfo.flags := ALayoutFlags;
+    LayoutInfo.setLayoutCount := Length(SetLayouts);
+    if Length(SetLayouts) > 0 then
+      LayoutInfo.pSetLayouts := @SetLayouts[0];
+
+    if APushConstantSize > 0 then
+    begin
+      FillChar(PushRange, SizeOf(PushRange), 0);
+      PushRange.stageFlags := RHIToVkShaderStageFlags(APushConstantStages);
+      if PushRange.stageFlags = 0 then
+        PushRange.stageFlags := ADefaultPushStageFlags;
+      PushRange.offset := 0;
+      PushRange.size := APushConstantSize;
+      LayoutInfo.pushConstantRangeCount := 1;
+      LayoutInfo.pPushConstantRanges := @PushRange;
+    end;
+
+    CheckVk(vkCreatePipelineLayout(ADevice.Handle, @LayoutInfo, nil, @Result),
+      'vkCreatePipelineLayout(' + AContextLabel + ')');
+  finally
+    if TempEmptySetLayout <> VK_NULL_HANDLE then
+      vkDestroyDescriptorSetLayout(ADevice.Handle, TempEmptySetLayout, nil);
+  end;
+end;
+
+procedure AppendVkShaderStage(
+  var AStages: array of VkPipelineShaderStageCreateInfo;
+  var AStageCount: Cardinal;
+  const AShader: TRHIShaderModule;
+  const AVkStageBit: Integer);
+var
+  ModuleHandle: VkShaderModule;
+begin
+  if (AShader = nil) or (AStageCount > Cardinal(High(AStages))) then
+    Exit;
+  ModuleHandle := (AShader as TVulkanRHIShaderModule).Handle;
+  if ModuleHandle = VK_NULL_HANDLE then
+    Exit;
+  AStages[AStageCount].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+  AStages[AStageCount].stage := AVkStageBit;
+  AStages[AStageCount].module := ModuleHandle;
+  AStages[AStageCount].pName := 'main';
+  Inc(AStageCount);
+end;
+
+procedure AppendVkDynamicState(var ADynamicStates: array of VkDynamicState;
+  var ACount: Cardinal; const AState: VkDynamicState); inline;
+begin
+  if ACount <= Cardinal(High(ADynamicStates)) then
+  begin
+    ADynamicStates[ACount] := AState;
+    Inc(ACount);
+  end;
+end;
+
+procedure AssignVkPipelineDebugNames(const ADevice: TVulkanRHIDevice;
+  const APipeline: VkPipeline; const ALayout: VkPipelineLayout;
+  const ADebugName: String);
+begin
+  if ADebugName = '' then
+    Exit;
+  if APipeline <> VK_NULL_HANDLE then
+    ADevice.SetDebugObjectName(VK_OBJECT_TYPE_PIPELINE, APipeline, ADebugName);
+  if ALayout <> VK_NULL_HANDLE then
+    ADevice.SetDebugObjectName(VK_OBJECT_TYPE_PIPELINE_LAYOUT, ALayout, ADebugName + '.Layout');
+end;
+
 constructor TVulkanRHIPipeline.Create(const ADevice: TVulkanRHIDevice;
   const AInputDesc: TRHIGraphicsPipelineDesc);
 var
   ADesc: TRHIGraphicsPipelineDesc;
-  SetLayouts: array of VkDescriptorSetLayout;
-  PushRange: VkPushConstantRange;
-  LayoutInfo: VkPipelineLayoutCreateInfo;
+  LayoutFlags: VkFlags;
   Stages: array[0..3] of VkPipelineShaderStageCreateInfo;
   IsMeshPipeline: Boolean;
   StageCount: Cardinal;
@@ -3013,8 +3114,6 @@ var
   PipelineInfo: VkGraphicsPipelineCreateInfo;
   LibHandles: array[0..3] of VkPipeline;
   LinkInfo: VkPipelineLibraryCreateInfoKHR;
-  EmptySetLayoutInfo: VkDescriptorSetLayoutCreateInfo;
-  TempEmptySetLayout: VkDescriptorSetLayout;
   I: Integer;
 begin
   if (ADevice <> nil) and ADevice.PortabilitySubsetCaps.Active then
@@ -3034,49 +3133,13 @@ begin
   { 1. Construct VkPipelineLayout from ADesc.DescriptorSetLayouts and PushConstants }
   if ADevice.Handle <> nil then
   begin
-    TempEmptySetLayout := VK_NULL_HANDLE;
-    try
-      SetLength(SetLayouts, Length(ADesc.DescriptorSetLayouts));
-      for I := 0 to High(ADesc.DescriptorSetLayouts) do
-        if ADesc.DescriptorSetLayouts[I] <> nil then
-          SetLayouts[I] := (ADesc.DescriptorSetLayouts[I] as TVulkanRHIDescriptorSetLayout).Handle
-        else
-        begin
-          if TempEmptySetLayout = VK_NULL_HANDLE then
-          begin
-            FillChar(EmptySetLayoutInfo, SizeOf(EmptySetLayoutInfo), 0);
-            EmptySetLayoutInfo.sType := VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-            CheckVk(vkCreateDescriptorSetLayout(ADevice.Handle, @EmptySetLayoutInfo, nil, @TempEmptySetLayout),
-              'vkCreateDescriptorSetLayout(EmptyPlaceholder)');
-          end;
-          SetLayouts[I] := TempEmptySetLayout;
-        end;
-
-      FillChar(LayoutInfo, SizeOf(LayoutInfo), 0);
-      LayoutInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-      if ADevice.SupportsGraphicsPipelineLibrary then
-        LayoutInfo.flags := VK_PIPELINE_LAYOUT_CREATE_INDEPENDENT_SETS_BIT_EXT;
-      LayoutInfo.setLayoutCount := Length(SetLayouts);
-      if Length(SetLayouts) > 0 then
-        LayoutInfo.pSetLayouts := @SetLayouts[0];
-
-      if ADesc.PushConstantSize > 0 then
-      begin
-        FillChar(PushRange, SizeOf(PushRange), 0);
-        PushRange.stageFlags := RHIToVkShaderStageFlags(ADesc.PushConstantStages);
-        if PushRange.stageFlags = 0 then
-          PushRange.stageFlags := VK_SHADER_STAGE_ALL_GRAPHICS;
-        PushRange.offset := 0;
-        PushRange.size := ADesc.PushConstantSize;
-        LayoutInfo.pushConstantRangeCount := 1;
-        LayoutInfo.pPushConstantRanges := @PushRange;
-      end;
-
-      CheckVk(vkCreatePipelineLayout(ADevice.Handle, @LayoutInfo, nil, @FPipelineLayout), 'vkCreatePipelineLayout');
-    finally
-      if TempEmptySetLayout <> VK_NULL_HANDLE then
-        vkDestroyDescriptorSetLayout(ADevice.Handle, TempEmptySetLayout, nil);
-    end;
+    if ADevice.SupportsGraphicsPipelineLibrary then
+      LayoutFlags := VK_PIPELINE_LAYOUT_CREATE_INDEPENDENT_SETS_BIT_EXT
+    else
+      LayoutFlags := 0;
+    FPipelineLayout := CreateVkPipelineLayoutFromRHI(
+      ADevice, ADesc.DescriptorSetLayouts, ADesc.PushConstantSize,
+      ADesc.PushConstantStages, VK_SHADER_STAGE_ALL_GRAPHICS, LayoutFlags, 'Graphics');
   end;
 
   IsMeshPipeline := ADesc.MeshShader <> nil;
@@ -3142,56 +3205,14 @@ begin
   FillChar(Stages, SizeOf(Stages), 0);
   if IsMeshPipeline then
   begin
-    if (ADesc.TaskShader <> nil) and ((ADesc.TaskShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE) then
-    begin
-      Stages[StageCount].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-      Stages[StageCount].stage := VK_SHADER_STAGE_TASK_BIT_EXT;
-      Stages[StageCount].module := (ADesc.TaskShader as TVulkanRHIShaderModule).Handle;
-      Stages[StageCount].pName := 'main';
-      Inc(StageCount);
-    end;
-    if (ADesc.MeshShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE then
-    begin
-      Stages[StageCount].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-      Stages[StageCount].stage := VK_SHADER_STAGE_MESH_BIT_EXT;
-      Stages[StageCount].module := (ADesc.MeshShader as TVulkanRHIShaderModule).Handle;
-      Stages[StageCount].pName := 'main';
-      Inc(StageCount);
-    end;
-    if (ADesc.FragmentShader <> nil) and ((ADesc.FragmentShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE) then
-    begin
-      Stages[StageCount].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-      Stages[StageCount].stage := VK_SHADER_STAGE_FRAGMENT_BIT;
-      Stages[StageCount].module := (ADesc.FragmentShader as TVulkanRHIShaderModule).Handle;
-      Stages[StageCount].pName := 'main';
-      Inc(StageCount);
-    end;
+    AppendVkShaderStage(Stages, StageCount, ADesc.TaskShader, VK_SHADER_STAGE_TASK_BIT_EXT);
+    AppendVkShaderStage(Stages, StageCount, ADesc.MeshShader, VK_SHADER_STAGE_MESH_BIT_EXT);
+    AppendVkShaderStage(Stages, StageCount, ADesc.FragmentShader, VK_SHADER_STAGE_FRAGMENT_BIT);
   end else
   begin
-    if (ADesc.VertexShader <> nil) and ((ADesc.VertexShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE) then
-    begin
-      Stages[StageCount].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-      Stages[StageCount].stage := VK_SHADER_STAGE_VERTEX_BIT;
-      Stages[StageCount].module := (ADesc.VertexShader as TVulkanRHIShaderModule).Handle;
-      Stages[StageCount].pName := 'main';
-      Inc(StageCount);
-    end;
-    if (ADesc.FragmentShader <> nil) and ((ADesc.FragmentShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE) then
-    begin
-      Stages[StageCount].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-      Stages[StageCount].stage := VK_SHADER_STAGE_FRAGMENT_BIT;
-      Stages[StageCount].module := (ADesc.FragmentShader as TVulkanRHIShaderModule).Handle;
-      Stages[StageCount].pName := 'main';
-      Inc(StageCount);
-    end;
-    if (ADesc.GeometryShader <> nil) and ((ADesc.GeometryShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE) then
-    begin
-      Stages[StageCount].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-      Stages[StageCount].stage := VK_SHADER_STAGE_GEOMETRY_BIT;
-      Stages[StageCount].module := (ADesc.GeometryShader as TVulkanRHIShaderModule).Handle;
-      Stages[StageCount].pName := 'main';
-      Inc(StageCount);
-    end;
+    AppendVkShaderStage(Stages, StageCount, ADesc.VertexShader, VK_SHADER_STAGE_VERTEX_BIT);
+    AppendVkShaderStage(Stages, StageCount, ADesc.FragmentShader, VK_SHADER_STAGE_FRAGMENT_BIT);
+    AppendVkShaderStage(Stages, StageCount, ADesc.GeometryShader, VK_SHADER_STAGE_GEOMETRY_BIT);
   end;
 
   { 3. Vertex Input Layout }
@@ -3291,31 +3312,22 @@ begin
   ColorBlending.blendConstants[2] := 1.0;
   ColorBlending.blendConstants[3] := 1.0;
 
-  DynamicStates[0] := VK_DYNAMIC_STATE_VIEWPORT;
-  DynamicStates[1] := VK_DYNAMIC_STATE_SCISSOR;
-  DynamicStateCount := 2;
+  DynamicStateCount := 0;
+  AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_VIEWPORT);
+  AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_SCISSOR);
   if ADesc.Rasterizer.DepthBiasEnable then
-  begin
-    DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_DEPTH_BIAS;
-    Inc(DynamicStateCount);
-  end;
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_DEPTH_BIAS);
   if ADesc.BlendState.BlendEnable then
-  begin
-    DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_BLEND_CONSTANTS;
-    Inc(DynamicStateCount);
-  end;
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_BLEND_CONSTANTS);
   if ADevice.SupportsExtendedDynamicState then
   begin
-    DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_CULL_MODE; Inc(DynamicStateCount);
-    DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_FRONT_FACE; Inc(DynamicStateCount);
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_CULL_MODE);
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_FRONT_FACE);
     if not IsMeshPipeline then
-    begin
-      DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY;
-      Inc(DynamicStateCount);
-    end;
-    DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_DEPTH_TEST_ENABLE; Inc(DynamicStateCount);
-    DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_DEPTH_WRITE_ENABLE; Inc(DynamicStateCount);
-    DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_DEPTH_COMPARE_OP; Inc(DynamicStateCount);
+      AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY);
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_DEPTH_TEST_ENABLE);
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_DEPTH_WRITE_ENABLE);
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_DEPTH_COMPARE_OP);
   end;
   FillChar(DynamicStateInfo, SizeOf(DynamicStateInfo), 0);
   DynamicStateInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
@@ -3372,13 +3384,7 @@ begin
 
   if StageCount > 0 then
     CheckVk(vkCreateGraphicsPipelines(ADevice.Handle, ADevice.PipelineCache, 1, @PipelineInfo, nil, @FHandle), 'vkCreateGraphicsPipelines');
-  if ADesc.DebugName <> '' then
-  begin
-    if FHandle <> VK_NULL_HANDLE then
-      ADevice.SetDebugObjectName(VK_OBJECT_TYPE_PIPELINE, FHandle, ADesc.DebugName);
-    if FPipelineLayout <> VK_NULL_HANDLE then
-      ADevice.SetDebugObjectName(VK_OBJECT_TYPE_PIPELINE_LAYOUT, FPipelineLayout, ADesc.DebugName + '.Layout');
-  end;
+  AssignVkPipelineDebugNames(ADevice, FHandle, FPipelineLayout, ADesc.DebugName);
 end;
 
 procedure TVulkanRHIPipeline.ReleaseDeviceResources;
@@ -3406,13 +3412,7 @@ end;
 constructor TVulkanRHIComputePipeline.Create(const ADevice: TVulkanRHIDevice;
   const ADesc: TRHIComputePipelineDesc; const AOwnsHandle: Boolean);
 var
-  SetLayouts: array of VkDescriptorSetLayout;
-  TempEmptySetLayout: VkDescriptorSetLayout;
-  EmptySetLayoutInfo: VkDescriptorSetLayoutCreateInfo;
-  PushRange: VkPushConstantRange;
-  LayoutInfo: VkPipelineLayoutCreateInfo;
   ComputeInfo: VkComputePipelineCreateInfo;
-  I: Integer;
 begin
   inherited Create(ADevice, ADesc);
   FOwnsHandle := AOwnsHandle;
@@ -3425,48 +3425,9 @@ begin
     Exit;
   end;
 
-  TempEmptySetLayout := VK_NULL_HANDLE;
-  try
-    SetLength(SetLayouts, Length(ADesc.DescriptorSetLayouts));
-    for I := 0 to High(ADesc.DescriptorSetLayouts) do
-      if ADesc.DescriptorSetLayouts[I] <> nil then
-        SetLayouts[I] := (ADesc.DescriptorSetLayouts[I] as TVulkanRHIDescriptorSetLayout).Handle
-      else
-      begin
-        if TempEmptySetLayout = VK_NULL_HANDLE then
-        begin
-          FillChar(EmptySetLayoutInfo, SizeOf(EmptySetLayoutInfo), 0);
-          EmptySetLayoutInfo.sType := VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-          CheckVk(vkCreateDescriptorSetLayout(ADevice.Handle, @EmptySetLayoutInfo, nil, @TempEmptySetLayout),
-            'vkCreateDescriptorSetLayout(EmptyComputePlaceholder)');
-        end;
-        SetLayouts[I] := TempEmptySetLayout;
-      end;
-
-    FillChar(LayoutInfo, SizeOf(LayoutInfo), 0);
-    LayoutInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    LayoutInfo.setLayoutCount := Length(SetLayouts);
-    if Length(SetLayouts) > 0 then
-      LayoutInfo.pSetLayouts := @SetLayouts[0];
-
-    if ADesc.PushConstantSize > 0 then
-    begin
-      FillChar(PushRange, SizeOf(PushRange), 0);
-      PushRange.stageFlags := RHIToVkShaderStageFlags(ADesc.PushConstantStages);
-      if PushRange.stageFlags = 0 then
-        PushRange.stageFlags := VK_SHADER_STAGE_COMPUTE_BIT;
-      PushRange.offset := 0;
-      PushRange.size := ADesc.PushConstantSize;
-      LayoutInfo.pushConstantRangeCount := 1;
-      LayoutInfo.pPushConstantRanges := @PushRange;
-    end;
-
-    CheckVk(vkCreatePipelineLayout(ADevice.Handle, @LayoutInfo, nil, @FPipelineLayout),
-      'vkCreatePipelineLayout(Compute)');
-  finally
-    if TempEmptySetLayout <> VK_NULL_HANDLE then
-      vkDestroyDescriptorSetLayout(ADevice.Handle, TempEmptySetLayout, nil);
-  end;
+  FPipelineLayout := CreateVkPipelineLayoutFromRHI(
+    ADevice, ADesc.DescriptorSetLayouts, ADesc.PushConstantSize,
+    ADesc.PushConstantStages, VK_SHADER_STAGE_COMPUTE_BIT, 0, 'Compute');
 
   if (ADesc.ComputeShader <> nil) and
      ((ADesc.ComputeShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE) and
@@ -3482,13 +3443,7 @@ begin
     CheckVk(vkCreateComputePipelines(ADevice.Handle, ADevice.PipelineCache, 1,
       @ComputeInfo, nil, @FHandle), 'vkCreateComputePipelines');
   end;
-  if ADesc.DebugName <> '' then
-  begin
-    if FHandle <> VK_NULL_HANDLE then
-      ADevice.SetDebugObjectName(VK_OBJECT_TYPE_PIPELINE, FHandle, ADesc.DebugName);
-    if FPipelineLayout <> VK_NULL_HANDLE then
-      ADevice.SetDebugObjectName(VK_OBJECT_TYPE_PIPELINE_LAYOUT, FPipelineLayout, ADesc.DebugName + '.Layout');
-  end;
+  AssignVkPipelineDebugNames(ADevice, FHandle, FPipelineLayout, ADesc.DebugName);
 end;
 
 procedure TVulkanRHIComputePipeline.ReleaseDeviceResources;

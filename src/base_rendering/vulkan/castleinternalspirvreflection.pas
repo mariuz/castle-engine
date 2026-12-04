@@ -99,11 +99,11 @@ function ValidateSPIRVDescriptorBindings(const AInfo: TSPIRVReflectionInfo;
 implementation
 
 const
-  SPIRV_MAX_TRACKED_IDS           = 262144;
+  SPIRV_HEADER_WORD_COUNT = 5;
+  SPIRV_MAX_TRACKED_IDS   = 262144;
 
   { SPIR-V Opcodes }
   SpvOpName            = 5;
-  SpvOpMemberName      = 6;
   SpvOpEntryPoint      = 15;
   SpvOpTypeBool        = 20;
   SpvOpTypeInt         = 21;
@@ -199,6 +199,11 @@ type
     IsVariable: Boolean;
     VarTypeId: Cardinal;
   end;
+
+  TSPIRVIdInfoArray = array of TSPIRVIdInfo;
+
+{ Explicit field zero-initializers (required for FPC 3.2.0 where Default(TManagedRecord)
+  and SetLength leave primitive fields of managed records uninitialized). }
 
 procedure ClearSPIRVReflectedBinding(out ABinding: TSPIRVReflectedBinding);
 begin
@@ -319,7 +324,7 @@ begin
 end;
 
 function ReadSPIRVString(const AWords: PUInt32; const AStartWord, AEndWord: Cardinal;
-  const AByteSwapped: Boolean; out ANextWord: Cardinal): String;
+  const AByteSwapped: Boolean): String;
 var
   WIndex, ByteIdx: Cardinal;
   WordVal: UInt32;
@@ -335,14 +340,29 @@ begin
     begin
       ChByte := Byte((WordVal shr (ByteIdx * 8)) and $FF);
       if ChByte = 0 then
-      begin
-        ANextWord := WIndex;
         Exit;
-      end;
       Result := Result + Chr(ChByte);
     end;
   end;
-  ANextWord := WIndex;
+end;
+
+function MapSPIRVExecutionModel(const AExecModel: Cardinal): TRHIShaderStage;
+begin
+  case AExecModel of
+    SpvExecutionModelGeometry:         Result := ssGeometry;
+    SpvExecutionModelFragment:         Result := ssFragment;
+    SpvExecutionModelGLCompute:        Result := ssCompute;
+    SpvExecutionModelTaskEXT:          Result := ssTask;
+    SpvExecutionModelMeshEXT:          Result := ssMesh;
+    SpvExecutionModelRayGenerationKHR: Result := ssRayGen;
+    SpvExecutionModelIntersectionKHR:  Result := ssIntersection;
+    SpvExecutionModelAnyHitKHR:        Result := ssAnyHit;
+    SpvExecutionModelClosestHitKHR:    Result := ssClosestHit;
+    SpvExecutionModelMissKHR:          Result := ssMiss;
+    SpvExecutionModelCallableKHR:      Result := ssCallable;
+  else
+    Result := ssVertex;
+  end;
 end;
 
 function ComputeSPIRVTypeByteSize(const AIds: array of TSPIRVIdInfo;
@@ -397,474 +417,372 @@ begin
         end;
         Result := MaxEnd;
       end;
-    else
-      Result := 0;
   end;
 end;
 
-function InspectSPIRVBytecode(const AData: Pointer; const ASizeInBytes: PtrUInt;
-  out AInfo: TSPIRVReflectionInfo): Boolean;
+function ParseSPIRVHeader(const AWords: PUInt32; const ATotalWords: Cardinal;
+  var AInfo: TSPIRVReflectionInfo; out AByteSwapped: Boolean): Boolean;
 var
-  Words: PUInt32;
-  TotalWords, Pos, Word0, WordCount, Opcode, InstEnd, NextWord: Cardinal;
-  Magic, VersionWord, MaxId, TargetId, MemberIdx, Deco, ResId, ResTypeId: Cardinal;
-  ExecModel, PtrTypeId, PointeeId, BaseTypeId, VarStorageClass, DescCount: Cardinal;
-  ByteSwapped, HasValidDescType: Boolean;
-  Ids: array of TSPIRVIdInfo;
-  I, J: Integer;
-  NewBinding, TempBinding: TSPIRVReflectedBinding;
-  NewIO, TempIO: TSPIRVReflectedStageIO;
-  DescType: TRHIDescriptorType;
+  Magic, VersionWord: Cardinal;
 begin
-  ClearSPIRVReflectionInfo(AInfo);
-  if (AData = nil) or (ASizeInBytes < 20) or ((ASizeInBytes mod 4) <> 0) then
+  AByteSwapped := False;
+  if ATotalWords < SPIRV_HEADER_WORD_COUNT then
     Exit(False);
 
-  Words := PUInt32(AData);
-  TotalWords := ASizeInBytes div 4;
-
-  Magic := Words[0];
+  Magic := AWords[0];
   if Magic = SPIRV_MAGIC_NUMBER then
-    ByteSwapped := False
-  else
-  if Magic = SPIRV_MAGIC_BYTESWAPPED then
-    ByteSwapped := True
+    AByteSwapped := False
+  else if Magic = SPIRV_MAGIC_BYTESWAPPED then
+    AByteSwapped := True
   else
     Exit(False);
 
-  VersionWord := ReadSPIRVWord(Words, 1, ByteSwapped);
-  AInfo.ByteSwapped := ByteSwapped;
+  VersionWord := ReadSPIRVWord(AWords, 1, AByteSwapped);
+  AInfo.ByteSwapped := AByteSwapped;
   AInfo.VersionMajor := Byte((VersionWord shr 16) and $FF);
   AInfo.VersionMinor := Byte((VersionWord shr 8) and $FF);
-  AInfo.GeneratorMagic := ReadSPIRVWord(Words, 2, ByteSwapped);
-  AInfo.Bound := ReadSPIRVWord(Words, 3, ByteSwapped);
+  AInfo.GeneratorMagic := ReadSPIRVWord(AWords, 2, AByteSwapped);
+  AInfo.Bound := ReadSPIRVWord(AWords, 3, AByteSwapped);
   AInfo.Stage := ssVertex;
   AInfo.EntryPointName := 'main';
+  Result := AInfo.Bound > 0;
+end;
 
-  if AInfo.Bound = 0 then
-    Exit(False);
+function TryReadBoundedId(const AWords: PUInt32; const AWordIdx, AMaxId: Cardinal;
+  const AByteSwapped: Boolean; out AId: Cardinal): Boolean; inline;
+begin
+  AId := ReadSPIRVWord(AWords, AWordIdx, AByteSwapped);
+  Result := AId < AMaxId;
+end;
 
-  MaxId := AInfo.Bound;
-  if MaxId > SPIRV_MAX_TRACKED_IDS then
-    MaxId := SPIRV_MAX_TRACKED_IDS;
-  SetLength(Ids, MaxId);
-  for I := 0 to Integer(MaxId) - 1 do
-    ClearSPIRVIdInfo(Ids[I]);
+procedure DecodeSPIRVDecoration(const AWords: PUInt32;
+  const APos, AWordCount, AMaxId: Cardinal;
+  const AByteSwapped: Boolean; var AIds: TSPIRVIdInfoArray);
+var
+  TargetId, Deco: Cardinal;
+begin
+  if (AWordCount < 3) or (not TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, TargetId)) then
+    Exit;
+  Deco := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+  case Deco of
+    SpvDecorationBlock:
+      AIds[TargetId].IsBlock := True;
+    SpvDecorationBufferBlock:
+      AIds[TargetId].IsBufferBlock := True;
+    SpvDecorationBuiltIn:
+      AIds[TargetId].IsBuiltIn := True;
+    SpvDecorationLocation:
+      if AWordCount >= 4 then
+      begin
+        AIds[TargetId].HasLocation := True;
+        AIds[TargetId].Location := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+      end;
+    SpvDecorationBinding:
+      if AWordCount >= 4 then
+      begin
+        AIds[TargetId].HasBinding := True;
+        AIds[TargetId].Binding := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+      end;
+    SpvDecorationDescriptorSet:
+      if AWordCount >= 4 then
+      begin
+        AIds[TargetId].HasDescriptorSet := True;
+        AIds[TargetId].DescriptorSet := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+      end;
+  end;
+end;
 
-  Pos := 5;
-  while Pos < TotalWords do
+procedure DecodeSPIRVMemberDecoration(const AWords: PUInt32;
+  const APos, AWordCount, AMaxId: Cardinal;
+  const AByteSwapped: Boolean; var AIds: TSPIRVIdInfoArray);
+var
+  TargetId, MemberIdx, Deco: Cardinal;
+begin
+  if (AWordCount < 4) or (not TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, TargetId)) then
+    Exit;
+  MemberIdx := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+  if MemberIdx >= 4096 then
+    Exit;
+  Deco := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+  if Deco = SpvDecorationBuiltIn then
+    AIds[TargetId].IsBuiltIn := True
+  else if (Deco = SpvDecorationOffset) and (AWordCount >= 5) then
   begin
-    Word0 := ReadSPIRVWord(Words, Pos, ByteSwapped);
-    WordCount := Word0 shr 16;
-    Opcode := Word0 and $FFFF;
-
-    if (WordCount = 0) or (Pos + WordCount > TotalWords) then
-      Exit(False);
-
-    InstEnd := Pos + WordCount;
-
-    case Opcode of
-      SpvOpEntryPoint:
-        if WordCount >= 4 then
-        begin
-          ExecModel := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          case ExecModel of
-            SpvExecutionModelVertex:           AInfo.Stage := ssVertex;
-            SpvExecutionModelGeometry:         AInfo.Stage := ssGeometry;
-            SpvExecutionModelFragment:         AInfo.Stage := ssFragment;
-            SpvExecutionModelGLCompute:        AInfo.Stage := ssCompute;
-            SpvExecutionModelTaskEXT:          AInfo.Stage := ssTask;
-            SpvExecutionModelMeshEXT:          AInfo.Stage := ssMesh;
-            SpvExecutionModelRayGenerationKHR: AInfo.Stage := ssRayGen;
-            SpvExecutionModelIntersectionKHR:  AInfo.Stage := ssIntersection;
-            SpvExecutionModelAnyHitKHR:        AInfo.Stage := ssAnyHit;
-            SpvExecutionModelClosestHitKHR:    AInfo.Stage := ssClosestHit;
-            SpvExecutionModelMissKHR:          AInfo.Stage := ssMiss;
-            SpvExecutionModelCallableKHR:      AInfo.Stage := ssCallable;
-          end;
-          AInfo.EntryPointName := ReadSPIRVString(Words, Pos + 3, InstEnd, ByteSwapped, NextWord);
-        end;
-
-      SpvOpName:
-        if WordCount >= 3 then
-        begin
-          TargetId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if TargetId < MaxId then
-            Ids[TargetId].Name := ReadSPIRVString(Words, Pos + 2, InstEnd, ByteSwapped, NextWord);
-        end;
-
-      SpvOpDecorate:
-        if WordCount >= 3 then
-        begin
-          TargetId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          Deco := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-          if TargetId < MaxId then
-          begin
-            case Deco of
-              SpvDecorationBlock:
-                Ids[TargetId].IsBlock := True;
-              SpvDecorationBufferBlock:
-                Ids[TargetId].IsBufferBlock := True;
-              SpvDecorationBuiltIn:
-                Ids[TargetId].IsBuiltIn := True;
-              SpvDecorationLocation:
-                if WordCount >= 4 then
-                begin
-                  Ids[TargetId].HasLocation := True;
-                  Ids[TargetId].Location := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-                end;
-              SpvDecorationBinding:
-                if WordCount >= 4 then
-                begin
-                  Ids[TargetId].HasBinding := True;
-                  Ids[TargetId].Binding := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-                end;
-              SpvDecorationDescriptorSet:
-                if WordCount >= 4 then
-                begin
-                  Ids[TargetId].HasDescriptorSet := True;
-                  Ids[TargetId].DescriptorSet := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-                end;
-            end;
-          end;
-        end;
-
-      SpvOpMemberDecorate:
-        if WordCount >= 4 then
-        begin
-          TargetId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          MemberIdx := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-          Deco := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-          if (TargetId < MaxId) and (MemberIdx < 4096) then
-          begin
-            if Deco = SpvDecorationBuiltIn then
-              Ids[TargetId].IsBuiltIn := True
-            else
-            if (Deco = SpvDecorationOffset) and (WordCount >= 5) then
-            begin
-              if MemberIdx >= Cardinal(Length(Ids[TargetId].StructMemberOffsets)) then
-              begin
-                SetLength(Ids[TargetId].StructMemberOffsets, MemberIdx + 1);
-                SetLength(Ids[TargetId].StructMemberHasOffset, MemberIdx + 1);
-              end;
-              Ids[TargetId].StructMemberOffsets[MemberIdx] :=
-                ReadSPIRVWord(Words, Pos + 4, ByteSwapped);
-              Ids[TargetId].StructMemberHasOffset[MemberIdx] := True;
-            end;
-          end;
-        end;
-
-      SpvOpTypeBool:
-        if WordCount >= 2 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-            Ids[ResId].TypeKind := stkBool;
-        end;
-
-      SpvOpTypeInt:
-        if WordCount >= 4 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkInt;
-            Ids[ResId].BitWidth := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-          end;
-        end;
-
-      SpvOpTypeFloat:
-        if WordCount >= 3 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkFloat;
-            Ids[ResId].BitWidth := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-          end;
-        end;
-
-      SpvOpTypeVector:
-        if WordCount >= 4 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkVector;
-            Ids[ResId].ElementTypeId := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-            Ids[ResId].ComponentCount := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-          end;
-        end;
-
-      SpvOpTypeMatrix:
-        if WordCount >= 4 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkMatrix;
-            Ids[ResId].ElementTypeId := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-            Ids[ResId].ComponentCount := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-          end;
-        end;
-
-      SpvOpTypeImage:
-        if WordCount >= 8 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkImage;
-            Ids[ResId].ElementTypeId := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-            Ids[ResId].ImageDim := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-            Ids[ResId].ImageSampled := ReadSPIRVWord(Words, Pos + 7, ByteSwapped);
-          end;
-        end;
-
-      SpvOpTypeSampler:
-        if WordCount >= 2 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-            Ids[ResId].TypeKind := stkSampler;
-        end;
-
-      SpvOpTypeAccelerationStructureKHR:
-        if WordCount >= 2 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-            Ids[ResId].TypeKind := stkAccelerationStructure;
-        end;
-
-      SpvOpTypeSampledImage:
-        if WordCount >= 3 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkSampledImage;
-            Ids[ResId].ElementTypeId := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-          end;
-        end;
-
-      SpvOpTypeArray:
-        if WordCount >= 4 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkArray;
-            Ids[ResId].ElementTypeId := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-            Ids[ResId].ArrayLengthId := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-          end;
-        end;
-
-      SpvOpTypeRuntimeArray:
-        if WordCount >= 3 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkRuntimeArray;
-            Ids[ResId].ElementTypeId := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-          end;
-        end;
-
-      SpvOpTypeStruct:
-        if WordCount >= 2 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkStruct;
-            SetLength(Ids[ResId].StructMemberTypeIds, WordCount - 2);
-            for I := 0 to Integer(WordCount) - 3 do
-              Ids[ResId].StructMemberTypeIds[I] :=
-                ReadSPIRVWord(Words, Pos + 2 + Cardinal(I), ByteSwapped);
-          end;
-        end;
-
-      SpvOpTypePointer:
-        if WordCount >= 4 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].TypeKind := stkPointer;
-            Ids[ResId].StorageClass := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-            Ids[ResId].ElementTypeId := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-          end;
-        end;
-
-      SpvOpConstant:
-        if WordCount >= 4 then
-        begin
-          ResId := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].HasConstValue := True;
-            Ids[ResId].ConstValue := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-          end;
-        end;
-
-      SpvOpVariable:
-        if WordCount >= 4 then
-        begin
-          ResTypeId := ReadSPIRVWord(Words, Pos + 1, ByteSwapped);
-          ResId := ReadSPIRVWord(Words, Pos + 2, ByteSwapped);
-          if ResId < MaxId then
-          begin
-            Ids[ResId].IsVariable := True;
-            Ids[ResId].VarTypeId := ResTypeId;
-            Ids[ResId].StorageClass := ReadSPIRVWord(Words, Pos + 3, ByteSwapped);
-          end;
-        end;
+    if MemberIdx >= Cardinal(Length(AIds[TargetId].StructMemberOffsets)) then
+    begin
+      SetLength(AIds[TargetId].StructMemberOffsets, MemberIdx + 1);
+      SetLength(AIds[TargetId].StructMemberHasOffset, MemberIdx + 1);
     end;
+    AIds[TargetId].StructMemberOffsets[MemberIdx] :=
+      ReadSPIRVWord(AWords, APos + 4, AByteSwapped);
+    AIds[TargetId].StructMemberHasOffset[MemberIdx] := True;
+  end;
+end;
 
-    Pos := InstEnd;
+procedure DecodeSPIRVInstruction(const AWords: PUInt32;
+  const AOpcode, APos, AWordCount, AInstEnd, AMaxId: Cardinal;
+  const AByteSwapped: Boolean;
+  var AInfo: TSPIRVReflectionInfo; var AIds: TSPIRVIdInfoArray);
+var
+  ResId: Cardinal;
+  I: Integer;
+begin
+  case AOpcode of
+    SpvOpEntryPoint:
+      if AWordCount >= 4 then
+      begin
+        AInfo.Stage := MapSPIRVExecutionModel(ReadSPIRVWord(AWords, APos + 1, AByteSwapped));
+        AInfo.EntryPointName := ReadSPIRVString(AWords, APos + 3, AInstEnd, AByteSwapped);
+      end;
+
+    SpvOpName:
+      if (AWordCount >= 3) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+        AIds[ResId].Name := ReadSPIRVString(AWords, APos + 2, AInstEnd, AByteSwapped);
+
+    SpvOpDecorate:
+      DecodeSPIRVDecoration(AWords, APos, AWordCount, AMaxId, AByteSwapped, AIds);
+
+    SpvOpMemberDecorate:
+      DecodeSPIRVMemberDecoration(AWords, APos, AWordCount, AMaxId, AByteSwapped, AIds);
+
+    SpvOpTypeBool:
+      if (AWordCount >= 2) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+        AIds[ResId].TypeKind := stkBool;
+
+    SpvOpTypeInt:
+      if (AWordCount >= 4) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].TypeKind := stkInt;
+        AIds[ResId].BitWidth := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+      end;
+
+    SpvOpTypeFloat:
+      if (AWordCount >= 3) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].TypeKind := stkFloat;
+        AIds[ResId].BitWidth := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+      end;
+
+    SpvOpTypeVector, SpvOpTypeMatrix:
+      if (AWordCount >= 4) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+      begin
+        if AOpcode = SpvOpTypeVector then
+          AIds[ResId].TypeKind := stkVector
+        else
+          AIds[ResId].TypeKind := stkMatrix;
+        AIds[ResId].ElementTypeId := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+        AIds[ResId].ComponentCount := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+      end;
+
+    SpvOpTypeImage:
+      if (AWordCount >= 8) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].TypeKind := stkImage;
+        AIds[ResId].ElementTypeId := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+        AIds[ResId].ImageDim := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+        AIds[ResId].ImageSampled := ReadSPIRVWord(AWords, APos + 7, AByteSwapped);
+      end;
+
+    SpvOpTypeSampler:
+      if (AWordCount >= 2) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+        AIds[ResId].TypeKind := stkSampler;
+
+    SpvOpTypeAccelerationStructureKHR:
+      if (AWordCount >= 2) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+        AIds[ResId].TypeKind := stkAccelerationStructure;
+
+    SpvOpTypeSampledImage:
+      if (AWordCount >= 3) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].TypeKind := stkSampledImage;
+        AIds[ResId].ElementTypeId := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+      end;
+
+    SpvOpTypeArray:
+      if (AWordCount >= 4) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].TypeKind := stkArray;
+        AIds[ResId].ElementTypeId := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+        AIds[ResId].ArrayLengthId := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+      end;
+
+    SpvOpTypeRuntimeArray:
+      if (AWordCount >= 3) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].TypeKind := stkRuntimeArray;
+        AIds[ResId].ElementTypeId := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+      end;
+
+    SpvOpTypeStruct:
+      if (AWordCount >= 2) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].TypeKind := stkStruct;
+        SetLength(AIds[ResId].StructMemberTypeIds, AWordCount - 2);
+        for I := 0 to Integer(AWordCount) - 3 do
+          AIds[ResId].StructMemberTypeIds[I] :=
+            ReadSPIRVWord(AWords, APos + 2 + Cardinal(I), AByteSwapped);
+      end;
+
+    SpvOpTypePointer:
+      if (AWordCount >= 4) and TryReadBoundedId(AWords, APos + 1, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].TypeKind := stkPointer;
+        AIds[ResId].StorageClass := ReadSPIRVWord(AWords, APos + 2, AByteSwapped);
+        AIds[ResId].ElementTypeId := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+      end;
+
+    SpvOpConstant:
+      if (AWordCount >= 4) and TryReadBoundedId(AWords, APos + 2, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].HasConstValue := True;
+        AIds[ResId].ConstValue := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+      end;
+
+    SpvOpVariable:
+      if (AWordCount >= 4) and TryReadBoundedId(AWords, APos + 2, AMaxId, AByteSwapped, ResId) then
+      begin
+        AIds[ResId].IsVariable := True;
+        AIds[ResId].VarTypeId := ReadSPIRVWord(AWords, APos + 1, AByteSwapped);
+        AIds[ResId].StorageClass := ReadSPIRVWord(AWords, APos + 3, AByteSwapped);
+      end;
+  end;
+end;
+
+function TryClassifySPIRVDescriptorType(const AVarStorageClass: Cardinal;
+  const ABaseType: TSPIRVIdInfo; out ADescType: TRHIDescriptorType): Boolean;
+begin
+  Result := True;
+  ADescType := dtUniformBuffer;
+  case AVarStorageClass of
+    SpvStorageClassStorageBuffer:
+      ADescType := dtStorageBuffer;
+    SpvStorageClassUniform:
+      if ABaseType.IsBufferBlock then
+        ADescType := dtStorageBuffer
+      else
+        ADescType := dtUniformBuffer;
+    SpvStorageClassUniformConstant:
+      case ABaseType.TypeKind of
+        stkSampledImage:
+          ADescType := dtCombinedImageSampler;
+        stkSampler:
+          ADescType := dtSampler;
+        stkAccelerationStructure:
+          ADescType := dtAccelerationStructure;
+        stkImage:
+          if ABaseType.ImageSampled = 2 then
+            ADescType := dtStorageImage
+          else
+            ADescType := dtSampledImage;
+      else
+        Result := False;
+      end;
+  else
+    Result := False;
+  end;
+end;
+
+function ResolveReflectedName(const AVarInfo, ABaseTypeInfo: TSPIRVIdInfo): String; inline;
+begin
+  if AVarInfo.Name <> '' then
+    Result := AVarInfo.Name
+  else
+    Result := ABaseTypeInfo.Name;
+end;
+
+procedure ResolveSPIRVVariable(const AIds: TSPIRVIdInfoArray;
+  const AVarId: Integer; const AMaxId: Cardinal;
+  var AInfo: TSPIRVReflectionInfo);
+var
+  VarStorageClass, PtrTypeId, PointeeId, BaseTypeId, DescCount: Cardinal;
+  DescType: TRHIDescriptorType;
+  NewBinding: TSPIRVReflectedBinding;
+  NewIO: TSPIRVReflectedStageIO;
+begin
+  VarStorageClass := AIds[AVarId].StorageClass;
+  PtrTypeId := AIds[AVarId].VarTypeId;
+  if (PtrTypeId > 0) and (PtrTypeId < AMaxId) and (AIds[PtrTypeId].TypeKind = stkPointer) then
+    PointeeId := AIds[PtrTypeId].ElementTypeId
+  else
+    PointeeId := PtrTypeId;
+
+  if (PointeeId = 0) or (PointeeId >= AMaxId) then
+    Exit;
+
+  DescCount := 1;
+  BaseTypeId := PointeeId;
+  if AIds[PointeeId].TypeKind = stkArray then
+  begin
+    BaseTypeId := AIds[PointeeId].ElementTypeId;
+    if (AIds[PointeeId].ArrayLengthId > 0) and
+       (AIds[PointeeId].ArrayLengthId < AMaxId) and
+       AIds[AIds[PointeeId].ArrayLengthId].HasConstValue then
+      DescCount := AIds[AIds[PointeeId].ArrayLengthId].ConstValue;
+  end else
+  if AIds[PointeeId].TypeKind = stkRuntimeArray then
+  begin
+    BaseTypeId := AIds[PointeeId].ElementTypeId;
+    DescCount := 0;
   end;
 
-  { Resolve all OpVariable declarations into Bindings, PushConstants, and StageIO }
-  for I := 1 to Integer(MaxId) - 1 do
-    if Ids[I].IsVariable then
-    begin
-      VarStorageClass := Ids[I].StorageClass;
-      PtrTypeId := Ids[I].VarTypeId;
-      if (PtrTypeId > 0) and (PtrTypeId < MaxId) and
-         (Ids[PtrTypeId].TypeKind = stkPointer) then
-        PointeeId := Ids[PtrTypeId].ElementTypeId
-      else
-        PointeeId := PtrTypeId;
+  if (BaseTypeId = 0) or (BaseTypeId >= AMaxId) then
+    Exit;
 
-      if (PointeeId = 0) or (PointeeId >= MaxId) then
-        Continue;
-
-      DescCount := 1;
-      BaseTypeId := PointeeId;
-      if Ids[PointeeId].TypeKind = stkArray then
+  case VarStorageClass of
+    SpvStorageClassPushConstant:
       begin
-        BaseTypeId := Ids[PointeeId].ElementTypeId;
-        if (Ids[PointeeId].ArrayLengthId > 0) and
-           (Ids[PointeeId].ArrayLengthId < MaxId) and
-           Ids[Ids[PointeeId].ArrayLengthId].HasConstValue then
-          DescCount := Ids[Ids[PointeeId].ArrayLengthId].ConstValue;
-      end else
-      if Ids[PointeeId].TypeKind = stkRuntimeArray then
-      begin
-        BaseTypeId := Ids[PointeeId].ElementTypeId;
-        DescCount := 0;
+        AInfo.HasPushConstants := True;
+        AInfo.PushConstantOffset := 0;
+        AInfo.PushConstantSize := ComputeSPIRVTypeByteSize(AIds, BaseTypeId);
+        AInfo.PushConstantName := ResolveReflectedName(AIds[AVarId], AIds[BaseTypeId]);
       end;
 
-      if (BaseTypeId = 0) or (BaseTypeId >= MaxId) then
-        Continue;
+    SpvStorageClassUniform,
+    SpvStorageClassStorageBuffer,
+    SpvStorageClassUniformConstant:
+      if (AIds[AVarId].HasBinding or AIds[AVarId].HasDescriptorSet) and
+         TryClassifySPIRVDescriptorType(VarStorageClass, AIds[BaseTypeId], DescType) then
+      begin
+        ClearSPIRVReflectedBinding(NewBinding);
+        if AIds[AVarId].HasDescriptorSet then
+          NewBinding.SetIndex := AIds[AVarId].DescriptorSet;
+        NewBinding.Binding := AIds[AVarId].Binding;
+        NewBinding.DescriptorType := DescType;
+        NewBinding.Count := DescCount;
+        if DescType in [dtUniformBuffer, dtStorageBuffer] then
+          NewBinding.BlockSize := ComputeSPIRVTypeByteSize(AIds, BaseTypeId);
+        NewBinding.Name := ResolveReflectedName(AIds[AVarId], AIds[BaseTypeId]);
 
-      case VarStorageClass of
-        SpvStorageClassPushConstant:
-          begin
-            AInfo.HasPushConstants := True;
-            AInfo.PushConstantOffset := 0;
-            AInfo.PushConstantSize := ComputeSPIRVTypeByteSize(Ids, BaseTypeId);
-            if Ids[I].Name <> '' then
-              AInfo.PushConstantName := Ids[I].Name
-            else
-              AInfo.PushConstantName := Ids[BaseTypeId].Name;
-          end;
-
-        SpvStorageClassUniform,
-        SpvStorageClassStorageBuffer,
-        SpvStorageClassUniformConstant:
-          if Ids[I].HasBinding or Ids[I].HasDescriptorSet then
-          begin
-            HasValidDescType := False;
-            DescType := dtUniformBuffer;
-
-            if VarStorageClass = SpvStorageClassStorageBuffer then
-            begin
-              DescType := dtStorageBuffer;
-              HasValidDescType := True;
-            end else
-            if VarStorageClass = SpvStorageClassUniform then
-            begin
-              if Ids[BaseTypeId].IsBufferBlock then
-                DescType := dtStorageBuffer
-              else
-                DescType := dtUniformBuffer;
-              HasValidDescType := True;
-            end else
-            if VarStorageClass = SpvStorageClassUniformConstant then
-            begin
-              case Ids[BaseTypeId].TypeKind of
-                stkSampledImage:
-                  begin
-                    DescType := dtCombinedImageSampler;
-                    HasValidDescType := True;
-                  end;
-                stkSampler:
-                  begin
-                    DescType := dtSampler;
-                    HasValidDescType := True;
-                  end;
-                stkAccelerationStructure:
-                  begin
-                    DescType := dtAccelerationStructure;
-                    HasValidDescType := True;
-                  end;
-                stkImage:
-                  begin
-                    if Ids[BaseTypeId].ImageSampled = 2 then
-                      DescType := dtStorageImage
-                    else
-                      DescType := dtSampledImage;
-                    HasValidDescType := True;
-                  end;
-              end;
-            end;
-
-            if HasValidDescType then
-            begin
-              ClearSPIRVReflectedBinding(NewBinding);
-              if Ids[I].HasDescriptorSet then
-                NewBinding.SetIndex := Ids[I].DescriptorSet
-              else
-                NewBinding.SetIndex := 0;
-              NewBinding.Binding := Ids[I].Binding;
-              NewBinding.DescriptorType := DescType;
-              NewBinding.Count := DescCount;
-              if DescType in [dtUniformBuffer, dtStorageBuffer] then
-                NewBinding.BlockSize := ComputeSPIRVTypeByteSize(Ids, BaseTypeId)
-              else
-                NewBinding.BlockSize := 0;
-              if Ids[I].Name <> '' then
-                NewBinding.Name := Ids[I].Name
-              else
-                NewBinding.Name := Ids[BaseTypeId].Name;
-
-              SetLength(AInfo.Bindings, Length(AInfo.Bindings) + 1);
-              AInfo.Bindings[High(AInfo.Bindings)] := NewBinding;
-            end;
-          end;
-
-        SpvStorageClassInput,
-        SpvStorageClassOutput:
-          if Ids[I].HasLocation and (not Ids[I].IsBuiltIn) and
-             (not Ids[BaseTypeId].IsBuiltIn) then
-          begin
-            ClearSPIRVReflectedStageIO(NewIO);
-            NewIO.Location := Ids[I].Location;
-            NewIO.IsOutput := VarStorageClass = SpvStorageClassOutput;
-            if Ids[BaseTypeId].TypeKind in [stkVector, stkMatrix] then
-              NewIO.ComponentCount := Ids[BaseTypeId].ComponentCount
-            else
-              NewIO.ComponentCount := 1;
-            NewIO.Name := Ids[I].Name;
-
-            SetLength(AInfo.StageIO, Length(AInfo.StageIO) + 1);
-            AInfo.StageIO[High(AInfo.StageIO)] := NewIO;
-          end;
+        SetLength(AInfo.Bindings, Length(AInfo.Bindings) + 1);
+        AInfo.Bindings[High(AInfo.Bindings)] := NewBinding;
       end;
-    end;
 
+    SpvStorageClassInput,
+    SpvStorageClassOutput:
+      if AIds[AVarId].HasLocation and (not AIds[AVarId].IsBuiltIn) and
+         (not AIds[BaseTypeId].IsBuiltIn) then
+      begin
+        ClearSPIRVReflectedStageIO(NewIO);
+        NewIO.Location := AIds[AVarId].Location;
+        NewIO.IsOutput := VarStorageClass = SpvStorageClassOutput;
+        if AIds[BaseTypeId].TypeKind in [stkVector, stkMatrix] then
+          NewIO.ComponentCount := AIds[BaseTypeId].ComponentCount
+        else
+          NewIO.ComponentCount := 1;
+        NewIO.Name := AIds[AVarId].Name;
+
+        SetLength(AInfo.StageIO, Length(AInfo.StageIO) + 1);
+        AInfo.StageIO[High(AInfo.StageIO)] := NewIO;
+      end;
+  end;
+end;
+
+procedure SortSPIRVBindingsAndStageIO(var AInfo: TSPIRVReflectionInfo);
+var
+  I, J: Integer;
+  TempBinding: TSPIRVReflectedBinding;
+  TempIO: TSPIRVReflectedStageIO;
+begin
   { Deterministic sort of Bindings by (SetIndex, Binding) }
   for I := 0 to High(AInfo.Bindings) - 1 do
     for J := I + 1 to High(AInfo.Bindings) do
@@ -888,7 +806,51 @@ begin
         AInfo.StageIO[I] := AInfo.StageIO[J];
         AInfo.StageIO[J] := TempIO;
       end;
+end;
 
+function InspectSPIRVBytecode(const AData: Pointer; const ASizeInBytes: PtrUInt;
+  out AInfo: TSPIRVReflectionInfo): Boolean;
+var
+  Words: PUInt32;
+  TotalWords, Pos, Word0, WordCount, Opcode, InstEnd, MaxId: Cardinal;
+  ByteSwapped: Boolean;
+  Ids: TSPIRVIdInfoArray;
+  I: Integer;
+begin
+  ClearSPIRVReflectionInfo(AInfo);
+  if (AData = nil) or (ASizeInBytes < 20) or ((ASizeInBytes mod 4) <> 0) then
+    Exit(False);
+
+  Words := PUInt32(AData);
+  TotalWords := ASizeInBytes div 4;
+  if not ParseSPIRVHeader(Words, TotalWords, AInfo, ByteSwapped) then
+    Exit(False);
+
+  MaxId := AInfo.Bound;
+  if MaxId > SPIRV_MAX_TRACKED_IDS then
+    MaxId := SPIRV_MAX_TRACKED_IDS;
+  SetLength(Ids, MaxId);
+  for I := 0 to Integer(MaxId) - 1 do
+    ClearSPIRVIdInfo(Ids[I]);
+
+  Pos := SPIRV_HEADER_WORD_COUNT;
+  while Pos < TotalWords do
+  begin
+    Word0 := ReadSPIRVWord(Words, Pos, ByteSwapped);
+    WordCount := Word0 shr 16;
+    Opcode := Word0 and $FFFF;
+    if (WordCount = 0) or (Pos + WordCount > TotalWords) then
+      Exit(False);
+    InstEnd := Pos + WordCount;
+    DecodeSPIRVInstruction(Words, Opcode, Pos, WordCount, InstEnd, MaxId, ByteSwapped, AInfo, Ids);
+    Pos := InstEnd;
+  end;
+
+  for I := 1 to Integer(MaxId) - 1 do
+    if Ids[I].IsVariable then
+      ResolveSPIRVVariable(Ids, I, MaxId, AInfo);
+
+  SortSPIRVBindingsAndStageIO(AInfo);
   AInfo.IsValid := True;
   Result := True;
 end;
@@ -906,13 +868,8 @@ end;
 
 function DescriptorTypesCompatible(const ASPIRVType, ALayoutType: TRHIDescriptorType): Boolean;
 begin
-  if ASPIRVType = ALayoutType then
-    Exit(True);
-  { A SPIR-V Uniform block (dtUniformBuffer) can be bound to either a static UBO
-    (dtUniformBuffer) or a dynamic-offset UBO (dtUniformBufferDynamic) in the RHI layout }
-  if (ASPIRVType = dtUniformBuffer) and (ALayoutType = dtUniformBufferDynamic) then
-    Exit(True);
-  Result := False;
+  Result := (ASPIRVType = ALayoutType) or
+    ((ASPIRVType = dtUniformBuffer) and (ALayoutType = dtUniformBufferDynamic));
 end;
 
 function ValidateSPIRVDescriptorBindings(const AInfo: TSPIRVReflectionInfo;

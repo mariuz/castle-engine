@@ -439,6 +439,14 @@
       const AIntensity: Single = 1.0);
     function ReadbackAliveCount: Cardinal;
 
+    { Generates a deterministic xorshift32-jittered particle spawn position, velocity, and lifetime. }
+    class procedure GenerateBurstSample(
+      const AOrigin, AInitialVelocity, AVelocitySpread: TVector3;
+      const ASize, AMaxLifetime: Single;
+      var ARngSeed: Cardinal;
+      out ASpawnPos, ASpawnVel: TVector3;
+      out ASpawnLife: Single); static;
+
     { Simulates one Euler integration step with drag, ground-plane bounce, and age decay.
       Returns True if the particle remains alive (Age < Lifetime). }
     class function SimulateParticleStep(var AParticle: TCastleGPUParticle;

@@ -3958,10 +3958,56 @@ begin
   FBrdfLutComputePipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
 end;
 
+function CalcCubemapMipCount(const ABaseSize: Cardinal): Cardinal;
+var
+  MipDim: Cardinal;
+begin
+  Result := 1;
+  MipDim := ABaseSize;
+  while MipDim > 1 do
+  begin
+    MipDim := MipDim shr 1;
+    Inc(Result);
+  end;
+end;
+
+function ClampUnitToByte(const AVal: Single): Byte; inline;
+begin
+  Result := Byte(Round(EnsureRange(AVal, 0.0, 1.0) * 255.0));
+end;
+
+procedure EnsureStorageCubemapTexture(const ADevice: TVulkanRHIDevice;
+  var ATexture: TVulkanRHITexture; var ACachedSize: Cardinal;
+  const ABaseSize, AMipLevels: Cardinal; const ADebugName: String);
+var
+  CubeDesc: TRHITextureDesc;
+begin
+  if (ATexture <> nil) and (ACachedSize = ABaseSize) and
+     (ATexture.Desc.MipLevels = AMipLevels) then
+    Exit;
+  FreeAndNil(ATexture);
+  ACachedSize := ABaseSize;
+  CubeDesc := TRHITextureDesc.CreateCube(
+    ABaseSize, pfRGBA8_UNorm,
+    [tuSampled, tuStorage, tuTransferDst, tuTransferSrc],
+    AMipLevels);
+  CubeDesc.DebugName := ADebugName;
+  ATexture := ADevice.CreateTexture(CubeDesc) as TVulkanRHITexture;
+end;
+
+procedure FlushPendingStagingBeforeIBLCompute(const ADevice: TVulkanRHIDevice;
+  const ACmd: TRHICommandList);
+begin
+  if (ADevice <> nil) and (ADevice.Handle <> nil) and (ACmd <> nil) and
+     (not ACmd.IsRendering) and (ADevice.StagingUploader <> nil) and
+     ((ADevice.StagingUploader.PendingBufferCopyCount > 0) or
+      (ADevice.StagingUploader.PendingImageCopyCount > 0)) then
+    ADevice.FlushStagingUploads(ACmd as TVulkanRHICommandList);
+end;
+
 procedure TCastleVulkanIBLGenerator.EnsureEnvConvolvePipelinesCreated;
 const
-  PrefilterComputeGLSL =
-    '/* IBLPrefilterEnvCompute */' + LineEnding +
+  CommonConvolveGLSLHeader =
     '#version 450' + LineEnding +
     'layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;' + LineEnding +
     'layout(set = 0, binding = 0) uniform samplerCube u_SrcEnvCubemap;' + LineEnding +
@@ -3987,7 +4033,11 @@ const
     '  if (faceIdx == 3u) return normalize(vec3( u, -1.0, -v));' + LineEnding +
     '  if (faceIdx == 4u) return normalize(vec3( u, -v,  1.0));' + LineEnding +
     '  return normalize(vec3(-u, -v, -1.0));' + LineEnding +
-    '}' + LineEnding +
+    '}' + LineEnding;
+
+  PrefilterComputeGLSL =
+    '/* IBLPrefilterEnvCompute */' + LineEnding +
+    CommonConvolveGLSLHeader +
     'void main() {' + LineEnding +
     '  uvec2 gid = gl_GlobalInvocationID.xy;' + LineEnding +
     '  if (gid.x >= pc.MipSize || gid.y >= pc.MipSize) return;' + LineEnding +
@@ -4020,34 +4070,10 @@ const
     '  prefiltered = prefiltered / max(totalWeight, 1e-5);' + LineEnding +
     '  imageStore(u_DstCubemapFace, ivec2(gid), vec4(clamp(prefiltered, 0.0, 1.0), 1.0));' + LineEnding +
     '}';
+
   IrradianceComputeGLSL =
     '/* IBLIrradianceEnvCompute */' + LineEnding +
-    '#version 450' + LineEnding +
-    'layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;' + LineEnding +
-    'layout(set = 0, binding = 0) uniform samplerCube u_SrcEnvCubemap;' + LineEnding +
-    'layout(set = 0, binding = 1, rgba8) uniform writeonly image2D u_DstCubemapFace;' + LineEnding +
-    'layout(push_constant) uniform CubemapConvolvePC {' + LineEnding +
-    '  uint MipSize;' + LineEnding +
-    '  uint SampleCount;' + LineEnding +
-    '  float Roughness;' + LineEnding +
-    '  uint FaceIndex;' + LineEnding +
-    '} pc;' + LineEnding +
-    'float RadicalInverse_VdC(uint bits) {' + LineEnding +
-    '  bits = (bits << 16u) | (bits >> 16u);' + LineEnding +
-    '  bits = ((bits & 0x55555555u) << 1u) | ((bits & 0xAAAAAAAAu) >> 1u);' + LineEnding +
-    '  bits = ((bits & 0x33333333u) << 2u) | ((bits & 0xCCCCCCCCu) >> 2u);' + LineEnding +
-    '  bits = ((bits & 0x0F0F0F0Fu) << 4u) | ((bits & 0xF0F0F0F0u) >> 4u);' + LineEnding +
-    '  bits = ((bits & 0x00FF00FFu) << 8u) | ((bits & 0xFF00FF00u) >> 8u);' + LineEnding +
-    '  return float(bits) * 2.3283064365386963e-10;' + LineEnding +
-    '}' + LineEnding +
-    'vec3 CubemapFaceDir(uint faceIdx, float u, float v) {' + LineEnding +
-    '  if (faceIdx == 0u) return normalize(vec3( 1.0, -v, -u));' + LineEnding +
-    '  if (faceIdx == 1u) return normalize(vec3(-1.0, -v,  u));' + LineEnding +
-    '  if (faceIdx == 2u) return normalize(vec3( u,  1.0,  v));' + LineEnding +
-    '  if (faceIdx == 3u) return normalize(vec3( u, -1.0, -v));' + LineEnding +
-    '  if (faceIdx == 4u) return normalize(vec3( u, -v,  1.0));' + LineEnding +
-    '  return normalize(vec3(-u, -v, -1.0));' + LineEnding +
-    '}' + LineEnding +
+    CommonConvolveGLSLHeader +
     'void main() {' + LineEnding +
     '  uvec2 gid = gl_GlobalInvocationID.xy;' + LineEnding +
     '  if (gid.x >= pc.MipSize || gid.y >= pc.MipSize) return;' + LineEnding +
@@ -4125,7 +4151,7 @@ function TCastleVulkanIBLGenerator.GenerateBRDFIntegrationLUT(
   const ASize: Cardinal;
   const ASampleCount: Cardinal): TVulkanRHITexture;
 var
-  EffectiveSize, EffectiveSamples, X, Y, Idx, GroupX, GroupY: Cardinal;
+  EffectiveSize, EffectiveSamples, X, Y, Idx, GroupCount: Cardinal;
   TexDesc: TRHITextureDesc;
   PC: TCastleIBLBrdfLutPushConstants;
   NdotV, Roughness: Single;
@@ -4164,8 +4190,8 @@ begin
       LutVal := IntegrateBRDFPoint(NdotV, Roughness, EffectiveSamples);
       Idx := Y * EffectiveSize + X;
       FBrdfLutData[Idx] := LutVal;
-      PixelsRGBA8[Idx * 4 + 0] := Byte(Round(EnsureRange(LutVal.X, 0.0, 1.0) * 255.0));
-      PixelsRGBA8[Idx * 4 + 1] := Byte(Round(EnsureRange(LutVal.Y, 0.0, 1.0) * 255.0));
+      PixelsRGBA8[Idx * 4 + 0] := ClampUnitToByte(LutVal.X);
+      PixelsRGBA8[Idx * 4 + 1] := ClampUnitToByte(LutVal.Y);
       PixelsRGBA8[Idx * 4 + 2] := 0;
       PixelsRGBA8[Idx * 4 + 3] := 255;
     end;
@@ -4191,11 +4217,7 @@ begin
 
   if ACmd <> nil then
   begin
-    if (FDevice <> nil) and (FDevice.Handle <> nil) and (not ACmd.IsRendering) and
-       (FDevice.StagingUploader <> nil) and
-       ((FDevice.StagingUploader.PendingBufferCopyCount > 0) or
-        (FDevice.StagingUploader.PendingImageCopyCount > 0)) then
-      FDevice.FlushStagingUploads(ACmd as TVulkanRHICommandList);
+    FlushPendingStagingBeforeIBLCompute(FDevice, ACmd);
     ACmd.TransitionTexture(FBrdfLutTexture, rsUnorderedAccess);
     ACmd.BindComputePipeline(FBrdfLutComputePipeline);
     ACmd.BindComputeDescriptorSet(0, FBrdfLutDescriptorSet, []);
@@ -4204,9 +4226,8 @@ begin
     PC.SampleCount := EffectiveSamples;
     PC.Reserved := 0;
     ACmd.PushConstants([ssCompute], 0, SizeOf(PC), PC);
-    GroupX := (EffectiveSize + 7) div 8;
-    GroupY := (EffectiveSize + 7) div 8;
-    ACmd.Dispatch(GroupX, GroupY, 1);
+    GroupCount := (EffectiveSize + 7) div 8;
+    ACmd.Dispatch(GroupCount, GroupCount, 1);
     ACmd.TransitionTexture(FBrdfLutTexture, rsShaderRead);
   end;
 
@@ -4303,7 +4324,6 @@ var
   EffectiveBase, EffectiveIrrSize, EffectiveSamples, MipCount, MipDim: Cardinal;
   Mip, FaceIdx, SetIdx, GroupCount: Cardinal;
   I: Integer;
-  CubeDesc: TRHITextureDesc;
   PC: TCastleIBLCubemapPassPushConstants;
   Roughness: Single;
   SrcVkTex: TVulkanRHITexture;
@@ -4319,43 +4339,16 @@ begin
     GenerateBRDFIntegrationLUT(ACmd, 32, EffectiveSamples);
 
   EffectiveBase := Max(Cardinal(4), APrefilterBaseSize);
-  MipCount := 1;
-  MipDim := EffectiveBase;
-  while MipDim > 1 do
-  begin
-    MipDim := MipDim shr 1;
-    Inc(MipCount);
-  end;
+  MipCount := CalcCubemapMipCount(EffectiveBase);
   EffectiveIrrSize := Max(Cardinal(4), AIrradianceSize);
 
-  if (FPrefilteredEnvCubemap = nil) or
-     (FPrefilteredEnvBaseSize <> EffectiveBase) or
-     (FPrefilteredEnvMipLevels <> MipCount) then
-  begin
-    FreeAndNil(FPrefilteredEnvCubemap);
-    FPrefilteredEnvBaseSize := EffectiveBase;
-    FPrefilteredEnvMipLevels := MipCount;
-    CubeDesc := TRHITextureDesc.CreateCube(
-      EffectiveBase,
-      pfRGBA8_UNorm,
-      [tuSampled, tuStorage, tuTransferDst, tuTransferSrc],
-      MipCount);
-    CubeDesc.DebugName := 'PrefilteredEnvCubemap';
-    FPrefilteredEnvCubemap := FDevice.CreateTexture(CubeDesc) as TVulkanRHITexture;
-  end;
-
-  if (FIrradianceEnvCubemap = nil) or (FIrradianceEnvSize <> EffectiveIrrSize) then
-  begin
-    FreeAndNil(FIrradianceEnvCubemap);
-    FIrradianceEnvSize := EffectiveIrrSize;
-    CubeDesc := TRHITextureDesc.CreateCube(
-      EffectiveIrrSize,
-      pfRGBA8_UNorm,
-      [tuSampled, tuStorage, tuTransferDst, tuTransferSrc],
-      1);
-    CubeDesc.DebugName := 'IrradianceEnvCubemap';
-    FIrradianceEnvCubemap := FDevice.CreateTexture(CubeDesc) as TVulkanRHITexture;
-  end;
+  FPrefilteredEnvMipLevels := MipCount;
+  EnsureStorageCubemapTexture(
+    FDevice, FPrefilteredEnvCubemap, FPrefilteredEnvBaseSize,
+    EffectiveBase, MipCount, 'PrefilteredEnvCubemap');
+  EnsureStorageCubemapTexture(
+    FDevice, FIrradianceEnvCubemap, FIrradianceEnvSize,
+    EffectiveIrrSize, 1, 'IrradianceEnvCubemap');
 
   for I := 0 to High(FPrefilterDescSets) do
     FreeAndNil(FPrefilterDescSets[I]);
@@ -4383,11 +4376,7 @@ begin
 
   if ACmd <> nil then
   begin
-    if (FDevice.Handle <> nil) and (not ACmd.IsRendering) and
-       (FDevice.StagingUploader <> nil) and
-       ((FDevice.StagingUploader.PendingBufferCopyCount > 0) or
-        (FDevice.StagingUploader.PendingImageCopyCount > 0)) then
-      FDevice.FlushStagingUploads(ACmd as TVulkanRHICommandList);
+    FlushPendingStagingBeforeIBLCompute(FDevice, ACmd);
 
     SrcVkTex := ASourceEnvCubemap as TVulkanRHITexture;
     if (SrcVkTex.Desc.MipLevels > 1) and
@@ -4456,36 +4445,18 @@ var
   BaseFaces: array[0..5] of TVector3;
   AvgEnv, ConvolvedColor: TVector3;
   Roughness, Weight, TotalWeight, CosAngle: Single;
-  CubeDesc, SrcCubeDesc: TRHITextureDesc;
+  SrcCubeDesc: TRHITextureDesc;
   FacePixels: array of Byte;
   SrcFaceImg: TRGBAlphaImage;
   FaceRgba: TVector4Byte;
   PX, PY: Integer;
 begin
   EffectiveBase := Max(Cardinal(4), ABaseSize);
-  MipCount := 1;
-  MipDim := EffectiveBase;
-  while MipDim > 1 do
-  begin
-    MipDim := MipDim shr 1;
-    Inc(MipCount);
-  end;
-
-  if (FPrefilteredEnvCubemap = nil) or
-     (FPrefilteredEnvBaseSize <> EffectiveBase) or
-     (FPrefilteredEnvMipLevels <> MipCount) then
-  begin
-    FreeAndNil(FPrefilteredEnvCubemap);
-    FPrefilteredEnvBaseSize := EffectiveBase;
-    FPrefilteredEnvMipLevels := MipCount;
-    CubeDesc := TRHITextureDesc.CreateCube(
-      EffectiveBase,
-      pfRGBA8_UNorm,
-      [tuSampled, tuStorage, tuTransferDst, tuTransferSrc],
-      MipCount);
-    CubeDesc.DebugName := 'PrefilteredEnvCubemap';
-    FPrefilteredEnvCubemap := FDevice.CreateTexture(CubeDesc) as TVulkanRHITexture;
-  end;
+  MipCount := CalcCubemapMipCount(EffectiveBase);
+  FPrefilteredEnvMipLevels := MipCount;
+  EnsureStorageCubemapTexture(
+    FDevice, FPrefilteredEnvCubemap, FPrefilteredEnvBaseSize,
+    EffectiveBase, MipCount, 'PrefilteredEnvCubemap');
 
   AvgEnv := Vector3(0.0, 0.0, 0.0);
   for FaceIdx := 0 to 5 do
@@ -4524,7 +4495,6 @@ begin
         for OtherFace := 0 to 5 do
         begin
           CosAngle := TVector3.DotProduct(CubemapFaceDirections[FaceIdx], CubemapFaceDirections[OtherFace]);
-          { Smooth GGX lobe weighting between sharp reflection at roughness=0 and hemisphere/isotropic at roughness=1 }
           if OtherFace = FaceIdx then
             Weight := 1.0
           else if CosAngle >= 0.0 then
@@ -4540,13 +4510,13 @@ begin
       end;
 
       FPrefilteredEnvFaceColors[FaceIdx][Mip] := ConvolvedColor;
+      FaceRgba := Vector4Byte(
+        ClampUnitToByte(ConvolvedColor.X),
+        ClampUnitToByte(ConvolvedColor.Y),
+        ClampUnitToByte(ConvolvedColor.Z),
+        255);
       for PixelIdx := 0 to TotalPixels - 1 do
-      begin
-        FacePixels[PixelIdx * 4 + 0] := Byte(Round(EnsureRange(ConvolvedColor.X, 0.0, 1.0) * 255.0));
-        FacePixels[PixelIdx * 4 + 1] := Byte(Round(EnsureRange(ConvolvedColor.Y, 0.0, 1.0) * 255.0));
-        FacePixels[PixelIdx * 4 + 2] := Byte(Round(EnsureRange(ConvolvedColor.Z, 0.0, 1.0) * 255.0));
-        FacePixels[PixelIdx * 4 + 3] := 255;
-      end;
+        Move(FaceRgba, FacePixels[PixelIdx * 4], 4);
 
       if (FPrefilteredEnvCubemap <> nil) and (Length(FacePixels) > 0) then
       begin
@@ -4584,9 +4554,9 @@ begin
       for FaceIdx := 0 to 5 do
       begin
         FaceRgba := Vector4Byte(
-          Byte(Round(EnsureRange(BaseFaces[FaceIdx].X, 0.0, 1.0) * 255.0)),
-          Byte(Round(EnsureRange(BaseFaces[FaceIdx].Y, 0.0, 1.0) * 255.0)),
-          Byte(Round(EnsureRange(BaseFaces[FaceIdx].Z, 0.0, 1.0) * 255.0)),
+          ClampUnitToByte(BaseFaces[FaceIdx].X),
+          ClampUnitToByte(BaseFaces[FaceIdx].Y),
+          ClampUnitToByte(BaseFaces[FaceIdx].Z),
           255);
         for PY := 0 to 3 do
           for PX := 0 to 3 do

@@ -255,7 +255,6 @@ var
   shaderc_result_release: procedure(Res: PShadercCompilationResult); cdecl;
   shaderc_result_get_length: function(const Res: PShadercCompilationResult): PtrUInt; cdecl;
   shaderc_result_get_num_warnings: function(const Res: PShadercCompilationResult): PtrUInt; cdecl;
-  shaderc_result_get_num_errors: function(const Res: PShadercCompilationResult): PtrUInt; cdecl;
   shaderc_result_get_compilation_status: function(
     const Res: PShadercCompilationResult): TShadercCompilationStatus; cdecl;
   shaderc_result_get_bytes: function(const Res: PShadercCompilationResult): PByte; cdecl;
@@ -402,7 +401,6 @@ begin
     Pointer(shaderc_result_release) := FShadercLib.Symbol('shaderc_result_release');
     Pointer(shaderc_result_get_length) := FShadercLib.Symbol('shaderc_result_get_length');
     Pointer(shaderc_result_get_num_warnings) := FShadercLib.Symbol('shaderc_result_get_num_warnings');
-    Pointer(shaderc_result_get_num_errors) := FShadercLib.Symbol('shaderc_result_get_num_errors');
     Pointer(shaderc_result_get_compilation_status) := FShadercLib.Symbol('shaderc_result_get_compilation_status');
     Pointer(shaderc_result_get_bytes) := FShadercLib.Symbol('shaderc_result_get_bytes');
     Pointer(shaderc_result_get_error_message) := FShadercLib.Symbol('shaderc_result_get_error_message');
@@ -421,26 +419,28 @@ begin
   FOptionsHandle := shaderc_compile_options_initialize();
   FOptionsVulkan13Handle := shaderc_compile_options_initialize();
 
-  if (FCompilerHandle <> nil) and (FOptionsHandle <> nil) then
+  if FCompilerHandle <> nil then
   begin
-    shaderc_compile_options_set_target_env(
-      FOptionsHandle, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_0);
-    shaderc_compile_options_set_optimization_level(
-      FOptionsHandle, shaderc_optimization_level_performance);
-    {$ifdef DEBUG}
-    shaderc_compile_options_set_generate_debug_info(FOptionsHandle);
-    {$endif}
-  end;
-
-  if (FCompilerHandle <> nil) and (FOptionsVulkan13Handle <> nil) then
-  begin
-    shaderc_compile_options_set_target_env(
-      FOptionsVulkan13Handle, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_3);
-    shaderc_compile_options_set_optimization_level(
-      FOptionsVulkan13Handle, shaderc_optimization_level_performance);
-    {$ifdef DEBUG}
-    shaderc_compile_options_set_generate_debug_info(FOptionsVulkan13Handle);
-    {$endif}
+    if FOptionsHandle <> nil then
+    begin
+      shaderc_compile_options_set_target_env(
+        FOptionsHandle, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_0);
+      shaderc_compile_options_set_optimization_level(
+        FOptionsHandle, shaderc_optimization_level_performance);
+      {$ifdef DEBUG}
+      shaderc_compile_options_set_generate_debug_info(FOptionsHandle);
+      {$endif}
+    end;
+    if FOptionsVulkan13Handle <> nil then
+    begin
+      shaderc_compile_options_set_target_env(
+        FOptionsVulkan13Handle, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_3);
+      shaderc_compile_options_set_optimization_level(
+        FOptionsVulkan13Handle, shaderc_optimization_level_performance);
+      {$ifdef DEBUG}
+      shaderc_compile_options_set_generate_debug_info(FOptionsVulkan13Handle);
+      {$endif}
+    end;
   end;
 
   WritelnLog('RHI/ShaderCompiler',
