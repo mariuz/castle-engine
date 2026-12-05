@@ -103,7 +103,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(151, TStudioHubManager.StudioCount);
+  AssertEquals(152, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('mass_smartobject_zonegraph', Entry));
   AssertEquals(428, Entry.PhaseNumber);
 
@@ -120,7 +120,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(74, ToolsArr.Count);
+      AssertEquals(75, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -136,7 +136,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(0, PayloadObj.Integers['slotConflictCount']);
         AssertEquals(11, PayloadObj.Integers['claimedOrOccupiedSlots']);
-        AssertEquals(151, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(152, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

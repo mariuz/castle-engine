@@ -745,6 +745,7 @@ type
       MenuItemWorldPartition2dGrid: TMenuItem;
       MenuItemUnrealHordeUba: TMenuItem;
       MenuItemUsdStageLayer: TMenuItem;
+      MenuItemComposurePlate: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -910,6 +911,7 @@ type
     procedure MenuItemWorldPartition2dGridClick(Sender: TObject);
     procedure MenuItemUnrealHordeUbaClick(Sender: TObject);
     procedure MenuItemUsdStageLayerClick(Sender: TObject);
+    procedure MenuItemComposurePlateClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3296,6 +3298,11 @@ begin
   MenuItemUsdStageLayer.Caption := 'OpenUSD Stage LIVRPS Sublayer Composer, VariantSets & Payload Studio (AUsdStageActor)...';
   MenuItemUsdStageLayer.OnClick := @MenuItemUsdStageLayerClick;
   MenuItemDesign.Add(MenuItemUsdStageLayer);
+
+  MenuItemComposurePlate := TMenuItem.Create(MenuItemDesign);
+  MenuItemComposurePlate.Caption := 'Composure Real-Time Media Plate, Despill Chromakey & CG Holdout Studio (ACompositingElement)...';
+  MenuItemComposurePlate.OnClick := @MenuItemComposurePlateClick;
+  MenuItemDesign.Add(MenuItemComposurePlate);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7251,6 +7258,12 @@ procedure TProjectForm.MenuItemUsdStageLayerClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowUsdStageLayerDialog;
+end;
+
+procedure TProjectForm.MenuItemComposurePlateClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowComposurePlateDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

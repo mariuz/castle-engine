@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="336">
+    <Units Count="338">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1762,6 +1762,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormUsdStageLayer"/>
       </Unit335>
+      <Unit336>
+        <Filename Value="../common-code/toolcomposureplate.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolComposurePlate"/>
+      </Unit336>
+      <Unit337>
+        <Filename Value="code/formcomposureplate.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormComposurePlate"/>
+      </Unit337>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

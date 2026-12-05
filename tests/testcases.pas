@@ -259,6 +259,7 @@ uses
   TestToolWorldPartition2dGrid,
   TestToolUnrealHordeUba,
   TestToolUsdStageLayer,
+  TestToolComposurePlate,
   TestCastleVulkanRHI;
 
 implementation

@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **431+ Completed Phases** (Horizons 1–16 Complete; Horizon 17 Active), **151 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **74-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **432+ Completed Phases** (Horizons 1–16 Complete; Horizon 17 Active), **152 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **75-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -129,6 +129,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Horde BuildGraph DAG & Unreal Build Accelerator (UBA) Distributed Farm Studio (UE 5.5 BuildGraph.xml, UbaVisualizer Swimlanes & 150-Studio Milestone)](docs/images/unreal_horde_uba_ci_editor.png)
 
 ![Castle Game Engine — OpenUSD Stage LIVRPS Sublayer Composer, VariantSets & Payload Studio (UE 5.5 AUsdStageActor, SessionLayer EditTarget & Payload Gate)](docs/images/usd_stage_layer_composer_editor.png)
+
+![Castle Game Engine — Composure Real-Time Media Plate, Despill Chromakey & CG Holdout Studio (UE 5.5 ACompositingElement, ChromaKeyer & Lens STMap)](docs/images/composure_cg_plate_compositor_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

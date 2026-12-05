@@ -707,6 +707,9 @@ begin
   Reg('usd_stage_layer_composer', 'OpenUSD Stage LIVRPS Sublayer Composer, VariantSets & Payload Studio (AUsdStageActor)', 'USDStage',
     shcArchitecturePcg, 431, 'openusd usd stage editor ausdstageactor susdstage livrps sublayer sessionlayer variantset reference payload deferred usda usdc mcp',
     'OpenUSD LIVRPS 4-sublayer stack, EditTarget SessionLayer, VariantSets & deferred Payload RAM gate (74th MCP).');
+  Reg('composure_cg_plate_compositor', 'Composure Real-Time Media Plate, Despill Chromakey & CG Holdout Studio (ACompositingElement)', 'Composr',
+    shcCinematicsAudioInput, 432, 'composure acompositingelement amediaplatecompelement acglayercompelement chromakeyer green blue screen luma despill brown conrady lens stmap shadow catcher holdout mcp',
+    '4-layer Composure SDI MediaPlate ChromaKeyer, luma despill, Brown-Conrady STMap & CG holdout (75th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
