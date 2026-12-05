@@ -120,7 +120,7 @@ uses X3DLoad, CastleVectors, CastleShapes,
   CastleTimeUtils, CastleStringUtils, CastleViewport, CastleBoxes,
   CastleFilesUtils, CastleScene, CastleTransform, CastleApplicationProperties,
   CastleUriUtils, CastleColors, CastleRenderOptions, CastleTestUtils,
-  CastleUtils, CastleTriangles, CastleShapeInternalShadowVolumes, CastleCameras;
+  CastleCameras, CastleUtils, CastleTriangles, CastleShapeInternalShadowVolumes;
 
 procedure TTestSceneCore.TestManifoldAndBorderEdgesPairs;
 
