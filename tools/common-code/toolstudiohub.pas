@@ -670,6 +670,11 @@ begin
   Reg('functional_test_frontend', 'Session Frontend Functional Tests & Ground-Truth Image Diff Studio (AFunctionalTest)', 'FuncTest',
     shcPerformanceQaDeploy, 420, 'session frontend functional tests afunctionaltest fscreenshotfunctionaltest latent automation bdd describe it ground truth rmse psnr ssim image diff heatmap mcp',
     'Latent AFunctionalTest & BDD runner with Ground-Truth RMSE/PSNR/SSIM pixel-tolerance diff heatmaps (63rd MCP).');
+
+  { Horizon 16 (Phases 421-430 — UE 5.5 Chaos Dataflow Fracture, Cloth Panel Tailor, Nanite Tessellation, Heterogeneous Volumes, ML Deformer, nDisplay ICVFX, DMX Console, ZoneGraph SmartObjects, World Partition 2D Grid & Horde/UBA) }
+  Reg('dataflow_fracture_graph', 'Chaos Fracture & UDataflow Geometry Collection Studio (UGeometryCollection)', 'Dataflow',
+    shcArchitecturePcg, 421, 'chaos fracture mode udataflow ugeometrycollection non destructive voronoi radial spiderweb masonry brick level cluster proximity connectivity strain threshold exploded view mcp',
+    '7-node UDataflow fracture DAG (Voronoi/Radial/Brick), Level 1..2 strain clusters & exploded view (64th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

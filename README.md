@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **420 Completed Phases** (Horizons 1–15 Complete), **140 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **63-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **421+ Completed Phases** (Horizons 1–15 Complete; Horizon 16 Active), **141 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **64-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -107,6 +107,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Pixel Streaming 2 WebRTC ABR & Browser Input Studio (UE 5.5 UPixelStreaming2Plugin, AV1/H.264 ABR, Multi-Peer SFU & Browser UV Back-Projection)](docs/images/pixel_streaming_2_editor.png)
 
 ![Castle Game Engine — Session Frontend Functional Tests & Ground-Truth Image Diff Studio (UE 5.5 AFunctionalTest, Latent BDD Specs & RMSE/PSNR/SSIM Pixel-Tolerance Diff Heatmap)](docs/images/functional_test_frontend_editor.png)
+
+![Castle Game Engine — Chaos Fracture & UDataflow Geometry Collection Studio (UE 5.5 UGeometryCollection, 7-Node Dataflow DAG, Level 1..2 Strain Clusters & Exploded View)](docs/images/dataflow_fracture_graph_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

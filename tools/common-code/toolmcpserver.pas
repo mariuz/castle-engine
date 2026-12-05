@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1483,6 +1483,14 @@ begin
   AddToolDef('cge_run_functional_tests',
     'Execute UE 5.5 Session Frontend Functional Tests (AFunctionalTest) & Ground-Truth Screenshot comparison (RMSE, PSNR, SSIM & out-of-tolerance pixel diff ratio).',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('pattern', MakePropSchema('string', 'Fracture pattern: voronoi, radial, or brick (default voronoi).'));
+  P.Add('impactStrainKPa', MakePropSchema('number', 'Applied impact strain in kPa 0..1500 (default 420.0).'));
+  P.Add('explodeFactor', MakePropSchema('number', 'Exploded view expansion factor 0..1.5 (default 0.36).'));
+  AddToolDef('cge_evaluate_dataflow_fracture',
+    'Evaluate UE 5.5 Chaos Fracture & UDataflow Geometry Collection DAG (Voronoi, Radial Spiderweb, Masonry Brick) with Level 1..2 strain connectivity & exploded 3D shards.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1795,6 +1803,10 @@ var
   FuncInjectReg: Boolean;
   FuncTol: Single;
   FuncRep: TFunctionalTestSuiteReport;
+  DfEval: TDataflowFractureEvaluator;
+  DfPatStr: String;
+  DfStrain, DfExplode: Single;
+  DfRep: TDataflowFractureReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5780,6 +5792,62 @@ begin
       end;
     finally
       FreeAndNil(FuncRunner);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_evaluate_dataflow_fracture' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    DfPatStr := 'voronoi';
+    DfStrain := 420.0;
+    DfExplode := 0.36;
+    if ArgsObj <> nil then
+    begin
+      DfPatStr := LowerCase(ArgsObj.Get('pattern', 'voronoi'));
+      DfStrain := EnsureRange(JsonGetFloat(ArgsObj, 'impactStrainKPa', 420.0), 0.0, 2000.0);
+      DfExplode := EnsureRange(JsonGetFloat(ArgsObj, 'explodeFactor', 0.36), 0.0, 1.5);
+    end;
+
+    DfEval := TDataflowFractureEvaluator.Create;
+    try
+      if DfPatStr = 'radial' then
+        DfEval.Pattern := dfpRadialImpactSpiderweb
+      else if DfPatStr = 'brick' then
+        DfEval.Pattern := dfpMasonryBrickCoursed
+      else
+        DfEval.Pattern := dfpUniformVoronoi;
+      DfEval.AppliedImpactStrainKPa := DfStrain;
+      DfEval.ExplodedViewFactor := DfExplode;
+
+      DfRep := DfEval.EvaluateDataflowGraph;
+      DfEval.SpawnFractureCollectionInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate Dataflow Fracture');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', DfRep.Level2LeafShardCount > 0);
+        OutPayload.Add('level1ClusterCount', DfRep.Level1ClusterCount);
+        OutPayload.Add('level2LeafShardCount', DfRep.Level2LeafShardCount);
+        OutPayload.Add('connectivityEdgeCount', DfRep.ConnectivityEdgeCount);
+        OutPayload.Add('intactConnectivityEdges', DfRep.IntactConnectivityEdges);
+        OutPayload.Add('brokenShardCount', DfRep.BrokenShardCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(DfEval);
     end;
     Exit;
   end;

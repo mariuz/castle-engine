@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="314">
+    <Units Count="316">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1652,6 +1652,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormFunctionalTestFrontend"/>
       </Unit313>
+      <Unit314>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/tooldataflowfracture.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolDataflowFracture"/>
+      </Unit314>
+      <Unit315>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formdataflowfracture.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormDataflowFracture"/>
+      </Unit315>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

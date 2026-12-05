@@ -1,4 +1,4 @@
-# Castle Game Engine — Editor Modernization Roadmap (Horizons 1–15 Complete: All 420 Phases Complete)
+# Castle Game Engine — Editor Modernization Roadmap (Horizons 1–15 Complete; Horizon 16 Active: Phases 1–430)
 
 This document compares the **Castle Game Engine (CGE 7.0-alpha.3)** editor (`tools/castle-editor`) and runtime scene/UI manipulation architecture against **Unreal Engine 5.5** (Horizon 1: Phases 1–276), **Unreal Engine 5.8, 5.9 & 6.0 Core Workflows** (Horizon 2: Phases 277–286), **Unreal Engine 5.9 & 6.0 Deep Production Studios** (Horizon 3: Phases 287–296), **Unreal Engine 6.0 World-Building, Gameplay Systems & Scalability Studios** (Horizon 4: Phases 297–306), **Unreal Engine 6.0+ Material Graph, Simulation, Gameplay Framework & Studio Hub** (Horizon 5: Phases 307–316), and **Unreal Engine 6.0+ Chaos Vehicles, 2D BlendSpaces, EQS Tactical AI, Inventory/Crafting, Iris Netcode, MetaSounds, Auto-Tilemaps, Volumetrics, Geometry Script & Gauntlet Automation** (Horizon 6: Phases 317–326), and **Unreal Engine 6.0+ Motion Matching Pose Search, MassEntity ECS Crowds, Voxel Caves, Shallow-Water Fluids, Physical Hit-Reaction Ragdolls, CommonUI/MVVM, HLOD, Ribbon VFX, PCG Settlements & Telemetry Insights** (Horizon 7: Phases 327–336), identifies the highest-impact next-generation workflow opportunities, and tracks the phased engineering roadmap.
 
@@ -4187,3 +4187,35 @@ Alongside Horizons 1–11 (`Phases 1–380`), **Horizon 12 (`Phases 381–390`)*
 
 > 🏆 **Horizon 15 Milestone Complete (`10 / 10` Phases — `420 / 420` Phases Complete, `140` Pure Unreal Engine 5.5 Studios & `63` MCP Tools)**
 > Every Horizon 1–15 phase (`Phases 1–420`) — spanning Movie Render Queue 5-pass AOVs, `16K` Virtual Shadow Maps, PCG Biome Core hierarchical ecotones, Chaos Visual Debugger (`CVD`), MetaHuman `RigLogic` 52-FACS facial rigs, Modular Control Rig socket assembly, UE 5.5 Gameplay Camera BlendStacks, Zen `DDC` & `.utoc`/`.ucas` IoStore chunk deduplication, Pixel Streaming 2 WebRTC ABR, and Session Frontend Ground-Truth Functional Tests — is implemented, verified with `324 / 324` `*TestTool*` automated `CastleTester` unit tests (`1,024` total CGE tests, `0 unfreed memory blocks`), and documented with live UE 5.5 Starship Dark Slate editor screenshots.
+
+---
+
+## 17. Horizon 16: Unreal Engine 5.5 Chaos Dataflow, Cloth Panel Tailoring, Nanite Tessellation, Heterogeneous Volumes, ML Deformer, nDisplay ICVFX, DMX & Horde/UBA (`Phases 421–430` — Target: `150` UE Studios & `73` MCP Tools)
+
+**Horizon 16 (`Phases 421–430`)** advances `castle-editor` to **150 specialized Unreal Engine 5.5 studios** and **73 MCP tools**, covering non-destructive Chaos `Dataflow` geometry collections, 2D-to-3D Chaos Cloth garment tailoring, Nanite adaptive micro-displacement, Sparse VDB Heterogeneous Volumes, Neural `ML Deformer` muscle skinning, `nDisplay` ICVFX LED stages, `DMX` (`sACN` / `Art-Net`) lighting consoles, `ZoneGraph` pedestrian SmartObjects, the World Partition 2D Editor Grid, and `Horde` + `Unreal Build Accelerator (UBA)`:
+
+| Phase | Unreal Engine 5.5 Pillar | Engineering Goal |
+| :---: | :--- | :--- |
+| **421** | **Chaos Fracture & `Dataflow` Geometry Collection Graph (`UDataflow` / `UGeometryCollection`)** | Non-destructive node DAG (`Voronoi` / `Radial` / `Brick` fracture), Level `0..2` strain-threshold connectivity graph, & exploded/impact cluster release in 3D. |
+| **422** | **Chaos Cloth Asset 2D Pattern Tailor & Seam Draping (`UChaosClothAsset`)** | 2D sewing pattern panels (Bodice, Sleeves, Pleated Skirt), seam stitch pairs, warp/weft stiffness, & XPBD 3D mannequin garment draping. |
+| **423** | **Nanite Adaptive Tessellation & Micro-Displacement (`FNaniteTessellation`)** | Crack-free shared-edge barycentric micro-polygon subdivision, `Center`/`Magnitude` displacement heightmaps, & screen-pixel error budget control. |
+| **424** | **Local Fog & Sparse VDB Heterogeneous Volumes (`UHeterogeneousVolumeComponent`)** | Analytic `ULocalFogVolumeComponent` + sparse NanoVDB brick-table raymarching with Beer-Lambert extinction & Planckian blackbody fire emission. |
+| **425** | **Optimus Mesh Deformer & Neural `ML Deformer` (`UMLDeformerAsset`)** | Side-by-side `LBS` vs. `Dual-Quaternion` vs. `UNeuralMorphModel` MLP pose-space muscle bulge & wrinkle delta correction on flexed joints. |
+| **426** | **`nDisplay` Curved LED Stage, Inner Frustum & OCIO (`ADisplayClusterRootActor`)** | `270-deg` curved ICVFX LED wall + ceiling mesh, tracked camera off-axis Inner Frustum overscan, chromakey markers, & `ACEScg -> PQ` OCIO LUT. |
+| **427** | **`DMX` (`Art-Net` / `sACN`) Lighting Console & Pixel Mapper (`UDMXLibrary`)** | `512-channel` DMX universe patcher (`16-bit Pan/Tilt`, `RGBW`, `Gobo`, `Zoom`), 2D texture-to-DMX pixel mapping, & 3D volumetric stage truss. |
+| **428** | **`ZoneGraph` Pedestrian Lanes & `MassSmartObject` Slots (`AZoneShape`)** | Bezier sidewalk/crosswalk `AZoneShape` lanes, tag-gated intersection routing, & conflict-free `MassSmartObject` slot claim/use/release lifecycles. |
+| **429** | **World Partition 2D Editor Map & Region Loader (`SWorldPartitionEditorGrid2D`)** | Interactive 2D World Partition cell map, marquee `Load/Unload Region`, multi-grid layers (`128m`/`512m`), & velocity streaming source capsules. |
+| **430** | **`Horde` BuildGraph CI & `Unreal Build Accelerator` (`UBA` — Horizon 16 Finale)** | Multi-agent `UBA` remote CPU core lane visualizer, `BuildGraph` topological CI DAG, TCP process detour telemetry, & **150-Studio / 73-MCP Milestone**. |
+
+### Horizon 16 Checklist (`Phases 421–430`)
+
+- [x] **Phase 421 (`dataflow_fracture_graph`)**: **Chaos Fracture & `UDataflow` Geometry Collection Node Graph Studio (`UGeometryCollection` Parity)** (`tooldataflowfracture.pas`, `formdataflowfracture.pas`, `testtooldataflowfracture.pas`, [Screenshot](docs/images/dataflow_fracture_graph_editor.png)) — Non-destructive 7-node `UDataflow` DAG (`Voronoi`, `Radial Spiderweb`, `Coursed Masonry Brick`), Level `0..2` bone hierarchy, proximity connectivity graph with inverse-distance impact strain release, exploded view & per-bone convex hulls, **141-Studio Hub**, and **64th MCP tool** (`cge_evaluate_dataflow_fracture`).
+- [ ] **Phase 422 (`chaos_cloth_panel_dataflow`)**: Chaos Cloth 2D Sewing Pattern Tailor, Seam Stitches & 3D Garment Draping Studio.
+- [ ] **Phase 423 (`nanite_tessellation_displacement`)**: Nanite Programmable Adaptive Tessellation & Micro-Displacement Studio.
+- [ ] **Phase 424 (`local_fog_heterogeneous_volumes`)**: Local Fog Volumes & Sparse VDB Heterogeneous Volume Raymarcher Studio.
+- [ ] **Phase 425 (`skeletal_deformer_ml_nni`)**: Optimus Deformer Graph & Neural Morph `ML Deformer` Studio (`UMLDeformerAsset`).
+- [ ] **Phase 426 (`ndisplay_icvfx_stage`)**: `nDisplay` Curved LED Volume, Inner Frustum & OCIO Virtual Production Studio.
+- [ ] **Phase 427 (`dmx_lighting_console`)**: `DMX` (`sACN` / `Art-Net`) Universe Patcher, Pixel Mapper & Stage Truss Studio.
+- [ ] **Phase 428 (`mass_smartobject_zonegraph`)**: `ZoneGraph` Pedestrian Bezier Lanes & `MassSmartObject` Slot Studio.
+- [ ] **Phase 429 (`world_partition_2d_grid`)**: World Partition 2D Editor Map, Region Loader & Multi-Grid Previewer Studio.
+- [ ] **Phase 430 (`unreal_horde_uba_ci`)**: `Horde` BuildGraph DAG & `Unreal Build Accelerator` (`UBA`) Distributed Farm Studio.

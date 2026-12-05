@@ -734,6 +734,7 @@ type
       MenuItemZenDdcIoStore: TMenuItem;
       MenuItemPixelStreaming2: TMenuItem;
       MenuItemFunctionalTestFrontend: TMenuItem;
+      MenuItemDataflowFracture: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -888,6 +889,7 @@ type
     procedure MenuItemZenDdcIoStoreClick(Sender: TObject);
     procedure MenuItemPixelStreaming2Click(Sender: TObject);
     procedure MenuItemFunctionalTestFrontendClick(Sender: TObject);
+    procedure MenuItemDataflowFractureClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3219,6 +3221,11 @@ begin
   MenuItemFunctionalTestFrontend.Caption := 'Session Frontend Functional Tests & Ground-Truth Image Diff Studio (AFunctionalTest)...';
   MenuItemFunctionalTestFrontend.OnClick := @MenuItemFunctionalTestFrontendClick;
   MenuItemDesign.Add(MenuItemFunctionalTestFrontend);
+
+  MenuItemDataflowFracture := TMenuItem.Create(MenuItemDesign);
+  MenuItemDataflowFracture.Caption := 'Chaos Fracture & UDataflow Geometry Collection Studio (UGeometryCollection)...';
+  MenuItemDataflowFracture.OnClick := @MenuItemDataflowFractureClick;
+  MenuItemDesign.Add(MenuItemDataflowFracture);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7108,6 +7115,12 @@ procedure TProjectForm.MenuItemFunctionalTestFrontendClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowFunctionalTestFrontendDialog;
+end;
+
+procedure TProjectForm.MenuItemDataflowFractureClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowDataflowFractureDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

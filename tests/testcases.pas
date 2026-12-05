@@ -248,6 +248,7 @@ uses
   TestToolZenDdcIoStore,
   TestToolPixelStreaming2,
   TestToolFunctionalTestFrontend,
+  TestToolDataflowFracture,
   TestCastleVulkanRHI;
 
 implementation
