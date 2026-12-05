@@ -730,6 +730,7 @@ type
       MenuItemChaosVisualDebugger: TMenuItem;
       MenuItemMetaHumanRigLogic: TMenuItem;
       MenuItemModularControlRig: TMenuItem;
+      MenuItemGameplayCameraSystem: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -880,6 +881,7 @@ type
     procedure MenuItemChaosVisualDebuggerClick(Sender: TObject);
     procedure MenuItemMetaHumanRigLogicClick(Sender: TObject);
     procedure MenuItemModularControlRigClick(Sender: TObject);
+    procedure MenuItemGameplayCameraSystemClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3191,6 +3193,11 @@ begin
   MenuItemModularControlRig.Caption := 'Modular Control Rig Socket Connector & Multi-Limb Studio (UModularRig)...';
   MenuItemModularControlRig.OnClick := @MenuItemModularControlRigClick;
   MenuItemDesign.Add(MenuItemModularControlRig);
+
+  MenuItemGameplayCameraSystem := TMenuItem.Create(MenuItemDesign);
+  MenuItemGameplayCameraSystem.Caption := 'Gameplay Camera System Node Evaluator & BlendStack Studio (UCameraAsset)...';
+  MenuItemGameplayCameraSystem.OnClick := @MenuItemGameplayCameraSystemClick;
+  MenuItemDesign.Add(MenuItemGameplayCameraSystem);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7056,6 +7063,12 @@ procedure TProjectForm.MenuItemModularControlRigClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowModularControlRigDialog;
+end;
+
+procedure TProjectForm.MenuItemGameplayCameraSystemClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowGameplayCameraSystemDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

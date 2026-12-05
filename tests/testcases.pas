@@ -244,6 +244,7 @@ uses
   TestToolChaosVisualDebugger,
   TestToolMetaHumanRigLogic,
   TestToolModularControlRig,
+  TestToolGameplayCameraSystem,
   TestCastleVulkanRHI;
 
 implementation

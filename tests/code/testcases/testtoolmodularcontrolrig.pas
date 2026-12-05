@@ -119,7 +119,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(136, TStudioHubManager.StudioCount);
+  AssertEquals(137, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('modular_control_rig', Entry));
   AssertEquals(416, Entry.PhaseNumber);
 
@@ -136,7 +136,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(59, ToolsArr.Count);
+      AssertEquals(60, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -152,7 +152,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(7, PayloadObj.Integers['moduleCount']);
         AssertEquals(0, PayloadObj.Integers['unresolvedConnectorCount']);
-        AssertEquals(136, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(137, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

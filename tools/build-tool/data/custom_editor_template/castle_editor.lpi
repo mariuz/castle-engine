@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="306">
+    <Units Count="308">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1612,6 +1612,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormModularControlRig"/>
       </Unit305>
+      <Unit306>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolgameplaycamerasystem.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolGameplayCameraSystem"/>
+      </Unit306>
+      <Unit307>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formgameplaycamerasystem.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormGameplayCameraSystem"/>
+      </Unit307>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

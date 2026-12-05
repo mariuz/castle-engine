@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1454,6 +1454,13 @@ begin
   AddToolDef('cge_assemble_modular_control_rig',
     'Assemble UE 5.5 Modular Control Rig (UModularRig) from typed FRigModuleConnector modules (Root, Spine, 2-Bone Arm IK, Hand Digits, Reverse-Foot Leg, Digitigrade, SplineTail) in 3D.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('rigMode', MakePropSchema('string', 'Camera Director active mode: exploration, combat, ads, or sprint (default combat).'));
+  P.Add('wallObstruction', MakePropSchema('boolean', 'Whether to place an occluding wall pillar to test Whisker CollisionPush (default true).'));
+  AddToolDef('cge_evaluate_gameplay_camera',
+    'Evaluate UE 5.5 Gameplay Camera System (UCameraAsset / FCameraBlendStack) across BoomArm, Framing, CriticalDamper, Whisker CollisionPush & Priority BlendStack layers.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1750,6 +1757,10 @@ var
   ModRigArchStr: String;
   ModRigFootRoll: Single;
   ModRigRep: TModularControlRigReport;
+  GCamEval: TGameplayCameraSystemEvaluator;
+  GCamModeStr: String;
+  GCamWall: Boolean;
+  GCamRep: TGameplayCameraEvalReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5515,6 +5526,66 @@ begin
       end;
     finally
       FreeAndNil(ModRigAsm);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_evaluate_gameplay_camera' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    GCamModeStr := 'combat';
+    GCamWall := true;
+    if ArgsObj <> nil then
+    begin
+      GCamModeStr := LowerCase(ArgsObj.Get('rigMode', 'combat'));
+      GCamWall := ArgsObj.Get('wallObstruction', true);
+    end;
+
+    GCamEval := TGameplayCameraSystemEvaluator.Create;
+    try
+      GCamEval.EnableWallObstruction := GCamWall;
+      if GCamModeStr = 'exploration' then
+        GCamEval.ActiveMode := gcrmExplorationOrbit
+      else if GCamModeStr = 'ads' then
+      begin
+        GCamEval.ActiveMode := gcrmOverShoulderAds;
+        GCamEval.CrossfadeAlpha := 1.0;
+      end else
+      if GCamModeStr = 'sprint' then
+      begin
+        GCamEval.ActiveMode := gcrmSprintWideChase;
+        GCamEval.CrossfadeAlpha := 1.0;
+      end else
+        GCamEval.ActiveMode := gcrmCombatLockOn;
+
+      GCamRep := GCamEval.EvaluateCameraSystem;
+      GCamEval.SpawnCameraStageInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate Gameplay Camera System');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', Abs(GCamRep.BlendWeightSum - 1.0) < 1e-3);
+        OutPayload.Add('activeStackLayerCount', GCamRep.ActiveStackLayerCount);
+        OutPayload.Add('blendedFieldOfViewDeg', GCamRep.BlendedFieldOfViewDeg);
+        OutPayload.Add('effectiveArmLengthM', GCamRep.EffectiveArmLengthM);
+        OutPayload.Add('collisionPushActive', GCamRep.CollisionPushActive);
+        OutPayload.Add('collisionPushCompressionM', GCamRep.CollisionPushCompressionM);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(GCamEval);
     end;
     Exit;
   end;

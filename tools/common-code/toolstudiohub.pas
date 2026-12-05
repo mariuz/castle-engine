@@ -658,6 +658,9 @@ begin
   Reg('modular_control_rig', 'Modular Control Rig Socket Connector & Multi-Limb Studio (UModularRig)', 'ModRig',
     shcCharactersAiGas, 416, 'modular control rig umodularrig frigmoduleconnector socket connector spine arm leg reverse foot digitigrade quadruped spline tail 2bone ik mcp',
     'Typed FRigModuleConnector socket assembly across Humanoid & Quadruped rigs with 2-Bone IK & Reverse-Foot pivots (59th MCP).');
+  Reg('gameplay_camera_system', 'Gameplay Camera System Node Evaluator & BlendStack Studio (UCameraAsset)', 'GameCam',
+    shcCinematicsAudioInput, 417, 'gameplay camera system ucameraasset ucamerarigasset fcamerablendstack ucameradirector boom arm framing deadzone critical spring damper whisker collision push fov ads mcp',
+    '6-node UCameraRigAsset pipeline (BoomArm, CriticalDamper, Whisker CollisionPush, FOV) & Priority BlendStack (60th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
