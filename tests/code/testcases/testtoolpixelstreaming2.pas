@@ -115,7 +115,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(147, TStudioHubManager.StudioCount);
+  AssertEquals(148, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('pixel_streaming_2', Entry));
   AssertEquals(419, Entry.PhaseNumber);
 
@@ -132,7 +132,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(70, ToolsArr.Count);
+      AssertEquals(71, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -147,7 +147,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(1280, PayloadObj.Integers['streamWidthPx']);
-        AssertEquals(147, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(148, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

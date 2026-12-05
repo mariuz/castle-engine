@@ -693,6 +693,9 @@ begin
   Reg('dmx_lighting_console', 'DMX (sACN / Art-Net) Universe Patcher, Pixel Mapper & Truss Studio (UDMXLibrary)', 'DMX512',
     shcCinematicsAudioInput, 427, 'dmx dmx512 sacn e1.31 artnet udmxlibrary dmxpixelmapping universe patcher 16bit pan tilt dimmer gobo moving head concert truss pixel mapper mcp',
     'Conflict-free 512-ch DMX Universe patcher, 16-bit Pan/Tilt moving-heads, 2D Pixel Mapper & sACN 44Hz (70th MCP).');
+  Reg('mass_smartobject_zonegraph', 'ZoneGraph Pedestrian Bezier Lanes & MassSmartObject Slot Studio (AZoneShape)', 'ZoneSO',
+    shcCharactersAiGas, 428, 'zonegraph azoneshape fzonegraphstorage masssmartobject umasssmartobjecthandler usmartobjectdefinition pedestrian cubic bezier sidewalk crosswalk slot claim mcp',
+    'Cubic Bezier sidewalk/crosswalk AZoneShape lanes, tag-gated intersections & atomic SmartObject slot claims (71st MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

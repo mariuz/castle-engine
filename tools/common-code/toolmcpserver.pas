@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1534,6 +1534,13 @@ begin
   AddToolDef('cge_patch_dmx_sacn_fixtures',
     'Patch and evaluate UE 5.5 DMX512 Universe (UDMXLibrary / sACN E1.31 / Art-Net) across 8x 16-channel moving-head spots & 128 RGB Pixel-Mapped matrix cells.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('trafficMode', MakePropSchema('string', 'Intersection signal policy: walk_open, vehicle_hold, or rush_hour (default walk_open).'));
+  P.Add('simTimeSec', MakePropSchema('number', 'Simulation timestamp in seconds >= 0 (default 4.2).'));
+  AddToolDef('cge_simulate_zonegraph_pedestrians',
+    'Simulate UE 5.5 ZoneGraph Cubic Bezier pedestrian lanes (AZoneShape), tag-gated crosswalk signals & conflict-free MassSmartObject slot reservations.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1874,6 +1881,10 @@ var
   DmxCueStr: String;
   DmxDim: Single;
   DmxRep: TDmxUniversePatchReport;
+  ZoneSim: TZoneGraphSmartObjectSimulator;
+  ZoneModeStr: String;
+  ZoneSimT: Single;
+  ZoneRep: TZoneGraphSmartObjectReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6228,6 +6239,59 @@ begin
       end;
     finally
       FreeAndNil(DmxPatch);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_simulate_zonegraph_pedestrians' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    ZoneModeStr := 'walk_open';
+    ZoneSimT := 4.2;
+    if ArgsObj <> nil then
+    begin
+      ZoneModeStr := LowerCase(ArgsObj.Get('trafficMode', 'walk_open'));
+      ZoneSimT := Max(0.0, JsonGetFloat(ArgsObj, 'simTimeSec', 4.2));
+    end;
+
+    ZoneSim := TZoneGraphSmartObjectSimulator.Create;
+    try
+      if ZoneModeStr = 'vehicle_hold' then
+        ZoneSim.TrafficMode := ztsVehiclePriorityHold
+      else if ZoneModeStr = 'rush_hour' then
+        ZoneSim.TrafficMode := ztsRushHourPlazaSurge
+      else
+        ZoneSim.TrafficMode := ztsWalkCrosswalkOpen;
+      ZoneSim.SimTimeSec := ZoneSimT;
+
+      ZoneRep := ZoneSim.SimulateZoneGraphStep;
+      ZoneSim.SpawnZoneGraphPlazaInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Simulate ZoneGraph Pedestrians & SmartObjects');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', ZoneRep.SlotConflictCount = 0);
+        OutPayload.Add('totalBezierLanes', ZoneRep.TotalBezierLanes);
+        OutPayload.Add('openCrosswalkLanes', ZoneRep.OpenCrosswalkLanes);
+        OutPayload.Add('claimedOrOccupiedSlots', ZoneRep.ClaimedOrOccupiedSlots);
+        OutPayload.Add('slotConflictCount', ZoneRep.SlotConflictCount);
+        OutPayload.Add('waitingAtRedSignalCount', ZoneRep.WaitingAtRedSignalCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(ZoneSim);
     end;
     Exit;
   end;

@@ -255,6 +255,7 @@ uses
   TestToolSkeletalDeformerMl,
   TestToolNDisplayIcvfx,
   TestToolDmxLightingConsole,
+  TestToolZoneGraphSmartObjects,
   TestCastleVulkanRHI;
 
 implementation

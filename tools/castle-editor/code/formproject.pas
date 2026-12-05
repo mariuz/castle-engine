@@ -741,6 +741,7 @@ type
       MenuItemSkeletalDeformerMl: TMenuItem;
       MenuItemNDisplayIcvfx: TMenuItem;
       MenuItemDmxLightingConsole: TMenuItem;
+      MenuItemZoneGraphSmartObjects: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -902,6 +903,7 @@ type
     procedure MenuItemSkeletalDeformerMlClick(Sender: TObject);
     procedure MenuItemNDisplayIcvfxClick(Sender: TObject);
     procedure MenuItemDmxLightingConsoleClick(Sender: TObject);
+    procedure MenuItemZoneGraphSmartObjectsClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3268,6 +3270,11 @@ begin
   MenuItemDmxLightingConsole.Caption := 'DMX (sACN / Art-Net) Universe Patcher, Pixel Mapper & Truss Studio (UDMXLibrary)...';
   MenuItemDmxLightingConsole.OnClick := @MenuItemDmxLightingConsoleClick;
   MenuItemDesign.Add(MenuItemDmxLightingConsole);
+
+  MenuItemZoneGraphSmartObjects := TMenuItem.Create(MenuItemDesign);
+  MenuItemZoneGraphSmartObjects.Caption := 'ZoneGraph Pedestrian Bezier Lanes & MassSmartObject Slot Studio (AZoneShape)...';
+  MenuItemZoneGraphSmartObjects.OnClick := @MenuItemZoneGraphSmartObjectsClick;
+  MenuItemDesign.Add(MenuItemZoneGraphSmartObjects);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7199,6 +7206,12 @@ procedure TProjectForm.MenuItemDmxLightingConsoleClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowDmxLightingConsoleDialog;
+end;
+
+procedure TProjectForm.MenuItemZoneGraphSmartObjectsClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowZoneGraphSmartObjectsDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
