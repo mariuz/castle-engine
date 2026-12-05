@@ -740,6 +740,7 @@ type
       MenuItemHeterogeneousVolumes: TMenuItem;
       MenuItemSkeletalDeformerMl: TMenuItem;
       MenuItemNDisplayIcvfx: TMenuItem;
+      MenuItemDmxLightingConsole: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -900,6 +901,7 @@ type
     procedure MenuItemHeterogeneousVolumesClick(Sender: TObject);
     procedure MenuItemSkeletalDeformerMlClick(Sender: TObject);
     procedure MenuItemNDisplayIcvfxClick(Sender: TObject);
+    procedure MenuItemDmxLightingConsoleClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3261,6 +3263,11 @@ begin
   MenuItemNDisplayIcvfx.Caption := 'nDisplay Curved LED Volume, Inner Frustum & OCIO Studio (ADisplayClusterRootActor)...';
   MenuItemNDisplayIcvfx.OnClick := @MenuItemNDisplayIcvfxClick;
   MenuItemDesign.Add(MenuItemNDisplayIcvfx);
+
+  MenuItemDmxLightingConsole := TMenuItem.Create(MenuItemDesign);
+  MenuItemDmxLightingConsole.Caption := 'DMX (sACN / Art-Net) Universe Patcher, Pixel Mapper & Truss Studio (UDMXLibrary)...';
+  MenuItemDmxLightingConsole.OnClick := @MenuItemDmxLightingConsoleClick;
+  MenuItemDesign.Add(MenuItemDmxLightingConsole);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7186,6 +7193,12 @@ procedure TProjectForm.MenuItemNDisplayIcvfxClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowNDisplayIcvfxDialog;
+end;
+
+procedure TProjectForm.MenuItemDmxLightingConsoleClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowDmxLightingConsoleDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

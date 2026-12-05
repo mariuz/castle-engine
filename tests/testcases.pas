@@ -254,6 +254,7 @@ uses
   TestToolHeterogeneousVolumes,
   TestToolSkeletalDeformerMl,
   TestToolNDisplayIcvfx,
+  TestToolDmxLightingConsole,
   TestCastleVulkanRHI;
 
 implementation

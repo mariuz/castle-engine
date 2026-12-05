@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="326">
+    <Units Count="328">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1712,6 +1712,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormNDisplayIcvfx"/>
       </Unit325>
+      <Unit326>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/tooldmxlightingconsole.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolDmxLightingConsole"/>
+      </Unit326>
+      <Unit327>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formdmxlightingconsole.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormDmxLightingConsole"/>
+      </Unit327>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

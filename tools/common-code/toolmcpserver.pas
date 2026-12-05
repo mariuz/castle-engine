@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1527,6 +1527,13 @@ begin
   AddToolDef('cge_configure_ndisplay_icvfx',
     'Configure UE 5.5 nDisplay Curved LED Stage (ADisplayClusterRootActor) off-axis Inner Frustum, chromakey markers, 4-node 24Hz Genlock & OpenColorIO PQ calibration.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('cue', MakePropSchema('string', 'DMX stage cue preset: neon_fan, gold_cross, or emerald_matrix (default neon_fan).'));
+  P.Add('masterDimmer', MakePropSchema('number', 'Master DMX grand-master dimmer 0..1 (default 0.92).'));
+  AddToolDef('cge_patch_dmx_sacn_fixtures',
+    'Patch and evaluate UE 5.5 DMX512 Universe (UDMXLibrary / sACN E1.31 / Art-Net) across 8x 16-channel moving-head spots & 128 RGB Pixel-Mapped matrix cells.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1863,6 +1870,10 @@ var
   NDispYaw: Single;
   NDispChroma: Boolean;
   NDispRep: TNDisplayIcvfxReport;
+  DmxPatch: TDmxLightingConsolePatcher;
+  DmxCueStr: String;
+  DmxDim: Single;
+  DmxRep: TDmxUniversePatchReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6164,6 +6175,59 @@ begin
       end;
     finally
       FreeAndNil(NDispCfg);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_patch_dmx_sacn_fixtures' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    DmxCueStr := 'neon_fan';
+    DmxDim := 0.92;
+    if ArgsObj <> nil then
+    begin
+      DmxCueStr := LowerCase(ArgsObj.Get('cue', 'neon_fan'));
+      DmxDim := EnsureRange(JsonGetFloat(ArgsObj, 'masterDimmer', 0.92), 0.0, 1.0);
+    end;
+
+    DmxPatch := TDmxLightingConsolePatcher.Create;
+    try
+      if DmxCueStr = 'gold_cross' then
+        DmxPatch.ActiveCue := dscpGoldenEncoreCrossBeam
+      else if DmxCueStr = 'emerald_matrix' then
+        DmxPatch.ActiveCue := dscpEmeraldLaserMatrix
+      else
+        DmxPatch.ActiveCue := dscpCyberpunkNeonFan;
+      DmxPatch.MasterDimmer01 := DmxDim;
+
+      DmxRep := DmxPatch.EvaluateDmxUniverse;
+      DmxPatch.SpawnDmxStageTrussInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Patch DMX sACN Universe');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', DmxRep.AddressConflictCount = 0);
+        OutPayload.Add('occupiedDmxChannels', DmxRep.OccupiedDmxChannels);
+        OutPayload.Add('addressConflictCount', DmxRep.AddressConflictCount);
+        OutPayload.Add('patchedFixtureCount', DmxRep.PatchedFixtureCount);
+        OutPayload.Add('pixelMappedCellCount', DmxRep.PixelMappedCellCount);
+        OutPayload.Add('meanDimmerPercent', DmxRep.MeanDimmerPercent);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(DmxPatch);
     end;
     Exit;
   end;

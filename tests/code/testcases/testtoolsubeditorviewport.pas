@@ -182,7 +182,7 @@ var
   FoundTool: Boolean;
   I: Integer;
 begin
-  AssertEquals(146, TStudioHubManager.StudioCount);
+  AssertEquals(147, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('subeditor_3d_viewports', Entry));
   AssertEquals(402, Entry.PhaseNumber);
 
@@ -205,7 +205,7 @@ begin
     try
       ToolsArr := ParsedResp.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(69, ToolsArr.Count);
+      AssertEquals(70, ToolsArr.Count);
       FoundTool := False;
       for I := 0 to ToolsArr.Count - 1 do
         if TJSONObject(ToolsArr.Items[I]).Get('name', '') = 'cge_configure_subeditor_viewport' then
@@ -222,7 +222,7 @@ begin
       InnerData := GetJSON((ParsedResp.FindPath('result.content[0].text')).AsString);
       try
         AssertEquals(72, TJSONObject(InnerData).Get('triangleCount', 0));
-        AssertEquals(146, TJSONObject(InnerData).Get('studioCatalogCount', 0));
+        AssertEquals(147, TJSONObject(InnerData).Get('studioCatalogCount', 0));
       finally
         FreeAndNil(InnerData);
       end;
@@ -231,7 +231,7 @@ begin
     end;
 
     MdReport := TStudioHubManager.BuildExecutiveMarkdownReport(RootUi, OwnerComp);
-    AssertTrue(Pos('`146` across `6` domains', MdReport) > 0);
+    AssertTrue(Pos('`147` across `6` domains', MdReport) > 0);
   finally
     FreeAndNil(Mcp);
     FreeAndNil(OwnerComp);

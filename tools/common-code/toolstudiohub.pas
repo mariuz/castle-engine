@@ -690,6 +690,9 @@ begin
   Reg('ndisplay_icvfx_stage', 'nDisplay Curved LED Volume, Inner Frustum & OCIO Studio (ADisplayClusterRootActor)', 'nDisplay',
     shcCinematicsAudioInput, 426, 'ndisplay icvfx virtual production adisplayclusterrootactor curved led wall inner frustum overscan chromakey markers opencolorio ocio acescg pq st2084 genlock mcp',
     '250-deg curved LED volume, off-axis Inner Frustum overscan, 24Hz Genlock cluster & OCIO PQ calibration (69th MCP).');
+  Reg('dmx_lighting_console', 'DMX (sACN / Art-Net) Universe Patcher, Pixel Mapper & Truss Studio (UDMXLibrary)', 'DMX512',
+    shcCinematicsAudioInput, 427, 'dmx dmx512 sacn e1.31 artnet udmxlibrary dmxpixelmapping universe patcher 16bit pan tilt dimmer gobo moving head concert truss pixel mapper mcp',
+    'Conflict-free 512-ch DMX Universe patcher, 16-bit Pan/Tilt moving-heads, 2D Pixel Mapper & sACN 44Hz (70th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
