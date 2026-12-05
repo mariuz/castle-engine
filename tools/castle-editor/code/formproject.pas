@@ -743,6 +743,7 @@ type
       MenuItemDmxLightingConsole: TMenuItem;
       MenuItemZoneGraphSmartObjects: TMenuItem;
       MenuItemWorldPartition2dGrid: TMenuItem;
+      MenuItemUnrealHordeUba: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -906,6 +907,7 @@ type
     procedure MenuItemDmxLightingConsoleClick(Sender: TObject);
     procedure MenuItemZoneGraphSmartObjectsClick(Sender: TObject);
     procedure MenuItemWorldPartition2dGridClick(Sender: TObject);
+    procedure MenuItemUnrealHordeUbaClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3282,6 +3284,11 @@ begin
   MenuItemWorldPartition2dGrid.Caption := 'World Partition 2D Editor Map, Region Loader & Multi-Grid Studio (SWorldPartitionEditorGrid2D)...';
   MenuItemWorldPartition2dGrid.OnClick := @MenuItemWorldPartition2dGridClick;
   MenuItemDesign.Add(MenuItemWorldPartition2dGrid);
+
+  MenuItemUnrealHordeUba := TMenuItem.Create(MenuItemDesign);
+  MenuItemUnrealHordeUba.Caption := 'Horde BuildGraph DAG & Unreal Build Accelerator (UBA) Farm Studio (UbaVisualizer)...';
+  MenuItemUnrealHordeUba.OnClick := @MenuItemUnrealHordeUbaClick;
+  MenuItemDesign.Add(MenuItemUnrealHordeUba);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7225,6 +7232,12 @@ procedure TProjectForm.MenuItemWorldPartition2dGridClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowWorldPartition2dGridDialog;
+end;
+
+procedure TProjectForm.MenuItemUnrealHordeUbaClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowUnrealHordeUbaDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

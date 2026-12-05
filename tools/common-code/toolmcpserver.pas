@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1549,6 +1549,13 @@ begin
   AddToolDef('cge_audit_world_partition_grid',
     'Audit UE 5.5 World Partition 2D Editor Grid (SWorldPartitionEditorGrid2D) marquee Load Region, 128m/512m HLOD residency & velocity streaming capsule.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('farmPreset', MakePropSchema('string', 'UBA farm topology: studio_128, cloud_256, or local_16 (default studio_128).'));
+  P.Add('warmCache', MakePropSchema('boolean', 'Whether UBA VFS Content-Addressable Cache is warm (default true).'));
+  AddToolDef('cge_orchestrate_horde_uba',
+    'Orchestrate UE 5.5 Horde BuildGraph.xml CI pipeline & Unreal Build Accelerator (UBA) distributed C++ and ShaderCompileWorker compute farm.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1898,6 +1905,10 @@ var
   WpPin: Boolean;
   WpRange: Single;
   WpRep: TWp2dGridAuditReport;
+  HordeOrch: TUnrealHordeUbaOrchestrator;
+  HordePresetStr: String;
+  HordeWarm: Boolean;
+  HordeRep: THordeUbaOrchestrationReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6361,6 +6372,59 @@ begin
       end;
     finally
       FreeAndNil(WpAud);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_orchestrate_horde_uba' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    HordePresetStr := 'studio_128';
+    HordeWarm := True;
+    if ArgsObj <> nil then
+    begin
+      HordePresetStr := LowerCase(ArgsObj.Get('farmPreset', 'studio_128'));
+      HordeWarm := ArgsObj.Get('warmCache', True);
+    end;
+
+    HordeOrch := TUnrealHordeUbaOrchestrator.Create;
+    try
+      if HordePresetStr = 'cloud_256' then
+        HordeOrch.FarmPreset := uftpCloudBurst256Core16Nodes
+      else if HordePresetStr = 'local_16' then
+        HordeOrch.FarmPreset := uftpLocal16CoreOnly
+      else
+        HordeOrch.FarmPreset := uftpStudioCluster128Core8Nodes;
+      HordeOrch.WarmVfsCache := HordeWarm;
+
+      HordeRep := HordeOrch.OrchestrateBuildGraphAndUba;
+      HordeOrch.SpawnHordeUbaClusterInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Orchestrate Horde BuildGraph & UBA Farm');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', HordeRep.CyclicDependencyCount = 0);
+        OutPayload.Add('cyclicDependencyCount', HordeRep.CyclicDependencyCount);
+        OutPayload.Add('remoteAgentCount', HordeRep.RemoteAgentCount);
+        OutPayload.Add('totalLogicalCores', HordeRep.TotalLogicalCores);
+        OutPayload.Add('speedupFactorX', HordeRep.SpeedupFactorX);
+        OutPayload.Add('vfsCasHitRatePercent', HordeRep.VfsCasHitRatePercent);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(HordeOrch);
     end;
     Exit;
   end;

@@ -166,7 +166,7 @@ var
   FoundTool: Boolean;
   I: Integer;
 begin
-  AssertEquals(149, TStudioHubManager.StudioCount);
+  AssertEquals(150, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('remote_control_preset', Entry));
   AssertEquals(400, Entry.PhaseNumber);
 
@@ -188,7 +188,7 @@ begin
     try
       ToolsArr := ParsedResp.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(72, ToolsArr.Count);
+      AssertEquals(73, ToolsArr.Count);
       FoundTool := False;
       for I := 0 to ToolsArr.Count - 1 do
         if TJSONObject(ToolsArr.Items[I]).Get('name', '') = 'cge_expose_remote_control' then
@@ -207,7 +207,7 @@ begin
       try
         AssertEquals(1, TJSONObject(InnerData).Get('presetCount', 0));
         AssertEquals(6, TJSONObject(InnerData).Get('exposedFieldCount', 0));
-        AssertEquals(149, TJSONObject(InnerData).Get('studioCatalogCount', 0));
+        AssertEquals(150, TJSONObject(InnerData).Get('studioCatalogCount', 0));
       finally
         FreeAndNil(InnerData);
       end;
@@ -231,7 +231,7 @@ begin
     end;
 
     MdReport := TStudioHubManager.BuildExecutiveMarkdownReport(RootUi, OwnerComp);
-    AssertTrue(Pos('`149` across `6` domains', MdReport) > 0);
+    AssertTrue(Pos('`150` across `6` domains', MdReport) > 0);
   finally
     FreeAndNil(Mcp);
     FreeAndNil(OwnerComp);

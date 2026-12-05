@@ -257,6 +257,7 @@ uses
   TestToolDmxLightingConsole,
   TestToolZoneGraphSmartObjects,
   TestToolWorldPartition2dGrid,
+  TestToolUnrealHordeUba,
   TestCastleVulkanRHI;
 
 implementation

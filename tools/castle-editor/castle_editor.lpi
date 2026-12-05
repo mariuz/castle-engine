@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="332">
+    <Units Count="334">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1742,6 +1742,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormWorldPartition2dGrid"/>
       </Unit331>
+      <Unit332>
+        <Filename Value="../common-code/toolunrealhordeuba.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolUnrealHordeUba"/>
+      </Unit332>
+      <Unit333>
+        <Filename Value="code/formunrealhordeuba.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormUnrealHordeUba"/>
+      </Unit333>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

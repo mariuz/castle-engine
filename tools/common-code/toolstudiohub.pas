@@ -699,6 +699,9 @@ begin
   Reg('world_partition_2d_grid', 'World Partition 2D Editor Map, Region Loader & Multi-Grid Studio (SWorldPartitionEditorGrid2D)', 'WPGrid2D',
     shcWorldEnvironment, 429, 'world partition 2d editor grid sworldpartitioneditorgrid2d uworldpartitionruntimespatialhash marquee load region hlod1 streaming source velocity capsule mcp',
     'Interactive 8x8 World Partition 2D cell map, marquee Load Region, 128m/512m multi-grid & velocity capsule (72nd MCP).');
+  Reg('unreal_horde_uba_ci', 'Horde BuildGraph DAG & Unreal Build Accelerator (UBA) Farm Studio (UbaVisualizer)', 'HordeUBA',
+    shcPerformanceQaDeploy, 430, 'horde buildgraph ci cd unreal build accelerator uba ubavisualizer remote cpu detour vfs cas shadercompileworker iostore 150 studios mcp',
+    'Topological 6-stage BuildGraph CI DAG + 128/256-core UBA TCP-detoured C++ & Shader farm (150th Studio / 73rd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
