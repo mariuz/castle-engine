@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="340">
+    <Units Count="342">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1782,6 +1782,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMotionDesignCloner"/>
       </Unit339>
+      <Unit340>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolchaosmodularvehicle.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolChaosModularVehicle"/>
+      </Unit340>
+      <Unit341>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formchaosmodularvehicle.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormChaosModularVehicle"/>
+      </Unit341>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

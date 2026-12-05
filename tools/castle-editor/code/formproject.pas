@@ -747,6 +747,7 @@ type
       MenuItemUsdStageLayer: TMenuItem;
       MenuItemComposurePlate: TMenuItem;
       MenuItemMotionDesignCloner: TMenuItem;
+      MenuItemChaosModularVehicle: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -914,6 +915,7 @@ type
     procedure MenuItemUsdStageLayerClick(Sender: TObject);
     procedure MenuItemComposurePlateClick(Sender: TObject);
     procedure MenuItemMotionDesignClonerClick(Sender: TObject);
+    procedure MenuItemChaosModularVehicleClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3310,6 +3312,11 @@ begin
   MenuItemMotionDesignCloner.Caption := 'Motion Design (Project Avalanche) 3D Cloner & Effector Studio (UCEClonerComponent)...';
   MenuItemMotionDesignCloner.OnClick := @MenuItemMotionDesignClonerClick;
   MenuItemDesign.Add(MenuItemMotionDesignCloner);
+
+  MenuItemChaosModularVehicle := TMenuItem.Create(MenuItemDesign);
+  MenuItemChaosModularVehicle.Caption := 'Chaos Modular Vehicle & UClusterUnionComponent Mass-Inertia Studio...';
+  MenuItemChaosModularVehicle.OnClick := @MenuItemChaosModularVehicleClick;
+  MenuItemDesign.Add(MenuItemChaosModularVehicle);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7277,6 +7284,12 @@ procedure TProjectForm.MenuItemMotionDesignClonerClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMotionDesignClonerDialog;
+end;
+
+procedure TProjectForm.MenuItemChaosModularVehicleClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowChaosModularVehicleDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

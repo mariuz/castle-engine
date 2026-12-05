@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="340">
+    <Units Count="342">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1782,6 +1782,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMotionDesignCloner"/>
       </Unit339>
+      <Unit340>
+        <Filename Value="../common-code/toolchaosmodularvehicle.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolChaosModularVehicle"/>
+      </Unit340>
+      <Unit341>
+        <Filename Value="code/formchaosmodularvehicle.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormChaosModularVehicle"/>
+      </Unit341>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

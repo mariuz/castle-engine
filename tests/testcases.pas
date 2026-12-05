@@ -261,6 +261,7 @@ uses
   TestToolUsdStageLayer,
   TestToolComposurePlate,
   TestToolMotionDesignCloner,
+  TestToolChaosModularVehicle,
   TestCastleVulkanRHI;
 
 implementation

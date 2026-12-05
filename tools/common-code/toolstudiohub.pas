@@ -713,6 +713,9 @@ begin
   Reg('motion_design_cloner_effectors', 'Motion Design (Project Avalanche) 3D Cloner & Effector Studio (UCEClonerComponent)', 'AvaClone',
     shcCinematicsAudioInput, 433, 'motion design project avalanche uceclonercomponent aceeffectoractor honeycomb hex phyllotaxis golden spiral cloner spherical push step ripple effector broadcast mograph mcp',
     '64-instance Honeycomb / Phyllotaxis / 8x8 Motion Design Cloner + Hermite falloff Push/Step/Ripple Effectors (76th MCP).');
+  Reg('chaos_modular_vehicle_sim', 'Chaos Modular Vehicle & UClusterUnionComponent Mass-Inertia Studio', 'ModVeh',
+    shcCharactersAiGas, 434, 'chaos modular vehicle uchaosmodularvehiclecomponent uclusterunioncomponent constructible weld detach breakoff parallel axis steiner inertia tensor center of mass thruster yaw mcp',
+    '8-module UClusterUnionComponent constructible chassis, Steiner inertia tensor & breakoff yaw torque (77th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

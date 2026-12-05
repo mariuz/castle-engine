@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **433+ Completed Phases** (Horizons 1–16 Complete; Horizon 17 Active), **153 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **76-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **434+ Completed Phases** (Horizons 1–16 Complete; Horizon 17 Active), **154 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **77-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -133,6 +133,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Composure Real-Time Media Plate, Despill Chromakey & CG Holdout Studio (UE 5.5 ACompositingElement, ChromaKeyer & Lens STMap)](docs/images/composure_cg_plate_compositor_editor.png)
 
 ![Castle Game Engine — Motion Design (Project Avalanche) 3D Cloner & Effector Studio (UE 5.5 UCEClonerComponent, Honeycomb/Spiral & Spherical Falloff)](docs/images/motion_design_cloner_effectors_editor.png)
+
+![Castle Game Engine — Chaos Modular Vehicle & UClusterUnionComponent Mass-Inertia Studio (UE 5.5 Constructible Weld/Detach & Steiner Inertia)](docs/images/chaos_modular_vehicle_sim_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>
