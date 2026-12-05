@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **428+ Completed Phases** (Horizons 1–15 Complete; Horizon 16 Active), **148 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **71-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **429+ Completed Phases** (Horizons 1–15 Complete; Horizon 16 Active), **149 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **72-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -123,6 +123,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — DMX (sACN / Art-Net) Universe Patcher, Pixel Mapper & Stage Truss Studio (UE 5.5 UDMXLibrary, 512-Ch Universe Monitor & 8x Moving-Head Beams)](docs/images/dmx_lighting_console_editor.png)
 
 ![Castle Game Engine — ZoneGraph Pedestrian Bezier Lanes & MassSmartObject Slot Studio (UE 5.5 AZoneShape, Tag-Gated Crosswalks & Atomic Slot Reservations)](docs/images/mass_smartobject_zonegraph_editor.png)
+
+![Castle Game Engine — World Partition 2D Editor Map, Region Loader & Multi-Grid Previewer Studio (UE 5.5 SWorldPartitionEditorGrid2D, Marquee Load Region & Velocity Capsule)](docs/images/world_partition_2d_grid_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

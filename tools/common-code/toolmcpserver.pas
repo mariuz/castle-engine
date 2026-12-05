@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1541,6 +1541,14 @@ begin
   AddToolDef('cge_simulate_zonegraph_pedestrians',
     'Simulate UE 5.5 ZoneGraph Cubic Bezier pedestrian lanes (AZoneShape), tag-gated crosswalk signals & conflict-free MassSmartObject slot reservations.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('gridLayer', MakePropSchema('string', 'Spatial hash layer: combined, main_128m, or vista_512m (default combined).'));
+  P.Add('marqueePin', MakePropSchema('boolean', 'Whether the Editor Marquee Load Region box is pinned (default true).'));
+  P.Add('loadingRangeM', MakePropSchema('number', 'Streaming source loading range in meters 100..450 (default 235.0).'));
+  AddToolDef('cge_audit_world_partition_grid',
+    'Audit UE 5.5 World Partition 2D Editor Grid (SWorldPartitionEditorGrid2D) marquee Load Region, 128m/512m HLOD residency & velocity streaming capsule.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1885,6 +1893,11 @@ var
   ZoneModeStr: String;
   ZoneSimT: Single;
   ZoneRep: TZoneGraphSmartObjectReport;
+  WpAud: TWorldPartition2dGridAuditor;
+  WpLayerStr: String;
+  WpPin: Boolean;
+  WpRange: Single;
+  WpRep: TWp2dGridAuditReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6292,6 +6305,62 @@ begin
       end;
     finally
       FreeAndNil(ZoneSim);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_audit_world_partition_grid' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    WpLayerStr := 'combined';
+    WpPin := True;
+    WpRange := 235.0;
+    if ArgsObj <> nil then
+    begin
+      WpLayerStr := LowerCase(ArgsObj.Get('gridLayer', 'combined'));
+      WpPin := ArgsObj.Get('marqueePin', True);
+      WpRange := EnsureRange(JsonGetFloat(ArgsObj, 'loadingRangeM', 235.0), 100.0, 450.0);
+    end;
+
+    WpAud := TWorldPartition2dGridAuditor.Create;
+    try
+      if WpLayerStr = 'main_128m' then
+        WpAud.ActiveGridLayer := wglpMainGrid128m
+      else if WpLayerStr = 'vista_512m' then
+        WpAud.ActiveGridLayer := wglpVistaGrid512mHlod
+      else
+        WpAud.ActiveGridLayer := wglpCombinedMultiGrid;
+      WpAud.MarqueePinEnabled := WpPin;
+      WpAud.LoadingRangeM := WpRange;
+
+      WpRep := WpAud.EvaluateWorldPartitionGrid;
+      WpAud.SpawnWorldPartitionGridInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Audit World Partition 2D Grid');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', WpRep.MemorySavedPercent > 40.0);
+        OutPayload.Add('streamingActiveCellCount', WpRep.StreamingActiveCellCount);
+        OutPayload.Add('editorPinnedCellCount', WpRep.EditorPinnedCellCount);
+        OutPayload.Add('hlodVistaCellCount', WpRep.HlodVistaCellCount);
+        OutPayload.Add('unloadedCulledCellCount', WpRep.UnloadedCulledCellCount);
+        OutPayload.Add('memorySavedPercent', WpRep.MemorySavedPercent);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(WpAud);
     end;
     Exit;
   end;

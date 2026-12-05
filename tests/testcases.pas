@@ -256,6 +256,7 @@ uses
   TestToolNDisplayIcvfx,
   TestToolDmxLightingConsole,
   TestToolZoneGraphSmartObjects,
+  TestToolWorldPartition2dGrid,
   TestCastleVulkanRHI;
 
 implementation

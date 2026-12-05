@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="330">
+    <Units Count="332">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1732,6 +1732,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormZoneGraphSmartObjects"/>
       </Unit329>
+      <Unit330>
+        <Filename Value="../common-code/toolworldpartition2dgrid.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolWorldPartition2dGrid"/>
+      </Unit330>
+      <Unit331>
+        <Filename Value="code/formworldpartition2dgrid.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormWorldPartition2dGrid"/>
+      </Unit331>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

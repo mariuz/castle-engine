@@ -696,6 +696,9 @@ begin
   Reg('mass_smartobject_zonegraph', 'ZoneGraph Pedestrian Bezier Lanes & MassSmartObject Slot Studio (AZoneShape)', 'ZoneSO',
     shcCharactersAiGas, 428, 'zonegraph azoneshape fzonegraphstorage masssmartobject umasssmartobjecthandler usmartobjectdefinition pedestrian cubic bezier sidewalk crosswalk slot claim mcp',
     'Cubic Bezier sidewalk/crosswalk AZoneShape lanes, tag-gated intersections & atomic SmartObject slot claims (71st MCP).');
+  Reg('world_partition_2d_grid', 'World Partition 2D Editor Map, Region Loader & Multi-Grid Studio (SWorldPartitionEditorGrid2D)', 'WPGrid2D',
+    shcWorldEnvironment, 429, 'world partition 2d editor grid sworldpartitioneditorgrid2d uworldpartitionruntimespatialhash marquee load region hlod1 streaming source velocity capsule mcp',
+    'Interactive 8x8 World Partition 2D cell map, marquee Load Region, 128m/512m multi-grid & velocity capsule (72nd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

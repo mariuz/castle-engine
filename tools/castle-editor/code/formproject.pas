@@ -742,6 +742,7 @@ type
       MenuItemNDisplayIcvfx: TMenuItem;
       MenuItemDmxLightingConsole: TMenuItem;
       MenuItemZoneGraphSmartObjects: TMenuItem;
+      MenuItemWorldPartition2dGrid: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -904,6 +905,7 @@ type
     procedure MenuItemNDisplayIcvfxClick(Sender: TObject);
     procedure MenuItemDmxLightingConsoleClick(Sender: TObject);
     procedure MenuItemZoneGraphSmartObjectsClick(Sender: TObject);
+    procedure MenuItemWorldPartition2dGridClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3275,6 +3277,11 @@ begin
   MenuItemZoneGraphSmartObjects.Caption := 'ZoneGraph Pedestrian Bezier Lanes & MassSmartObject Slot Studio (AZoneShape)...';
   MenuItemZoneGraphSmartObjects.OnClick := @MenuItemZoneGraphSmartObjectsClick;
   MenuItemDesign.Add(MenuItemZoneGraphSmartObjects);
+
+  MenuItemWorldPartition2dGrid := TMenuItem.Create(MenuItemDesign);
+  MenuItemWorldPartition2dGrid.Caption := 'World Partition 2D Editor Map, Region Loader & Multi-Grid Studio (SWorldPartitionEditorGrid2D)...';
+  MenuItemWorldPartition2dGrid.OnClick := @MenuItemWorldPartition2dGridClick;
+  MenuItemDesign.Add(MenuItemWorldPartition2dGrid);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7212,6 +7219,12 @@ procedure TProjectForm.MenuItemZoneGraphSmartObjectsClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowZoneGraphSmartObjectsDialog;
+end;
+
+procedure TProjectForm.MenuItemWorldPartition2dGridClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowWorldPartition2dGridDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
