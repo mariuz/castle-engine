@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="322">
+    <Units Count="324">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1692,6 +1692,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormHeterogeneousVolumes"/>
       </Unit321>
+      <Unit322>
+        <Filename Value="../common-code/toolskeletaldeformerml.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolSkeletalDeformerMl"/>
+      </Unit322>
+      <Unit323>
+        <Filename Value="code/formskeletaldeformerml.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormSkeletalDeformerMl"/>
+      </Unit323>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

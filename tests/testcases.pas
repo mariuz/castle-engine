@@ -252,6 +252,7 @@ uses
   TestToolChaosClothPanel,
   TestToolNaniteTessellation,
   TestToolHeterogeneousVolumes,
+  TestToolSkeletalDeformerMl,
   TestCastleVulkanRHI;
 
 implementation

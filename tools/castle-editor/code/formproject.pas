@@ -738,6 +738,7 @@ type
       MenuItemChaosClothPanel: TMenuItem;
       MenuItemNaniteTessellation: TMenuItem;
       MenuItemHeterogeneousVolumes: TMenuItem;
+      MenuItemSkeletalDeformerMl: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -896,6 +897,7 @@ type
     procedure MenuItemChaosClothPanelClick(Sender: TObject);
     procedure MenuItemNaniteTessellationClick(Sender: TObject);
     procedure MenuItemHeterogeneousVolumesClick(Sender: TObject);
+    procedure MenuItemSkeletalDeformerMlClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3247,6 +3249,11 @@ begin
   MenuItemHeterogeneousVolumes.Caption := 'Local Fog Volumes & Sparse VDB Heterogeneous Volumes Studio (UHeterogeneousVolumeComponent)...';
   MenuItemHeterogeneousVolumes.OnClick := @MenuItemHeterogeneousVolumesClick;
   MenuItemDesign.Add(MenuItemHeterogeneousVolumes);
+
+  MenuItemSkeletalDeformerMl := TMenuItem.Create(MenuItemDesign);
+  MenuItemSkeletalDeformerMl.Caption := 'Optimus Deformer Graph & Neural Morph ML Deformer Studio (UMLDeformerAsset)...';
+  MenuItemSkeletalDeformerMl.OnClick := @MenuItemSkeletalDeformerMlClick;
+  MenuItemDesign.Add(MenuItemSkeletalDeformerMl);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7160,6 +7167,12 @@ procedure TProjectForm.MenuItemHeterogeneousVolumesClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowHeterogeneousVolumesDialog;
+end;
+
+procedure TProjectForm.MenuItemSkeletalDeformerMlClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowSkeletalDeformerMlDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

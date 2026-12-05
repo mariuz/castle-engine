@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1513,6 +1513,13 @@ begin
   AddToolDef('cge_march_heterogeneous_volumes',
     'Evaluate UE 5.5 Sparse VDB Heterogeneous Volumes (UHeterogeneousVolumeComponent) & Analytic ULocalFogVolumeComponent with Beer-Lambert transmittance and blackbody emission.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('kernel', MakePropSchema('string', 'Optimus skinning kernel: neural_morph, dqs, or lbs (default neural_morph).'));
+  P.Add('elbowFlexionDeg', MakePropSchema('number', 'Elbow flexion angle in degrees 0..135 (default 112.0).'));
+  AddToolDef('cge_evaluate_ml_deformer',
+    'Evaluate UE 5.5 Optimus Mesh Deformer & Neural Morph ML Deformer (UMLDeformerAsset / UNeuralMorphModel) comparing LBS, Dual-Quaternion & MLP anatomical muscle deltas.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1841,6 +1848,10 @@ var
   HetPresStr: String;
   HetKelvin: Single;
   HetRep: THeterogeneousVolumeReport;
+  MlDefEval: TSkeletalMlDeformerEvaluator;
+  MlKernStr: String;
+  MlFlexDeg: Single;
+  MlDefRep: TSkeletalMlDeformerReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6043,6 +6054,58 @@ begin
       end;
     finally
       FreeAndNil(HetMarch);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_evaluate_ml_deformer' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MlKernStr := 'neural_morph';
+    MlFlexDeg := 112.0;
+    if ArgsObj <> nil then
+    begin
+      MlKernStr := LowerCase(ArgsObj.Get('kernel', 'neural_morph'));
+      MlFlexDeg := EnsureRange(JsonGetFloat(ArgsObj, 'elbowFlexionDeg', 112.0), 0.0, 135.0);
+    end;
+
+    MlDefEval := TSkeletalMlDeformerEvaluator.Create;
+    try
+      if MlKernStr = 'lbs' then
+        MlDefEval.ActiveKernel := mdkLinearBlendLbs
+      else if MlKernStr = 'dqs' then
+        MlDefEval.ActiveKernel := mdkDualQuaternionDqs
+      else
+        MlDefEval.ActiveKernel := mdkNeuralMorphMlDeformer;
+      MlDefEval.ElbowFlexionDeg := MlFlexDeg;
+
+      MlDefRep := MlDefEval.EvaluateDeformerGraph;
+      MlDefEval.SpawnDeformedLimbInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate Skeletal ML Deformer');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MlDefRep.VolumeRetentionPercent > 50.0);
+        OutPayload.Add('volumeRetentionPercent', MlDefRep.VolumeRetentionPercent);
+        OutPayload.Add('groundTruthFemRmseMm', MlDefRep.GroundTruthFemRmseMm);
+        OutPayload.Add('peakNeuralDeltaMm', MlDefRep.PeakNeuralDeltaMm);
+        OutPayload.Add('activeMorphBasisCount', MlDefRep.ActiveMorphBasisCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MlDefEval);
     end;
     Exit;
   end;

@@ -684,6 +684,9 @@ begin
   Reg('local_fog_heterogeneous_volumes', 'Local Fog Volumes & Sparse VDB Heterogeneous Volumes Studio (UHeterogeneousVolumeComponent)', 'HetVol',
     shcMaterialsVfxLighting, 424, 'local fog volume ulocalfogvolumecomponent heterogeneous volume uheterogeneousvolumecomponent sparse openvdb nanovdb brick beer lambert blackbody kelvin fireball smoke raymarch mcp',
     'Analytic ULocalFogVolumeComponent + sparse 8x8x8 NanoVDB Beer-Lambert & Planckian blackbody raymarcher (67th MCP).');
+  Reg('skeletal_deformer_ml_nni', 'Optimus Deformer Graph & Neural Morph ML Deformer Studio (UMLDeformerAsset)', 'MLDeform',
+    shcCharactersAiGas, 425, 'optimus mesh deformer umeshdeformer ml deformer umldeformerasset uneuralmorphmodel nni mlp lbs dual quaternion dqs bicep muscle bulge fem rmse mcp',
+    'Optimus LBS vs Dual-Quaternion vs UNeuralMorphModel MLP pose-space muscle bulge & crease correction (68th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
