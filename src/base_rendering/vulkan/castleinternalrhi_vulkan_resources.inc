@@ -975,6 +975,13 @@ begin
   if tuDepthStencil in ADesc.Usage then Result.usage := Result.usage or VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
   if tuTransferSrc in ADesc.Usage then Result.usage := Result.usage or VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
   if tuTransferDst in ADesc.Usage then Result.usage := Result.usage or VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+  { Khronos Best Practice (BestPractices-Arm-vkCreateImage-transient-attachment-not-used) &
+    VUID-VkImageCreateInfo-usage-00963 / 00966: set VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT
+    only when strictly attachment usages are present and no sampled/storage/transfer bits are set. }
+  if (tuTransientAttachment in ADesc.Usage) and
+     ((ADesc.Usage * [tuSampled, tuStorage, tuTransferSrc, tuTransferDst]) = []) and
+     ((Result.usage and (VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT or VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT)) <> 0) then
+    Result.usage := Result.usage or VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
 
   { On Metal / MoltenVK (Portability Subset), scaled vkCmdBlitImage mipmap generation renders
     via an internal MTLRenderCommandEncoder when MTLBlitCommandEncoder cannot filter-scale;
@@ -1082,9 +1089,10 @@ begin
   if ADevice.MemoryAllocator <> nil then
   begin
     { Sub-allocate from Non-Linear optimal-image pool via TCastleVulkanMemoryAllocator
-      (or dedicated allocation if VK_KHR_dedicated_allocation recommends it for render targets) }
+      (or dedicated / lazily-allocated tile-SRAM memory for transient MSAA render targets) }
     FAllocation := ADevice.MemoryAllocator.AllocateImageMemory(
-      FImage, ApproxBytes, muGpuOnly, True, False);
+      FImage, ApproxBytes, muGpuOnly, True, False,
+      (ImgInfo.usage and VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT) <> 0);
     FDeviceMemory := FAllocation.DeviceMemory;
     FMemoryOffset := FAllocation.Offset;
     FAllocatedSize := FAllocation.Size;
