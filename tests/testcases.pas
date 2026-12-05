@@ -246,6 +246,7 @@ uses
   TestToolModularControlRig,
   TestToolGameplayCameraSystem,
   TestToolZenDdcIoStore,
+  TestToolPixelStreaming2,
   TestCastleVulkanRHI;
 
 implementation

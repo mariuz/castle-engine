@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1468,6 +1468,14 @@ begin
   AddToolDef('cge_profile_zen_ddc_iostore',
     'Profile UE 5.5 Zen Storage Server 4-tier Derived Data Cache (RAM->Zen NVMe->Cloud->Cook) and .utoc/.ucas IoStore content-addressable chunk deduplication.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('networkProfile', MakePropSchema('string', 'WebRTC congestion profile: fiber, wifi5g, 4g, or freezeframe (default wifi5g).'));
+  P.Add('cursorU', MakePropSchema('number', 'Normalized browser cursor/touch U coordinate 0..1 (default 0.62).'));
+  P.Add('cursorV', MakePropSchema('number', 'Normalized browser cursor/touch V coordinate 0..1 (default 0.44).'));
+  AddToolDef('cge_stream_pixel_webrtc',
+    'Evaluate UE 5.5 Pixel Streaming 2 (UPixelStreaming2Plugin) WebRTC AV1/H.264 ABR congestion scaling, multi-peer SFU telemetry & browser touch UV 3D back-projection.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1772,6 +1780,10 @@ var
   ZenModeStr: String;
   ZenDedup: Boolean;
   ZenRep: TZenDdcIoStoreReport;
+  PixSess: TPixelStreaming2Session;
+  PixProfStr: String;
+  PixU, PixV: Single;
+  PixRep: TPixelStreaming2Report;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5650,6 +5662,64 @@ begin
       end;
     finally
       FreeAndNil(ZenProf);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_stream_pixel_webrtc' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    PixProfStr := 'wifi5g';
+    PixU := 0.62;
+    PixV := 0.44;
+    if ArgsObj <> nil then
+    begin
+      PixProfStr := LowerCase(ArgsObj.Get('networkProfile', 'wifi5g'));
+      PixU := EnsureRange(JsonGetFloat(ArgsObj, 'cursorU', 0.62), 0.0, 1.0);
+      PixV := EnsureRange(JsonGetFloat(ArgsObj, 'cursorV', 0.44), 0.0, 1.0);
+    end;
+
+    PixSess := TPixelStreaming2Session.Create;
+    try
+      PixSess.NormalizedCursorUV := Vector2(PixU, PixV);
+      if PixProfStr = 'fiber' then
+        PixSess.NetworkProfile := psnpLanFiber50Mbps
+      else if PixProfStr = '4g' then
+        PixSess.NetworkProfile := psnpCongested4GLossy
+      else if PixProfStr = 'freezeframe' then
+        PixSess.NetworkProfile := psnpFreezeFrameSnapshot
+      else
+        PixSess.NetworkProfile := psnpWifi5G18Mbps;
+
+      PixRep := PixSess.EvaluateWebRtcStream;
+      PixSess.SpawnPixelStreamStageInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate Pixel Streaming 2');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', PixRep.ConnectedPeerCount > 0);
+        OutPayload.Add('streamWidthPx', PixRep.StreamWidthPx);
+        OutPayload.Add('streamHeightPx', PixRep.StreamHeightPx);
+        OutPayload.Add('targetFps', PixRep.TargetFps);
+        OutPayload.Add('targetBitrateMbps', PixRep.TargetBitrateMbps);
+        OutPayload.Add('glassToGlassLatencyMs', PixRep.GlassToGlassLatencyMs);
+        OutPayload.Add('freezeFrameActive', PixRep.FreezeFrameActive);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(PixSess);
     end;
     Exit;
   end;

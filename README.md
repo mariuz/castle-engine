@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **418+ Completed Phases** (Horizons 1–14 Complete; Horizon 15 Active), **138 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **61-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **419+ Completed Phases** (Horizons 1–14 Complete; Horizon 15 Active), **139 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **62-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -103,6 +103,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Gameplay Camera System Node Evaluator & BlendStack Studio (UE 5.5 UCameraAsset, 6-Node Camera DAG, Whisker CollisionPush & Priority BlendStack)](docs/images/gameplay_camera_system_editor.png)
 
 ![Castle Game Engine — Zen Storage Server, Derived Data Cache & .utoc/.ucas IoStore Studio (UE 5.5 FIoStoreWriter, 4-Tier DDC Telemetry & Content-Addressed Chunk Deduplication)](docs/images/zen_ddc_iostore_editor.png)
+
+![Castle Game Engine — Pixel Streaming 2 WebRTC ABR & Browser Input Studio (UE 5.5 UPixelStreaming2Plugin, AV1/H.264 ABR, Multi-Peer SFU & Browser UV Back-Projection)](docs/images/pixel_streaming_2_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

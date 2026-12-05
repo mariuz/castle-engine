@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="310">
+    <Units Count="312">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1632,6 +1632,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormZenDdcIoStore"/>
       </Unit309>
+      <Unit310>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolpixelstreaming2.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolPixelStreaming2"/>
+      </Unit310>
+      <Unit311>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formpixelstreaming2.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormPixelStreaming2"/>
+      </Unit311>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

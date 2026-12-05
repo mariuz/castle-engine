@@ -732,6 +732,7 @@ type
       MenuItemModularControlRig: TMenuItem;
       MenuItemGameplayCameraSystem: TMenuItem;
       MenuItemZenDdcIoStore: TMenuItem;
+      MenuItemPixelStreaming2: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -884,6 +885,7 @@ type
     procedure MenuItemModularControlRigClick(Sender: TObject);
     procedure MenuItemGameplayCameraSystemClick(Sender: TObject);
     procedure MenuItemZenDdcIoStoreClick(Sender: TObject);
+    procedure MenuItemPixelStreaming2Click(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3205,6 +3207,11 @@ begin
   MenuItemZenDdcIoStore.Caption := 'Zen Server, Derived Data Cache (DDC) & .utoc/.ucas IoStore Studio (FIoStoreWriter)...';
   MenuItemZenDdcIoStore.OnClick := @MenuItemZenDdcIoStoreClick;
   MenuItemDesign.Add(MenuItemZenDdcIoStore);
+
+  MenuItemPixelStreaming2 := TMenuItem.Create(MenuItemDesign);
+  MenuItemPixelStreaming2.Caption := 'Pixel Streaming 2 WebRTC ABR & Browser Input Studio (UPixelStreaming2Plugin)...';
+  MenuItemPixelStreaming2.OnClick := @MenuItemPixelStreaming2Click;
+  MenuItemDesign.Add(MenuItemPixelStreaming2);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7082,6 +7089,12 @@ procedure TProjectForm.MenuItemZenDdcIoStoreClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowZenDdcIoStoreDialog;
+end;
+
+procedure TProjectForm.MenuItemPixelStreaming2Click(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowPixelStreaming2Dialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -664,6 +664,9 @@ begin
   Reg('zen_ddc_iostore', 'Zen Server, Derived Data Cache (DDC) & .utoc/.ucas IoStore Studio (FIoStoreWriter)', 'ZenDDC',
     shcPerformanceQaDeploy, 418, 'zen storage server derived data cache ddc fderiveddatacacheinterface iostore fiostorewriter utoc ucas content addressable chunk deduplication oodle nvme cloud cache mcp',
     '4-tier Zen DDC cache profiler (RAM->NVMe->Cloud->Cook) & content-addressed .utoc/.ucas chunk deduplication (61st MCP).');
+  Reg('pixel_streaming_2', 'Pixel Streaming 2 WebRTC ABR & Browser Input Studio (UPixelStreaming2Plugin)', 'PixStrm2',
+    shcCinematicsAudioInput, 419, 'pixel streaming 2 upixelstreaming2plugin webrtc abr av1 nvenc h264 sfu multi peer freezeframe datachannel browser touch mouse uv backprojection mcp',
+    'AV1/H.264 WebRTC GCC adaptive bitrate, multi-peer SFU telemetry, FreezeFrame & browser UV back-projection (62nd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
