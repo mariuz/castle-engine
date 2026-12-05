@@ -91,6 +91,7 @@
   TAcousticPropertiesNode = class;
   TPointPropertiesNode = class;
   TNavigationInfoNode = class;
+  TAbstractMaterialExtensionNode = class;
 
   TX3DNodeClass = class of TX3DNode;
 

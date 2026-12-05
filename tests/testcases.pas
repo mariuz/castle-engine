@@ -106,7 +106,8 @@ uses
   TestCastleZip,
   TestCastleInternalUrlUtils,
   TestCastleTransformManipulate,
-  TestCastleSteam;
+  TestCastleSteam,
+  TestCastleInternalZStream;
 
 implementation
 
