@@ -4225,17 +4225,17 @@ Alongside Horizons 1–11 (`Phases 1–380`), **Horizon 12 (`Phases 381–390`)*
 
 ---
 
-## 18. Horizon 17: Unreal Engine 5.5 Substrate Slab Materials, MegaLights, Chooser Tables, Pose Search Motion Trajectory, Niagara Sim Stages, Chaos Flesh, USD Stage, Iris Replication, Slate Reflector & Cook-On-The-Fly (`Phases 431–440` — Target: `160` UE Studios & `83` MCP Tools)
+## 18. Horizon 17: Unreal Engine 5.5 OpenUSD Stage, Composure VFX, Motion Design Avalanche, Chaos Cluster Union, Water Buoyancy, Niagara Fluids 3D, MassAvoidance, Motion Warping, Widget Reflector & Zen Cook-On-The-Fly (`Phases 431–440` — Target: `160` UE Studios & `83` MCP Tools)
 
 **Horizon 17 (`Phases 431–440`)** advances `castle-editor` toward **160 specialized Unreal Engine 5.5 studios** and **83 MCP tools**:
 
-- [ ] **Phase 431 (`substrate_slab_mixer`)**: UE 5.5 `Substrate` Multi-Slab BSDF Material Mixer & Byte-Budget Profiler Studio (`USubstrateMaterial`).
-- [ ] **Phase 432 (`megalights_stochastic_raytracing`)**: UE 5.5 `MegaLights` Stochastic Direct Lighting & Importance-Sampled Shadow Studio (`MegaLights`).
-- [ ] **Phase 433 (`chooser_table_evaluator`)**: UE 5.5 `Chooser` Multi-Column Context Asset Selector & Nested Fallback Table Studio (`UChooserTable`).
-- [ ] **Phase 434 (`pose_search_trajectory_database`)**: Motion Matching `Pose Search` Database, KD-Tree Cost Channels & Trajectory Predictor Studio (`UPoseSearchDatabase`).
-- [ ] **Phase 435 (`niagara_simulation_stages_grid2d`)**: Niagara `Simulation Stages` & `Grid2DCollection` Shallow-Water / Reaction-Diffusion Solver Studio (`UNiagaraSimulationStageGeneric`).
-- [ ] **Phase 436 (`chaos_flesh_tetrahedral_fem`)**: `Chaos Flesh` Tetrahedral Mesh Generator & Hyperelastic Soft-Body FEM Deformer Studio (`UFleshAsset`).
-- [ ] **Phase 437 (`usd_stage_layer_composer`)**: OpenUSD `USD Stage` Sublayer Opinion Composer, VariantSets & Payload Live-Sync Studio (`AUsdStageActor`).
-- [ ] **Phase 438 (`iris_network_replication_bridge`)**: UE 5.5 `Iris` Push-Model Replication System, NetObject Grid Filter & Priority Quantizer Studio (`UReplicationBridge`).
-- [ ] **Phase 439 (`widget_reflector_slate_insights`)**: `Widget Reflector` Hit-Test Picker, DPI Layout Scale & `Slate Insights` Invalidation Profiler Studio (`SWidgetReflector`).
-- [ ] **Phase 440 (`zen_cook_on_the_fly_streaming`)**: `Zen` Cook-On-The-Fly Live Target Device Shader/Texture Network Streamer Studio (Horizon 17 Finale — `160` Studios / `83` MCP).
+- [x] **Phase 431 (`usd_stage_layer_composer`)**: **OpenUSD `USD Stage` `LIVRPS` Sublayer Composer, `VariantSets` & Payload Gate Studio (`AUsdStageActor` Parity)** (`toolusdstagelayer.pas`, `formusdstagelayer.pas`, `testtoolusdstagelayer.pas`, [Screenshot](docs/images/usd_stage_layer_composer_editor.png)) — Pixar OpenUSD `LIVRPS` 4-sublayer stack (`SessionLayer_Transient.usda` `EditTarget` + muteable `Shot010_LightingLookOverride.usda`), 3 `LookVariant` sets, deferred `Payload` memory gating (`78.2%` RAM saved when unloaded), **151-Studio Hub**, and **74th MCP tool** (`cge_compose_usd_stage`).
+- [ ] **Phase 432 (`composure_cg_plate_compositor`)**: `Composure` Real-Time Media Plate, Despill Chromakey & CG Holdout Compositor Studio (`ACompositingElement`).
+- [ ] **Phase 433 (`motion_design_cloner_effectors`)**: UE 5.5 `Motion Design` (`Project Avalanche`) 3D Cloner & Push/Noise/Step Effector Studio (`UCEClonerComponent`).
+- [ ] **Phase 434 (`chaos_modular_vehicle_sim`)**: `Chaos Modular Vehicle` & `UClusterUnionComponent` Live Weld/Detach Mass-Inertia Sim Studio.
+- [ ] **Phase 435 (`water_zone_gerstner_buoyancy`)**: `Water` Multi-Wave Gerstner Ocean Spectrum & 4-Pontoon Hydrodynamic Buoyancy Studio (`UBuoyancyComponent`).
+- [ ] **Phase 436 (`niagara_fluids_flip_grid3d`)**: `Niagara Fluids` `Grid3D` Pressure-Jacobi Smoke Plume & `FLIP` Splash Tank Studio (`NiagaraFluids`).
+- [ ] **Phase 437 (`mass_avoidance_navmesh_lanes`)**: `MassAvoidance` Predictive `TTC` Steering Forces & 4-Bucket `MassLOD` Collector Studio (`UMassMovingAvoidanceProcessor`).
+- [ ] **Phase 438 (`retargeted_root_motion_warping`)**: `Motion Warping` (`UMotionWarpingComponent`) Multi-Window Skew/Translation Sync-Point Studio.
+- [ ] **Phase 439 (`widget_reflector_slate_insights`)**: `Widget Reflector` Hit-Test Picker, `SInvalidationPanel` Cache & `Slate Insights` Paint Profiler Studio (`SWidgetReflector`).
+- [ ] **Phase 440 (`zen_cook_on_the_fly_streaming`)**: `Zen` Cook-On-The-Fly Live Target-Device Shader/Texture Network Streamer Studio (Horizon 17 Finale — `160` Studios / `83` MCP).

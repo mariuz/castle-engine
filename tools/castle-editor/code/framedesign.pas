@@ -43,7 +43,7 @@ uses
   CastleTransformManipulate, DesignUndoSystem, DesignCameraPreview,
   DesignObjectInspector, ToolDesignSandboxDiff, ToolNprShaderStudio, ToolDesignAnnotations,
   ToolPrefabOverrides, ToolWorldStreaming, ToolSequencer, ToolStateGraph, ToolParticleStudio,
-  ToolNavNetwork, ToolAudioMixer, ToolAssetGraph, ToolPostProcessStudio, ToolLocalization, ToolResponsiveSim, ToolVariantManager, ToolSplineStudio, ToolDecalStudio, ToolTimeOfDayStudio, ToolDataTableStudio, ToolModularSnap, ToolDialogueQuest, ToolFoliageBiome, ToolIkRig, ToolDestructible, ToolFrameProfiler, ToolMaterialGraph, ToolWaterStudio, ToolCsgStudio, ToolAbilityStudio, ToolInputStudio, ToolVirtualCamera, ToolClothStudio, ToolUtilityAi, ToolSaveReplay, ToolStudioHub, ToolVehicleStudio, ToolBlendMontage, ToolEqsStudio, ToolInventoryStudio, ToolNetcodeStudio, ToolMetaSoundStudio, ToolTilemapStudio, ToolVolumetricStudio, ToolGeometryScript, ToolPlaytestGauntlet, ToolMotionMatching, ToolMassEntity, ToolVoxelStudio, ToolFluidStudio, ToolRagdollStudio, ToolCommonUiStudio, ToolHlodStudio, ToolRibbonStudio, ToolSettlementStudio, ToolTelemetryInsights, ToolStateTree, ToolControlRig, ToolSpringArm, ToolErosionStudio, ToolMegaLights, ToolGameplayCue, ToolDataLayers, ToolJiggleBone, ToolSoundscape, ToolRegressionHarness, ToolChooserTable, ToolGroomStudio, ToolTraversalStudio, ToolRvtStudio, ToolMoverStudio, ToolCameraRail, ToolMeshletStudio, ToolTetSoftBody, ToolMassTraffic, ToolLiveCookAuditor, ToolSurfaceGi, ToolContextualAnim, ToolTargetingStudio, ToolMutableStudio, ToolRiverStudio, ToolOccluderFader, ToolGameplayDebugger, ToolWindStudio, ToolPreloadStudio, ToolCollabPresence, ToolSubstrateStudio, ToolFireGrid2D, ToolGameplayMessenger, ToolOctahedralImpostor, ToolPoseSnapshot, ToolMacroRecorder, ToolGravityField, ToolCloudShadows, ToolPrefabDiffMerge, ToolBallisticStudio, ToolAcousticSpace, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, ToolBlueprintEditor, ToolPcgGraph, ToolAnimBlueprint, ToolBehaviorTree, ToolNiagaraStack, ToolWidgetAnim, ToolIkRetargeter, ToolPhysicsAsset, ToolUvEditor, ToolLevelInstance, ToolMaterialInstance, ToolMeshEditor, ToolRecastNavMesh, ToolLandscapeLayers, ToolBlueprintScs, ToolVertexPaint, ToolTakeRecorder, ToolInterchange, ToolLightmassBaker, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba;
+  ToolNavNetwork, ToolAudioMixer, ToolAssetGraph, ToolPostProcessStudio, ToolLocalization, ToolResponsiveSim, ToolVariantManager, ToolSplineStudio, ToolDecalStudio, ToolTimeOfDayStudio, ToolDataTableStudio, ToolModularSnap, ToolDialogueQuest, ToolFoliageBiome, ToolIkRig, ToolDestructible, ToolFrameProfiler, ToolMaterialGraph, ToolWaterStudio, ToolCsgStudio, ToolAbilityStudio, ToolInputStudio, ToolVirtualCamera, ToolClothStudio, ToolUtilityAi, ToolSaveReplay, ToolStudioHub, ToolVehicleStudio, ToolBlendMontage, ToolEqsStudio, ToolInventoryStudio, ToolNetcodeStudio, ToolMetaSoundStudio, ToolTilemapStudio, ToolVolumetricStudio, ToolGeometryScript, ToolPlaytestGauntlet, ToolMotionMatching, ToolMassEntity, ToolVoxelStudio, ToolFluidStudio, ToolRagdollStudio, ToolCommonUiStudio, ToolHlodStudio, ToolRibbonStudio, ToolSettlementStudio, ToolTelemetryInsights, ToolStateTree, ToolControlRig, ToolSpringArm, ToolErosionStudio, ToolMegaLights, ToolGameplayCue, ToolDataLayers, ToolJiggleBone, ToolSoundscape, ToolRegressionHarness, ToolChooserTable, ToolGroomStudio, ToolTraversalStudio, ToolRvtStudio, ToolMoverStudio, ToolCameraRail, ToolMeshletStudio, ToolTetSoftBody, ToolMassTraffic, ToolLiveCookAuditor, ToolSurfaceGi, ToolContextualAnim, ToolTargetingStudio, ToolMutableStudio, ToolRiverStudio, ToolOccluderFader, ToolGameplayDebugger, ToolWindStudio, ToolPreloadStudio, ToolCollabPresence, ToolSubstrateStudio, ToolFireGrid2D, ToolGameplayMessenger, ToolOctahedralImpostor, ToolPoseSnapshot, ToolMacroRecorder, ToolGravityField, ToolCloudShadows, ToolPrefabDiffMerge, ToolBallisticStudio, ToolAcousticSpace, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, ToolBlueprintEditor, ToolPcgGraph, ToolAnimBlueprint, ToolBehaviorTree, ToolNiagaraStack, ToolWidgetAnim, ToolIkRetargeter, ToolPhysicsAsset, ToolUvEditor, ToolLevelInstance, ToolMaterialInstance, ToolMeshEditor, ToolRecastNavMesh, ToolLandscapeLayers, ToolBlueprintScs, ToolVertexPaint, ToolTakeRecorder, ToolInterchange, ToolLightmassBaker, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1026,6 +1026,8 @@ type
       MenuTreeViewItemWorldPartition2dGrid: TMenuItem;
       ButtonUnrealHordeUba: TSpeedButton;
       MenuTreeViewItemUnrealHordeUba: TMenuItem;
+      ButtonUsdStageLayer: TSpeedButton;
+      MenuTreeViewItemUsdStageLayer: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1765,6 +1767,8 @@ type
     procedure MenuTreeViewItemWorldPartition2dGridClick(Sender: TObject);
     procedure ButtonUnrealHordeUbaClick(Sender: TObject);
     procedure MenuTreeViewItemUnrealHordeUbaClick(Sender: TObject);
+    procedure ButtonUsdStageLayerClick(Sender: TObject);
+    procedure MenuTreeViewItemUsdStageLayerClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3362,6 +3366,7 @@ type
     procedure ShowZoneGraphSmartObjectsDialog;
     procedure ShowWorldPartition2dGridDialog;
     procedure ShowUnrealHordeUbaDialog;
+    procedure ShowUsdStageLayerDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3386,7 +3391,7 @@ uses
   EditorRegisterAllComponents,
   FormProject, FormDesignSandboxDiff, FormNprShaderStudio, FormDesignAnnotations,
   FormPrefabOverrides, FormWorldMinimap, FormSequencer, FormStateGraph, FormParticleStudio,
-  FormNavNetwork, FormAudioMixer, FormAssetGraph, FormPostProcessStudio, FormLocalization, FormResponsiveSim, FormVariantManager, FormSplineStudio, FormDecalStudio, FormTimeOfDayStudio, FormDataTableStudio, FormModularSnap, FormDialogueQuest, FormFoliageBiome, FormIkRig, FormDestructible, FormFrameProfiler, FormMaterialGraph, FormWaterStudio, FormCsgStudio, FormAbilityStudio, FormInputStudio, FormVirtualCamera, FormClothStudio, FormUtilityAi, FormSaveReplay, FormStudioHub, FormVehicleStudio, FormBlendMontage, FormEqsStudio, FormInventoryStudio, FormNetcodeStudio, FormMetaSoundStudio, FormTilemapStudio, FormVolumetricStudio, FormGeometryScript, FormPlaytestGauntlet, FormMotionMatching, FormMassEntity, FormVoxelStudio, FormFluidStudio, FormRagdollStudio, FormCommonUiStudio, FormHlodStudio, FormRibbonStudio, FormSettlementStudio, FormTelemetryInsights, FormStateTree, FormControlRig, FormSpringArm, FormErosionStudio, FormMegaLights, FormGameplayCue, FormDataLayers, FormJiggleBone, FormSoundscape, FormRegressionHarness, FormChooserTable, FormGroomStudio, FormTraversalStudio, FormRvtStudio, FormMoverStudio, FormCameraRail, FormMeshletStudio, FormTetSoftBody, FormMassTraffic, FormLiveCookAuditor, FormSurfaceGiStudio, FormContextualAnim, FormTargetingStudio, FormMutableStudio, FormRiverStudio, FormOccluderFader, FormGameplayDebugger, FormWindStudio, FormPreloadStudio, FormCollabPresence, FormSubstrateStudio, FormFireGrid2D, FormGameplayMessenger, FormOctahedralImpostor, FormPoseSnapshot, FormMacroRecorder, FormGravityField, FormCloudShadows, FormPrefabDiffMerge, FormBallisticStudio, FormAcousticSpace, FormBudgetTreemap, FormLodInstancing, FormShaderComplexity, FormBlueprintEditor, FormPcgGraph, FormAnimBlueprint, FormBehaviorTree, FormNiagaraStack, FormWidgetAnim, FormIkRetargeter, FormPhysicsAsset, FormUvEditor, FormLevelInstance, FormMaterialInstance, FormMeshEditor, FormRecastNavMesh, FormLandscapeLayers, FormBlueprintScs, FormVertexPaint, FormTakeRecorder, FormInterchange, FormLightmassBaker, FormRemoteControl, FormDockableWorkspace, FormSubEditorViewport, FormGltfSkinBinding, FormX3DMeshBufferBinding, FormGlslEffectCodegen, FormPieLiveGraphDebugger, FormGpuInstancedBatches, FormGpuNiagaraRenderer, FormAssetReferenceViewer, FormRhiComputeBridge, FormMovieRenderQueue, FormVirtualShadowMaps, FormPcgBiomeCore, FormChaosVisualDebugger, FormMetaHumanRigLogic, FormModularControlRig, FormGameplayCameraSystem, FormZenDdcIoStore, FormPixelStreaming2, FormFunctionalTestFrontend, FormDataflowFracture, FormChaosClothPanel, FormNaniteTessellation, FormHeterogeneousVolumes, FormSkeletalDeformerMl, FormNDisplayIcvfx, FormDmxLightingConsole, FormZoneGraphSmartObjects, FormWorldPartition2dGrid, FormUnrealHordeUba, CastleComponentEditorDesigner;
+  FormNavNetwork, FormAudioMixer, FormAssetGraph, FormPostProcessStudio, FormLocalization, FormResponsiveSim, FormVariantManager, FormSplineStudio, FormDecalStudio, FormTimeOfDayStudio, FormDataTableStudio, FormModularSnap, FormDialogueQuest, FormFoliageBiome, FormIkRig, FormDestructible, FormFrameProfiler, FormMaterialGraph, FormWaterStudio, FormCsgStudio, FormAbilityStudio, FormInputStudio, FormVirtualCamera, FormClothStudio, FormUtilityAi, FormSaveReplay, FormStudioHub, FormVehicleStudio, FormBlendMontage, FormEqsStudio, FormInventoryStudio, FormNetcodeStudio, FormMetaSoundStudio, FormTilemapStudio, FormVolumetricStudio, FormGeometryScript, FormPlaytestGauntlet, FormMotionMatching, FormMassEntity, FormVoxelStudio, FormFluidStudio, FormRagdollStudio, FormCommonUiStudio, FormHlodStudio, FormRibbonStudio, FormSettlementStudio, FormTelemetryInsights, FormStateTree, FormControlRig, FormSpringArm, FormErosionStudio, FormMegaLights, FormGameplayCue, FormDataLayers, FormJiggleBone, FormSoundscape, FormRegressionHarness, FormChooserTable, FormGroomStudio, FormTraversalStudio, FormRvtStudio, FormMoverStudio, FormCameraRail, FormMeshletStudio, FormTetSoftBody, FormMassTraffic, FormLiveCookAuditor, FormSurfaceGiStudio, FormContextualAnim, FormTargetingStudio, FormMutableStudio, FormRiverStudio, FormOccluderFader, FormGameplayDebugger, FormWindStudio, FormPreloadStudio, FormCollabPresence, FormSubstrateStudio, FormFireGrid2D, FormGameplayMessenger, FormOctahedralImpostor, FormPoseSnapshot, FormMacroRecorder, FormGravityField, FormCloudShadows, FormPrefabDiffMerge, FormBallisticStudio, FormAcousticSpace, FormBudgetTreemap, FormLodInstancing, FormShaderComplexity, FormBlueprintEditor, FormPcgGraph, FormAnimBlueprint, FormBehaviorTree, FormNiagaraStack, FormWidgetAnim, FormIkRetargeter, FormPhysicsAsset, FormUvEditor, FormLevelInstance, FormMaterialInstance, FormMeshEditor, FormRecastNavMesh, FormLandscapeLayers, FormBlueprintScs, FormVertexPaint, FormTakeRecorder, FormInterchange, FormLightmassBaker, FormRemoteControl, FormDockableWorkspace, FormSubEditorViewport, FormGltfSkinBinding, FormX3DMeshBufferBinding, FormGlslEffectCodegen, FormPieLiveGraphDebugger, FormGpuInstancedBatches, FormGpuNiagaraRenderer, FormAssetReferenceViewer, FormRhiComputeBridge, FormMovieRenderQueue, FormVirtualShadowMaps, FormPcgBiomeCore, FormChaosVisualDebugger, FormMetaHumanRigLogic, FormModularControlRig, FormGameplayCameraSystem, FormZenDdcIoStore, FormPixelStreaming2, FormFunctionalTestFrontend, FormDataflowFracture, FormChaosClothPanel, FormNaniteTessellation, FormHeterogeneousVolumes, FormSkeletalDeformerMl, FormNDisplayIcvfx, FormDmxLightingConsole, FormZoneGraphSmartObjects, FormWorldPartition2dGrid, FormUnrealHordeUba, FormUsdStageLayer, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -9620,6 +9625,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonUnrealHordeUba,
       PanelMiddleTop.GetControlIndex(ButtonWorldPartition2dGrid) + 1);
 
+  ButtonUsdStageLayer := TSpeedButton.Create(Self);
+  ButtonUsdStageLayer.Caption := 'USDStage';
+  ButtonUsdStageLayer.Hint := 'UE 5.5 OpenUSD Stage LIVRPS Sublayer Composer, VariantSets & Payload Studio (AUsdStageActor)' + NL +
+    'OpenUSD LIVRPS 4-sublayer stack, EditTarget SessionLayer, VariantSets & deferred Payload RAM gate';
+  ButtonUsdStageLayer.ShowHint := true;
+  ButtonUsdStageLayer.AutoSize := true;
+  ButtonUsdStageLayer.Constraints.MinHeight := 30;
+  ButtonUsdStageLayer.Constraints.MinWidth := 62;
+  ButtonUsdStageLayer.BorderSpacing.Left := 2;
+  ButtonUsdStageLayer.OnClick := @ButtonUsdStageLayerClick;
+  ButtonUsdStageLayer.Parent := PanelMiddleTop;
+  if ButtonUnrealHordeUba.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonUsdStageLayer,
+      PanelMiddleTop.GetControlIndex(ButtonUnrealHordeUba) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -13223,6 +13243,11 @@ begin
   MenuTreeViewItemUnrealHordeUba.OnClick := @MenuTreeViewItemUnrealHordeUbaClick;
   MenuTreeView.Items.Add(MenuTreeViewItemUnrealHordeUba);
 
+  MenuTreeViewItemUsdStageLayer := TMenuItem.Create(Self);
+  MenuTreeViewItemUsdStageLayer.Caption := 'OpenUSD Stage LIVRPS Sublayer Composer, VariantSets & Payload Studio (AUsdStageActor)...';
+  MenuTreeViewItemUsdStageLayer.OnClick := @MenuTreeViewItemUsdStageLayerClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemUsdStageLayer);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -13269,7 +13294,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (150)';
+    ButtonStudioHub.Caption := 'Studios (151)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -59105,6 +59130,7 @@ begin
   else if SameText(AStudioId, 'mass_smartobject_zonegraph') then ShowZoneGraphSmartObjectsDialog
   else if SameText(AStudioId, 'world_partition_2d_grid') then ShowWorldPartition2dGridDialog
   else if SameText(AStudioId, 'unreal_horde_uba_ci') then ShowUnrealHordeUbaDialog
+  else if SameText(AStudioId, 'usd_stage_layer_composer') then ShowUsdStageLayerDialog
   else
     Result := False;
 end;
@@ -62479,6 +62505,35 @@ begin
   ShowUnrealHordeUbaDialog;
 end;
 
+procedure TDesignFrame.ShowUsdStageLayerDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('usd_stage_layer_composer');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('usd_stage_layer_composer');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TUsdStageLayerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('usd_stage_layer_composer', Dlg);
+end;
+
+procedure TDesignFrame.ButtonUsdStageLayerClick(Sender: TObject);
+begin
+  ShowUsdStageLayerDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemUsdStageLayerClick(Sender: TObject);
+begin
+  ShowUsdStageLayerDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -62760,7 +62815,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  150 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  151 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

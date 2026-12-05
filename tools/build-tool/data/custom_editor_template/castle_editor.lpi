@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="334">
+    <Units Count="336">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1752,6 +1752,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormUnrealHordeUba"/>
       </Unit333>
+      <Unit334>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolusdstagelayer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolUsdStageLayer"/>
+      </Unit334>
+      <Unit335>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formusdstagelayer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormUsdStageLayer"/>
+      </Unit335>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

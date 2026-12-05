@@ -258,6 +258,7 @@ uses
   TestToolZoneGraphSmartObjects,
   TestToolWorldPartition2dGrid,
   TestToolUnrealHordeUba,
+  TestToolUsdStageLayer,
   TestCastleVulkanRHI;
 
 implementation

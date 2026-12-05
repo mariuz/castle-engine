@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1556,6 +1556,13 @@ begin
   AddToolDef('cge_orchestrate_horde_uba',
     'Orchestrate UE 5.5 Horde BuildGraph.xml CI pipeline & Unreal Build Accelerator (UBA) distributed C++ and ShaderCompileWorker compute farm.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('variant', MakePropSchema('string', 'OpenUSD LookVariant selection: cyberpunk, sandstorm, or pristine (default cyberpunk).'));
+  P.Add('loadPayloads', MakePropSchema('boolean', 'Whether heavy OpenUSD Payload prims are loaded into Stage RAM (default true).'));
+  AddToolDef('cge_compose_usd_stage',
+    'Compose UE 5.5 OpenUSD Stage (AUsdStageActor) LIVRPS sublayers, VariantSets & deferred Payload memory gates.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1909,6 +1916,10 @@ var
   HordePresetStr: String;
   HordeWarm: Boolean;
   HordeRep: THordeUbaOrchestrationReport;
+  UsdComp: TUsdStageLayerComposer;
+  UsdVarStr: String;
+  UsdLoadPay: Boolean;
+  UsdRep: TUsdStageComposeReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6425,6 +6436,59 @@ begin
       end;
     finally
       FreeAndNil(HordeOrch);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_compose_usd_stage' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    UsdVarStr := 'cyberpunk';
+    UsdLoadPay := True;
+    if ArgsObj <> nil then
+    begin
+      UsdVarStr := LowerCase(ArgsObj.Get('variant', 'cyberpunk'));
+      UsdLoadPay := ArgsObj.Get('loadPayloads', True);
+    end;
+
+    UsdComp := TUsdStageLayerComposer.Create;
+    try
+      if UsdVarStr = 'sandstorm' then
+        UsdComp.ActiveVariant := ulvpWeatheredSandstorm
+      else if UsdVarStr = 'pristine' then
+        UsdComp.ActiveVariant := ulvpPristineArchitectural
+      else
+        UsdComp.ActiveVariant := ulvpCyberpunkNeonOvercast;
+      UsdComp.LoadPayloads := UsdLoadPay;
+
+      UsdRep := UsdComp.ComposeUsdStage;
+      UsdComp.SpawnUsdStageInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Compose OpenUSD Stage');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', UsdRep.SublayerCount = 4);
+        OutPayload.Add('activeSublayerCount', UsdRep.ActiveSublayerCount);
+        OutPayload.Add('loadedPayloadPrimCount', UsdRep.LoadedPayloadPrimCount);
+        OutPayload.Add('unloadedPayloadPrimCount', UsdRep.UnloadedPayloadPrimCount);
+        OutPayload.Add('residentStageRamMB', UsdRep.ResidentStageRamMB);
+        OutPayload.Add('payloadSavingsPercent', UsdRep.PayloadSavingsPercent);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(UsdComp);
     end;
     Exit;
   end;

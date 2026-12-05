@@ -744,6 +744,7 @@ type
       MenuItemZoneGraphSmartObjects: TMenuItem;
       MenuItemWorldPartition2dGrid: TMenuItem;
       MenuItemUnrealHordeUba: TMenuItem;
+      MenuItemUsdStageLayer: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -908,6 +909,7 @@ type
     procedure MenuItemZoneGraphSmartObjectsClick(Sender: TObject);
     procedure MenuItemWorldPartition2dGridClick(Sender: TObject);
     procedure MenuItemUnrealHordeUbaClick(Sender: TObject);
+    procedure MenuItemUsdStageLayerClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3289,6 +3291,11 @@ begin
   MenuItemUnrealHordeUba.Caption := 'Horde BuildGraph DAG & Unreal Build Accelerator (UBA) Farm Studio (UbaVisualizer)...';
   MenuItemUnrealHordeUba.OnClick := @MenuItemUnrealHordeUbaClick;
   MenuItemDesign.Add(MenuItemUnrealHordeUba);
+
+  MenuItemUsdStageLayer := TMenuItem.Create(MenuItemDesign);
+  MenuItemUsdStageLayer.Caption := 'OpenUSD Stage LIVRPS Sublayer Composer, VariantSets & Payload Studio (AUsdStageActor)...';
+  MenuItemUsdStageLayer.OnClick := @MenuItemUsdStageLayerClick;
+  MenuItemDesign.Add(MenuItemUsdStageLayer);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7238,6 +7245,12 @@ procedure TProjectForm.MenuItemUnrealHordeUbaClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowUnrealHordeUbaDialog;
+end;
+
+procedure TProjectForm.MenuItemUsdStageLayerClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowUsdStageLayerDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

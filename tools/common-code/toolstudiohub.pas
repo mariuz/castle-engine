@@ -702,6 +702,11 @@ begin
   Reg('unreal_horde_uba_ci', 'Horde BuildGraph DAG & Unreal Build Accelerator (UBA) Farm Studio (UbaVisualizer)', 'HordeUBA',
     shcPerformanceQaDeploy, 430, 'horde buildgraph ci cd unreal build accelerator uba ubavisualizer remote cpu detour vfs cas shadercompileworker iostore 150 studios mcp',
     'Topological 6-stage BuildGraph CI DAG + 128/256-core UBA TCP-detoured C++ & Shader farm (150th Studio / 73rd MCP).');
+
+  { Horizon 17 (Phases 431-440 — OpenUSD Stage, Composure VFX, Motion Design Avalanche, Chaos Cluster Union, Water Buoyancy, Niagara Fluids 3D, MassAvoidance, Motion Warping, Widget Reflector & Zen Cook-On-The-Fly) }
+  Reg('usd_stage_layer_composer', 'OpenUSD Stage LIVRPS Sublayer Composer, VariantSets & Payload Studio (AUsdStageActor)', 'USDStage',
+    shcArchitecturePcg, 431, 'openusd usd stage editor ausdstageactor susdstage livrps sublayer sessionlayer variantset reference payload deferred usda usdc mcp',
+    'OpenUSD LIVRPS 4-sublayer stack, EditTarget SessionLayer, VariantSets & deferred Payload RAM gate (74th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
