@@ -652,6 +652,9 @@ begin
   Reg('chaos_visual_debugger', 'Chaos Visual Debugger (CVD) Frame Scrubber, Manifolds & SQ Studio (FChaosVDRuntimeModule)', 'ChaosCVD',
     shcPerformanceQaDeploy, 414, 'chaos visual debugger cvd fchaosvdruntimemodule pbdrigids evolution timeline awake sleeping islands contact manifold impulse joint lambda raycast sweep overlap scene query mcp',
     '60-frame Chaos PBDRigids timeline scrubber, awake/sleeping islands, contact normal/friction impulses & SQ traces (57th MCP).');
+  Reg('metahuman_riglogic', 'MetaHuman Facial ControlBoard & RigLogic 52-FACS Studio (FRigLogic / .dna)', 'MetaHuman',
+    shcCharactersAiGas, 415, 'metahuman facial controlboard ctrl_expressions riglogic dna 52 arkit facs action units psd corrective blendshapes wrinkle maps viseme lip sync mcp',
+    'CTRL_expressions 2D facial rig board driving 52 ARKit/FACS channels, quadratic PSD combos & 3-zone wrinkle masks (58th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

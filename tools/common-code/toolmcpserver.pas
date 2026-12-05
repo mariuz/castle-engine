@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1440,6 +1440,13 @@ begin
   AddToolDef('cge_inspect_chaos_visual_debugger',
     'Scrub and inspect UE 5.5 Chaos Visual Debugger (FChaosVDRuntimeModule) PBDRigids Evolution timeline frames, awake/sleeping islands, contact normal/friction impulses, joint lambdas & scene queries.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('preset', MakePropSchema('string', 'Facial expression preset: neutral, smile, snarl, astonished, or viseme_oo (default smile).'));
+  P.Add('showWrinkleHeat', MakePropSchema('boolean', 'Whether to overlay 3-zone RigLogic wrinkle heat onto the 3D head mesh (default true).'));
+  AddToolDef('cge_evaluate_metahuman_riglogic',
+    'Evaluate UE 5.5 MetaHuman Facial ControlBoard (FRigLogic / .dna) across 52 ARKit/FACS channels, quadratic PSD combos, 3-zone wrinkle masks & live deformed 3D head mesh.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1728,6 +1735,10 @@ var
   CvdFrameIdx: Integer;
   CvdShowSq: Boolean;
   CvdSum: TCvdTraceSummaryReport;
+  MhSolver: TMetaHumanRigLogicSolver;
+  MhPresetStr: String;
+  MhShowWrinkle: Boolean;
+  MhRep: TMetaHumanRigLogicReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5385,6 +5396,64 @@ begin
       end;
     finally
       FreeAndNil(CvdRec);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_evaluate_metahuman_riglogic' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MhPresetStr := 'smile';
+    MhShowWrinkle := true;
+    if ArgsObj <> nil then
+    begin
+      MhPresetStr := LowerCase(ArgsObj.Get('preset', 'smile'));
+      MhShowWrinkle := ArgsObj.Get('showWrinkleHeat', true);
+    end;
+
+    MhSolver := TMetaHumanRigLogicSolver.Create;
+    try
+      MhSolver.ShowWrinkleHeatOverlay := MhShowWrinkle;
+      if MhPresetStr = 'neutral' then
+        MhSolver.ApplyExpressionPreset(mhpkNeutralRest)
+      else if MhPresetStr = 'snarl' then
+        MhSolver.ApplyExpressionPreset(mhpkFierceSnarl)
+      else if MhPresetStr = 'astonished' then
+        MhSolver.ApplyExpressionPreset(mhpkAstonishedJawOpen)
+      else if MhPresetStr = 'viseme_oo' then
+        MhSolver.ApplyExpressionPreset(mhpkVisemePhonemeOO)
+      else
+        MhSolver.ApplyExpressionPreset(mhpkJoyfulSmile);
+
+      MhRep := MhSolver.EvaluateRigLogic;
+      MhSolver.SpawnMetaHumanHeadInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate MetaHuman RigLogic');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MhRep.TotalFacsChannelCount = 52);
+        OutPayload.Add('totalFacsChannelCount', MhRep.TotalFacsChannelCount);
+        OutPayload.Add('activeFacsChannelCount', MhRep.ActiveFacsChannelCount);
+        OutPayload.Add('activePsdComboCount', MhRep.ActivePsdComboCount);
+        OutPayload.Add('jawPitchDegrees', MhRep.JawPitchDegrees);
+        OutPayload.Add('peakFacsName', MhRep.PeakFacsName);
+        OutPayload.Add('peakFacsWeight', MhRep.PeakFacsWeight);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MhSolver);
     end;
     Exit;
   end;

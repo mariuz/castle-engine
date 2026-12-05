@@ -728,6 +728,7 @@ type
       MenuItemVirtualShadowMaps: TMenuItem;
       MenuItemPcgBiomeCore: TMenuItem;
       MenuItemChaosVisualDebugger: TMenuItem;
+      MenuItemMetaHumanRigLogic: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -876,6 +877,7 @@ type
     procedure MenuItemVirtualShadowMapsClick(Sender: TObject);
     procedure MenuItemPcgBiomeCoreClick(Sender: TObject);
     procedure MenuItemChaosVisualDebuggerClick(Sender: TObject);
+    procedure MenuItemMetaHumanRigLogicClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3177,6 +3179,11 @@ begin
   MenuItemChaosVisualDebugger.Caption := 'Chaos Visual Debugger (CVD) Frame Scrubber, Manifolds & SQ Studio (FChaosVDRuntimeModule)...';
   MenuItemChaosVisualDebugger.OnClick := @MenuItemChaosVisualDebuggerClick;
   MenuItemDesign.Add(MenuItemChaosVisualDebugger);
+
+  MenuItemMetaHumanRigLogic := TMenuItem.Create(MenuItemDesign);
+  MenuItemMetaHumanRigLogic.Caption := 'MetaHuman Facial ControlBoard & RigLogic 52-FACS Studio (FRigLogic / .dna)...';
+  MenuItemMetaHumanRigLogic.OnClick := @MenuItemMetaHumanRigLogicClick;
+  MenuItemDesign.Add(MenuItemMetaHumanRigLogic);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7030,6 +7037,12 @@ procedure TProjectForm.MenuItemChaosVisualDebuggerClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowChaosVisualDebuggerDialog;
+end;
+
+procedure TProjectForm.MenuItemMetaHumanRigLogicClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMetaHumanRigLogicDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -242,6 +242,7 @@ uses
   TestToolVirtualShadowMaps,
   TestToolPcgBiomeCore,
   TestToolChaosVisualDebugger,
+  TestToolMetaHumanRigLogic,
   TestCastleVulkanRHI;
 
 implementation
