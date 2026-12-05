@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="318">
+    <Units Count="320">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1672,6 +1672,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormChaosClothPanel"/>
       </Unit317>
+      <Unit318>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolnanitetessellation.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolNaniteTessellation"/>
+      </Unit318>
+      <Unit319>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formnanitetessellation.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormNaniteTessellation"/>
+      </Unit319>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

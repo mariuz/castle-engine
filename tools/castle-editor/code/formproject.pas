@@ -736,6 +736,7 @@ type
       MenuItemFunctionalTestFrontend: TMenuItem;
       MenuItemDataflowFracture: TMenuItem;
       MenuItemChaosClothPanel: TMenuItem;
+      MenuItemNaniteTessellation: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -892,6 +893,7 @@ type
     procedure MenuItemFunctionalTestFrontendClick(Sender: TObject);
     procedure MenuItemDataflowFractureClick(Sender: TObject);
     procedure MenuItemChaosClothPanelClick(Sender: TObject);
+    procedure MenuItemNaniteTessellationClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3233,6 +3235,11 @@ begin
   MenuItemChaosClothPanel.Caption := 'Chaos Cloth 2D Sewing Pattern Tailor & 3D Garment Draping Studio (UChaosClothAsset)...';
   MenuItemChaosClothPanel.OnClick := @MenuItemChaosClothPanelClick;
   MenuItemDesign.Add(MenuItemChaosClothPanel);
+
+  MenuItemNaniteTessellation := TMenuItem.Create(MenuItemDesign);
+  MenuItemNaniteTessellation.Caption := 'Nanite Adaptive Tessellation & Micro-Displacement Studio (FNaniteTessellation)...';
+  MenuItemNaniteTessellation.OnClick := @MenuItemNaniteTessellationClick;
+  MenuItemDesign.Add(MenuItemNaniteTessellation);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7134,6 +7141,12 @@ procedure TProjectForm.MenuItemChaosClothPanelClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowChaosClothPanelDialog;
+end;
+
+procedure TProjectForm.MenuItemNaniteTessellationClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowNaniteTessellationDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

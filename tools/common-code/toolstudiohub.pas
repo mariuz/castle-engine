@@ -678,6 +678,9 @@ begin
   Reg('chaos_cloth_panel_dataflow', 'Chaos Cloth 2D Sewing Pattern Tailor & 3D Garment Draping Studio (UChaosClothAsset)', 'Cloth2D',
     shcArchitecturePcg, 422, 'chaos cloth asset uchaosclothasset fclothpatterntodynamicmesh 2d sewing pattern bodice sleeve pleated skirt seam stitch weld warp weft xpbd garment drape mcp',
     '6-panel 2D garment sewing pattern sheet, 10 welded seam stitch pairs & XPBD 3D mannequin draping (65th MCP).');
+  Reg('nanite_tessellation_displacement', 'Nanite Adaptive Tessellation & Micro-Displacement Studio (FNaniteTessellation)', 'NanTess',
+    shcMaterialsVfxLighting, 423, 'nanite adaptive tessellation micro polygon displacement fnanitetessellation r.nanite.tessellation barycentric dice center magnitude cobblestone basalt relief zero crack mcp',
+    'Screen-space 2px barycentric micro-polygon tessellation & crack-free Center/Magnitude height displacement (66th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

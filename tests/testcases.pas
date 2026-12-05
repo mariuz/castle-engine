@@ -250,6 +250,7 @@ uses
   TestToolFunctionalTestFrontend,
   TestToolDataflowFracture,
   TestToolChaosClothPanel,
+  TestToolNaniteTessellation,
   TestCastleVulkanRHI;
 
 implementation

@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1498,6 +1498,14 @@ begin
   AddToolDef('cge_tailor_chaos_cloth_panels',
     'Tailor UE 5.5 Chaos Cloth Asset (UChaosClothAsset) 6-panel 2D sewing patterns, weld 10 seam stitch pairs & XPBD-drape onto a 3D mannequin.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('surface', MakePropSchema('string', 'Displacement material preset: cobblestone, basalt, or relief (default cobblestone).'));
+  P.Add('targetEdgePixels', MakePropSchema('number', 'Screen-space target triangle edge length in pixels 1..16 (default 2.0).'));
+  P.Add('magnitudeCm', MakePropSchema('number', 'Displacement peak-to-trough magnitude in cm 0..80 (default 22.0).'));
+  AddToolDef('cge_evaluate_nanite_displacement',
+    'Evaluate UE 5.5 Nanite Adaptive Tessellation & Micro-Displacement (FNaniteTessellation) with crack-free shared-edge barycentric dicing and Center/Magnitude heightmaps.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1818,6 +1826,10 @@ var
   ClothFabStr: String;
   ClothWind: Single;
   ClothRep: TChaosClothTailorReport;
+  NanTessEval: TNaniteTessellationEvaluator;
+  NanSurfStr: String;
+  NanEdgePx, NanMagCm: Single;
+  NanTessRep: TNaniteTessellationReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5912,6 +5924,62 @@ begin
       end;
     finally
       FreeAndNil(ClothTailor);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_evaluate_nanite_displacement' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    NanSurfStr := 'cobblestone';
+    NanEdgePx := 2.0;
+    NanMagCm := 22.0;
+    if ArgsObj <> nil then
+    begin
+      NanSurfStr := LowerCase(ArgsObj.Get('surface', 'cobblestone'));
+      NanEdgePx := EnsureRange(JsonGetFloat(ArgsObj, 'targetEdgePixels', 2.0), 1.0, 16.0);
+      NanMagCm := EnsureRange(JsonGetFloat(ArgsObj, 'magnitudeCm', 22.0), 0.0, 80.0);
+    end;
+
+    NanTessEval := TNaniteTessellationEvaluator.Create;
+    try
+      if NanSurfStr = 'basalt' then
+        NanTessEval.SurfaceKind := ndsMoltenBasaltFissures
+      else if NanSurfStr = 'relief' then
+        NanTessEval.SurfaceKind := ndsCarvedCelticRelief
+      else
+        NanTessEval.SurfaceKind := ndsCobblestoneCourtyard;
+      NanTessEval.TargetEdgePixels := NanEdgePx;
+      NanTessEval.DisplacementMagnitudeCm := NanMagCm;
+
+      NanTessRep := NanTessEval.EvaluateNaniteTessellation;
+      NanTessEval.SpawnTessellatedSurfaceInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate Nanite Tessellation');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', NanTessRep.SharedEdgeCrackCount = 0);
+        OutPayload.Add('microTessellatedTriangleCount', NanTessRep.MicroTessellatedTriangleCount);
+        OutPayload.Add('tessellationAmplificationX', NanTessRep.TessellationAmplificationX);
+        OutPayload.Add('sharedEdgeCrackCount', NanTessRep.SharedEdgeCrackCount);
+        OutPayload.Add('minDisplacedHeightCm', NanTessRep.MinDisplacedHeightCm);
+        OutPayload.Add('maxDisplacedHeightCm', NanTessRep.MaxDisplacedHeightCm);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(NanTessEval);
     end;
     Exit;
   end;
