@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="298">
+    <Units Count="300">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1572,6 +1572,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormVirtualShadowMaps"/>
       </Unit297>
+      <Unit298>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolpcgbiomecore.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolPcgBiomeCore"/>
+      </Unit298>
+      <Unit299>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formpcgbiomecore.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormPcgBiomeCore"/>
+      </Unit299>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

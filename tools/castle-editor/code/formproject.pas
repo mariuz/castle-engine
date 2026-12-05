@@ -726,6 +726,7 @@ type
       MenuItemRhiComputeBridge: TMenuItem;
       MenuItemMovieRenderQueue: TMenuItem;
       MenuItemVirtualShadowMaps: TMenuItem;
+      MenuItemPcgBiomeCore: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -872,6 +873,7 @@ type
     procedure MenuItemRhiComputeBridgeClick(Sender: TObject);
     procedure MenuItemMovieRenderQueueClick(Sender: TObject);
     procedure MenuItemVirtualShadowMapsClick(Sender: TObject);
+    procedure MenuItemPcgBiomeCoreClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3163,6 +3165,11 @@ begin
   MenuItemVirtualShadowMaps.Caption := 'Virtual Shadow Maps (VSM) Clipmap & 16K Page Cache Visualizer (FVirtualShadowMapArray)...';
   MenuItemVirtualShadowMaps.OnClick := @MenuItemVirtualShadowMapsClick;
   MenuItemDesign.Add(MenuItemVirtualShadowMaps);
+
+  MenuItemPcgBiomeCore := TMenuItem.Create(MenuItemDesign);
+  MenuItemPcgBiomeCore.Caption := 'PCG Biome Core & Hierarchical Ecotone Grid Studio (UPCGBiomeCore)...';
+  MenuItemPcgBiomeCore.OnClick := @MenuItemPcgBiomeCoreClick;
+  MenuItemDesign.Add(MenuItemPcgBiomeCore);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7004,6 +7011,12 @@ procedure TProjectForm.MenuItemVirtualShadowMapsClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowVirtualShadowMapsDialog;
+end;
+
+procedure TProjectForm.MenuItemPcgBiomeCoreClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowPcgBiomeCoreDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1425,6 +1425,14 @@ begin
   AddToolDef('cge_evaluate_virtual_shadow_maps',
     'Evaluate UE 5.5 16Kx16K Virtual Shadow Maps (FVirtualShadowMapArray) across 6 directional clipmaps (L0..L5), auditing cached static pages vs. movable actor invalidations, VRAM savings & SMRT penumbra.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('seed', MakePropSchema('integer', 'Deterministic PCG Biome Core world seed (default 2026).'));
+  P.Add('ecotoneScale', MakePropSchema('number', 'Ecotone transition blend width multiplier 0.25..3.0 (default 1.0).'));
+  P.Add('enable4mDetail', MakePropSchema('boolean', 'Whether to generate the camera-local 4m groundcover tier (default true).'));
+  AddToolDef('cge_generate_pcg_biome_core',
+    'Execute UE 5.5 PCG Biome Core (UPCGBiomeCore) priority-ordered biome ecotone blending (Redwood, Alpine, PeatBog, Volcanic) & Unbounded->64m->16m->4m hierarchical self-pruned generation.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1704,6 +1712,11 @@ var
   VsmMoveActors: Boolean;
   VsmSunDeg: Single;
   VsmRep: TVsmTelemetryReport;
+  BiomeGen: TPcgBiomeCoreGenerator;
+  BiomeSeedVal: Integer;
+  BiomeEcoScale: Single;
+  BiomeEnable4m: Boolean;
+  BiomeRep: TPcgBiomeCoreReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5261,6 +5274,58 @@ begin
       end;
     finally
       FreeAndNil(VsmMgr);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_generate_pcg_biome_core' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    BiomeSeedVal := 2026;
+    BiomeEcoScale := 1.0;
+    BiomeEnable4m := true;
+    if ArgsObj <> nil then
+    begin
+      BiomeSeedVal := ArgsObj.Get('seed', 2026);
+      BiomeEcoScale := EnsureRange(JsonGetFloat(ArgsObj, 'ecotoneScale', 1.0), 0.25, 3.0);
+      BiomeEnable4m := ArgsObj.Get('enable4mDetail', true);
+    end;
+
+    BiomeGen := TPcgBiomeCoreGenerator.Create;
+    try
+      BiomeGen.BiomeSeed := BiomeSeedVal;
+      BiomeGen.EcotoneWidthScale := BiomeEcoScale;
+      BiomeGen.Enable4mGroundcover := BiomeEnable4m;
+      BiomeRep := BiomeGen.ExecuteHierarchicalBiomeGraph;
+      BiomeGen.SpawnBiomeShowcaseInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Generate PCG Biome Core');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', BiomeRep.TotalPointsSpawned > 0);
+        OutPayload.Add('seed', BiomeRep.BiomeSeed);
+        OutPayload.Add('ecotoneSampleRatioPercent', BiomeRep.EcotoneSampleRatioPercent);
+        OutPayload.Add('totalPointsSpawned', BiomeRep.TotalPointsSpawned);
+        OutPayload.Add('grid64mCanopyCount', BiomeRep.Grid64mCanopyCount);
+        OutPayload.Add('grid16mUnderstoryCount', BiomeRep.Grid16mUnderstoryCount);
+        OutPayload.Add('grid4mGroundcoverCount', BiomeRep.Grid4mGroundcoverCount);
+        OutPayload.Add('parentTierPrunedCount', BiomeRep.ParentTierPrunedCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(BiomeGen);
     end;
     Exit;
   end;

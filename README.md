@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **412+ Completed Phases** (Horizons 1–14 Complete; Horizon 15 Active), **132 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **55-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **413+ Completed Phases** (Horizons 1–14 Complete; Horizon 15 Active), **133 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **56-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -91,6 +91,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Movie Render Queue & Multi-Pass AOV Render Graph Studio (UE 5.5 UMovieGraphConfig, Halton Spatial/Temporal AA, 4K/8K Cosine Tiles, 2x2 AOV Quad-View & SMPTE Burn-In)](docs/images/movie_render_queue_editor.png)
 
 ![Castle Game Engine — Virtual Shadow Maps (VSM) Clipmap & 16K Page Cache Visualizer (UE 5.5 FVirtualShadowMapArray, Green Static Page Cache vs. Red Movable Invalidation & L0..L5 Clipmaps)](docs/images/virtual_shadow_maps_editor.png)
+
+![Castle Game Engine — PCG Biome Core & Hierarchical Ecotone Grid Studio (UE 5.5 UPCGBiomeCore, Priority 4-Biome Ecotone Map & Unbounded->64m->16m->4m Self-Pruning Grids)](docs/images/pcg_biome_core_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

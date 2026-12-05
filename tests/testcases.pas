@@ -240,6 +240,7 @@ uses
   TestToolRhiComputeBridge,
   TestToolMovieRenderQueue,
   TestToolVirtualShadowMaps,
+  TestToolPcgBiomeCore,
   TestCastleVulkanRHI;
 
 implementation

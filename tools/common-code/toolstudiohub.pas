@@ -646,6 +646,9 @@ begin
   Reg('virtual_shadow_maps', 'Virtual Shadow Maps (VSM) Clipmap & 16K Page Cache Visualizer (FVirtualShadowMapArray)', 'VSM16K',
     shcMaterialsVfxLighting, 412, 'virtual shadow maps vsm fvirtualshadowmaparray fvirtualshadowmapclipmap 16k page table cached static page movable invalidation wpo toroidal scroll smrt soft penumbra mcp',
     '16Kx16K virtual shadow paging, 6 directional clipmaps (0.98mm/tx), static green cache vs movable red invalidation & SMRT (55th MCP).');
+  Reg('pcg_biome_core', 'PCG Biome Core & Hierarchical Ecotone Grid Studio (UPCGBiomeCore)', 'PCGBiome',
+    shcWorldEnvironment, 413, 'pcg biome core upcgbiomecore ubiomedefinition biometexture ecotone blend priority redwood alpine peatbog volcanic hierarchical grid 64m 16m 4m self pruning mcp',
+    'Priority-blended 4-biome ecotone transitions (Sum=1.0) & Unbounded->64m->16m->4m hierarchical self-pruning grids (56th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
