@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="312">
+    <Units Count="314">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1642,6 +1642,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormPixelStreaming2"/>
       </Unit311>
+      <Unit312>
+        <Filename Value="../common-code/toolfunctionaltestfrontend.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolFunctionalTestFrontend"/>
+      </Unit312>
+      <Unit313>
+        <Filename Value="code/formfunctionaltestfrontend.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormFunctionalTestFrontend"/>
+      </Unit313>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

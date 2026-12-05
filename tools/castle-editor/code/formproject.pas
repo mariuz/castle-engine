@@ -733,6 +733,7 @@ type
       MenuItemGameplayCameraSystem: TMenuItem;
       MenuItemZenDdcIoStore: TMenuItem;
       MenuItemPixelStreaming2: TMenuItem;
+      MenuItemFunctionalTestFrontend: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -886,6 +887,7 @@ type
     procedure MenuItemGameplayCameraSystemClick(Sender: TObject);
     procedure MenuItemZenDdcIoStoreClick(Sender: TObject);
     procedure MenuItemPixelStreaming2Click(Sender: TObject);
+    procedure MenuItemFunctionalTestFrontendClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3212,6 +3214,11 @@ begin
   MenuItemPixelStreaming2.Caption := 'Pixel Streaming 2 WebRTC ABR & Browser Input Studio (UPixelStreaming2Plugin)...';
   MenuItemPixelStreaming2.OnClick := @MenuItemPixelStreaming2Click;
   MenuItemDesign.Add(MenuItemPixelStreaming2);
+
+  MenuItemFunctionalTestFrontend := TMenuItem.Create(MenuItemDesign);
+  MenuItemFunctionalTestFrontend.Caption := 'Session Frontend Functional Tests & Ground-Truth Image Diff Studio (AFunctionalTest)...';
+  MenuItemFunctionalTestFrontend.OnClick := @MenuItemFunctionalTestFrontendClick;
+  MenuItemDesign.Add(MenuItemFunctionalTestFrontend);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7095,6 +7102,12 @@ procedure TProjectForm.MenuItemPixelStreaming2Click(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowPixelStreaming2Dialog;
+end;
+
+procedure TProjectForm.MenuItemFunctionalTestFrontendClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowFunctionalTestFrontendDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

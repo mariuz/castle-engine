@@ -247,6 +247,7 @@ uses
   TestToolGameplayCameraSystem,
   TestToolZenDdcIoStore,
   TestToolPixelStreaming2,
+  TestToolFunctionalTestFrontend,
   TestCastleVulkanRHI;
 
 implementation

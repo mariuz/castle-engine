@@ -667,6 +667,9 @@ begin
   Reg('pixel_streaming_2', 'Pixel Streaming 2 WebRTC ABR & Browser Input Studio (UPixelStreaming2Plugin)', 'PixStrm2',
     shcCinematicsAudioInput, 419, 'pixel streaming 2 upixelstreaming2plugin webrtc abr av1 nvenc h264 sfu multi peer freezeframe datachannel browser touch mouse uv backprojection mcp',
     'AV1/H.264 WebRTC GCC adaptive bitrate, multi-peer SFU telemetry, FreezeFrame & browser UV back-projection (62nd MCP).');
+  Reg('functional_test_frontend', 'Session Frontend Functional Tests & Ground-Truth Image Diff Studio (AFunctionalTest)', 'FuncTest',
+    shcPerformanceQaDeploy, 420, 'session frontend functional tests afunctionaltest fscreenshotfunctionaltest latent automation bdd describe it ground truth rmse psnr ssim image diff heatmap mcp',
+    'Latent AFunctionalTest & BDD runner with Ground-Truth RMSE/PSNR/SSIM pixel-tolerance diff heatmaps (63rd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

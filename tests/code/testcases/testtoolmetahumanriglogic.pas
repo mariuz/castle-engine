@@ -116,7 +116,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(139, TStudioHubManager.StudioCount);
+  AssertEquals(140, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('metahuman_riglogic', Entry));
   AssertEquals(415, Entry.PhaseNumber);
 
@@ -133,7 +133,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(62, ToolsArr.Count);
+      AssertEquals(63, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -149,7 +149,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(52, PayloadObj.Integers['totalFacsChannelCount']);
         AssertTrue(PayloadObj.Integers['activeFacsChannelCount'] >= 6);
-        AssertEquals(139, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(140, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

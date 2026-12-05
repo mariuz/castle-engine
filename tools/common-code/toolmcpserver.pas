@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1476,6 +1476,13 @@ begin
   AddToolDef('cge_stream_pixel_webrtc',
     'Evaluate UE 5.5 Pixel Streaming 2 (UPixelStreaming2Plugin) WebRTC AV1/H.264 ABR congestion scaling, multi-peer SFU telemetry & browser touch UV 3D back-projection.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('injectRegression', MakePropSchema('boolean', 'Whether to simulate a missing-material shader regression in the candidate buffer (default false).'));
+  P.Add('pixelTolerance', MakePropSchema('number', 'Per-channel normalized screenshot tolerance 0.002..0.25 (default 0.025).'));
+  AddToolDef('cge_run_functional_tests',
+    'Execute UE 5.5 Session Frontend Functional Tests (AFunctionalTest) & Ground-Truth Screenshot comparison (RMSE, PSNR, SSIM & out-of-tolerance pixel diff ratio).',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1784,6 +1791,10 @@ var
   PixProfStr: String;
   PixU, PixV: Single;
   PixRep: TPixelStreaming2Report;
+  FuncRunner: TFunctionalTestFrontendRunner;
+  FuncInjectReg: Boolean;
+  FuncTol: Single;
+  FuncRep: TFunctionalTestSuiteReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5720,6 +5731,55 @@ begin
       end;
     finally
       FreeAndNil(PixSess);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_run_functional_tests' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    FuncInjectReg := false;
+    FuncTol := 0.025;
+    if ArgsObj <> nil then
+    begin
+      FuncInjectReg := ArgsObj.Get('injectRegression', false);
+      FuncTol := EnsureRange(JsonGetFloat(ArgsObj, 'pixelTolerance', 0.025), 0.002, 0.25);
+    end;
+
+    FuncRunner := TFunctionalTestFrontendRunner.Create;
+    try
+      FuncRunner.InjectShaderRegression := FuncInjectReg;
+      FuncRunner.PixelTolerance01 := FuncTol;
+      FuncRep := FuncRunner.RunFunctionalTestSuite;
+      FuncRunner.SpawnFunctionalTestArenaInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Run Functional Test Suite');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', FuncRep.TotalSpecCount = 8);
+        OutPayload.Add('suiteAllGreen', FuncRep.SuiteAllGreen);
+        OutPayload.Add('passedSpecCount', FuncRep.PassedSpecCount);
+        OutPayload.Add('failedSpecCount', FuncRep.FailedSpecCount);
+        OutPayload.Add('imageRmse01', FuncRep.ImageRmse01);
+        OutPayload.Add('imagePsnrDb', FuncRep.ImagePsnrDb);
+        OutPayload.Add('imageSsim01', FuncRep.ImageSsim01);
+        OutPayload.Add('failedPixelRatioPercent', FuncRep.FailedPixelRatioPercent);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(FuncRunner);
     end;
     Exit;
   end;
