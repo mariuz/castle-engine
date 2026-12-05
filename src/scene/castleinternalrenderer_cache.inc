@@ -59,6 +59,12 @@
       Do not access anything from this instance after calling this method. }
     procedure CheckFreeWhenEmpty;
 
+    { When the shape's program failed (ProgramCache.ShaderProgram = nil)
+      and we cannot render without a GLSL program
+      (GLFeatures.EnableFixedFunction = false), use the fallback program. }
+    procedure EnsureFallbackProgram(const ProgramCache: TShaderProgramCache;
+      const Shader: TShader; const ShapeNiceName: String);
+
     { Load given texture to OpenGL, using our cache.
 
       @raises(ETextureLoadError If texture cannot be loaded for whatever
@@ -161,17 +167,18 @@
     function Program_IncReference(
       Shader: TShader; const ShapeNiceName: string): TShaderProgramCache;
 
-    { Is the program ready to use?
-      When it was still compiling (TShaderProgramCache.Pending)
-      and the driver is done, finish linking it using Shader
-      (prepared for a shape with the same program, so with the same CodeHash).
-      Never waits for the driver. }
-    function Program_Ready(const ProgramCache: TShaderProgramCache;
-      Shader: TShader; const ShapeNiceName: string): Boolean;
+    { Is the program ready to use. Never waits for the driver.
 
-    { How many programs the driver is still compiling
-      (when InternalParallelShaderCompile), and how many of them are not
-      done yet (OnlyNotReady). }
+      When the program is still compiling (TShaderProgramCache.Pending)
+      and the driver is done, finish linking it now, using Shader.
+      Shader must be prepared for a shape with the same program
+      (so with the same CodeHash). }
+    function Program_Ready(const ProgramCache: TShaderProgramCache;
+      Shader: TShader; const ShapeNiceName: String): Boolean;
+
+    { Count the programs started with InternalParallelShaderCompile
+      and not finished by Program_Ready yet.
+      With OnlyNotReady, count only those the driver is still compiling. }
     function ProgramsCompiling(const OnlyNotReady: Boolean): Integer;
 
     procedure Program_DecReference(var ProgramCache: TShaderProgramCache);
@@ -1053,18 +1060,25 @@ begin
     Result.ShaderProgram := TX3DGLSLProgram.Create;
     if InternalParallelShaderCompile and GLFeatures.ParallelShaderCompile then
     begin
-      { only start: the driver compiles meanwhile, Program_Ready finishes }
+      { Only start linking. The driver compiles meanwhile,
+        Program_Ready finishes when the driver is done. }
       Shader.LinkProgramStart(Result.ShaderProgram, ShapeNiceName);
       Result.Pending := true;
     end else
       Shader.LinkProgram(Result.ShaderProgram, ShapeNiceName);
     {$ifdef CASTLE_CANNOT_CATCH_EXCEPTIONS}
     if Result.ShaderProgram.ErrorOnCompileLink then
+    begin
       FreeAndNil(Result.ShaderProgram);
+      { Nothing is compiling now. EnsureFallbackProgram below may link
+        a fallback program, Program_Ready must not finish it again. }
+      Result.Pending := false;
+    end;
     {$endif}
   except on E: EGLSLError do
     begin
       FreeAndNil(Result.ShaderProgram);
+      Result.Pending := false;
       { Note: leave Result assigned and Result.Hash set,
         to avoid reinitializing this shader next time. }
       WritelnWarning('VRML/X3D', Format('Cannot use GLSL shader for shape "%s": %s',
@@ -1072,40 +1086,45 @@ begin
     end;
   end;
 
-  { We *must* have some GLSL shader when GLFeatures.EnableFixedFunction = false }
-  if (not GLFeatures.EnableFixedFunction) and (Result.ShaderProgram = nil) then
-  begin
-    try
-      Result.ShaderProgram := TX3DGLSLProgram.Create;
-      Shader.LinkFallbackProgram(Result.ShaderProgram);
-    except on E: EGLSLError do
-      begin
-        { We try to behave nicely when LinkFallbackProgram fails, although in practice
-          Android's OpenGLES implementation may just crash... }
-        FreeAndNil(Result.ShaderProgram);
-        WritelnWarning('VRML/X3D', Format('Cannot use even fallback GLSL shader for shape "%s": %s',
-          [ShapeNiceName, E.Message]));
-      end;
-    end;
-  end;
+  EnsureFallbackProgram(Result, Shader, ShapeNiceName);
 
   if LogRendererCache then
     WritelnLog('++', 'Shader program (hash %s): %d', [Result.Hash.ToString, Result.References]);
 end;
 
-function TRendererCache.Program_Ready(const ProgramCache: TShaderProgramCache;
-  Shader: TShader; const ShapeNiceName: string): Boolean;
+procedure TRendererCache.EnsureFallbackProgram(const ProgramCache: TShaderProgramCache;
+  const Shader: TShader; const ShapeNiceName: String);
 begin
+  { We *must* have some GLSL shader when GLFeatures.EnableFixedFunction = false }
+  if (not GLFeatures.EnableFixedFunction) and (ProgramCache.ShaderProgram = nil) then
+  begin
+    try
+      ProgramCache.ShaderProgram := TX3DGLSLProgram.Create;
+      Shader.LinkFallbackProgram(ProgramCache.ShaderProgram);
+    except on E: EGLSLError do
+      begin
+        { We try to behave nicely when LinkFallbackProgram fails, although in practice
+          Android's OpenGLES implementation may just crash... }
+        FreeAndNil(ProgramCache.ShaderProgram);
+        WritelnWarning('VRML/X3D', Format('Cannot use even fallback GLSL shader for shape "%s": %s',
+          [ShapeNiceName, E.Message]));
+      end;
+    end;
+  end;
+end;
+
+function TRendererCache.Program_Ready(const ProgramCache: TShaderProgramCache;
+  Shader: TShader; const ShapeNiceName: String): Boolean;
+begin
+  { Program_IncReference leaves Pending false when LinkProgramStart failed,
+    so a pending ShaderProgram is never nil. }
   if not ProgramCache.Pending then
     Exit(true);
-  if (ProgramCache.ShaderProgram <> nil) and
-     (not ProgramCache.ShaderProgram.LinkReady) then
+
+  if not ProgramCache.ShaderProgram.LinkReady then
     Exit(false);
 
   ProgramCache.Pending := false;
-  Result := true;
-  if ProgramCache.ShaderProgram = nil then
-    Exit;
   try
     Shader.LinkProgramFinish(ProgramCache.ShaderProgram);
     {$ifdef CASTLE_CANNOT_CATCH_EXCEPTIONS}
@@ -1120,32 +1139,26 @@ begin
     end;
   end;
 
-  { like Program_IncReference: some GLSL shader is a must without the fixed-function }
-  if (not GLFeatures.EnableFixedFunction) and (ProgramCache.ShaderProgram = nil) then
-  begin
-    try
-      ProgramCache.ShaderProgram := TX3DGLSLProgram.Create;
-      Shader.LinkFallbackProgram(ProgramCache.ShaderProgram);
-    except on E: EGLSLError do
-      begin
-        FreeAndNil(ProgramCache.ShaderProgram);
-        WritelnWarning('VRML/X3D', Format('Cannot use even fallback GLSL shader for shape "%s": %s',
-          [ShapeNiceName, E.Message]));
-      end;
-    end;
-  end;
+  EnsureFallbackProgram(ProgramCache, Shader, ShapeNiceName);
+  Result := true;
 end;
 
 function TRendererCache.ProgramsCompiling(const OnlyNotReady: Boolean): Integer;
+
+  function NotReady(const ProgramCache: TShaderProgramCache): Boolean;
+  begin
+    Result :=
+      (ProgramCache.ShaderProgram = nil) or
+      (not ProgramCache.ShaderProgram.LinkReady);
+  end;
+
 var
   I: Integer;
 begin
   Result := 0;
   for I := 0 to ProgramCaches.Count - 1 do
     if ProgramCaches[I].Pending and
-       ( (not OnlyNotReady) or
-         (ProgramCaches[I].ShaderProgram = nil) or
-         (not ProgramCaches[I].ShaderProgram.LinkReady) ) then
+       ((not OnlyNotReady) or NotReady(ProgramCaches[I])) then
       Inc(Result);
 end;
 

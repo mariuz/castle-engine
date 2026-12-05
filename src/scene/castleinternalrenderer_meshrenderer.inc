@@ -1122,10 +1122,10 @@ begin
 
       Assert(Shape.ProgramCache[Pass] <> nil);
 
-      { the driver is still compiling it (InternalParallelShaderCompile):
-        don't draw the shape this time }
-      { (Pending checked here first: Shape.NiceName makes a string,
-        for every shape rendered) }
+      { The driver is still compiling the program (InternalParallelShaderCompile):
+        don't draw the shape this time, instead of waiting for the driver.
+        Pending is checked first because Shape.NiceName builds a string,
+        which we don't want for every shape rendered. }
       if Shape.ProgramCache[Pass].Pending and
          not RendererCache.Program_Ready(Shape.ProgramCache[Pass], Shader, Shape.NiceName) then
       begin
