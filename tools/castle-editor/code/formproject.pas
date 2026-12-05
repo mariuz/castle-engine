@@ -739,6 +739,7 @@ type
       MenuItemNaniteTessellation: TMenuItem;
       MenuItemHeterogeneousVolumes: TMenuItem;
       MenuItemSkeletalDeformerMl: TMenuItem;
+      MenuItemNDisplayIcvfx: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -898,6 +899,7 @@ type
     procedure MenuItemNaniteTessellationClick(Sender: TObject);
     procedure MenuItemHeterogeneousVolumesClick(Sender: TObject);
     procedure MenuItemSkeletalDeformerMlClick(Sender: TObject);
+    procedure MenuItemNDisplayIcvfxClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3254,6 +3256,11 @@ begin
   MenuItemSkeletalDeformerMl.Caption := 'Optimus Deformer Graph & Neural Morph ML Deformer Studio (UMLDeformerAsset)...';
   MenuItemSkeletalDeformerMl.OnClick := @MenuItemSkeletalDeformerMlClick;
   MenuItemDesign.Add(MenuItemSkeletalDeformerMl);
+
+  MenuItemNDisplayIcvfx := TMenuItem.Create(MenuItemDesign);
+  MenuItemNDisplayIcvfx.Caption := 'nDisplay Curved LED Volume, Inner Frustum & OCIO Studio (ADisplayClusterRootActor)...';
+  MenuItemNDisplayIcvfx.OnClick := @MenuItemNDisplayIcvfxClick;
+  MenuItemDesign.Add(MenuItemNDisplayIcvfx);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7173,6 +7180,12 @@ procedure TProjectForm.MenuItemSkeletalDeformerMlClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowSkeletalDeformerMlDialog;
+end;
+
+procedure TProjectForm.MenuItemNDisplayIcvfxClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowNDisplayIcvfxDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

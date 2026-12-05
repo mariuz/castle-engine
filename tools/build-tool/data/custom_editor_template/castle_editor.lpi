@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="324">
+    <Units Count="326">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1702,6 +1702,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormSkeletalDeformerMl"/>
       </Unit323>
+      <Unit324>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolndisplayicvfx.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolNDisplayIcvfx"/>
+      </Unit324>
+      <Unit325>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formndisplayicvfx.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormNDisplayIcvfx"/>
+      </Unit325>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

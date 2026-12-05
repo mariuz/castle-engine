@@ -687,6 +687,9 @@ begin
   Reg('skeletal_deformer_ml_nni', 'Optimus Deformer Graph & Neural Morph ML Deformer Studio (UMLDeformerAsset)', 'MLDeform',
     shcCharactersAiGas, 425, 'optimus mesh deformer umeshdeformer ml deformer umldeformerasset uneuralmorphmodel nni mlp lbs dual quaternion dqs bicep muscle bulge fem rmse mcp',
     'Optimus LBS vs Dual-Quaternion vs UNeuralMorphModel MLP pose-space muscle bulge & crease correction (68th MCP).');
+  Reg('ndisplay_icvfx_stage', 'nDisplay Curved LED Volume, Inner Frustum & OCIO Studio (ADisplayClusterRootActor)', 'nDisplay',
+    shcCinematicsAudioInput, 426, 'ndisplay icvfx virtual production adisplayclusterrootactor curved led wall inner frustum overscan chromakey markers opencolorio ocio acescg pq st2084 genlock mcp',
+    '250-deg curved LED volume, off-axis Inner Frustum overscan, 24Hz Genlock cluster & OCIO PQ calibration (69th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1520,6 +1520,13 @@ begin
   AddToolDef('cge_evaluate_ml_deformer',
     'Evaluate UE 5.5 Optimus Mesh Deformer & Neural Morph ML Deformer (UMLDeformerAsset / UNeuralMorphModel) comparing LBS, Dual-Quaternion & MLP anatomical muscle deltas.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('cameraYawDeg', MakePropSchema('number', 'Tracked physical cinema camera yaw in degrees -90..+90 (default 18.0).'));
+  P.Add('chromakey', MakePropSchema('boolean', 'Whether to project green-screen chromakey + markers inside the Inner Frustum (default false).'));
+  AddToolDef('cge_configure_ndisplay_icvfx',
+    'Configure UE 5.5 nDisplay Curved LED Stage (ADisplayClusterRootActor) off-axis Inner Frustum, chromakey markers, 4-node 24Hz Genlock & OpenColorIO PQ calibration.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1852,6 +1859,10 @@ var
   MlKernStr: String;
   MlFlexDeg: Single;
   MlDefRep: TSkeletalMlDeformerReport;
+  NDispCfg: TNDisplayIcvfxConfigurator;
+  NDispYaw: Single;
+  NDispChroma: Boolean;
+  NDispRep: TNDisplayIcvfxReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6106,6 +6117,53 @@ begin
       end;
     finally
       FreeAndNil(MlDefEval);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_configure_ndisplay_icvfx' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    NDispYaw := 18.0;
+    NDispChroma := false;
+    if ArgsObj <> nil then
+    begin
+      NDispYaw := EnsureRange(JsonGetFloat(ArgsObj, 'cameraYawDeg', 18.0), -90.0, 90.0);
+      NDispChroma := ArgsObj.Get('chromakey', false);
+    end;
+
+    NDispCfg := TNDisplayIcvfxConfigurator.Create;
+    try
+      NDispCfg.CameraTrackYawDeg := NDispYaw;
+      NDispCfg.ChromakeyEnabled := NDispChroma;
+      NDispRep := NDispCfg.EvaluateIcvfxStage;
+      NDispCfg.SpawnIcvfxVolumeInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Configure nDisplay ICVFX Stage');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', NDispRep.AllNodesGenlockSynced);
+        OutPayload.Add('totalLedCabinetCount', NDispRep.TotalLedCabinetCount);
+        OutPayload.Add('innerFrustumCabinetCount', NDispRep.InnerFrustumCabinetCount);
+        OutPayload.Add('chromakeyModeEnabled', NDispRep.ChromakeyModeEnabled);
+        OutPayload.Add('maxGenlockDriftMicroseconds', NDispRep.MaxGenlockDriftMicroseconds);
+        OutPayload.Add('peakWallLuminanceNits', NDispRep.PeakWallLuminanceNits);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(NDispCfg);
     end;
     Exit;
   end;

@@ -253,6 +253,7 @@ uses
   TestToolNaniteTessellation,
   TestToolHeterogeneousVolumes,
   TestToolSkeletalDeformerMl,
+  TestToolNDisplayIcvfx,
   TestCastleVulkanRHI;
 
 implementation
