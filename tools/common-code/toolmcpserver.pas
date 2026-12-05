@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1461,6 +1461,13 @@ begin
   AddToolDef('cge_evaluate_gameplay_camera',
     'Evaluate UE 5.5 Gameplay Camera System (UCameraAsset / FCameraBlendStack) across BoomArm, Framing, CriticalDamper, Whisker CollisionPush & Priority BlendStack layers.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('cacheMode', MakePropSchema('string', 'DDC cache profile: warm, cloud, or cold (default warm).'));
+  P.Add('deduplicateChunks', MakePropSchema('boolean', 'Whether to deduplicate identical content-addressed .ucas chunks (default true).'));
+  AddToolDef('cge_profile_zen_ddc_iostore',
+    'Profile UE 5.5 Zen Storage Server 4-tier Derived Data Cache (RAM->Zen NVMe->Cloud->Cook) and .utoc/.ucas IoStore content-addressable chunk deduplication.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1761,6 +1768,10 @@ var
   GCamModeStr: String;
   GCamWall: Boolean;
   GCamRep: TGameplayCameraEvalReport;
+  ZenProf: TZenDdcIoStoreProfiler;
+  ZenModeStr: String;
+  ZenDedup: Boolean;
+  ZenRep: TZenDdcIoStoreReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5586,6 +5597,59 @@ begin
       end;
     finally
       FreeAndNil(GCamEval);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_profile_zen_ddc_iostore' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    ZenModeStr := 'warm';
+    ZenDedup := true;
+    if ArgsObj <> nil then
+    begin
+      ZenModeStr := LowerCase(ArgsObj.Get('cacheMode', 'warm'));
+      ZenDedup := ArgsObj.Get('deduplicateChunks', true);
+    end;
+
+    ZenProf := TZenDdcIoStoreProfiler.Create;
+    try
+      ZenProf.EnableBlockDeduplication := ZenDedup;
+      if ZenModeStr = 'cold' then
+        ZenProf.CacheMode := ddcmColdFirstCook
+      else if ZenModeStr = 'cloud' then
+        ZenProf.CacheMode := ddcmSharedCloudStudioSync
+      else
+        ZenProf.CacheMode := ddcmWarmZenLocalCache;
+
+      ZenRep := ZenProf.ProfileZenDdcAndIoStore;
+      ZenProf.SpawnZenStorageRackInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Profile Zen DDC & IoStore');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', ZenRep.UniqueUcasChunkCount > 0);
+        OutPayload.Add('overallDdcHitRatePercent', ZenRep.OverallDdcHitRatePercent);
+        OutPayload.Add('speedupFactorX', ZenRep.SpeedupFactorX);
+        OutPayload.Add('uniqueUcasChunkCount', ZenRep.UniqueUcasChunkCount);
+        OutPayload.Add('deduplicatedDuplicateChunks', ZenRep.DeduplicatedDuplicateChunks);
+        OutPayload.Add('packedUcasContainerMb', ZenRep.PackedUcasContainerMb);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(ZenProf);
     end;
     Exit;
   end;

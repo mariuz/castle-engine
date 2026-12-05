@@ -731,6 +731,7 @@ type
       MenuItemMetaHumanRigLogic: TMenuItem;
       MenuItemModularControlRig: TMenuItem;
       MenuItemGameplayCameraSystem: TMenuItem;
+      MenuItemZenDdcIoStore: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -882,6 +883,7 @@ type
     procedure MenuItemMetaHumanRigLogicClick(Sender: TObject);
     procedure MenuItemModularControlRigClick(Sender: TObject);
     procedure MenuItemGameplayCameraSystemClick(Sender: TObject);
+    procedure MenuItemZenDdcIoStoreClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3198,6 +3200,11 @@ begin
   MenuItemGameplayCameraSystem.Caption := 'Gameplay Camera System Node Evaluator & BlendStack Studio (UCameraAsset)...';
   MenuItemGameplayCameraSystem.OnClick := @MenuItemGameplayCameraSystemClick;
   MenuItemDesign.Add(MenuItemGameplayCameraSystem);
+
+  MenuItemZenDdcIoStore := TMenuItem.Create(MenuItemDesign);
+  MenuItemZenDdcIoStore.Caption := 'Zen Server, Derived Data Cache (DDC) & .utoc/.ucas IoStore Studio (FIoStoreWriter)...';
+  MenuItemZenDdcIoStore.OnClick := @MenuItemZenDdcIoStoreClick;
+  MenuItemDesign.Add(MenuItemZenDdcIoStore);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7069,6 +7076,12 @@ procedure TProjectForm.MenuItemGameplayCameraSystemClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowGameplayCameraSystemDialog;
+end;
+
+procedure TProjectForm.MenuItemZenDdcIoStoreClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowZenDdcIoStoreDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

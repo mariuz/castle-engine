@@ -661,6 +661,9 @@ begin
   Reg('gameplay_camera_system', 'Gameplay Camera System Node Evaluator & BlendStack Studio (UCameraAsset)', 'GameCam',
     shcCinematicsAudioInput, 417, 'gameplay camera system ucameraasset ucamerarigasset fcamerablendstack ucameradirector boom arm framing deadzone critical spring damper whisker collision push fov ads mcp',
     '6-node UCameraRigAsset pipeline (BoomArm, CriticalDamper, Whisker CollisionPush, FOV) & Priority BlendStack (60th MCP).');
+  Reg('zen_ddc_iostore', 'Zen Server, Derived Data Cache (DDC) & .utoc/.ucas IoStore Studio (FIoStoreWriter)', 'ZenDDC',
+    shcPerformanceQaDeploy, 418, 'zen storage server derived data cache ddc fderiveddatacacheinterface iostore fiostorewriter utoc ucas content addressable chunk deduplication oodle nvme cloud cache mcp',
+    '4-tier Zen DDC cache profiler (RAM->NVMe->Cloud->Cook) & content-addressed .utoc/.ucas chunk deduplication (61st MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

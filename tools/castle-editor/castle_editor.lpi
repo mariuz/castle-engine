@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="308">
+    <Units Count="310">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1622,6 +1622,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormGameplayCameraSystem"/>
       </Unit307>
+      <Unit308>
+        <Filename Value="../common-code/toolzenddciostore.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolZenDdcIoStore"/>
+      </Unit308>
+      <Unit309>
+        <Filename Value="code/formzenddciostore.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormZenDdcIoStore"/>
+      </Unit309>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

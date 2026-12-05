@@ -245,6 +245,7 @@ uses
   TestToolMetaHumanRigLogic,
   TestToolModularControlRig,
   TestToolGameplayCameraSystem,
+  TestToolZenDdcIoStore,
   TestCastleVulkanRHI;
 
 implementation
