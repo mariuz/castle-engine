@@ -763,8 +763,6 @@
 { ---------------------------------------------------------------------------- }
 
 constructor TCastleVulkanGTAO.Create(const ADevice: TVulkanRHIDevice);
-var
-  SamplerDesc: TRHISamplerDesc;
 begin
   inherited Create;
   FDevice := ADevice;
@@ -775,19 +773,7 @@ begin
   FZFar := 500.0;
   FSliceCount := 3;
   FStepsPerSlice := 4;
-
-  if FDevice <> nil then
-  begin
-    FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-    SamplerDesc.MinFilter := sfLinear;
-    SamplerDesc.MagFilter := sfLinear;
-    SamplerDesc.MipFilter := sfLinear;
-    SamplerDesc.AddressModeU := amClampToEdge;
-    SamplerDesc.AddressModeV := amClampToEdge;
-    SamplerDesc.AddressModeW := amClampToEdge;
-    SamplerDesc.MaxAnisotropy := 1.0;
-    FLinearClampSampler := FDevice.CreateSampler(SamplerDesc);
-  end;
+  FLinearClampSampler := CreateLinearClampSampler(FDevice);
 end;
 
 destructor TCastleVulkanGTAO.Destroy;
@@ -809,9 +795,6 @@ end;
 procedure TCastleVulkanGTAO.EnsurePipelinesCreated;
 var
   Gen: TCastleShaderGeneratorRHI;
-  GTAOBindings: array[0..1] of TRHIDescriptorBindingDesc;
-  DenoiseBindings: array[0..2] of TRHIDescriptorBindingDesc;
-  CompDesc: TRHIComputePipelineDesc;
 begin
   if (FDevice = nil) or (FGTAOPipeline <> nil) then
     Exit;
@@ -822,52 +805,22 @@ begin
       ssCompute, Gen.GenerateGTAOComputeShader(8, 8), 'GTAOHorizon_CS');
     FDenoiseShader := FDevice.CreateShaderModuleFromGLSL(
       ssCompute, Gen.GenerateGTAODenoiseComputeShader(8, 8), 'GTAODenoise_CS');
-
-    FillChar(GTAOBindings, SizeOf(GTAOBindings), 0);
-    GTAOBindings[0].Binding := 0;
-    GTAOBindings[0].DescriptorType := dtCombinedImageSampler;
-    GTAOBindings[0].Count := 1;
-    GTAOBindings[0].StageFlags := [ssCompute];
-
-    GTAOBindings[1].Binding := 1;
-    GTAOBindings[1].DescriptorType := dtStorageImage;
-    GTAOBindings[1].Count := 1;
-    GTAOBindings[1].StageFlags := [ssCompute];
-
-    FGTAODescriptorLayout := FDevice.CreateDescriptorSetLayout(GTAOBindings);
-    FGTAODescriptorSet := FDevice.CreateDescriptorSet(FGTAODescriptorLayout);
-
-    FillChar(DenoiseBindings, SizeOf(DenoiseBindings), 0);
-    DenoiseBindings[0] := GTAOBindings[0];
-    DenoiseBindings[1].Binding := 1;
-    DenoiseBindings[1].DescriptorType := dtCombinedImageSampler;
-    DenoiseBindings[1].Count := 1;
-    DenoiseBindings[1].StageFlags := [ssCompute];
-
-    DenoiseBindings[2].Binding := 2;
-    DenoiseBindings[2].DescriptorType := dtStorageImage;
-    DenoiseBindings[2].Count := 1;
-    DenoiseBindings[2].StageFlags := [ssCompute];
-
-    FDenoiseDescriptorLayout := FDevice.CreateDescriptorSetLayout(DenoiseBindings);
-    FDenoiseDescriptorSet := FDevice.CreateDescriptorSet(FDenoiseDescriptorLayout);
-
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FGTAOShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FGTAODescriptorLayout;
-    CompDesc.PushConstantSize := SizeOf(TCastleGTAOPushConstants);
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'GTAOHorizonComputePSO';
-    FGTAOPipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
-
-    CompDesc.ComputeShader := FDenoiseShader;
-    CompDesc.DescriptorSetLayouts[0] := FDenoiseDescriptorLayout;
-    CompDesc.DebugName := 'GTAODenoiseComputePSO';
-    FDenoisePipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
   finally
     FreeAndNil(Gen);
   end;
+
+  FGTAODescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+    [dtCombinedImageSampler, dtStorageImage]);
+  FGTAODescriptorSet := FDevice.CreateDescriptorSet(FGTAODescriptorLayout);
+
+  FDenoiseDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+    [dtCombinedImageSampler, dtCombinedImageSampler, dtStorageImage]);
+  FDenoiseDescriptorSet := FDevice.CreateDescriptorSet(FDenoiseDescriptorLayout);
+
+  FGTAOPipeline := CreateSingleSetComputePSO(FDevice, FGTAOShader,
+    FGTAODescriptorLayout, SizeOf(TCastleGTAOPushConstants), 'GTAOHorizonComputePSO');
+  FDenoisePipeline := CreateSingleSetComputePSO(FDevice, FDenoiseShader,
+    FDenoiseDescriptorLayout, SizeOf(TCastleGTAOPushConstants), 'GTAODenoiseComputePSO');
 end;
 
 procedure TCastleVulkanGTAO.EnsureGTAOTargets(const AWidth, AHeight: Cardinal;
@@ -1063,8 +1016,6 @@ end;
 { ---------------------------------------------------------------------------- }
 
 constructor TCastleVulkanSSR.Create(const ADevice: TVulkanRHIDevice);
-var
-  SamplerDesc: TRHISamplerDesc;
 begin
   inherited Create;
   FDevice := ADevice;
@@ -1077,19 +1028,7 @@ begin
   FIntensity := 1.0;
   FMaxSteps := 48;
   FHiZMipCount := 6;
-
-  if FDevice <> nil then
-  begin
-    FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-    SamplerDesc.MinFilter := sfLinear;
-    SamplerDesc.MagFilter := sfLinear;
-    SamplerDesc.MipFilter := sfLinear;
-    SamplerDesc.AddressModeU := amClampToEdge;
-    SamplerDesc.AddressModeV := amClampToEdge;
-    SamplerDesc.AddressModeW := amClampToEdge;
-    SamplerDesc.MaxAnisotropy := 1.0;
-    FLinearClampSampler := FDevice.CreateSampler(SamplerDesc);
-  end;
+  FLinearClampSampler := CreateLinearClampSampler(FDevice);
 end;
 
 destructor TCastleVulkanSSR.Destroy;
@@ -1106,8 +1045,6 @@ end;
 procedure TCastleVulkanSSR.EnsurePipelineCreated;
 var
   Gen: TCastleShaderGeneratorRHI;
-  Bindings: array[0..2] of TRHIDescriptorBindingDesc;
-  CompDesc: TRHIComputePipelineDesc;
 begin
   if (FDevice = nil) or (FSSRPipeline <> nil) then
     Exit;
@@ -1116,37 +1053,15 @@ begin
   try
     FSSRShader := FDevice.CreateShaderModuleFromGLSL(
       ssCompute, Gen.GenerateHiZSSRComputeShader(8, 8), 'HiZSSR_CS');
-
-    FillChar(Bindings, SizeOf(Bindings), 0);
-    Bindings[0].Binding := 0;
-    Bindings[0].DescriptorType := dtCombinedImageSampler;
-    Bindings[0].Count := 1;
-    Bindings[0].StageFlags := [ssCompute];
-
-    Bindings[1].Binding := 1;
-    Bindings[1].DescriptorType := dtCombinedImageSampler;
-    Bindings[1].Count := 1;
-    Bindings[1].StageFlags := [ssCompute];
-
-    Bindings[2].Binding := 2;
-    Bindings[2].DescriptorType := dtStorageImage;
-    Bindings[2].Count := 1;
-    Bindings[2].StageFlags := [ssCompute];
-
-    FSSRDescriptorLayout := FDevice.CreateDescriptorSetLayout(Bindings);
-    FSSRDescriptorSet := FDevice.CreateDescriptorSet(FSSRDescriptorLayout);
-
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FSSRShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FSSRDescriptorLayout;
-    CompDesc.PushConstantSize := SizeOf(TCastleSSRPushConstants);
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'HiZSSRComputePSO';
-    FSSRPipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
   finally
     FreeAndNil(Gen);
   end;
+
+  FSSRDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+    [dtCombinedImageSampler, dtCombinedImageSampler, dtStorageImage]);
+  FSSRDescriptorSet := FDevice.CreateDescriptorSet(FSSRDescriptorLayout);
+  FSSRPipeline := CreateSingleSetComputePSO(FDevice, FSSRShader,
+    FSSRDescriptorLayout, SizeOf(TCastleSSRPushConstants), 'HiZSSRComputePSO');
 end;
 
 procedure TCastleVulkanSSR.EnsureSSRTarget(const AWidth, AHeight: Cardinal);
@@ -1342,8 +1257,6 @@ end;
 { ---------------------------------------------------------------------------- }
 
 constructor TCastleVulkanVolumetricFog.Create(const ADevice: TVulkanRHIDevice);
-var
-  SamplerDesc: TRHISamplerDesc;
 begin
   inherited Create;
   FDevice := ADevice;
@@ -1357,19 +1270,7 @@ begin
   FBaseHeight := 0.0;
   FZNear := 0.5;
   FZFar := 200.0;
-
-  if FDevice <> nil then
-  begin
-    FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-    SamplerDesc.MinFilter := sfLinear;
-    SamplerDesc.MagFilter := sfLinear;
-    SamplerDesc.MipFilter := sfLinear;
-    SamplerDesc.AddressModeU := amClampToEdge;
-    SamplerDesc.AddressModeV := amClampToEdge;
-    SamplerDesc.AddressModeW := amClampToEdge;
-    SamplerDesc.MaxAnisotropy := 1.0;
-    FLinearClampSampler := FDevice.CreateSampler(SamplerDesc);
-  end;
+  FLinearClampSampler := CreateLinearClampSampler(FDevice);
 end;
 
 destructor TCastleVulkanVolumetricFog.Destroy;
@@ -1391,9 +1292,6 @@ end;
 procedure TCastleVulkanVolumetricFog.EnsurePipelinesCreated;
 var
   Gen: TCastleShaderGeneratorRHI;
-  InjectBindings: array[0..0] of TRHIDescriptorBindingDesc;
-  RaymarchBindings: array[0..1] of TRHIDescriptorBindingDesc;
-  CompDesc: TRHIComputePipelineDesc;
 begin
   if (FDevice = nil) or (FInjectPipeline <> nil) then
     Exit;
@@ -1404,46 +1302,21 @@ begin
       ssCompute, Gen.GenerateVolumetricFogInjectComputeShader(4, 4, 4), 'VolumetricFogInject_CS');
     FRaymarchShader := FDevice.CreateShaderModuleFromGLSL(
       ssCompute, Gen.GenerateVolumetricFogRaymarchComputeShader(8, 8), 'VolumetricFogRaymarch_CS');
-
-    FillChar(InjectBindings, SizeOf(InjectBindings), 0);
-    InjectBindings[0].Binding := 0;
-    InjectBindings[0].DescriptorType := dtStorageImage;
-    InjectBindings[0].Count := 1;
-    InjectBindings[0].StageFlags := [ssCompute];
-
-    FInjectDescriptorLayout := FDevice.CreateDescriptorSetLayout(InjectBindings);
-    FInjectDescriptorSet := FDevice.CreateDescriptorSet(FInjectDescriptorLayout);
-
-    FillChar(RaymarchBindings, SizeOf(RaymarchBindings), 0);
-    RaymarchBindings[0].Binding := 0;
-    RaymarchBindings[0].DescriptorType := dtCombinedImageSampler;
-    RaymarchBindings[0].Count := 1;
-    RaymarchBindings[0].StageFlags := [ssCompute];
-
-    RaymarchBindings[1].Binding := 1;
-    RaymarchBindings[1].DescriptorType := dtStorageImage;
-    RaymarchBindings[1].Count := 1;
-    RaymarchBindings[1].StageFlags := [ssCompute];
-
-    FRaymarchDescriptorLayout := FDevice.CreateDescriptorSetLayout(RaymarchBindings);
-    FRaymarchDescriptorSet := FDevice.CreateDescriptorSet(FRaymarchDescriptorLayout);
-
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FInjectShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FInjectDescriptorLayout;
-    CompDesc.PushConstantSize := SizeOf(TCastleVolumetricFogParams);
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'VolumetricFogInjectComputePSO';
-    FInjectPipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
-
-    CompDesc.ComputeShader := FRaymarchShader;
-    CompDesc.DescriptorSetLayouts[0] := FRaymarchDescriptorLayout;
-    CompDesc.DebugName := 'VolumetricFogRaymarchComputePSO';
-    FRaymarchPipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
   finally
     FreeAndNil(Gen);
   end;
+
+  FInjectDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute], [dtStorageImage]);
+  FInjectDescriptorSet := FDevice.CreateDescriptorSet(FInjectDescriptorLayout);
+
+  FRaymarchDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+    [dtCombinedImageSampler, dtStorageImage]);
+  FRaymarchDescriptorSet := FDevice.CreateDescriptorSet(FRaymarchDescriptorLayout);
+
+  FInjectPipeline := CreateSingleSetComputePSO(FDevice, FInjectShader,
+    FInjectDescriptorLayout, SizeOf(TCastleVolumetricFogParams), 'VolumetricFogInjectComputePSO');
+  FRaymarchPipeline := CreateSingleSetComputePSO(FDevice, FRaymarchShader,
+    FRaymarchDescriptorLayout, SizeOf(TCastleVolumetricFogParams), 'VolumetricFogRaymarchComputePSO');
 end;
 
 procedure TCastleVulkanVolumetricFog.EnsureFroxelVolumes(
@@ -1470,7 +1343,6 @@ begin
   if FDevice = nil then
     Exit;
 
-  TexDesc := Default(TRHITextureDesc);
   TexDesc.Dimension := td3D;
   TexDesc.Format := pfRGBA16_Float;
   TexDesc.Width := FGridX;
@@ -1511,7 +1383,7 @@ begin
   Params.ZFar := FZFar;
 
   { 1. 3D Froxel Density & Anisotropic Scattering Injection Pass }
-  ACmd.TransitionTexture(FFroxelScatteringVolume, rsTransferDst);
+  ACmd.TransitionTexture(FFroxelScatteringVolume, rsUnorderedAccess);
   FInjectDescriptorSet.BindTexture(0, FFroxelScatteringVolume, FLinearClampSampler);
   FInjectDescriptorSet.Update;
 
@@ -1524,7 +1396,7 @@ begin
 
   { 2. Front-to-Back Beer-Lambert Froxel Raymarching Integration Pass }
   ACmd.TransitionTexture(FFroxelScatteringVolume, rsShaderRead);
-  ACmd.TransitionTexture(FIntegratedFroxelLUT, rsTransferDst);
+  ACmd.TransitionTexture(FIntegratedFroxelLUT, rsUnorderedAccess);
   FRaymarchDescriptorSet.BindTexture(0, FFroxelScatteringVolume, FLinearClampSampler);
   FRaymarchDescriptorSet.BindTexture(1, FIntegratedFroxelLUT, FLinearClampSampler);
   FRaymarchDescriptorSet.Update;
@@ -1580,8 +1452,6 @@ end;
 { ---------------------------------------------------------------------------- }
 
 constructor TCastleVulkanTAA.Create(const ADevice: TVulkanRHIDevice);
-var
-  SamplerDesc: TRHISamplerDesc;
 begin
   inherited Create;
   FDevice := ADevice;
@@ -1590,19 +1460,7 @@ begin
   FVarianceClipGamma := 1.25;
   FVelocityWeightScale := 40.0;
   FCurrentHistoryIndex := 0;
-
-  if FDevice <> nil then
-  begin
-    FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-    SamplerDesc.MinFilter := sfLinear;
-    SamplerDesc.MagFilter := sfLinear;
-    SamplerDesc.MipFilter := sfLinear;
-    SamplerDesc.AddressModeU := amClampToEdge;
-    SamplerDesc.AddressModeV := amClampToEdge;
-    SamplerDesc.AddressModeW := amClampToEdge;
-    SamplerDesc.MaxAnisotropy := 1.0;
-    FLinearClampSampler := FDevice.CreateSampler(SamplerDesc);
-  end;
+  FLinearClampSampler := CreateLinearClampSampler(FDevice);
 end;
 
 destructor TCastleVulkanTAA.Destroy;
@@ -1621,8 +1479,6 @@ end;
 procedure TCastleVulkanTAA.EnsurePipelineCreated;
 var
   Gen: TCastleShaderGeneratorRHI;
-  Bindings: array[0..3] of TRHIDescriptorBindingDesc;
-  CompDesc: TRHIComputePipelineDesc;
 begin
   if (FDevice = nil) or (FTAAPipeline <> nil) then
     Exit;
@@ -1631,42 +1487,15 @@ begin
   try
     FTAAShader := FDevice.CreateShaderModuleFromGLSL(
       ssCompute, Gen.GenerateTAAResolveComputeShader(8, 8), 'TAAResolve_CS');
-
-    FillChar(Bindings, SizeOf(Bindings), 0);
-    Bindings[0].Binding := 0;
-    Bindings[0].DescriptorType := dtCombinedImageSampler;
-    Bindings[0].Count := 1;
-    Bindings[0].StageFlags := [ssCompute];
-
-    Bindings[1].Binding := 1;
-    Bindings[1].DescriptorType := dtCombinedImageSampler;
-    Bindings[1].Count := 1;
-    Bindings[1].StageFlags := [ssCompute];
-
-    Bindings[2].Binding := 2;
-    Bindings[2].DescriptorType := dtCombinedImageSampler;
-    Bindings[2].Count := 1;
-    Bindings[2].StageFlags := [ssCompute];
-
-    Bindings[3].Binding := 3;
-    Bindings[3].DescriptorType := dtStorageImage;
-    Bindings[3].Count := 1;
-    Bindings[3].StageFlags := [ssCompute];
-
-    FTAADescriptorLayout := FDevice.CreateDescriptorSetLayout(Bindings);
-    FTAADescriptorSet := FDevice.CreateDescriptorSet(FTAADescriptorLayout);
-
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FTAAShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FTAADescriptorLayout;
-    CompDesc.PushConstantSize := SizeOf(TCastleTAAPushConstants);
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'TAAResolveComputePSO';
-    FTAAPipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
   finally
     FreeAndNil(Gen);
   end;
+
+  FTAADescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+    [dtCombinedImageSampler, dtCombinedImageSampler, dtCombinedImageSampler, dtStorageImage]);
+  FTAADescriptorSet := FDevice.CreateDescriptorSet(FTAADescriptorLayout);
+  FTAAPipeline := CreateSingleSetComputePSO(FDevice, FTAAShader,
+    FTAADescriptorLayout, SizeOf(TCastleTAAPushConstants), 'TAAResolveComputePSO');
 end;
 
 procedure TCastleVulkanTAA.EnsureTAATargets(const AWidth, AHeight: Cardinal);
@@ -1750,12 +1579,14 @@ begin
   PC.VelocityWeightScale := FVelocityWeightScale;
   PC.FrameIndex := AFrameIndex;
 
+  if ACurrentHDRTexture <> nil then
+  begin
+    ACmd.TransitionTexture(ACurrentHDRTexture, rsShaderRead);
+    FTAADescriptorSet.BindTexture(0, ACurrentHDRTexture, FLinearClampSampler);
+  end;
   ACmd.TransitionTexture(PrevHist, rsShaderRead);
   ACmd.TransitionTexture(FVelocityTexture, rsShaderRead);
-  ACmd.TransitionTexture(ResolvedHist, rsTransferDst);
-
-  if ACurrentHDRTexture <> nil then
-    FTAADescriptorSet.BindTexture(0, ACurrentHDRTexture, FLinearClampSampler);
+  ACmd.TransitionTexture(ResolvedHist, rsUnorderedAccess);
   FTAADescriptorSet.BindTexture(1, PrevHist, FLinearClampSampler);
   FTAADescriptorSet.BindTexture(2, FVelocityTexture, FLinearClampSampler);
   FTAADescriptorSet.BindTexture(3, ResolvedHist, FLinearClampSampler);

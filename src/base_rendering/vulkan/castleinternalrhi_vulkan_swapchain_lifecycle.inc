@@ -15,6 +15,9 @@
 }
 
 {$ifdef read_interface}
+  TVulkanRHITextureArray = array of TVulkanRHITexture;
+  TVulkanSemaphoreArray = array of VkSemaphore;
+
   TCastleVulkanSwapchainSurface = class
   private
     FDevice: TVulkanRHIDevice;
@@ -33,9 +36,9 @@
     FRequestedHeight: Cardinal;
     FSwapchainMinimized: Boolean;
     FSwapchainSuboptimal: Boolean;
-    FColorTextures: array of TVulkanRHITexture;
+    FColorTextures: TVulkanRHITextureArray;
     FImageAvailableSemaphores: array[0 .. MaxFramesInFlight - 1] of VkSemaphore;
-    FRenderFinishedSemaphores: array of VkSemaphore;
+    FRenderFinishedSemaphores: TVulkanSemaphoreArray;
     FImageInFlightFences: array of VkFence;
     FDepthTexture: TVulkanRHITexture;
     FMSAAColorTexture: TVulkanRHITexture;
@@ -45,6 +48,9 @@
     FSampleCount: Cardinal;
     FFramesPresentedCount: Cardinal;
     FDebugName: String;
+    procedure InitSurfaceDefaults(const ADevice: TVulkanRHIDevice;
+      const AWidth, AHeight: Cardinal; const ADebugName: String);
+    procedure VerifySurfacePresentSupport;
     procedure CreateSyncObjects;
     procedure DestroySyncObjects;
     procedure CreateSwapchain(const AWidth, AHeight: Cardinal);
@@ -198,8 +204,8 @@
     FRequestedSwapchainHeight: Cardinal;
     FSwapchainMinimized: Boolean;
     FSwapchainSuboptimal: Boolean;
-    FSwapchainColorTextures: array of TVulkanRHITexture;
-    FSwapchainRenderFinishedSemaphores: array of VkSemaphore;
+    FSwapchainColorTextures: TVulkanRHITextureArray;
+    FSwapchainRenderFinishedSemaphores: TVulkanSemaphoreArray;
     FSwapchainDepthTexture: TVulkanRHITexture;
     FSwapchainMSAAColorTexture: TVulkanRHITexture;
     FSwapchainMSAADepthTexture: TVulkanRHITexture;
@@ -336,6 +342,12 @@
     FPendingRelocations: array of TVulkanPendingBufferRelocation;
     FRelocatedBuffers: array of TVulkanRHIBuffer;
 
+    procedure InitCommonDeviceFields;
+    procedure InitPostLogicalDeviceManagers;
+    procedure ReleaseAllocationOrVkMemory(var AAllocation: TVulkanMemoryAllocation;
+      const ADeviceMemory: VkDeviceMemory; const AAllocatedSize: VkDeviceSize);
+    function EnsureSolid1x1Texture(var ATarget: TVulkanRHITexture;
+      const ADebugName: String; const AColor: TVector4Byte): TVulkanRHITexture;
     procedure RegisterLiveDescriptorSet(const ASet: TVulkanRHIDescriptorSet);
     procedure UnregisterLiveDescriptorSet(const ASet: TVulkanRHIDescriptorSet);
     procedure UnbindDestroyedBufferFromDescriptorSets(const ABuffer: TVulkanRHIBuffer);
@@ -1026,14 +1038,294 @@ procedure RegisterVulkanExperimentalSubsystemCallbacks(
 { TCastleVulkanSwapchainSurface                                                }
 { ---------------------------------------------------------------------------- }
 
-constructor TCastleVulkanSwapchainSurface.Create(const ADevice: TVulkanRHIDevice;
-  const ACreateSurfaceCallback: TVulkanCreateSurfaceEvent;
-  const InitialWidth, InitialHeight: Cardinal;
-  const ADebugName: String);
+procedure EnsureVulkanMSAATargetPair(const ADevice: TVulkanRHIDevice;
+  const ASampleCount, AWidth, AHeight: Cardinal;
+  const AColorFormat, ADepthFormat: TRHIPixelFormat;
+  const AColorDebugName, ADepthDebugName: String;
+  var AMSAAColor, AMSAADepth: TVulkanRHITexture);
 var
-  PresentSupport: VkBool32;
+  EffSamples: Cardinal;
+  MSAAColorDesc, MSAADepthDesc: TRHITextureDesc;
 begin
-  inherited Create;
+  EffSamples := Max(Cardinal(1), ASampleCount);
+  if (ADevice <> nil) and (ADevice.Capabilities.MaxFramebufferSampleCount > 0) then
+    EffSamples := Min(EffSamples, ADevice.Capabilities.MaxFramebufferSampleCount);
+
+  if (EffSamples <= 1) or (AWidth = 0) or (AHeight = 0) or (ADevice = nil) then
+  begin
+    FreeAndNil(AMSAAColor);
+    FreeAndNil(AMSAADepth);
+    Exit;
+  end;
+
+  { Khronos Best Practice (BestPractices-Arm-vkCreateImage-transient-attachment-not-used):
+    tag single-pass resolved MSAA color/depth targets with tuTransientAttachment so tile-based
+    GPUs keep multisampled samples in on-chip SRAM with LAZILY_ALLOCATED_BIT memory. }
+  if (AMSAAColor = nil) or
+     (AMSAAColor.Desc.Width <> AWidth) or
+     (AMSAAColor.Desc.Height <> AHeight) or
+     (AMSAAColor.Desc.Format <> AColorFormat) or
+     (AMSAAColor.Desc.SampleCount <> EffSamples) then
+  begin
+    FreeAndNil(AMSAAColor);
+    if AColorFormat <> pfUndefined then
+    begin
+      MSAAColorDesc := TRHITextureDesc.Create2D(AWidth, AHeight, AColorFormat,
+        [tuColorAttachment, tuTransientAttachment], 1, EffSamples);
+      MSAAColorDesc.DebugName := AColorDebugName;
+      AMSAAColor := TVulkanRHITexture.Create(ADevice, MSAAColorDesc);
+    end;
+  end;
+
+  if (AMSAADepth = nil) or
+     (AMSAADepth.Desc.Width <> AWidth) or
+     (AMSAADepth.Desc.Height <> AHeight) or
+     (AMSAADepth.Desc.Format <> ADepthFormat) or
+     (AMSAADepth.Desc.SampleCount <> EffSamples) then
+  begin
+    FreeAndNil(AMSAADepth);
+    if ADepthFormat <> pfUndefined then
+    begin
+      MSAADepthDesc := TRHITextureDesc.Create2D(AWidth, AHeight, ADepthFormat,
+        [tuDepthStencil, tuTransientAttachment], 1, EffSamples);
+      MSAADepthDesc.DebugName := ADepthDebugName;
+      AMSAADepth := TVulkanRHITexture.Create(ADevice, MSAADepthDesc);
+    end;
+  end;
+end;
+
+function BuildVulkanSwapchainRenderingInfo(const ARenderArea: TRectangle;
+  const ASampleCount: Cardinal;
+  const AResolveColorTarget, AResolveDepthTarget: TRHITexture;
+  const AMSAAColorTarget, AMSAADepthTarget: TRHITexture;
+  const AClearColor: TCastleColor;
+  const AColorLoadOp, ADepthLoadOp: TRHIAttachmentLoadOp;
+  const AClearDepth: Single): TRHIRenderingInfo;
+begin
+  if (ASampleCount > 1) and (AResolveColorTarget <> nil) then
+  begin
+    Result := TRHIRenderingInfo.CreateColorDepthMSAA(
+      ARenderArea, AMSAAColorTarget, AResolveColorTarget,
+      AColorLoadOp, AClearColor, AMSAADepthTarget, ADepthLoadOp, AClearDepth);
+    Exit;
+  end;
+
+  FillChar(Result.DepthAttachment, SizeOf(Result.DepthAttachment), 0);
+  Result.RenderArea := ARenderArea;
+  Result.ColorAttachments := nil;
+  Result.HasDepthAttachment := False;
+  Result.ContentsSecondaryCommandBuffers := False;
+
+  if AResolveColorTarget <> nil then
+  begin
+    SetLength(Result.ColorAttachments, 1);
+    FillChar(Result.ColorAttachments[0], SizeOf(TRHIRenderingAttachment), 0);
+    Result.ColorAttachments[0].Texture := AResolveColorTarget;
+    Result.ColorAttachments[0].LoadOp := AColorLoadOp;
+    Result.ColorAttachments[0].StoreOp := soStore;
+    Result.ColorAttachments[0].ClearColor := AClearColor;
+  end;
+  Result.DepthAttachment.Texture := AResolveDepthTarget;
+  Result.DepthAttachment.LoadOp := ADepthLoadOp;
+  Result.DepthAttachment.StoreOp := soStore;
+  Result.DepthAttachment.ClearDepth := AClearDepth;
+  Result.HasDepthAttachment := Result.DepthAttachment.Texture <> nil;
+end;
+
+function NegotiateAndCreateVkSwapchain(const ADevice: TVulkanRHIDevice;
+  const ASurface: VkSurfaceKHR; const AWidth, AHeight: Cardinal;
+  const ASwapchainDebugName, AColorDebugName, ADepthDebugName: String;
+  const AOldSwapchain: VkSwapchainKHR;
+  out ANewSwapchain: VkSwapchainKHR;
+  out ASwapchainFormat, ASwapchainDepthFormat: TRHIPixelFormat;
+  out AColorSpace: VkColorSpaceKHR;
+  out APresentMode: VkPresentModeKHR;
+  out ACompositeAlpha, APreTransform: Integer;
+  out AExtent: VkExtent2D;
+  var AColorTextures: TVulkanRHITextureArray;
+  var ARenderFinishedSemaphores: TVulkanSemaphoreArray;
+  out ADepthTexture: TVulkanRHITexture): Boolean;
+var
+  Caps: VkSurfaceCapabilitiesKHR;
+  SurfaceFormatCount, PresentModeCount, ImageCount, I: Cardinal;
+  SurfaceFormats: array of VkSurfaceFormatKHR;
+  PresentModes: array of VkPresentModeKHR;
+  SurfFmt: VkSurfaceFormatKHR;
+  CreateInfo: VkSwapchainCreateInfoKHR;
+  QueueFamilyIndices: array[0..1] of Cardinal;
+  ImageUsage: VkImageUsageFlags;
+  ColorUsage: TRHITextureUsageFlags;
+  Images: array of VkImage;
+  ViewInfo: VkImageViewCreateInfo;
+  SemInfo: VkSemaphoreCreateInfo;
+  ImgView: VkImageView;
+  ColorDesc, DepthDesc: TRHITextureDesc;
+begin
+  ANewSwapchain := VK_NULL_HANDLE;
+  ASwapchainFormat := pfBGRA8_UNorm;
+  ASwapchainDepthFormat := pfD24_UNorm_S8_UInt;
+  AColorSpace := VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
+  APresentMode := VK_PRESENT_MODE_FIFO_KHR;
+  ACompositeAlpha := VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+  APreTransform := VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+  AExtent.width := 0;
+  AExtent.height := 0;
+  ADepthTexture := nil;
+
+  FillChar(Caps, SizeOf(Caps), 0);
+  CheckVk(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(ADevice.PhysicalDevice, ASurface, @Caps),
+    'vkGetPhysicalDeviceSurfaceCapabilitiesKHR');
+
+  if ((Caps.currentExtent.width = 0) and (Caps.currentExtent.height = 0)) or
+     (((AWidth = 0) or (AHeight = 0)) and (Caps.currentExtent.width = High(Cardinal))) then
+  begin
+    if (AOldSwapchain <> VK_NULL_HANDLE) and (ADevice.Handle <> nil) and Assigned(vkDestroySwapchainKHR) then
+      vkDestroySwapchainKHR(ADevice.Handle, AOldSwapchain, nil);
+    Exit(False);
+  end;
+
+  try
+    SurfaceFormatCount := 0;
+    SurfaceFormats := nil;
+    if Assigned(vkGetPhysicalDeviceSurfaceFormatsKHR) and
+       (vkGetPhysicalDeviceSurfaceFormatsKHR(ADevice.PhysicalDevice, ASurface, @SurfaceFormatCount, nil) = VK_SUCCESS) and
+       (SurfaceFormatCount > 0) then
+    begin
+      SetLength(SurfaceFormats, SurfaceFormatCount);
+      vkGetPhysicalDeviceSurfaceFormatsKHR(ADevice.PhysicalDevice, ASurface, @SurfaceFormatCount, @SurfaceFormats[0]);
+    end;
+    SurfFmt := SelectVulkanSurfaceFormat(SurfaceFormats, ASwapchainFormat);
+    AColorSpace := SurfFmt.colorSpace;
+
+    PresentModeCount := 0;
+    PresentModes := nil;
+    if Assigned(vkGetPhysicalDeviceSurfacePresentModesKHR) and
+       (vkGetPhysicalDeviceSurfacePresentModesKHR(ADevice.PhysicalDevice, ASurface, @PresentModeCount, nil) = VK_SUCCESS) and
+       (PresentModeCount > 0) then
+    begin
+      SetLength(PresentModes, PresentModeCount);
+      vkGetPhysicalDeviceSurfacePresentModesKHR(ADevice.PhysicalDevice, ASurface, @PresentModeCount, @PresentModes[0]);
+    end;
+    APresentMode := SelectVulkanPresentMode(PresentModes, False);
+    ACompositeAlpha := SelectVulkanCompositeAlpha(Caps.supportedCompositeAlpha);
+    APreTransform := SelectVulkanSurfaceTransform(Caps.supportedTransforms, Caps.currentTransform);
+
+    AExtent.width := Max(Cardinal(1), AWidth);
+    AExtent.height := Max(Cardinal(1), AHeight);
+    if Caps.currentExtent.width <> High(Cardinal) then
+      AExtent := Caps.currentExtent
+    else if (Caps.maxImageExtent.width > 0) and (Caps.maxImageExtent.height > 0) then
+    begin
+      AExtent.width := EnsureRange(AExtent.width,
+        Max(Cardinal(1), Caps.minImageExtent.width), Caps.maxImageExtent.width);
+      AExtent.height := EnsureRange(AExtent.height,
+        Max(Cardinal(1), Caps.minImageExtent.height), Caps.maxImageExtent.height);
+    end;
+
+    ImageCount := Max(Cardinal(2), Caps.minImageCount);
+    if (Caps.maxImageCount > 0) and (ImageCount > Caps.maxImageCount) then
+      ImageCount := Caps.maxImageCount;
+
+    ImageUsage := VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+    ColorUsage := [tuColorAttachment];
+    if Caps.supportedUsageFlags = 0 then
+    begin
+      ImageUsage := ImageUsage or VK_IMAGE_USAGE_TRANSFER_SRC_BIT or VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+      ColorUsage := ColorUsage + [tuTransferSrc, tuTransferDst];
+    end else
+    begin
+      if (Caps.supportedUsageFlags and VK_IMAGE_USAGE_TRANSFER_SRC_BIT) <> 0 then
+      begin
+        ImageUsage := ImageUsage or VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+        Include(ColorUsage, tuTransferSrc);
+      end;
+      if (Caps.supportedUsageFlags and VK_IMAGE_USAGE_TRANSFER_DST_BIT) <> 0 then
+      begin
+        ImageUsage := ImageUsage or VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+        Include(ColorUsage, tuTransferDst);
+      end;
+    end;
+
+    FillChar(CreateInfo, SizeOf(CreateInfo), 0);
+    CreateInfo.sType := VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+    CreateInfo.surface := ASurface;
+    CreateInfo.minImageCount := ImageCount;
+    CreateInfo.imageFormat := SurfFmt.format;
+    CreateInfo.imageColorSpace := AColorSpace;
+    CreateInfo.imageExtent := AExtent;
+    CreateInfo.imageArrayLayers := 1;
+    CreateInfo.imageUsage := ImageUsage;
+    if ADevice.GraphicsQueueFamily <> ADevice.PresentQueueFamily then
+    begin
+      QueueFamilyIndices[0] := ADevice.GraphicsQueueFamily;
+      QueueFamilyIndices[1] := ADevice.PresentQueueFamily;
+      CreateInfo.imageSharingMode := VK_SHARING_MODE_CONCURRENT;
+      CreateInfo.queueFamilyIndexCount := 2;
+      CreateInfo.pQueueFamilyIndices := @QueueFamilyIndices[0];
+    end else
+      CreateInfo.imageSharingMode := VK_SHARING_MODE_EXCLUSIVE;
+    CreateInfo.preTransform := APreTransform;
+    CreateInfo.compositeAlpha := ACompositeAlpha;
+    CreateInfo.presentMode := APresentMode;
+    CreateInfo.clipped := VK_TRUE;
+    CreateInfo.oldSwapchain := AOldSwapchain;
+
+    CheckVk(vkCreateSwapchainKHR(ADevice.Handle, @CreateInfo, nil, @ANewSwapchain),
+      'vkCreateSwapchainKHR');
+    if ANewSwapchain <> VK_NULL_HANDLE then
+      ADevice.SetDebugObjectName(VK_OBJECT_TYPE_SWAPCHAIN_KHR, ANewSwapchain, ASwapchainDebugName);
+  finally
+    if (AOldSwapchain <> VK_NULL_HANDLE) and (ADevice.Handle <> nil) and Assigned(vkDestroySwapchainKHR) then
+      vkDestroySwapchainKHR(ADevice.Handle, AOldSwapchain, nil);
+  end;
+
+  CheckVk(vkGetSwapchainImagesKHR(ADevice.Handle, ANewSwapchain, @ImageCount, nil),
+    'vkGetSwapchainImagesKHR(count)');
+  SetLength(Images, ImageCount);
+  CheckVk(vkGetSwapchainImagesKHR(ADevice.Handle, ANewSwapchain, @ImageCount, @Images[0]),
+    'vkGetSwapchainImagesKHR');
+
+  ColorDesc := TRHITextureDesc.Create2D(AExtent.width, AExtent.height,
+    ASwapchainFormat, ColorUsage, 1);
+  ColorDesc.DebugName := AColorDebugName;
+
+  FillChar(SemInfo, SizeOf(SemInfo), 0);
+  SemInfo.sType := VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+  SetLength(AColorTextures, ImageCount);
+  SetLength(ARenderFinishedSemaphores, ImageCount);
+  for I := 0 to ImageCount - 1 do
+  begin
+    FillChar(ViewInfo, SizeOf(ViewInfo), 0);
+    ViewInfo.sType := VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    ViewInfo.image := Images[I];
+    ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_2D;
+    ViewInfo.format := CreateInfo.imageFormat;
+    ViewInfo.subresourceRange.aspectMask := VK_IMAGE_ASPECT_COLOR_BIT;
+    ViewInfo.subresourceRange.baseMipLevel := 0;
+    ViewInfo.subresourceRange.levelCount := 1;
+    ViewInfo.subresourceRange.baseArrayLayer := 0;
+    ViewInfo.subresourceRange.layerCount := 1;
+    CheckVk(vkCreateImageView(ADevice.Handle, @ViewInfo, nil, @ImgView),
+      'vkCreateImageView(Swapchain)');
+    AColorTextures[I] := TVulkanRHITexture.CreateSwapchainWrapper(ADevice, ColorDesc, Images[I], ImgView);
+    ARenderFinishedSemaphores[I] := VK_NULL_HANDLE;
+    if Assigned(vkCreateSemaphore) then
+      CheckVk(vkCreateSemaphore(ADevice.Handle, @SemInfo, nil, @ARenderFinishedSemaphores[I]),
+        'vkCreateSemaphore(SwapchainRenderFinished)');
+  end;
+
+  ASwapchainDepthFormat := NegotiateOptimalPixelFormat(pfD24_UNorm_S8_UInt, [tuDepthStencil], ADevice.PhysicalDevice);
+  DepthDesc := TRHITextureDesc.Create2D(AExtent.width, AExtent.height,
+    ASwapchainDepthFormat, [tuDepthStencil], 1);
+  DepthDesc.DebugName := ADepthDebugName;
+  ADepthTexture := TVulkanRHITexture.Create(ADevice, DepthDesc);
+  Result := True;
+end;
+
+procedure TCastleVulkanSwapchainSurface.InitSurfaceDefaults(const ADevice: TVulkanRHIDevice;
+  const AWidth, AHeight: Cardinal; const ADebugName: String);
+begin
   if ADevice = nil then
     raise ERHIError.Create('TCastleVulkanSwapchainSurface requires a non-nil TVulkanRHIDevice');
   FDevice := ADevice;
@@ -1046,9 +1338,40 @@ begin
   FSwapchainPresentMode := VK_PRESENT_MODE_FIFO_KHR;
   FSwapchainCompositeAlpha := VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
   FSwapchainPreTransform := VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-  FRequestedWidth := InitialWidth;
-  FRequestedHeight := InitialHeight;
+  FRequestedWidth := AWidth;
+  FRequestedHeight := AHeight;
+end;
 
+procedure TCastleVulkanSwapchainSurface.VerifySurfacePresentSupport;
+var
+  PresentSupport: VkBool32;
+begin
+  if (FDevice.Handle = nil) or (FSurface = VK_NULL_HANDLE) or
+     (not Assigned(vkGetPhysicalDeviceSurfaceSupportKHR)) then
+    Exit;
+  PresentSupport := VK_FALSE;
+  CheckVk(vkGetPhysicalDeviceSurfaceSupportKHR(
+    FDevice.PhysicalDevice, FDevice.PresentQueueFamily, FSurface, @PresentSupport),
+    'vkGetPhysicalDeviceSurfaceSupportKHR(ControlSurface)');
+  if PresentSupport <> VK_TRUE then
+    raise ERHIError.CreateFmt(
+      'Vulkan queue family %d on physical device "%s" does not support presenting to control surface "%s"',
+      [FDevice.PresentQueueFamily, FDevice.Capabilities.DeviceName, FDebugName]);
+  if FDevice.GraphicsQueueFamily <> FDevice.PresentQueueFamily then
+  begin
+    PresentSupport := VK_FALSE;
+    vkGetPhysicalDeviceSurfaceSupportKHR(
+      FDevice.PhysicalDevice, FDevice.GraphicsQueueFamily, FSurface, @PresentSupport);
+  end;
+end;
+
+constructor TCastleVulkanSwapchainSurface.Create(const ADevice: TVulkanRHIDevice;
+  const ACreateSurfaceCallback: TVulkanCreateSurfaceEvent;
+  const InitialWidth, InitialHeight: Cardinal;
+  const ADebugName: String);
+begin
+  inherited Create;
+  InitSurfaceDefaults(ADevice, InitialWidth, InitialHeight, ADebugName);
   CreateSyncObjects;
 
   if Assigned(ACreateSurfaceCallback) then
@@ -1059,27 +1382,7 @@ begin
   if (FDevice.Handle <> nil) and (FSurface = VK_NULL_HANDLE) then
     raise ERHIError.Create('Failed to create Vulkan control surface (VkSurfaceKHR)');
 
-  { Query presentation support on this specific VkSurfaceKHR handle per
-    VUID-vkCreateSwapchainKHR-surface-01270 before creating its VkSwapchainKHR. }
-  if (FDevice.Handle <> nil) and (FSurface <> VK_NULL_HANDLE) and
-     Assigned(vkGetPhysicalDeviceSurfaceSupportKHR) then
-  begin
-    PresentSupport := VK_FALSE;
-    CheckVk(vkGetPhysicalDeviceSurfaceSupportKHR(
-      FDevice.PhysicalDevice, FDevice.PresentQueueFamily, FSurface, @PresentSupport),
-      'vkGetPhysicalDeviceSurfaceSupportKHR(ControlSurface)');
-    if PresentSupport <> VK_TRUE then
-      raise ERHIError.CreateFmt(
-        'Vulkan queue family %d on physical device "%s" does not support presenting to control surface "%s"',
-        [FDevice.PresentQueueFamily, FDevice.Capabilities.DeviceName, FDebugName]);
-    if FDevice.GraphicsQueueFamily <> FDevice.PresentQueueFamily then
-    begin
-      PresentSupport := VK_FALSE;
-      vkGetPhysicalDeviceSurfaceSupportKHR(
-        FDevice.PhysicalDevice, FDevice.GraphicsQueueFamily, FSurface, @PresentSupport);
-    end;
-  end;
-
+  VerifySurfacePresentSupport;
   if (FDevice.Handle <> nil) and (FSurface <> VK_NULL_HANDLE) then
     CreateSwapchain(InitialWidth, InitialHeight)
   else if FDevice.Handle = nil then
@@ -1090,25 +1393,9 @@ constructor TCastleVulkanSwapchainSurface.Create(const ADevice: TVulkanRHIDevice
   const ANativeDesc: TVulkanNativeSurfaceDesc;
   const InitialWidth, InitialHeight: Cardinal;
   const ADebugName: String);
-var
-  PresentSupport: VkBool32;
 begin
   inherited Create;
-  if ADevice = nil then
-    raise ERHIError.Create('TCastleVulkanSwapchainSurface requires a non-nil TVulkanRHIDevice');
-  FDevice := ADevice;
-  FDebugName := ADebugName;
-  FAntiAliasing := aaNone;
-  FSampleCount := 1;
-  FSwapchainFormat := pfBGRA8_UNorm;
-  FSwapchainDepthFormat := pfD24_UNorm_S8_UInt;
-  FSwapchainColorSpace := VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
-  FSwapchainPresentMode := VK_PRESENT_MODE_FIFO_KHR;
-  FSwapchainCompositeAlpha := VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-  FSwapchainPreTransform := VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-  FRequestedWidth := InitialWidth;
-  FRequestedHeight := InitialHeight;
-
+  InitSurfaceDefaults(ADevice, InitialWidth, InitialHeight, ADebugName);
   CreateSyncObjects;
 
   if FDevice.Handle <> nil then
@@ -1117,25 +1404,7 @@ begin
     FOwnsSurface := True;
     if FSurface = VK_NULL_HANDLE then
       raise ERHIError.Create('Failed to create Vulkan control surface (VkSurfaceKHR) from native descriptor');
-
-    if Assigned(vkGetPhysicalDeviceSurfaceSupportKHR) then
-    begin
-      PresentSupport := VK_FALSE;
-      CheckVk(vkGetPhysicalDeviceSurfaceSupportKHR(
-        FDevice.PhysicalDevice, FDevice.PresentQueueFamily, FSurface, @PresentSupport),
-        'vkGetPhysicalDeviceSurfaceSupportKHR(ControlSurface)');
-      if PresentSupport <> VK_TRUE then
-        raise ERHIError.CreateFmt(
-          'Vulkan queue family %d on physical device "%s" does not support presenting to control surface "%s"',
-          [FDevice.PresentQueueFamily, FDevice.Capabilities.DeviceName, FDebugName]);
-      if FDevice.GraphicsQueueFamily <> FDevice.PresentQueueFamily then
-      begin
-        PresentSupport := VK_FALSE;
-        vkGetPhysicalDeviceSurfaceSupportKHR(
-          FDevice.PhysicalDevice, FDevice.GraphicsQueueFamily, FSurface, @PresentSupport);
-      end;
-    end;
-
+    VerifySurfacePresentSupport;
     CreateSwapchain(InitialWidth, InitialHeight);
   end else
     SimulateForTesting(Max(Cardinal(1), InitialWidth), Max(Cardinal(1), InitialHeight), 2);
@@ -1149,16 +1418,7 @@ constructor TCastleVulkanSwapchainSurface.CreateSimulatedForTesting(
   const ADebugName: String);
 begin
   inherited Create;
-  if ADevice = nil then
-    raise ERHIError.Create('TCastleVulkanSwapchainSurface requires a non-nil TVulkanRHIDevice');
-  FDevice := ADevice;
-  FDebugName := ADebugName;
-  FAntiAliasing := aaNone;
-  FSampleCount := 1;
-  FSwapchainColorSpace := VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
-  FSwapchainPresentMode := VK_PRESENT_MODE_FIFO_KHR;
-  FSwapchainCompositeAlpha := VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-  FSwapchainPreTransform := VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+  InitSurfaceDefaults(ADevice, AWidth, AHeight, ADebugName);
   SimulateForTesting(AWidth, AHeight, AImageCount, AColorFormat, ADepthFormat);
 end;
 
@@ -1215,57 +1475,16 @@ procedure TCastleVulkanSwapchainSurface.EnsureMSAATargets(
   const AWidth, AHeight: Cardinal;
   const AColorFormat, ADepthFormat: TRHIPixelFormat);
 var
-  EffSamples: Cardinal;
-  MSAAColorDesc, MSAADepthDesc: TRHITextureDesc;
   NamePrefix: String;
 begin
-  EffSamples := Max(Cardinal(1), FSampleCount);
-  if (FDevice <> nil) and (FDevice.Capabilities.MaxFramebufferSampleCount > 0) then
-    EffSamples := Min(EffSamples, FDevice.Capabilities.MaxFramebufferSampleCount);
-
-  if (EffSamples <= 1) or (AWidth = 0) or (AHeight = 0) or (FDevice = nil) then
-  begin
-    FreeAndNil(FMSAAColorTexture);
-    FreeAndNil(FMSAADepthTexture);
-    Exit;
-  end;
-
   if FDebugName <> '' then
     NamePrefix := FDebugName + '_'
   else
     NamePrefix := 'ControlSurface_';
-
-  if (FMSAAColorTexture = nil) or
-     (FMSAAColorTexture.Desc.Width <> AWidth) or
-     (FMSAAColorTexture.Desc.Height <> AHeight) or
-     (FMSAAColorTexture.Desc.Format <> AColorFormat) or
-     (FMSAAColorTexture.Desc.SampleCount <> EffSamples) then
-  begin
-    FreeAndNil(FMSAAColorTexture);
-    if AColorFormat <> pfUndefined then
-    begin
-      MSAAColorDesc := TRHITextureDesc.Create2D(AWidth, AHeight, AColorFormat,
-        [tuColorAttachment], 1, EffSamples);
-      MSAAColorDesc.DebugName := NamePrefix + 'MSAAColor';
-      FMSAAColorTexture := TVulkanRHITexture.Create(FDevice, MSAAColorDesc);
-    end;
-  end;
-
-  if (FMSAADepthTexture = nil) or
-     (FMSAADepthTexture.Desc.Width <> AWidth) or
-     (FMSAADepthTexture.Desc.Height <> AHeight) or
-     (FMSAADepthTexture.Desc.Format <> ADepthFormat) or
-     (FMSAADepthTexture.Desc.SampleCount <> EffSamples) then
-  begin
-    FreeAndNil(FMSAADepthTexture);
-    if ADepthFormat <> pfUndefined then
-    begin
-      MSAADepthDesc := TRHITextureDesc.Create2D(AWidth, AHeight, ADepthFormat,
-        [tuDepthStencil], 1, EffSamples);
-      MSAADepthDesc.DebugName := NamePrefix + 'MSAADepth';
-      FMSAADepthTexture := TVulkanRHITexture.Create(FDevice, MSAADepthDesc);
-    end;
-  end;
+  EnsureVulkanMSAATargetPair(FDevice, FSampleCount, AWidth, AHeight,
+    AColorFormat, ADepthFormat,
+    NamePrefix + 'MSAAColor', NamePrefix + 'MSAADepth',
+    FMSAAColorTexture, FMSAADepthTexture);
 end;
 
 procedure TCastleVulkanSwapchainSurface.SetAntiAliasing(const AValue: TAntiAliasing);
@@ -1301,22 +1520,9 @@ end;
 
 procedure TCastleVulkanSwapchainSurface.CreateSwapchain(const AWidth, AHeight: Cardinal);
 var
-  Caps: VkSurfaceCapabilitiesKHR;
-  SurfaceFormatCount, PresentModeCount, ImageCount, I: Cardinal;
-  SurfaceFormats: array of VkSurfaceFormatKHR;
-  PresentModes: array of VkPresentModeKHR;
-  SurfFmt: VkSurfaceFormatKHR;
-  CreateInfo: VkSwapchainCreateInfoKHR;
-  QueueFamilyIndices: array[0..1] of Cardinal;
-  ImageUsage: VkImageUsageFlags;
-  ColorUsage: TRHITextureUsageFlags;
   OldSwapchain: VkSwapchainKHR;
-  Images: array of VkImage;
-  ViewInfo: VkImageViewCreateInfo;
-  SemInfo: VkSemaphoreCreateInfo;
-  ImgView: VkImageView;
-  ColorDesc, DepthDesc: TRHITextureDesc;
   NamePrefix: String;
+  I: Integer;
 begin
   if (AWidth > 0) and (AHeight > 0) then
   begin
@@ -1326,25 +1532,9 @@ begin
   if (FDevice = nil) or (FDevice.Handle = nil) or (FSurface = VK_NULL_HANDLE) then
     Exit;
 
-  FillChar(Caps, SizeOf(Caps), 0);
-  CheckVk(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(FDevice.PhysicalDevice, FSurface, @Caps),
-    'vkGetPhysicalDeviceSurfaceCapabilitiesKHR(ControlSurface)');
-
-  if ((Caps.currentExtent.width = 0) and (Caps.currentExtent.height = 0)) or
-     (((AWidth = 0) or (AHeight = 0)) and (Caps.currentExtent.width = High(Cardinal))) then
-  begin
-    DestroySwapchainResources(True);
-    FSwapchainExtent.width := 0;
-    FSwapchainExtent.height := 0;
-    FSwapchainMinimized := True;
-    FSwapchainSuboptimal := False;
-    Exit;
-  end;
-
   OldSwapchain := FSwapchain;
   FSwapchain := VK_NULL_HANDLE;
   DestroySwapchainResources(False);
-  FSwapchainMinimized := False;
   FSwapchainSuboptimal := False;
   FCurrentImageIndex := 0;
 
@@ -1353,144 +1543,21 @@ begin
   else
     NamePrefix := 'ControlSwapchain';
 
-  try
-    SurfaceFormatCount := 0;
-    SurfaceFormats := nil;
-    if Assigned(vkGetPhysicalDeviceSurfaceFormatsKHR) and
-       (vkGetPhysicalDeviceSurfaceFormatsKHR(FDevice.PhysicalDevice, FSurface, @SurfaceFormatCount, nil) = VK_SUCCESS) and
-       (SurfaceFormatCount > 0) then
-    begin
-      SetLength(SurfaceFormats, SurfaceFormatCount);
-      vkGetPhysicalDeviceSurfaceFormatsKHR(FDevice.PhysicalDevice, FSurface, @SurfaceFormatCount, @SurfaceFormats[0]);
-    end;
-    SurfFmt := SelectVulkanSurfaceFormat(SurfaceFormats, FSwapchainFormat);
-    FSwapchainColorSpace := SurfFmt.colorSpace;
-
-    PresentModeCount := 0;
-    PresentModes := nil;
-    if Assigned(vkGetPhysicalDeviceSurfacePresentModesKHR) and
-       (vkGetPhysicalDeviceSurfacePresentModesKHR(FDevice.PhysicalDevice, FSurface, @PresentModeCount, nil) = VK_SUCCESS) and
-       (PresentModeCount > 0) then
-    begin
-      SetLength(PresentModes, PresentModeCount);
-      vkGetPhysicalDeviceSurfacePresentModesKHR(FDevice.PhysicalDevice, FSurface, @PresentModeCount, @PresentModes[0]);
-    end;
-    FSwapchainPresentMode := SelectVulkanPresentMode(PresentModes, False);
-    FSwapchainCompositeAlpha := SelectVulkanCompositeAlpha(Caps.supportedCompositeAlpha);
-    FSwapchainPreTransform := SelectVulkanSurfaceTransform(Caps.supportedTransforms, Caps.currentTransform);
-
-    FSwapchainExtent.width := Max(Cardinal(1), AWidth);
-    FSwapchainExtent.height := Max(Cardinal(1), AHeight);
-    if Caps.currentExtent.width <> High(Cardinal) then
-      FSwapchainExtent := Caps.currentExtent
-    else if (Caps.maxImageExtent.width > 0) and (Caps.maxImageExtent.height > 0) then
-    begin
-      FSwapchainExtent.width := EnsureRange(FSwapchainExtent.width,
-        Max(Cardinal(1), Caps.minImageExtent.width), Caps.maxImageExtent.width);
-      FSwapchainExtent.height := EnsureRange(FSwapchainExtent.height,
-        Max(Cardinal(1), Caps.minImageExtent.height), Caps.maxImageExtent.height);
-    end;
-
-    ImageCount := Max(Cardinal(2), Caps.minImageCount);
-    if (Caps.maxImageCount > 0) and (ImageCount > Caps.maxImageCount) then
-      ImageCount := Caps.maxImageCount;
-
-    ImageUsage := VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-    ColorUsage := [tuColorAttachment];
-    if Caps.supportedUsageFlags = 0 then
-    begin
-      ImageUsage := ImageUsage or VK_IMAGE_USAGE_TRANSFER_SRC_BIT or VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-      ColorUsage := ColorUsage + [tuTransferSrc, tuTransferDst];
-    end else
-    begin
-      if (Caps.supportedUsageFlags and VK_IMAGE_USAGE_TRANSFER_SRC_BIT) <> 0 then
-      begin
-        ImageUsage := ImageUsage or VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-        Include(ColorUsage, tuTransferSrc);
-      end;
-      if (Caps.supportedUsageFlags and VK_IMAGE_USAGE_TRANSFER_DST_BIT) <> 0 then
-      begin
-        ImageUsage := ImageUsage or VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-        Include(ColorUsage, tuTransferDst);
-      end;
-    end;
-
-    FillChar(CreateInfo, SizeOf(CreateInfo), 0);
-    CreateInfo.sType := VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
-    CreateInfo.surface := FSurface;
-    CreateInfo.minImageCount := ImageCount;
-    CreateInfo.imageFormat := SurfFmt.format;
-    CreateInfo.imageColorSpace := FSwapchainColorSpace;
-    CreateInfo.imageExtent := FSwapchainExtent;
-    CreateInfo.imageArrayLayers := 1;
-    CreateInfo.imageUsage := ImageUsage;
-    if FDevice.GraphicsQueueFamily <> FDevice.PresentQueueFamily then
-    begin
-      QueueFamilyIndices[0] := FDevice.GraphicsQueueFamily;
-      QueueFamilyIndices[1] := FDevice.PresentQueueFamily;
-      CreateInfo.imageSharingMode := VK_SHARING_MODE_CONCURRENT;
-      CreateInfo.queueFamilyIndexCount := 2;
-      CreateInfo.pQueueFamilyIndices := @QueueFamilyIndices[0];
-    end else
-      CreateInfo.imageSharingMode := VK_SHARING_MODE_EXCLUSIVE;
-    CreateInfo.preTransform := FSwapchainPreTransform;
-    CreateInfo.compositeAlpha := FSwapchainCompositeAlpha;
-    CreateInfo.presentMode := FSwapchainPresentMode;
-    CreateInfo.clipped := VK_TRUE;
-    CreateInfo.oldSwapchain := OldSwapchain;
-
-    CheckVk(vkCreateSwapchainKHR(FDevice.Handle, @CreateInfo, nil, @FSwapchain),
-      'vkCreateSwapchainKHR(ControlSurface)');
-    if FSwapchain <> VK_NULL_HANDLE then
-      FDevice.SetDebugObjectName(VK_OBJECT_TYPE_SWAPCHAIN_KHR, FSwapchain, NamePrefix);
-  finally
-    if (OldSwapchain <> VK_NULL_HANDLE) and (FDevice.Handle <> nil) and Assigned(vkDestroySwapchainKHR) then
-      vkDestroySwapchainKHR(FDevice.Handle, OldSwapchain, nil);
-  end;
-
-  CheckVk(vkGetSwapchainImagesKHR(FDevice.Handle, FSwapchain, @ImageCount, nil),
-    'vkGetSwapchainImagesKHR(ControlSurface count)');
-  SetLength(Images, ImageCount);
-  CheckVk(vkGetSwapchainImagesKHR(FDevice.Handle, FSwapchain, @ImageCount, @Images[0]),
-    'vkGetSwapchainImagesKHR(ControlSurface)');
-
-  ColorDesc := TRHITextureDesc.Create2D(FSwapchainExtent.width, FSwapchainExtent.height,
-    FSwapchainFormat, ColorUsage, 1);
-  ColorDesc.DebugName := NamePrefix + '_Color';
-
-  FillChar(SemInfo, SizeOf(SemInfo), 0);
-  SemInfo.sType := VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
-
-  SetLength(FColorTextures, ImageCount);
-  SetLength(FRenderFinishedSemaphores, ImageCount);
-  SetLength(FImageInFlightFences, ImageCount);
-  for I := 0 to ImageCount - 1 do
+  if not NegotiateAndCreateVkSwapchain(FDevice, FSurface, AWidth, AHeight,
+       NamePrefix, NamePrefix + '_Color', NamePrefix + '_Depth',
+       OldSwapchain, FSwapchain, FSwapchainFormat, FSwapchainDepthFormat,
+       FSwapchainColorSpace, FSwapchainPresentMode, FSwapchainCompositeAlpha,
+       FSwapchainPreTransform, FSwapchainExtent,
+       FColorTextures, FRenderFinishedSemaphores, FDepthTexture) then
   begin
-    FillChar(ViewInfo, SizeOf(ViewInfo), 0);
-    ViewInfo.sType := VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-    ViewInfo.image := Images[I];
-    ViewInfo.viewType := VK_IMAGE_VIEW_TYPE_2D;
-    ViewInfo.format := CreateInfo.imageFormat;
-    ViewInfo.subresourceRange.aspectMask := VK_IMAGE_ASPECT_COLOR_BIT;
-    ViewInfo.subresourceRange.baseMipLevel := 0;
-    ViewInfo.subresourceRange.levelCount := 1;
-    ViewInfo.subresourceRange.baseArrayLayer := 0;
-    ViewInfo.subresourceRange.layerCount := 1;
-    CheckVk(vkCreateImageView(FDevice.Handle, @ViewInfo, nil, @ImgView),
-      'vkCreateImageView(ControlSwapchain)');
-    FColorTextures[I] := TVulkanRHITexture.CreateSwapchainWrapper(FDevice, ColorDesc, Images[I], ImgView);
-    FRenderFinishedSemaphores[I] := VK_NULL_HANDLE;
-    FImageInFlightFences[I] := VK_NULL_HANDLE;
-    if Assigned(vkCreateSemaphore) then
-      CheckVk(vkCreateSemaphore(FDevice.Handle, @SemInfo, nil, @FRenderFinishedSemaphores[I]),
-        'vkCreateSemaphore(ControlSwapchainRenderFinished)');
+    FSwapchainMinimized := True;
+    Exit;
   end;
 
-  FSwapchainDepthFormat := NegotiateOptimalPixelFormat(pfD24_UNorm_S8_UInt, [tuDepthStencil], FDevice.PhysicalDevice);
-  DepthDesc := TRHITextureDesc.Create2D(FSwapchainExtent.width, FSwapchainExtent.height,
-    FSwapchainDepthFormat, [tuDepthStencil], 1);
-  DepthDesc.DebugName := NamePrefix + '_Depth';
-  FDepthTexture := TVulkanRHITexture.Create(FDevice, DepthDesc);
+  FSwapchainMinimized := False;
+  SetLength(FImageInFlightFences, Length(FColorTextures));
+  for I := 0 to High(FImageInFlightFences) do
+    FImageInFlightFences[I] := VK_NULL_HANDLE;
 
   if FSampleCount > 1 then
     EnsureMSAATargets(FSwapchainExtent.width, FSwapchainExtent.height, FSwapchainFormat, FSwapchainDepthFormat);
@@ -1631,11 +1698,8 @@ var
   ResolveColorTex, ResolveDepthTex: TVulkanRHITexture;
   ColorFmt, DepthFmt: TRHIPixelFormat;
 begin
-  Result := Default(TRHIRenderingInfo);
-  Result.RenderArea := ARenderArea;
   W := Max(1, ARenderArea.Width);
   H := Max(1, ARenderArea.Height);
-
   ResolveColorTex := GetCurrentColorTexture;
   ResolveDepthTex := GetDepthTexture;
   if ResolveColorTex <> nil then
@@ -1650,42 +1714,11 @@ begin
     DepthFmt := pfD24_UNorm_S8_UInt;
 
   if (FSampleCount > 1) and (ResolveColorTex <> nil) then
-  begin
     EnsureMSAATargets(W, H, ColorFmt, DepthFmt);
-    SetLength(Result.ColorAttachments, 1);
-    Result.ColorAttachments[0].Texture := FMSAAColorTexture;
-    Result.ColorAttachments[0].ResolveTexture := ResolveColorTex;
-    Result.ColorAttachments[0].ResolveMode := rmAverage;
-    Result.ColorAttachments[0].LoadOp := AColorLoadOp;
-    Result.ColorAttachments[0].StoreOp := soDontCare;
-    Result.ColorAttachments[0].ClearColor := AClearColor;
 
-    Result.DepthAttachment.Texture := FMSAADepthTexture;
-    Result.DepthAttachment.ResolveTexture := nil;
-    Result.DepthAttachment.ResolveMode := rmNone;
-    Result.DepthAttachment.LoadOp := ADepthLoadOp;
-    Result.DepthAttachment.StoreOp := soDontCare;
-    Result.DepthAttachment.ClearDepth := AClearDepth;
-  end else
-  begin
-    if ResolveColorTex <> nil then
-    begin
-      SetLength(Result.ColorAttachments, 1);
-      Result.ColorAttachments[0].Texture := ResolveColorTex;
-      Result.ColorAttachments[0].ResolveTexture := nil;
-      Result.ColorAttachments[0].ResolveMode := rmNone;
-      Result.ColorAttachments[0].LoadOp := AColorLoadOp;
-      Result.ColorAttachments[0].StoreOp := soStore;
-      Result.ColorAttachments[0].ClearColor := AClearColor;
-    end;
-    Result.DepthAttachment.Texture := ResolveDepthTex;
-    Result.DepthAttachment.ResolveTexture := nil;
-    Result.DepthAttachment.ResolveMode := rmNone;
-    Result.DepthAttachment.LoadOp := ADepthLoadOp;
-    Result.DepthAttachment.StoreOp := soStore;
-    Result.DepthAttachment.ClearDepth := AClearDepth;
-  end;
-  Result.HasDepthAttachment := Result.DepthAttachment.Texture <> nil;
+  Result := BuildVulkanSwapchainRenderingInfo(ARenderArea, FSampleCount,
+    ResolveColorTex, ResolveDepthTex, FMSAAColorTexture, FMSAADepthTexture,
+    AClearColor, AColorLoadOp, ADepthLoadOp, AClearDepth);
 end;
 
 { ---------------------------------------------------------------------------- }
@@ -1739,10 +1772,8 @@ begin
   Dev.RecordValidationCallbackMessage(messageSeverity, messageTypes, MsgIdName, MsgBody);
 end;
 
-constructor TVulkanRHIDevice.Create(const ACreateSurfaceCallback: TVulkanCreateSurfaceEvent;
-  const InitialWidth, InitialHeight: Cardinal; const EnableValidation: Boolean);
+procedure TVulkanRHIDevice.InitCommonDeviceFields;
 begin
-  inherited Create;
   {$ifndef CASTLE_DISABLE_THREADS}
   FValidationLock := TCriticalSection.Create;
   {$endif}
@@ -1757,6 +1788,7 @@ begin
   FRenderPassMap := TVulkanRenderPassMap.Create;
   FFramebufferMap := TVulkanFramebufferMap.Create;
   FLiveDescriptorSets := TFPList.Create;
+  FSwapchainSurfaces := TVulkanSwapchainSurfaceList.Create(True);
   FSupportsDynamicRendering := True;
   FAntiAliasing := aaNone;
   FSampleCount := 1;
@@ -1767,6 +1799,26 @@ begin
   FSwapchainCompositeAlpha := VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
   FSwapchainPreTransform := VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
   FPortabilitySubsetCaps := TVulkanPortabilitySubsetCaps.DefaultFullVulkan;
+end;
+
+procedure TVulkanRHIDevice.InitPostLogicalDeviceManagers;
+begin
+  FMemoryAllocator := TCastleVulkanMemoryAllocator.Create(FPhysicalDevice, FDevice, 0, FSupportsBufferDeviceAddress);
+  FMemoryAllocator.SupportsMemoryBudgetExt := FSupportsMemoryBudgetExt;
+  FMemoryAllocator.ForceExplicitHostFlush := FIsPortabilitySubsetDevice or (FVendorKind = vvApple);
+  FStagingUploader := TCastleVulkanStagingUploader.Create(Self);
+  CreateDescriptorPool;
+  if FSupportsBindlessTextures and (FMaxBindlessTextures > 0) then
+    FBindlessTextureManager := TCastleVulkanBindlessTextureManager.Create(
+      Self, FMaxBindlessTextures, FSupportsBindlessUpdateAfterBind);
+  FTimestampProfiler := TCastleVulkanTimestampProfiler.Create(Self);
+end;
+
+constructor TVulkanRHIDevice.Create(const ACreateSurfaceCallback: TVulkanCreateSurfaceEvent;
+  const InitialWidth, InitialHeight: Cardinal; const EnableValidation: Boolean);
+begin
+  inherited Create;
+  InitCommonDeviceFields;
   FRequestedSwapchainWidth := InitialWidth;
   FRequestedSwapchainHeight := InitialHeight;
 
@@ -1779,16 +1831,7 @@ begin
 
   PickPhysicalDevice;
   CreateLogicalDevice;
-  FMemoryAllocator := TCastleVulkanMemoryAllocator.Create(FPhysicalDevice, FDevice, 0, FSupportsBufferDeviceAddress);
-  FMemoryAllocator.SupportsMemoryBudgetExt := FSupportsMemoryBudgetExt;
-  FMemoryAllocator.ForceExplicitHostFlush := FIsPortabilitySubsetDevice or (FVendorKind = vvApple);
-  FStagingUploader := TCastleVulkanStagingUploader.Create(Self);
-  CreateDescriptorPool;
-  if FSupportsBindlessTextures and (FMaxBindlessTextures > 0) then
-    FBindlessTextureManager := TCastleVulkanBindlessTextureManager.Create(
-      Self, FMaxBindlessTextures, FSupportsBindlessUpdateAfterBind);
-  FTimestampProfiler := TCastleVulkanTimestampProfiler.Create(Self);
-  FSwapchainSurfaces := TVulkanSwapchainSurfaceList.Create(True);
+  InitPostLogicalDeviceManagers;
   CreateFrameContexts;
   CreateSwapchain(InitialWidth, InitialHeight);
 end;
@@ -1799,32 +1842,8 @@ var
   ProbeSurface: VkSurfaceKHR;
 begin
   inherited Create;
-  {$ifndef CASTLE_DISABLE_THREADS}
-  FValidationLock := TCriticalSection.Create;
-  {$endif}
-  FStrictValidationGate := IsVulkanStrictValidationGateEnv;
-  FBundledPipelineCacheFallbackUrl := DefaultBundledVulkanPipelineCacheUrl;
-  FPipelineMap := TVulkanPipelineMap.Create([doOwnsValues]);
-  FComputePipelineMap := TVulkanComputePipelineMap.Create([doOwnsValues]);
-  FVertexInputLibMap := TVulkanPipelineLibraryMap.Create;
-  FPreRasterLibMap := TVulkanPipelineLibraryMap.Create;
-  FFragmentShaderLibMap := TVulkanPipelineLibraryMap.Create;
-  FFragmentOutputLibMap := TVulkanPipelineLibraryMap.Create;
-  FRenderPassMap := TVulkanRenderPassMap.Create;
-  FFramebufferMap := TVulkanFramebufferMap.Create;
-  FLiveDescriptorSets := TFPList.Create;
-  FSwapchainSurfaces := TVulkanSwapchainSurfaceList.Create(True);
-  FSupportsDynamicRendering := True;
+  InitCommonDeviceFields;
   FRequireWSISwapchain := True;
-  FAntiAliasing := aaNone;
-  FSampleCount := 1;
-  FSwapchainFormat := pfBGRA8_UNorm;
-  FSwapchainDepthFormat := pfD24_UNorm_S8_UInt;
-  FSwapchainColorSpace := VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
-  FSwapchainPresentMode := VK_PRESENT_MODE_FIFO_KHR;
-  FSwapchainCompositeAlpha := VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-  FSwapchainPreTransform := VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-  FPortabilitySubsetCaps := TVulkanPortabilitySubsetCaps.DefaultFullVulkan;
 
   LoadVulkan;
   CreateInstance(EnableValidation, True);
@@ -1843,15 +1862,7 @@ begin
       vkDestroySurfaceKHR(FInstance, ProbeSurface, nil);
   end;
 
-  FMemoryAllocator := TCastleVulkanMemoryAllocator.Create(FPhysicalDevice, FDevice, 0, FSupportsBufferDeviceAddress);
-  FMemoryAllocator.SupportsMemoryBudgetExt := FSupportsMemoryBudgetExt;
-  FMemoryAllocator.ForceExplicitHostFlush := FIsPortabilitySubsetDevice or (FVendorKind = vvApple);
-  FStagingUploader := TCastleVulkanStagingUploader.Create(Self);
-  CreateDescriptorPool;
-  if FSupportsBindlessTextures and (FMaxBindlessTextures > 0) then
-    FBindlessTextureManager := TCastleVulkanBindlessTextureManager.Create(
-      Self, FMaxBindlessTextures, FSupportsBindlessUpdateAfterBind);
-  FTimestampProfiler := TCastleVulkanTimestampProfiler.Create(Self);
+  InitPostLogicalDeviceManagers;
   CreateFrameContexts;
 end;
 
@@ -1877,46 +1888,14 @@ end;
 constructor TVulkanRHIDevice.CreateOffscreen(const EnableValidation: Boolean);
 begin
   inherited Create;
-  {$ifndef CASTLE_DISABLE_THREADS}
-  FValidationLock := TCriticalSection.Create;
-  {$endif}
-  FStrictValidationGate := IsVulkanStrictValidationGateEnv;
-  FBundledPipelineCacheFallbackUrl := DefaultBundledVulkanPipelineCacheUrl;
-  FPipelineMap := TVulkanPipelineMap.Create([doOwnsValues]);
-  FComputePipelineMap := TVulkanComputePipelineMap.Create([doOwnsValues]);
-  FVertexInputLibMap := TVulkanPipelineLibraryMap.Create;
-  FPreRasterLibMap := TVulkanPipelineLibraryMap.Create;
-  FFragmentShaderLibMap := TVulkanPipelineLibraryMap.Create;
-  FFragmentOutputLibMap := TVulkanPipelineLibraryMap.Create;
-  FRenderPassMap := TVulkanRenderPassMap.Create;
-  FFramebufferMap := TVulkanFramebufferMap.Create;
-  FLiveDescriptorSets := TFPList.Create;
-  FSupportsDynamicRendering := True;
-  FAntiAliasing := aaNone;
-  FSampleCount := 1;
-  FSwapchainFormat := pfBGRA8_UNorm;
-  FSwapchainDepthFormat := pfD24_UNorm_S8_UInt;
-  FSwapchainColorSpace := VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
-  FSwapchainPresentMode := VK_PRESENT_MODE_FIFO_KHR;
-  FSwapchainCompositeAlpha := VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-  FSwapchainPreTransform := VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-  FPortabilitySubsetCaps := TVulkanPortabilitySubsetCaps.DefaultFullVulkan;
+  InitCommonDeviceFields;
 
   LoadVulkan;
   CreateInstance(EnableValidation, False);
   PickPhysicalDevice;
   FSwapchainDepthFormat := NegotiateOptimalPixelFormat(pfD24_UNorm_S8_UInt, [tuDepthStencil], FPhysicalDevice);
   CreateLogicalDevice;
-  FMemoryAllocator := TCastleVulkanMemoryAllocator.Create(FPhysicalDevice, FDevice, 0, FSupportsBufferDeviceAddress);
-  FMemoryAllocator.SupportsMemoryBudgetExt := FSupportsMemoryBudgetExt;
-  FMemoryAllocator.ForceExplicitHostFlush := FIsPortabilitySubsetDevice or (FVendorKind = vvApple);
-  FStagingUploader := TCastleVulkanStagingUploader.Create(Self);
-  CreateDescriptorPool;
-  if FSupportsBindlessTextures and (FMaxBindlessTextures > 0) then
-    FBindlessTextureManager := TCastleVulkanBindlessTextureManager.Create(
-      Self, FMaxBindlessTextures, FSupportsBindlessUpdateAfterBind);
-  FTimestampProfiler := TCastleVulkanTimestampProfiler.Create(Self);
-  FSwapchainSurfaces := TVulkanSwapchainSurfaceList.Create(True);
+  InitPostLogicalDeviceManagers;
   CreateFrameContexts;
 end;
 
@@ -1950,29 +1929,7 @@ var
   I: Integer;
 begin
   inherited Create;
-  {$ifndef CASTLE_DISABLE_THREADS}
-  FValidationLock := TCriticalSection.Create;
-  {$endif}
-  FStrictValidationGate := IsVulkanStrictValidationGateEnv;
-  FBundledPipelineCacheFallbackUrl := DefaultBundledVulkanPipelineCacheUrl;
-  FPipelineMap := TVulkanPipelineMap.Create([doOwnsValues]);
-  FComputePipelineMap := TVulkanComputePipelineMap.Create([doOwnsValues]);
-  FVertexInputLibMap := TVulkanPipelineLibraryMap.Create;
-  FPreRasterLibMap := TVulkanPipelineLibraryMap.Create;
-  FFragmentShaderLibMap := TVulkanPipelineLibraryMap.Create;
-  FFragmentOutputLibMap := TVulkanPipelineLibraryMap.Create;
-  FRenderPassMap := TVulkanRenderPassMap.Create;
-  FFramebufferMap := TVulkanFramebufferMap.Create;
-  FLiveDescriptorSets := TFPList.Create;
-  FAntiAliasing := aaNone;
-  FSampleCount := 1;
-  FSwapchainFormat := pfBGRA8_UNorm;
-  FSwapchainDepthFormat := pfD24_UNorm_S8_UInt;
-  FSwapchainColorSpace := VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
-  FSwapchainPresentMode := VK_PRESENT_MODE_FIFO_KHR;
-  FSwapchainCompositeAlpha := VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-  FSwapchainPreTransform := VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-  FPortabilitySubsetCaps := TVulkanPortabilitySubsetCaps.DefaultFullVulkan;
+  InitCommonDeviceFields;
   FCapabilities.Backend := rbVulkan;
   FCapabilities.DeviceName := 'Headless Vulkan RHI Device';
   FCapabilities.MaxTextureSize := 16384;
@@ -2013,17 +1970,7 @@ begin
     FMaxBindlessTextures := 0;
   FCapabilities.SupportsBindlessTextures := FSupportsBindlessTextures;
   FCapabilities.MaxBindlessTextures := FMaxBindlessTextures;
-  FMemoryAllocator := TCastleVulkanMemoryAllocator.Create(FPhysicalDevice, FDevice, 0, FSupportsBufferDeviceAddress);
-  FMemoryAllocator.SupportsMemoryBudgetExt := FSupportsMemoryBudgetExt;
-  FMemoryAllocator.ForceExplicitHostFlush := FIsPortabilitySubsetDevice or (FVendorKind = vvApple);
-  FStagingUploader := TCastleVulkanStagingUploader.Create(Self);
-  FPersistentDescriptorAllocator := TVulkanDescriptorPoolAllocator.Create(
-    FDevice, 2048, True, 8192, FSupportsBindlessUpdateAfterBind, FSupportsAccelerationStructure);
-  if FSupportsBindlessTextures and (FMaxBindlessTextures > 0) then
-    FBindlessTextureManager := TCastleVulkanBindlessTextureManager.Create(
-      Self, FMaxBindlessTextures, FSupportsBindlessUpdateAfterBind);
-  FTimestampProfiler := TCastleVulkanTimestampProfiler.Create(Self);
-  FSwapchainSurfaces := TVulkanSwapchainSurfaceList.Create(True);
+  InitPostLogicalDeviceManagers;
   for I := 0 to MaxFramesInFlight - 1 do
     FFrames[I].TransientDescriptorAllocator := TVulkanDescriptorPoolAllocator.Create(
       FDevice, 512, False, 4096, NeedsUpdateAfterBindSamplerLayouts, FSupportsAccelerationStructure);
@@ -2134,6 +2081,21 @@ begin
     Result := 0;
 end;
 
+procedure TVulkanRHIDevice.ReleaseAllocationOrVkMemory(var AAllocation: TVulkanMemoryAllocation;
+  const ADeviceMemory: VkDeviceMemory; const AAllocatedSize: VkDeviceSize);
+begin
+  if AAllocation.IsValid and (FMemoryAllocator <> nil) then
+  begin
+    FMemoryAllocator.Free(AAllocation);
+    Dec(FAllocatedMemoryBytes, AAllocatedSize);
+  end else
+  if (ADeviceMemory <> VK_NULL_HANDLE) and (FDevice <> nil) and Assigned(vkFreeMemory) then
+  begin
+    vkFreeMemory(FDevice, ADeviceMemory, nil);
+    Dec(FAllocatedMemoryBytes, AAllocatedSize);
+  end;
+end;
+
 procedure TVulkanRHIDevice.DeferOrDestroyBuffer(const ABuffer: VkBuffer;
   var AAllocation: TVulkanMemoryAllocation; const ADeviceMemory: VkDeviceMemory;
   const AAllocatedSize: VkDeviceSize);
@@ -2146,7 +2108,6 @@ begin
     Idx := Length(FDeferredDeletions[Slot]);
     SetLength(FDeferredDeletions[Slot], Idx + 1);
     FillChar(FDeferredDeletions[Slot][Idx], SizeOf(TVulkanDeferredDeletionItem), 0);
-    FDeferredDeletions[Slot][Idx].IsTexture := False;
     FDeferredDeletions[Slot][Idx].Buffer := ABuffer;
     FDeferredDeletions[Slot][Idx].Allocation := AAllocation;
     FDeferredDeletions[Slot][Idx].DeviceMemory := ADeviceMemory;
@@ -2156,16 +2117,7 @@ begin
 
   if (ABuffer <> VK_NULL_HANDLE) and (FDevice <> nil) and Assigned(vkDestroyBuffer) then
     vkDestroyBuffer(FDevice, ABuffer, nil);
-  if AAllocation.IsValid and (FMemoryAllocator <> nil) then
-  begin
-    FMemoryAllocator.Free(AAllocation);
-    Dec(FAllocatedMemoryBytes, AAllocatedSize);
-  end else
-  if (ADeviceMemory <> VK_NULL_HANDLE) and (FDevice <> nil) and Assigned(vkFreeMemory) then
-  begin
-    vkFreeMemory(FDevice, ADeviceMemory, nil);
-    Dec(FAllocatedMemoryBytes, AAllocatedSize);
-  end;
+  ReleaseAllocationOrVkMemory(AAllocation, ADeviceMemory, AAllocatedSize);
 end;
 
 procedure TVulkanRHIDevice.DeferOrDestroyTexture(const AImage: VkImage;
@@ -2193,39 +2145,17 @@ begin
     vkDestroyImageView(FDevice, AImageView, nil);
   if (AImage <> VK_NULL_HANDLE) and (FDevice <> nil) and Assigned(vkDestroyImage) then
     vkDestroyImage(FDevice, AImage, nil);
-  if AAllocation.IsValid and (FMemoryAllocator <> nil) then
-  begin
-    FMemoryAllocator.Free(AAllocation);
-    Dec(FAllocatedMemoryBytes, AAllocatedSize);
-  end else
-  if (ADeviceMemory <> VK_NULL_HANDLE) and (FDevice <> nil) and Assigned(vkFreeMemory) then
-  begin
-    vkFreeMemory(FDevice, ADeviceMemory, nil);
-    Dec(FAllocatedMemoryBytes, AAllocatedSize);
-  end;
+  ReleaseAllocationOrVkMemory(AAllocation, ADeviceMemory, AAllocatedSize);
 end;
 
 procedure TVulkanRHIDevice.DeferOrDestroyDescriptorSet(
   const AOwnerPool: VkDescriptorPool; const ASet: VkDescriptorSet);
-var
-  Slot, Idx: Integer;
 begin
   if (AOwnerPool = VK_NULL_HANDLE) or (ASet = VK_NULL_HANDLE) then
     Exit;
-
   if FDeferResourceDestruction then
-  begin
-    Slot := FFrameIndex mod MaxFramesInFlight;
-    Idx := Length(FDeferredDeletions[Slot]);
-    SetLength(FDeferredDeletions[Slot], Idx + 1);
-    FillChar(FDeferredDeletions[Slot][Idx], SizeOf(TVulkanDeferredDeletionItem), 0);
-    FDeferredDeletions[Slot][Idx].IsDescriptorSet := True;
-    FDeferredDeletions[Slot][Idx].DescriptorPool := AOwnerPool;
-    FDeferredDeletions[Slot][Idx].DescriptorSet := ASet;
-    Exit;
-  end;
-
-  if FPersistentDescriptorAllocator <> nil then
+    EnqueueInFlightDescriptorSetDeletion(AOwnerPool, ASet)
+  else if FPersistentDescriptorAllocator <> nil then
     FPersistentDescriptorAllocator.FreeDescriptorSet(AOwnerPool, ASet);
 end;
 
@@ -2253,20 +2183,10 @@ begin
       if (Item.Image <> VK_NULL_HANDLE) and (FDevice <> nil) and Assigned(vkDestroyImage) then
         vkDestroyImage(FDevice, Item.Image, nil);
     end else
-    begin
-      if (Item.Buffer <> VK_NULL_HANDLE) and (FDevice <> nil) and Assigned(vkDestroyBuffer) then
-        vkDestroyBuffer(FDevice, Item.Buffer, nil);
-    end;
-    if Item.Allocation.IsValid and (FMemoryAllocator <> nil) then
-    begin
-      FMemoryAllocator.Free(Item.Allocation);
-      Dec(FAllocatedMemoryBytes, Item.AllocatedSize);
-    end else
-    if (Item.DeviceMemory <> VK_NULL_HANDLE) and (FDevice <> nil) and Assigned(vkFreeMemory) then
-    begin
-      vkFreeMemory(FDevice, Item.DeviceMemory, nil);
-      Dec(FAllocatedMemoryBytes, Item.AllocatedSize);
-    end;
+    if (Item.Buffer <> VK_NULL_HANDLE) and (FDevice <> nil) and Assigned(vkDestroyBuffer) then
+      vkDestroyBuffer(FDevice, Item.Buffer, nil);
+
+    ReleaseAllocationOrVkMemory(Item.Allocation, Item.DeviceMemory, Item.AllocatedSize);
   end;
   SetLength(FDeferredDeletions[AFrameSlot], 0);
 end;
@@ -2540,20 +2460,21 @@ begin
   Result := FDefaultShadowSampler;
 end;
 
-function TVulkanRHIDevice.GetDefaultWhiteTexture: TVulkanRHITexture;
+function TVulkanRHIDevice.EnsureSolid1x1Texture(var ATarget: TVulkanRHITexture;
+  const ADebugName: String; const AColor: TVector4Byte): TVulkanRHITexture;
 var
   TexDesc: TRHITextureDesc;
   Img: TRGBAlphaImage;
 begin
-  if FDefaultWhiteTexture = nil then
+  if ATarget = nil then
   begin
     TexDesc := TRHITextureDesc.Create2D(1, 1, pfRGBA8_UNorm, [tuSampled, tuTransferDst], 1);
-    TexDesc.DebugName := 'CastleDefaultWhiteTex';
-    FDefaultWhiteTexture := CreateTexture(TexDesc) as TVulkanRHITexture;
+    TexDesc.DebugName := ADebugName;
+    ATarget := CreateTexture(TexDesc) as TVulkanRHITexture;
     Img := TRGBAlphaImage.Create(1, 1);
     try
-      Img.PixelPtr(0, 0)^ := Vector4Byte(255, 255, 255, 255);
-      FDefaultWhiteTexture.UploadImage(Img, 0, 0);
+      Img.PixelPtr(0, 0)^ := AColor;
+      ATarget.UploadImage(Img, 0, 0);
     finally
       FreeAndNil(Img);
     end;
@@ -2561,55 +2482,25 @@ begin
        not ((ActiveCommandList <> nil) and ActiveCommandList.IsRendering) then
       FlushStagingUploads(nil);
   end;
-  Result := FDefaultWhiteTexture;
+  Result := ATarget;
+end;
+
+function TVulkanRHIDevice.GetDefaultWhiteTexture: TVulkanRHITexture;
+begin
+  Result := EnsureSolid1x1Texture(FDefaultWhiteTexture, 'CastleDefaultWhiteTex',
+    Vector4Byte(255, 255, 255, 255));
 end;
 
 function TVulkanRHIDevice.GetDefaultBlackTexture: TVulkanRHITexture;
-var
-  TexDesc: TRHITextureDesc;
-  Img: TRGBAlphaImage;
 begin
-  if FDefaultBlackTexture = nil then
-  begin
-    TexDesc := TRHITextureDesc.Create2D(1, 1, pfRGBA8_UNorm, [tuSampled, tuTransferDst], 1);
-    TexDesc.DebugName := 'CastleDefaultBlackTex';
-    FDefaultBlackTexture := CreateTexture(TexDesc) as TVulkanRHITexture;
-    Img := TRGBAlphaImage.Create(1, 1);
-    try
-      Img.PixelPtr(0, 0)^ := Vector4Byte(0, 0, 0, 255);
-      FDefaultBlackTexture.UploadImage(Img, 0, 0);
-    finally
-      FreeAndNil(Img);
-    end;
-    if (FDevice <> nil) and (FStagingUploader <> nil) and
-       not ((ActiveCommandList <> nil) and ActiveCommandList.IsRendering) then
-      FlushStagingUploads(nil);
-  end;
-  Result := FDefaultBlackTexture;
+  Result := EnsureSolid1x1Texture(FDefaultBlackTexture, 'CastleDefaultBlackTex',
+    Vector4Byte(0, 0, 0, 255));
 end;
 
 function TVulkanRHIDevice.GetDefaultFlatNormalTexture: TVulkanRHITexture;
-var
-  TexDesc: TRHITextureDesc;
-  Img: TRGBAlphaImage;
 begin
-  if FDefaultFlatNormalTexture = nil then
-  begin
-    TexDesc := TRHITextureDesc.Create2D(1, 1, pfRGBA8_UNorm, [tuSampled, tuTransferDst], 1);
-    TexDesc.DebugName := 'CastleDefaultFlatNormalTex';
-    FDefaultFlatNormalTexture := CreateTexture(TexDesc) as TVulkanRHITexture;
-    Img := TRGBAlphaImage.Create(1, 1);
-    try
-      Img.PixelPtr(0, 0)^ := Vector4Byte(128, 128, 255, 255);
-      FDefaultFlatNormalTexture.UploadImage(Img, 0, 0);
-    finally
-      FreeAndNil(Img);
-    end;
-    if (FDevice <> nil) and (FStagingUploader <> nil) and
-       not ((ActiveCommandList <> nil) and ActiveCommandList.IsRendering) then
-      FlushStagingUploads(nil);
-  end;
-  Result := FDefaultFlatNormalTexture;
+  Result := EnsureSolid1x1Texture(FDefaultFlatNormalTexture, 'CastleDefaultFlatNormalTex',
+    Vector4Byte(128, 128, 255, 255));
 end;
 
 function TVulkanRHIDevice.GetDefaultShadowDepthTexture: TVulkanRHITexture;

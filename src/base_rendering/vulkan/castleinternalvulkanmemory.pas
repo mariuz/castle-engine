@@ -237,14 +237,16 @@ type
     FForceExplicitHostFlush: Boolean;
 
     function SelectMemoryType(const ATypeBits: UInt32;
-      const AUsage: TRHIMemoryUsage; out AIsHostVisible, AIsHostCoherent: Boolean): Cardinal;
+      const AUsage: TRHIMemoryUsage; out AIsHostVisible, AIsHostCoherent: Boolean;
+      const AAllowLazilyAllocated: Boolean = False): Cardinal;
     function GetPreferredBlockSize(const AUsage: TRHIMemoryUsage): VkDeviceSize;
     function CanAllocateDedicated(const ARequiresDedicated: Boolean): Boolean;
     function AllocateInternal(const AMemReq: VkMemoryRequirements;
       const AUsage: TRHIMemoryUsage; const AIsLinearResource: Boolean;
       const APrefersDedicated, ARequiresDedicated: Boolean;
       const ADedicatedBuffer: VkBuffer; const ADedicatedImage: VkImage;
-      const AUserData: Pointer = nil): TVulkanMemoryAllocation;
+      const AUserData: Pointer = nil;
+      const AAllowLazilyAllocated: Boolean = False): TVulkanMemoryAllocation;
   public
     constructor Create(const APhysicalDevice: VkPhysicalDevice; const ADevice: VkDevice;
       const AMaxMemoryAllocationCount: Cardinal = 4096;
@@ -269,11 +271,14 @@ type
       const AUserData: Pointer = nil): TVulkanMemoryAllocation;
 
     { Queries vkGetImageMemoryRequirements2 (with VkMemoryDedicatedRequirements)
-      and sub-allocates (or dedicated-allocates) memory for AImage. }
+      and sub-allocates (or dedicated-allocates) memory for AImage.
+      When AIsTransientAttachment = True, prefers VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT
+      on tile-based GPUs (Apple Silicon, Mali, Adreno, PowerVR) per Khronos Best Practices. }
     function AllocateImageMemory(const AImage: VkImage;
       const AApproxSize: VkDeviceSize; const AUsage: TRHIMemoryUsage;
       const AIsOptimalTiling: Boolean = True;
-      const AForceDedicated: Boolean = False): TVulkanMemoryAllocation;
+      const AForceDedicated: Boolean = False;
+      const AIsTransientAttachment: Boolean = False): TVulkanMemoryAllocation;
 
     { Sub-allocates (or non-dedicated-allocates unless hardware strictly requires dedicated)
       at least AMinSizeBytes with at least AMinAlignment from the Non-Linear optimal image
@@ -891,7 +896,8 @@ begin
 end;
 
 function TCastleVulkanMemoryAllocator.SelectMemoryType(const ATypeBits: UInt32;
-  const AUsage: TRHIMemoryUsage; out AIsHostVisible, AIsHostCoherent: Boolean): Cardinal;
+  const AUsage: TRHIMemoryUsage; out AIsHostVisible, AIsHostCoherent: Boolean;
+  const AAllowLazilyAllocated: Boolean): Cardinal;
 
   function TryFindWithFlags(const Required, Preferred: VkMemoryPropertyFlags;
     out FoundIdx: Cardinal): Boolean;
@@ -908,11 +914,26 @@ function TCastleVulkanMemoryAllocator.SelectMemoryType(const ATypeBits: UInt32;
       if (ATypeBits and (UInt32(1) shl I)) <> 0 then
       begin
         Flags := FMemProperties.memoryTypes[I].propertyFlags;
+        { VUID-vkBindBufferMemory-memory-01035 / VUID-vkBindImageMemory-memory-01047:
+          VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT must NEVER be selected for buffers
+          or non-transient images. }
+        if (not AAllowLazilyAllocated) and
+           ((Flags and VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT) <> 0) then
+          Continue;
         if (Flags and Required) = Required then
         begin
           Score := 0;
           if (Flags and Preferred) = Preferred then
             Score := 10;
+          { On discrete GPUs, prefer pure non-HOST_VISIBLE VRAM for muGpuOnly so
+            small 256 MB PCIe BAR heaps remain available for muCpuToGpu uploads. }
+          if (AUsage = muGpuOnly) and ((Flags and VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) = 0) then
+            Inc(Score, 5);
+          { On tile-based GPUs (Apple Silicon, Mali, Adreno, PowerVR), strongly prefer
+            LAZILY_ALLOCATED_BIT for transient MSAA attachments so they stay in tile SRAM. }
+          if AAllowLazilyAllocated and
+             ((Flags and VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT) <> 0) then
+            Inc(Score, 20);
           if Score > BestScore then
           begin
             BestScore := Score;
@@ -989,10 +1010,11 @@ function TCastleVulkanMemoryAllocator.AllocateInternal(
   const AIsLinearResource: Boolean;
   const APrefersDedicated, ARequiresDedicated: Boolean;
   const ADedicatedBuffer: VkBuffer; const ADedicatedImage: VkImage;
-  const AUserData: Pointer): TVulkanMemoryAllocation;
+  const AUserData: Pointer;
+  const AAllowLazilyAllocated: Boolean): TVulkanMemoryAllocation;
 var
   MemTypeIdx: Cardinal;
-  IsHostVisible, IsHostCoherent, WantDedicated: Boolean;
+  IsHostVisible, IsHostCoherent, IsLazilyAllocated, WantDedicated: Boolean;
   PrefBlockSize, NewBlockSize: VkDeviceSize;
   Pool: TCastleVulkanBlockList;
   Block, NewBlock: TCastleVulkanMemoryBlock;
@@ -1002,12 +1024,15 @@ var
   I: Integer;
 begin
   FillChar(Result, SizeOf(Result), 0);
-  MemTypeIdx := SelectMemoryType(AMemReq.memoryTypeBits, AUsage, IsHostVisible, IsHostCoherent);
+  MemTypeIdx := SelectMemoryType(AMemReq.memoryTypeBits, AUsage, IsHostVisible, IsHostCoherent,
+    AAllowLazilyAllocated);
+  IsLazilyAllocated := (MemTypeIdx < FMemProperties.memoryTypeCount) and
+    ((FMemProperties.memoryTypes[MemTypeIdx].propertyFlags and VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT) <> 0);
   PrefBlockSize := GetPreferredBlockSize(AUsage);
 
   FLock.Acquire;
   try
-    WantDedicated := ARequiresDedicated or APrefersDedicated or
+    WantDedicated := ARequiresDedicated or APrefersDedicated or IsLazilyAllocated or
       (AMemReq.size >= (PrefBlockSize div 2));
 
     { 1. Dedicated Allocation Path (guarded by maxMemoryAllocationCount limit) }
@@ -1191,20 +1216,17 @@ begin
     PrefersDed, RequiresDed, ABuffer, VK_NULL_HANDLE, AUserData);
 end;
 
-function TCastleVulkanMemoryAllocator.AllocateImageMemory(const AImage: VkImage;
-  const AApproxSize: VkDeviceSize; const AUsage: TRHIMemoryUsage;
-  const AIsOptimalTiling: Boolean; const AForceDedicated: Boolean): TVulkanMemoryAllocation;
+procedure QueryVkImageMemoryRequirements(const ADevice: VkDevice; const AImage: VkImage;
+  const AFallbackSize, AFallbackAlign: VkDeviceSize;
+  out AMemReq: VkMemoryRequirements; out APrefersDed, ARequiresDed: Boolean);
 var
   Info2: VkImageMemoryRequirementsInfo2;
   Req2: VkMemoryRequirements2;
   DedReq: VkMemoryDedicatedRequirements;
-  MemReq: VkMemoryRequirements;
-  PrefersDed, RequiresDed: Boolean;
 begin
-  PrefersDed := AForceDedicated;
-  RequiresDed := AForceDedicated;
-
-  if (FDevice <> nil) and (AImage <> VK_NULL_HANDLE) and
+  APrefersDed := False;
+  ARequiresDed := False;
+  if (ADevice <> nil) and (AImage <> VK_NULL_HANDLE) and
      Assigned(vkGetImageMemoryRequirements2) then
   begin
     FillChar(Info2, SizeOf(Info2), 0);
@@ -1218,72 +1240,54 @@ begin
     Req2.sType := VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2;
     Req2.pNext := @DedReq;
 
-    vkGetImageMemoryRequirements2(FDevice, @Info2, @Req2);
-    MemReq := Req2.memoryRequirements;
-    PrefersDed := PrefersDed or (DedReq.prefersDedicatedAllocation <> VK_FALSE);
-    RequiresDed := RequiresDed or (DedReq.requiresDedicatedAllocation <> VK_FALSE);
+    vkGetImageMemoryRequirements2(ADevice, @Info2, @Req2);
+    AMemReq := Req2.memoryRequirements;
+    APrefersDed := DedReq.prefersDedicatedAllocation <> VK_FALSE;
+    ARequiresDed := DedReq.requiresDedicatedAllocation <> VK_FALSE;
   end else
-  if (FDevice <> nil) and (AImage <> VK_NULL_HANDLE) and
+  if (ADevice <> nil) and (AImage <> VK_NULL_HANDLE) and
      Assigned(vkGetImageMemoryRequirements) then
   begin
-    FillChar(MemReq, SizeOf(MemReq), 0);
-    vkGetImageMemoryRequirements(FDevice, AImage, @MemReq);
+    FillChar(AMemReq, SizeOf(AMemReq), 0);
+    vkGetImageMemoryRequirements(ADevice, AImage, @AMemReq);
   end else
   begin
-    FillChar(MemReq, SizeOf(MemReq), 0);
-    if AApproxSize > 0 then
-      MemReq.size := AApproxSize
+    FillChar(AMemReq, SizeOf(AMemReq), 0);
+    if AFallbackSize > 0 then
+      AMemReq.size := AFallbackSize
     else
-      MemReq.size := 4096;
-    MemReq.alignment := 1024;
-    MemReq.memoryTypeBits := $FFFFFFFF;
+      AMemReq.size := 4096;
+    AMemReq.alignment := AFallbackAlign;
+    AMemReq.memoryTypeBits := $FFFFFFFF;
   end;
+end;
+
+function TCastleVulkanMemoryAllocator.AllocateImageMemory(const AImage: VkImage;
+  const AApproxSize: VkDeviceSize; const AUsage: TRHIMemoryUsage;
+  const AIsOptimalTiling: Boolean; const AForceDedicated: Boolean;
+  const AIsTransientAttachment: Boolean): TVulkanMemoryAllocation;
+var
+  MemReq: VkMemoryRequirements;
+  PrefersDed, RequiresDed: Boolean;
+begin
+  QueryVkImageMemoryRequirements(FDevice, AImage, AApproxSize, 1024,
+    MemReq, PrefersDed, RequiresDed);
+  PrefersDed := PrefersDed or AForceDedicated;
+  RequiresDed := RequiresDed or AForceDedicated;
 
   Result := AllocateInternal(MemReq, AUsage, not AIsOptimalTiling,
-    PrefersDed, RequiresDed, VK_NULL_HANDLE, AImage);
+    PrefersDed, RequiresDed, VK_NULL_HANDLE, AImage, nil, AIsTransientAttachment);
 end;
 
 function TCastleVulkanMemoryAllocator.AllocateTransientCarrierImageMemory(
   const AImage: VkImage; const AMinSizeBytes, AMinAlignment: VkDeviceSize): TVulkanMemoryAllocation;
 var
-  Info2: VkImageMemoryRequirementsInfo2;
-  Req2: VkMemoryRequirements2;
-  DedReq: VkMemoryDedicatedRequirements;
   MemReq: VkMemoryRequirements;
-  RequiresDed: Boolean;
+  PrefersDed, RequiresDed: Boolean;
   DedImgHandle: VkImage;
 begin
-  RequiresDed := False;
-  if (FDevice <> nil) and (AImage <> VK_NULL_HANDLE) and
-     Assigned(vkGetImageMemoryRequirements2) then
-  begin
-    FillChar(Info2, SizeOf(Info2), 0);
-    Info2.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2;
-    Info2.image := AImage;
-
-    FillChar(DedReq, SizeOf(DedReq), 0);
-    DedReq.sType := VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS;
-
-    FillChar(Req2, SizeOf(Req2), 0);
-    Req2.sType := VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2;
-    Req2.pNext := @DedReq;
-
-    vkGetImageMemoryRequirements2(FDevice, @Info2, @Req2);
-    MemReq := Req2.memoryRequirements;
-    RequiresDed := DedReq.requiresDedicatedAllocation <> VK_FALSE;
-  end else
-  if (FDevice <> nil) and (AImage <> VK_NULL_HANDLE) and
-     Assigned(vkGetImageMemoryRequirements) then
-  begin
-    FillChar(MemReq, SizeOf(MemReq), 0);
-    vkGetImageMemoryRequirements(FDevice, AImage, @MemReq);
-  end else
-  begin
-    FillChar(MemReq, SizeOf(MemReq), 0);
-    MemReq.size := 4096;
-    MemReq.alignment := 4096;
-    MemReq.memoryTypeBits := $FFFFFFFF;
-  end;
+  QueryVkImageMemoryRequirements(FDevice, AImage, 4096, 4096,
+    MemReq, PrefersDed, RequiresDed);
 
   if AMinSizeBytes > MemReq.size then
     MemReq.size := AMinSizeBytes;

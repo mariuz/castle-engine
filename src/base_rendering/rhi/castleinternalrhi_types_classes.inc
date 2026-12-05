@@ -121,12 +121,13 @@ type
   );
 
   TRHITextureUsage = (
-    tuSampled,            // Sampled in shaders
-    tuColorAttachment,    // Render target color attachment
-    tuDepthStencil,       // Render target depth/stencil attachment
-    tuStorage,            // Compute shader image load/store
-    tuTransferSrc,        // Blit / readback source
-    tuTransferDst         // Upload / blit destination
+    tuSampled,              // Sampled in shaders
+    tuColorAttachment,      // Render target color attachment
+    tuDepthStencil,         // Render target depth/stencil attachment
+    tuStorage,              // Compute shader image load/store
+    tuTransferSrc,          // Blit / readback source
+    tuTransferDst,          // Upload / blit destination
+    tuTransientAttachment   // On-chip tile-memory transient attachment (StoreOp = soDontCare)
   );
   TRHITextureUsageFlags = set of TRHITextureUsage;
 

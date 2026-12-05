@@ -262,6 +262,14 @@
     function GetPendingBufferCopyCount: Cardinal;
     function GetPendingImageCopyCount: Cardinal;
     function GetCurrentFrameWriteOffset: VkDeviceSize;
+    procedure EmitBatchedBufferBarriers(const ACmd: VkCommandBuffer;
+      const ACommandList: TVulkanRHICommandList;
+      const AItems: array of TVulkanStagedBufferCopy;
+      const AIsAsyncRelease, AIsAsyncAcquire, AIncludeComputeStage: Boolean);
+    procedure EmitBatchedImageBarriers(const ACmd: VkCommandBuffer;
+      const ACommandList: TVulkanRHICommandList;
+      const AItems: array of TVulkanStagedImageCopy;
+      const APreCopyToTransferDst, AIsAsyncRelease, AIsAsyncAcquire, ASkipInlineMipItems: Boolean);
   public
     constructor Create(const ADevice: TVulkanRHIDevice;
       const ARingCapacityPerFrame: VkDeviceSize = 8 * 1024 * 1024);
@@ -1784,16 +1792,377 @@ begin
   end;
 end;
 
+procedure TCastleVulkanStagingUploader.EmitBatchedBufferBarriers(
+  const ACmd: VkCommandBuffer;
+  const ACommandList: TVulkanRHICommandList;
+  const AItems: array of TVulkanStagedBufferCopy;
+  const AIsAsyncRelease, AIsAsyncAcquire, AIncludeComputeStage: Boolean);
+var
+  Count, I: Integer;
+  UseSync2, CountOwnership, UseQueueOwnershipFields: Boolean;
+  BufBarriers2: array of VkBufferMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
+  BufBarriers: array of VkBufferMemoryBarrier;
+  ConsumerStages2: VkPipelineStageFlags2;
+  ConsumerAccess2: VkAccessFlags2;
+  SrcStages, DstStages: VkPipelineStageFlags;
+  ConsumerAccess: VkAccessFlags;
+  SrcQF, DstQF: Cardinal;
+begin
+  Count := Length(AItems);
+  if Count = 0 then
+    Exit;
+
+  CountOwnership := AIsAsyncRelease or AIsAsyncAcquire or
+    (FUseDedicatedTransferQueue and (FTransferQueueFamily <> FGraphicsQueueFamily));
+  { Only populate cross-queue family indices on real async release/acquire pairs
+    (synchronous FlushPendingUploads runs on a single graphics command buffer). }
+  UseQueueOwnershipFields := AIsAsyncRelease or AIsAsyncAcquire;
+  if UseQueueOwnershipFields then
+  begin
+    SrcQF := FTransferQueueFamily;
+    DstQF := FGraphicsQueueFamily;
+  end else
+  begin
+    SrcQF := VK_QUEUE_FAMILY_IGNORED;
+    DstQF := VK_QUEUE_FAMILY_IGNORED;
+  end;
+
+  if CountOwnership then
+    Inc(FQueueOwnershipTransferCount, Cardinal(Count));
+
+  UseSync2 := (ACmd <> nil) and (FDevice <> nil) and (FDevice.Handle <> nil) and
+    FDevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2);
+
+  if UseSync2 then
+  begin
+    ConsumerStages2 := VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT or
+      VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT or
+      VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
+    if AIncludeComputeStage then
+      ConsumerStages2 := ConsumerStages2 or VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+    ConsumerAccess2 := VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT or
+      VK_ACCESS_2_INDEX_READ_BIT or
+      VK_ACCESS_2_UNIFORM_READ_BIT or
+      VK_ACCESS_2_SHADER_READ_BIT;
+
+    SetLength(BufBarriers2, Count);
+    for I := 0 to Count - 1 do
+    begin
+      FillChar(BufBarriers2[I], SizeOf(VkBufferMemoryBarrier2), 0);
+      BufBarriers2[I].sType := VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2;
+      if AIsAsyncAcquire then
+      begin
+        BufBarriers2[I].srcStageMask := VK_PIPELINE_STAGE_2_NONE;
+        BufBarriers2[I].srcAccessMask := VK_ACCESS_2_NONE;
+      end else
+      begin
+        BufBarriers2[I].srcStageMask := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+        BufBarriers2[I].srcAccessMask := VK_ACCESS_2_TRANSFER_WRITE_BIT;
+      end;
+      if AIsAsyncRelease then
+      begin
+        BufBarriers2[I].dstStageMask := VK_PIPELINE_STAGE_2_NONE;
+        BufBarriers2[I].dstAccessMask := VK_ACCESS_2_NONE;
+      end else
+      begin
+        BufBarriers2[I].dstStageMask := ConsumerStages2;
+        BufBarriers2[I].dstAccessMask := ConsumerAccess2;
+      end;
+      BufBarriers2[I].srcQueueFamilyIndex := SrcQF;
+      BufBarriers2[I].dstQueueFamilyIndex := DstQF;
+      if AItems[I].DstBuffer <> nil then
+      begin
+        BufBarriers2[I].buffer := AItems[I].DstBuffer.Handle;
+        BufBarriers2[I].offset := AItems[I].Region.dstOffset;
+        BufBarriers2[I].size := AItems[I].Region.size;
+      end;
+    end;
+
+    FillChar(DepInfo, SizeOf(DepInfo), 0);
+    DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    DepInfo.bufferMemoryBarrierCount := Length(BufBarriers2);
+    DepInfo.pBufferMemoryBarriers := @BufBarriers2[0];
+    vkCmdPipelineBarrier2(ACmd, @DepInfo);
+    Inc(FDevice.FSync2BarrierCount);
+    if ACommandList <> nil then
+    begin
+      Inc(ACommandList.FBarrierCount);
+      Inc(ACommandList.FSync2BarrierCount);
+    end;
+    Exit;
+  end;
+
+  if (ACmd <> nil) and (FDevice <> nil) and (FDevice.Handle <> nil) and
+     Assigned(vkCmdPipelineBarrier) then
+  begin
+    ConsumerAccess := VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT or
+      VK_ACCESS_INDEX_READ_BIT or
+      VK_ACCESS_UNIFORM_READ_BIT or
+      VK_ACCESS_SHADER_READ_BIT;
+    SetLength(BufBarriers, Count);
+    for I := 0 to Count - 1 do
+    begin
+      FillChar(BufBarriers[I], SizeOf(VkBufferMemoryBarrier), 0);
+      BufBarriers[I].sType := VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+      if AIsAsyncAcquire then
+        BufBarriers[I].srcAccessMask := 0
+      else
+        BufBarriers[I].srcAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
+      if AIsAsyncRelease then
+        BufBarriers[I].dstAccessMask := 0
+      else
+        BufBarriers[I].dstAccessMask := ConsumerAccess;
+      BufBarriers[I].srcQueueFamilyIndex := SrcQF;
+      BufBarriers[I].dstQueueFamilyIndex := DstQF;
+      if AItems[I].DstBuffer <> nil then
+      begin
+        BufBarriers[I].buffer := AItems[I].DstBuffer.Handle;
+        BufBarriers[I].offset := AItems[I].Region.dstOffset;
+        BufBarriers[I].size := AItems[I].Region.size;
+      end;
+    end;
+
+    if AIsAsyncAcquire then
+      SrcStages := VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT
+    else
+      SrcStages := VK_PIPELINE_STAGE_TRANSFER_BIT;
+    if AIsAsyncRelease then
+      DstStages := VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT
+    else
+    begin
+      DstStages := VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
+        VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
+        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+      if AIncludeComputeStage then
+        DstStages := DstStages or VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
+    end;
+    vkCmdPipelineBarrier(ACmd, SrcStages, DstStages, 0,
+      0, nil, Length(BufBarriers), @BufBarriers[0], 0, nil);
+  end;
+  if ACommandList <> nil then
+    Inc(ACommandList.FBarrierCount);
+end;
+
+procedure TCastleVulkanStagingUploader.EmitBatchedImageBarriers(
+  const ACmd: VkCommandBuffer;
+  const ACommandList: TVulkanRHICommandList;
+  const AItems: array of TVulkanStagedImageCopy;
+  const APreCopyToTransferDst, AIsAsyncRelease, AIsAsyncAcquire, ASkipInlineMipItems: Boolean);
+var
+  Count, OutCount, LogicalCount, I, J: Integer;
+  ImgItem: TVulkanStagedImageCopy;
+  UseSync2, CountOwnership, UseQueueOwnershipFields, KeepTransferDst, IsDuplicateSubres: Boolean;
+  ImgBarriers2: array of VkImageMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
+  ImgBarriers: array of VkImageMemoryBarrier;
+  SrcQF, DstQF: Cardinal;
+  SrcStages, DstStages: VkPipelineStageFlags;
+begin
+  Count := Length(AItems);
+  if Count = 0 then
+    Exit;
+
+  CountOwnership := (not APreCopyToTransferDst) and (AIsAsyncRelease or AIsAsyncAcquire or
+    (FUseDedicatedTransferQueue and (FTransferQueueFamily <> FGraphicsQueueFamily)));
+  UseQueueOwnershipFields := (not APreCopyToTransferDst) and (AIsAsyncRelease or AIsAsyncAcquire);
+  if UseQueueOwnershipFields then
+  begin
+    SrcQF := FTransferQueueFamily;
+    DstQF := FGraphicsQueueFamily;
+  end else
+  begin
+    SrcQF := VK_QUEUE_FAMILY_IGNORED;
+    DstQF := VK_QUEUE_FAMILY_IGNORED;
+  end;
+
+  UseSync2 := (ACmd <> nil) and (FDevice <> nil) and (FDevice.Handle <> nil) and
+    FDevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2);
+
+  SetLength(ImgBarriers2, Count);
+  SetLength(ImgBarriers, Count);
+  OutCount := 0;
+  LogicalCount := 0;
+  DstStages := 0;
+
+  for I := 0 to Count - 1 do
+  begin
+    ImgItem := AItems[I];
+    if ImgItem.DstTexture = nil then
+      Continue;
+    KeepTransferDst := (not APreCopyToTransferDst) and
+      ImgItem.GenerateMipmaps and (ImgItem.DstTexture.Desc.MipLevels > 1);
+    if ASkipInlineMipItems and KeepTransferDst then
+      Continue;
+
+    Inc(LogicalCount);
+    if CountOwnership then
+      Inc(FQueueOwnershipTransferCount);
+    if not APreCopyToTransferDst then
+    begin
+      if KeepTransferDst then
+        ImgItem.DstTexture.CurrentState := rsTransferDst
+      else
+        ImgItem.DstTexture.CurrentState := rsShaderRead;
+    end;
+
+    { Deduplicate identical (Image, MipLevel, ArrayLayer) subresources inside a single
+      vkCmdPipelineBarrier2 batch to satisfy VUID-vkCmdPipelineBarrier2-image-03900. }
+    IsDuplicateSubres := False;
+    for J := 0 to I - 1 do
+      if (AItems[J].DstTexture = ImgItem.DstTexture) and
+         (AItems[J].MipLevel = ImgItem.MipLevel) and
+         (AItems[J].ArrayLayer = ImgItem.ArrayLayer) and
+         not (ASkipInlineMipItems and (not APreCopyToTransferDst) and
+              AItems[J].GenerateMipmaps and (AItems[J].DstTexture.Desc.MipLevels > 1)) then
+      begin
+        IsDuplicateSubres := True;
+        Break;
+      end;
+    if IsDuplicateSubres then
+      Continue;
+
+    if UseSync2 then
+    begin
+      FillChar(ImgBarriers2[OutCount], SizeOf(VkImageMemoryBarrier2), 0);
+      ImgBarriers2[OutCount].sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+      if APreCopyToTransferDst then
+      begin
+        ImgBarriers2[OutCount].srcStageMask := VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT;
+        ImgBarriers2[OutCount].srcAccessMask := VK_ACCESS_2_NONE;
+        ImgBarriers2[OutCount].dstStageMask := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+        ImgBarriers2[OutCount].dstAccessMask := VK_ACCESS_2_TRANSFER_WRITE_BIT;
+        ImgBarriers2[OutCount].oldLayout := VK_IMAGE_LAYOUT_UNDEFINED;
+        ImgBarriers2[OutCount].newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+      end else
+      begin
+        ImgBarriers2[OutCount].oldLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        if KeepTransferDst then
+          ImgBarriers2[OutCount].newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL
+        else
+          ImgBarriers2[OutCount].newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+        if AIsAsyncAcquire then
+        begin
+          ImgBarriers2[OutCount].srcStageMask := VK_PIPELINE_STAGE_2_NONE;
+          ImgBarriers2[OutCount].srcAccessMask := VK_ACCESS_2_NONE;
+        end else
+        begin
+          ImgBarriers2[OutCount].srcStageMask := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+          ImgBarriers2[OutCount].srcAccessMask := VK_ACCESS_2_TRANSFER_WRITE_BIT;
+        end;
+
+        if AIsAsyncRelease then
+        begin
+          ImgBarriers2[OutCount].dstStageMask := VK_PIPELINE_STAGE_2_NONE;
+          ImgBarriers2[OutCount].dstAccessMask := VK_ACCESS_2_NONE;
+        end else if KeepTransferDst then
+        begin
+          ImgBarriers2[OutCount].dstStageMask := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+          ImgBarriers2[OutCount].dstAccessMask := VK_ACCESS_2_TRANSFER_READ_BIT or VK_ACCESS_2_TRANSFER_WRITE_BIT;
+        end else
+        begin
+          ImgBarriers2[OutCount].dstStageMask := VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT or
+            VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+          ImgBarriers2[OutCount].dstAccessMask := VK_ACCESS_2_SHADER_READ_BIT;
+        end;
+      end;
+      ImgBarriers2[OutCount].srcQueueFamilyIndex := SrcQF;
+      ImgBarriers2[OutCount].dstQueueFamilyIndex := DstQF;
+      ImgBarriers2[OutCount].image := ImgItem.DstTexture.Image;
+      ImgBarriers2[OutCount].subresourceRange.aspectMask := ImgItem.DstTexture.AspectMask;
+      ImgBarriers2[OutCount].subresourceRange.baseMipLevel := ImgItem.MipLevel;
+      ImgBarriers2[OutCount].subresourceRange.levelCount := 1;
+      ImgBarriers2[OutCount].subresourceRange.baseArrayLayer := ImgItem.ArrayLayer;
+      ImgBarriers2[OutCount].subresourceRange.layerCount := 1;
+    end else
+    begin
+      FillChar(ImgBarriers[OutCount], SizeOf(VkImageMemoryBarrier), 0);
+      ImgBarriers[OutCount].sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+      if APreCopyToTransferDst then
+      begin
+        ImgBarriers[OutCount].oldLayout := VK_IMAGE_LAYOUT_UNDEFINED;
+        ImgBarriers[OutCount].newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        ImgBarriers[OutCount].srcAccessMask := 0;
+        ImgBarriers[OutCount].dstAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
+        DstStages := DstStages or VK_PIPELINE_STAGE_TRANSFER_BIT;
+      end else
+      begin
+        ImgBarriers[OutCount].oldLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        if KeepTransferDst then
+          ImgBarriers[OutCount].newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL
+        else
+          ImgBarriers[OutCount].newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        if AIsAsyncAcquire then
+          ImgBarriers[OutCount].srcAccessMask := 0
+        else
+          ImgBarriers[OutCount].srcAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
+        if AIsAsyncRelease then
+        begin
+          ImgBarriers[OutCount].dstAccessMask := 0;
+          DstStages := DstStages or VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
+        end else if KeepTransferDst then
+        begin
+          ImgBarriers[OutCount].dstAccessMask := VK_ACCESS_TRANSFER_READ_BIT or VK_ACCESS_TRANSFER_WRITE_BIT;
+          DstStages := DstStages or VK_PIPELINE_STAGE_TRANSFER_BIT;
+        end else
+        begin
+          ImgBarriers[OutCount].dstAccessMask := VK_ACCESS_SHADER_READ_BIT;
+          DstStages := DstStages or VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
+        end;
+      end;
+      ImgBarriers[OutCount].srcQueueFamilyIndex := SrcQF;
+      ImgBarriers[OutCount].dstQueueFamilyIndex := DstQF;
+      ImgBarriers[OutCount].image := ImgItem.DstTexture.Image;
+      ImgBarriers[OutCount].subresourceRange.aspectMask := ImgItem.DstTexture.AspectMask;
+      ImgBarriers[OutCount].subresourceRange.baseMipLevel := ImgItem.MipLevel;
+      ImgBarriers[OutCount].subresourceRange.levelCount := 1;
+      ImgBarriers[OutCount].subresourceRange.baseArrayLayer := ImgItem.ArrayLayer;
+      ImgBarriers[OutCount].subresourceRange.layerCount := 1;
+    end;
+    Inc(OutCount);
+  end;
+
+  if OutCount > 0 then
+  begin
+    if UseSync2 then
+    begin
+      FillChar(DepInfo, SizeOf(DepInfo), 0);
+      DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+      DepInfo.imageMemoryBarrierCount := OutCount;
+      DepInfo.pImageMemoryBarriers := @ImgBarriers2[0];
+      vkCmdPipelineBarrier2(ACmd, @DepInfo);
+      Inc(FDevice.FSync2BarrierCount);
+      if ACommandList <> nil then
+        Inc(ACommandList.FSync2BarrierCount);
+    end else
+    if (ACmd <> nil) and (FDevice <> nil) and (FDevice.Handle <> nil) and
+       Assigned(vkCmdPipelineBarrier) then
+    begin
+      if APreCopyToTransferDst or AIsAsyncAcquire then
+        SrcStages := VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT
+      else
+        SrcStages := VK_PIPELINE_STAGE_TRANSFER_BIT;
+      vkCmdPipelineBarrier(ACmd, SrcStages, DstStages, 0,
+        0, nil, 0, nil, OutCount, @ImgBarriers[0]);
+    end;
+  end;
+
+  if (ACommandList <> nil) and (not APreCopyToTransferDst) and (LogicalCount > 0) then
+  begin
+    if AIsAsyncAcquire then
+      Inc(ACommandList.FBarrierCount, Cardinal(LogicalCount))
+    else
+      Inc(ACommandList.FBarrierCount, Cardinal(LogicalCount * 2));
+  end;
+end;
+
 function TCastleVulkanStagingUploader.ApplyPendingGraphicsAcquireBarriers(
   const ACommandList: TVulkanRHICommandList): Cardinal;
 var
   AcqBufCount, AcqImgCount, MipCount, I: Integer;
   Cmd: VkCommandBuffer;
   OneShotCmd: Boolean;
-  BufBarriers: array of VkBufferMemoryBarrier;
-  ImgBarrier: VkImageMemoryBarrier;
-  BufItem: TVulkanStagedBufferCopy;
-  ImgItem: TVulkanStagedImageCopy;
   MipTex: TVulkanRHITexture;
   PendingMipList: array of TVulkanRHITexture;
 begin
@@ -1817,87 +2186,13 @@ begin
 
   if AcqBufCount > 0 then
   begin
-    SetLength(BufBarriers, AcqBufCount);
-    for I := 0 to AcqBufCount - 1 do
-    begin
-      BufItem := FPendingAcquireBuffers[I];
-      FillChar(BufBarriers[I], SizeOf(VkBufferMemoryBarrier), 0);
-      BufBarriers[I].sType := VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
-      BufBarriers[I].srcAccessMask := 0;
-      BufBarriers[I].dstAccessMask :=
-        VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT or
-        VK_ACCESS_INDEX_READ_BIT or
-        VK_ACCESS_UNIFORM_READ_BIT or
-        VK_ACCESS_SHADER_READ_BIT;
-      BufBarriers[I].srcQueueFamilyIndex := FTransferQueueFamily;
-      BufBarriers[I].dstQueueFamilyIndex := FGraphicsQueueFamily;
-      if BufItem.DstBuffer <> nil then
-      begin
-        BufBarriers[I].buffer := BufItem.DstBuffer.Handle;
-        BufBarriers[I].offset := BufItem.Region.dstOffset;
-        BufBarriers[I].size := BufItem.Region.size;
-      end;
-      Inc(FQueueOwnershipTransferCount);
-    end;
-    if (Cmd <> nil) and Assigned(vkCmdPipelineBarrier) then
-      vkCmdPipelineBarrier(Cmd,
-        VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-        VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
-        VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
-        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-        0, 0, nil, Length(BufBarriers), @BufBarriers[0], 0, nil);
-    if ACommandList <> nil then
-      Inc(ACommandList.FBarrierCount);
+    EmitBatchedBufferBarriers(Cmd, ACommandList, FPendingAcquireBuffers, False, True, False);
     SetLength(FPendingAcquireBuffers, 0);
   end;
 
   if AcqImgCount > 0 then
   begin
-    for I := 0 to AcqImgCount - 1 do
-    begin
-      ImgItem := FPendingAcquireImages[I];
-      if ImgItem.DstTexture = nil then
-        Continue;
-      FillChar(ImgBarrier, SizeOf(ImgBarrier), 0);
-      ImgBarrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-      ImgBarrier.oldLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-      if ImgItem.GenerateMipmaps and (ImgItem.DstTexture.Desc.MipLevels > 1) then
-      begin
-        ImgBarrier.newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-        ImgBarrier.dstAccessMask := VK_ACCESS_TRANSFER_READ_BIT or VK_ACCESS_TRANSFER_WRITE_BIT;
-      end else
-      begin
-        ImgBarrier.newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        ImgBarrier.dstAccessMask := VK_ACCESS_SHADER_READ_BIT;
-      end;
-      ImgBarrier.srcAccessMask := 0;
-      ImgBarrier.srcQueueFamilyIndex := FTransferQueueFamily;
-      ImgBarrier.dstQueueFamilyIndex := FGraphicsQueueFamily;
-      ImgBarrier.image := ImgItem.DstTexture.Image;
-      ImgBarrier.subresourceRange.aspectMask := ImgItem.DstTexture.AspectMask;
-      ImgBarrier.subresourceRange.baseMipLevel := ImgItem.MipLevel;
-      ImgBarrier.subresourceRange.levelCount := 1;
-      ImgBarrier.subresourceRange.baseArrayLayer := ImgItem.ArrayLayer;
-      ImgBarrier.subresourceRange.layerCount := 1;
-      if (Cmd <> nil) and Assigned(vkCmdPipelineBarrier) then
-      begin
-        if ImgItem.GenerateMipmaps and (ImgItem.DstTexture.Desc.MipLevels > 1) then
-          vkCmdPipelineBarrier(Cmd,
-            VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-            VK_PIPELINE_STAGE_TRANSFER_BIT,
-            0, 0, nil, 0, nil, 1, @ImgBarrier)
-        else
-          vkCmdPipelineBarrier(Cmd,
-            VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-            VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-            0, 0, nil, 0, nil, 1, @ImgBarrier);
-      end;
-      if not (ImgItem.GenerateMipmaps and (ImgItem.DstTexture.Desc.MipLevels > 1)) then
-        ImgItem.DstTexture.CurrentState := rsShaderRead;
-      Inc(FQueueOwnershipTransferCount);
-      if ACommandList <> nil then
-        Inc(ACommandList.FBarrierCount);
-    end;
+    EmitBatchedImageBarriers(Cmd, ACommandList, FPendingAcquireImages, False, False, True, False);
     SetLength(FPendingAcquireImages, 0);
   end;
 
@@ -1935,8 +2230,6 @@ var
   Slot: Cardinal;
   TransferCmd: VkCommandBuffer;
   BeginInfo: VkCommandBufferBeginInfo;
-  BufBarriers: array of VkBufferMemoryBarrier;
-  ImgBarrier: VkImageMemoryBarrier;
   BufItem: TVulkanStagedBufferCopy;
   ImgItem: TVulkanStagedImageCopy;
   NeedOwnershipTransfer: Boolean;
@@ -1971,62 +2264,19 @@ begin
     CheckVk(vkBeginCommandBuffer(TransferCmd, @BeginInfo), 'vkBeginCommandBuffer(AsyncTransfer)');
   end;
 
-  { 1. Record buffer-to-buffer copies + release (or unified visibility) barriers }
+  { 1. Record buffer-to-buffer copies + batched Sync2 release (or unified visibility) barriers }
   if BufCount > 0 then
   begin
-    SetLength(BufBarriers, BufCount);
-    for I := 0 to BufCount - 1 do
-    begin
-      BufItem := FPendingBufferCopies[I];
-      if (FDevice <> nil) and (FDevice.Handle <> nil) and
-         (TransferCmd <> nil) and Assigned(vkCmdCopyBuffer) and
-         (BufItem.DstBuffer <> nil) then
-        vkCmdCopyBuffer(TransferCmd, BufItem.SrcBuffer, BufItem.DstBuffer.Handle, 1, @BufItem.Region);
-
-      FillChar(BufBarriers[I], SizeOf(VkBufferMemoryBarrier), 0);
-      BufBarriers[I].sType := VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
-      BufBarriers[I].srcAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
-      if NeedOwnershipTransfer then
-      begin
-        BufBarriers[I].dstAccessMask := 0;
-        BufBarriers[I].srcQueueFamilyIndex := FTransferQueueFamily;
-        BufBarriers[I].dstQueueFamilyIndex := FGraphicsQueueFamily;
-        Inc(FQueueOwnershipTransferCount);
-      end else
-      begin
-        BufBarriers[I].dstAccessMask :=
-          VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT or
-          VK_ACCESS_INDEX_READ_BIT or
-          VK_ACCESS_UNIFORM_READ_BIT or
-          VK_ACCESS_SHADER_READ_BIT;
-        BufBarriers[I].srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-        BufBarriers[I].dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      end;
-      if BufItem.DstBuffer <> nil then
-      begin
-        BufBarriers[I].buffer := BufItem.DstBuffer.Handle;
-        BufBarriers[I].offset := BufItem.Region.dstOffset;
-        BufBarriers[I].size := BufItem.Region.size;
-      end;
-    end;
-
     if (FDevice <> nil) and (FDevice.Handle <> nil) and
-       (TransferCmd <> nil) and Assigned(vkCmdPipelineBarrier) then
-    begin
-      if NeedOwnershipTransfer then
-        vkCmdPipelineBarrier(TransferCmd,
-          VK_PIPELINE_STAGE_TRANSFER_BIT,
-          VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
-          0, 0, nil, Length(BufBarriers), @BufBarriers[0], 0, nil)
-      else
-        vkCmdPipelineBarrier(TransferCmd,
-          VK_PIPELINE_STAGE_TRANSFER_BIT,
-          VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
-          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
-          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-          0, 0, nil, Length(BufBarriers), @BufBarriers[0], 0, nil);
-    end;
+       (TransferCmd <> nil) and Assigned(vkCmdCopyBuffer) then
+      for I := 0 to BufCount - 1 do
+      begin
+        BufItem := FPendingBufferCopies[I];
+        if BufItem.DstBuffer <> nil then
+          vkCmdCopyBuffer(TransferCmd, BufItem.SrcBuffer, BufItem.DstBuffer.Handle, 1, @BufItem.Region);
+      end;
 
+    EmitBatchedBufferBarriers(TransferCmd, nil, FPendingBufferCopies, NeedOwnershipTransfer, False, False);
     if NeedOwnershipTransfer then
     begin
       BaseIdx := Length(FPendingAcquireBuffers);
@@ -2036,93 +2286,42 @@ begin
     end;
   end;
 
-  { 2. Record buffer-to-image copies + release (or unified layout transition) barriers }
-  for I := 0 to ImgCount - 1 do
+  { 2. Batch pre-copy image transitions -> back-to-back copies -> batched post-copy / release transitions }
+  if ImgCount > 0 then
   begin
-    ImgItem := FPendingImageCopies[I];
-    if ImgItem.DstTexture = nil then
-      Continue;
-
-    FillChar(ImgBarrier, SizeOf(ImgBarrier), 0);
-    ImgBarrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    ImgBarrier.oldLayout := VK_IMAGE_LAYOUT_UNDEFINED;
-    ImgBarrier.newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    ImgBarrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-    ImgBarrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-    ImgBarrier.image := ImgItem.DstTexture.Image;
-    ImgBarrier.subresourceRange.aspectMask := ImgItem.DstTexture.AspectMask;
-    ImgBarrier.subresourceRange.baseMipLevel := ImgItem.MipLevel;
-    ImgBarrier.subresourceRange.levelCount := 1;
-    ImgBarrier.subresourceRange.baseArrayLayer := ImgItem.ArrayLayer;
-    ImgBarrier.subresourceRange.layerCount := 1;
-    ImgBarrier.srcAccessMask := 0;
-    ImgBarrier.dstAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
-
-    if (FDevice <> nil) and (FDevice.Handle <> nil) and
-       (TransferCmd <> nil) and Assigned(vkCmdPipelineBarrier) then
-      vkCmdPipelineBarrier(TransferCmd,
-        VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
-        0, 0, nil, 0, nil, 1, @ImgBarrier);
+    EmitBatchedImageBarriers(TransferCmd, nil, FPendingImageCopies, True, False, False, False);
 
     if (FDevice <> nil) and (FDevice.Handle <> nil) and
        (TransferCmd <> nil) and Assigned(vkCmdCopyBufferToImage) then
-      vkCmdCopyBufferToImage(TransferCmd, ImgItem.SrcBuffer, ImgItem.DstTexture.Image,
-        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, @ImgItem.Region);
+      for I := 0 to ImgCount - 1 do
+      begin
+        ImgItem := FPendingImageCopies[I];
+        if ImgItem.DstTexture <> nil then
+          vkCmdCopyBufferToImage(TransferCmd, ImgItem.SrcBuffer, ImgItem.DstTexture.Image,
+            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, @ImgItem.Region);
+      end;
 
-    if NeedOwnershipTransfer then
+    EmitBatchedImageBarriers(TransferCmd, nil, FPendingImageCopies,
+      False, NeedOwnershipTransfer, False, not NeedOwnershipTransfer);
+
+    for I := 0 to ImgCount - 1 do
     begin
-      ImgBarrier.oldLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-      if ImgItem.GenerateMipmaps and (ImgItem.DstTexture.Desc.MipLevels > 1) then
-        ImgBarrier.newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL
-      else
-        ImgBarrier.newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-      ImgBarrier.srcAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
-      ImgBarrier.dstAccessMask := 0;
-      ImgBarrier.srcQueueFamilyIndex := FTransferQueueFamily;
-      ImgBarrier.dstQueueFamilyIndex := FGraphicsQueueFamily;
-      if (FDevice <> nil) and (FDevice.Handle <> nil) and
-         (TransferCmd <> nil) and Assigned(vkCmdPipelineBarrier) then
-        vkCmdPipelineBarrier(TransferCmd,
-          VK_PIPELINE_STAGE_TRANSFER_BIT,
-          VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
-          0, 0, nil, 0, nil, 1, @ImgBarrier);
-      Inc(FQueueOwnershipTransferCount);
-
-      BaseIdx := Length(FPendingAcquireImages);
-      SetLength(FPendingAcquireImages, BaseIdx + 1);
-      FPendingAcquireImages[BaseIdx] := ImgItem;
+      ImgItem := FPendingImageCopies[I];
+      if ImgItem.DstTexture = nil then
+        Continue;
+      if NeedOwnershipTransfer then
+      begin
+        BaseIdx := Length(FPendingAcquireImages);
+        SetLength(FPendingAcquireImages, BaseIdx + 1);
+        FPendingAcquireImages[BaseIdx] := ImgItem;
+      end;
       if ImgItem.GenerateMipmaps and (ImgItem.DstTexture.Desc.MipLevels > 1) then
       begin
         ImgItem.DstTexture.CurrentState := rsTransferDst;
         BaseIdx := Length(FPendingPostTransferMipmaps);
         SetLength(FPendingPostTransferMipmaps, BaseIdx + 1);
         FPendingPostTransferMipmaps[BaseIdx] := ImgItem.DstTexture;
-      end else
-        ImgItem.DstTexture.CurrentState := rsShaderRead;
-    end else
-    if ImgItem.GenerateMipmaps and (ImgItem.DstTexture.Desc.MipLevels > 1) then
-    begin
-      { Defer vkCmdBlitImage mipmap generation to the Graphics Queue command list }
-      ImgItem.DstTexture.CurrentState := rsTransferDst;
-      BaseIdx := Length(FPendingPostTransferMipmaps);
-      SetLength(FPendingPostTransferMipmaps, BaseIdx + 1);
-      FPendingPostTransferMipmaps[BaseIdx] := ImgItem.DstTexture;
-    end else
-    begin
-      ImgBarrier.oldLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-      ImgBarrier.newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-      ImgBarrier.srcAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
-      ImgBarrier.dstAccessMask := VK_ACCESS_SHADER_READ_BIT;
-      ImgBarrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      ImgBarrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      if (FDevice <> nil) and (FDevice.Handle <> nil) and
-         (TransferCmd <> nil) and Assigned(vkCmdPipelineBarrier) then
-        vkCmdPipelineBarrier(TransferCmd,
-          VK_PIPELINE_STAGE_TRANSFER_BIT,
-          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-          0, 0, nil, 0, nil, 1, @ImgBarrier);
-      ImgItem.DstTexture.CurrentState := rsShaderRead;
+      end;
     end;
   end;
 
@@ -2217,10 +2416,8 @@ var
   DrainCount: Cardinal;
   Cmd: VkCommandBuffer;
   OneShotCmd: Boolean;
-  BufBarriers: array of VkBufferMemoryBarrier;
-  ImgBarrier: VkImageMemoryBarrier;
-  BufItem: TVulkanStagedBufferCopy;
-  ImgItem: TVulkanStagedImageCopy;
+  BufCopies: array of TVulkanStagedBufferCopy;
+  ImgCopies: array of TVulkanStagedImageCopy;
 begin
   if FAsyncTransferEnabled and (ACommandList <> nil) and
      ((Length(FPendingBufferCopies) > 0) or (Length(FPendingImageCopies) > 0)) then
@@ -2241,6 +2438,13 @@ begin
   if BufCount + ImgCount = 0 then
     Exit;
 
+  { Snapshot and clear pending queues upfront so any nested GenerateMipmaps call
+    does not re-enter FlushPendingUploads on the same items. }
+  BufCopies := Copy(FPendingBufferCopies);
+  ImgCopies := Copy(FPendingImageCopies);
+  SetLength(FPendingBufferCopies, 0);
+  SetLength(FPendingImageCopies, 0);
+
   OneShotCmd := False;
   Cmd := nil;
   if ACommandList <> nil then
@@ -2251,126 +2455,41 @@ begin
     OneShotCmd := Cmd <> nil;
   end;
 
-  { 1. Batch all pending buffer-to-buffer copies and emit a single consolidated pipeline barrier }
+  { 1. Batch all pending buffer-to-buffer copies and emit one consolidated Sync2 barrier }
   if BufCount > 0 then
   begin
-    SetLength(BufBarriers, BufCount);
-    for I := 0 to BufCount - 1 do
-    begin
-      BufItem := FPendingBufferCopies[I];
-      if (Cmd <> nil) and Assigned(vkCmdCopyBuffer) and (BufItem.DstBuffer <> nil) then
-        vkCmdCopyBuffer(Cmd, BufItem.SrcBuffer, BufItem.DstBuffer.Handle, 1, @BufItem.Region);
-
-      FillChar(BufBarriers[I], SizeOf(VkBufferMemoryBarrier), 0);
-      BufBarriers[I].sType := VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
-      BufBarriers[I].srcAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
-      BufBarriers[I].dstAccessMask :=
-        VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT or
-        VK_ACCESS_INDEX_READ_BIT or
-        VK_ACCESS_UNIFORM_READ_BIT or
-        VK_ACCESS_SHADER_READ_BIT;
-      if FUseDedicatedTransferQueue and (FTransferQueueFamily <> FGraphicsQueueFamily) then
-      begin
-        BufBarriers[I].srcQueueFamilyIndex := FTransferQueueFamily;
-        BufBarriers[I].dstQueueFamilyIndex := FGraphicsQueueFamily;
-        Inc(FQueueOwnershipTransferCount);
-      end else
-      begin
-        BufBarriers[I].srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-        BufBarriers[I].dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      end;
-      if BufItem.DstBuffer <> nil then
-      begin
-        BufBarriers[I].buffer := BufItem.DstBuffer.Handle;
-        BufBarriers[I].offset := BufItem.Region.dstOffset;
-        BufBarriers[I].size := BufItem.Region.size;
-      end;
-    end;
-
-    if (Cmd <> nil) and Assigned(vkCmdPipelineBarrier) then
-      vkCmdPipelineBarrier(Cmd,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
-        VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
-        VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
-        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
-        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-        0, 0, nil, Length(BufBarriers), @BufBarriers[0], 0, nil);
-
-    if ACommandList <> nil then
-      Inc(ACommandList.FBarrierCount);
+    if (Cmd <> nil) and Assigned(vkCmdCopyBuffer) then
+      for I := 0 to BufCount - 1 do
+        if BufCopies[I].DstBuffer <> nil then
+          vkCmdCopyBuffer(Cmd, BufCopies[I].SrcBuffer, BufCopies[I].DstBuffer.Handle, 1, @BufCopies[I].Region);
+    EmitBatchedBufferBarriers(Cmd, ACommandList, BufCopies, False, False, True);
   end;
 
-  { 2. Batch all pending buffer-to-image copies + layout transitions (+ optional mipmap blits) }
-  for I := 0 to ImgCount - 1 do
+  { 2. Batch pre-copy transitions -> back-to-back buffer-to-image copies -> batched post-copy Sync2 transitions }
+  if ImgCount > 0 then
   begin
-    ImgItem := FPendingImageCopies[I];
-    if ImgItem.DstTexture = nil then
-      Continue;
-
-    FillChar(ImgBarrier, SizeOf(ImgBarrier), 0);
-    ImgBarrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    ImgBarrier.oldLayout := VK_IMAGE_LAYOUT_UNDEFINED;
-    ImgBarrier.newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    ImgBarrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-    ImgBarrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-    ImgBarrier.image := ImgItem.DstTexture.Image;
-    ImgBarrier.subresourceRange.aspectMask := ImgItem.DstTexture.AspectMask;
-    ImgBarrier.subresourceRange.baseMipLevel := ImgItem.MipLevel;
-    ImgBarrier.subresourceRange.levelCount := 1;
-    ImgBarrier.subresourceRange.baseArrayLayer := ImgItem.ArrayLayer;
-    ImgBarrier.subresourceRange.layerCount := 1;
-    ImgBarrier.srcAccessMask := 0;
-    ImgBarrier.dstAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
-
-    if (Cmd <> nil) and Assigned(vkCmdPipelineBarrier) then
-      vkCmdPipelineBarrier(Cmd,
-        VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
-        0, 0, nil, 0, nil, 1, @ImgBarrier);
-
+    EmitBatchedImageBarriers(Cmd, ACommandList, ImgCopies, True, False, False, False);
     if (Cmd <> nil) and Assigned(vkCmdCopyBufferToImage) then
-      vkCmdCopyBufferToImage(Cmd, ImgItem.SrcBuffer, ImgItem.DstTexture.Image,
-        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, @ImgItem.Region);
+      for I := 0 to ImgCount - 1 do
+        if ImgCopies[I].DstTexture <> nil then
+          vkCmdCopyBufferToImage(Cmd, ImgCopies[I].SrcBuffer, ImgCopies[I].DstTexture.Image,
+            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, @ImgCopies[I].Region);
 
-    if ImgItem.GenerateMipmaps and (ImgItem.DstTexture.Desc.MipLevels > 1) and
-       (ACommandList <> nil) then
-    begin
-      ImgItem.DstTexture.CurrentState := rsTransferDst;
-      ACommandList.GenerateMipmaps(ImgItem.DstTexture);
-    end else
-    begin
-      ImgBarrier.oldLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-      ImgBarrier.newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-      ImgBarrier.srcAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
-      ImgBarrier.dstAccessMask := VK_ACCESS_SHADER_READ_BIT;
-      if FUseDedicatedTransferQueue and (FTransferQueueFamily <> FGraphicsQueueFamily) then
-      begin
-        ImgBarrier.srcQueueFamilyIndex := FTransferQueueFamily;
-        ImgBarrier.dstQueueFamilyIndex := FGraphicsQueueFamily;
-        Inc(FQueueOwnershipTransferCount);
-      end else
-      begin
-        ImgBarrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-        ImgBarrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      end;
+    EmitBatchedImageBarriers(Cmd, ACommandList, ImgCopies, False, False, False, ACommandList <> nil);
 
-      if (Cmd <> nil) and Assigned(vkCmdPipelineBarrier) then
-        vkCmdPipelineBarrier(Cmd,
-          VK_PIPELINE_STAGE_TRANSFER_BIT,
-          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-          0, 0, nil, 0, nil, 1, @ImgBarrier);
-
-      ImgItem.DstTexture.CurrentState := rsShaderRead;
-      if ACommandList <> nil then
-        Inc(ACommandList.FBarrierCount, 2);
-    end;
+    if ACommandList <> nil then
+      for I := 0 to ImgCount - 1 do
+        if (ImgCopies[I].DstTexture <> nil) and
+           ImgCopies[I].GenerateMipmaps and (ImgCopies[I].DstTexture.Desc.MipLevels > 1) then
+        begin
+          ImgCopies[I].DstTexture.CurrentState := rsTransferDst;
+          ACommandList.GenerateMipmaps(ImgCopies[I].DstTexture);
+        end;
   end;
 
   if OneShotCmd and (FDevice <> nil) then
     FDevice.EndSingleTimeCommands(Cmd);
 
-  SetLength(FPendingBufferCopies, 0);
-  SetLength(FPendingImageCopies, 0);
   Inc(FTotalBatchedFlushes);
 end;
 
