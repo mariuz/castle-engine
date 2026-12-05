@@ -681,6 +681,9 @@ begin
   Reg('nanite_tessellation_displacement', 'Nanite Adaptive Tessellation & Micro-Displacement Studio (FNaniteTessellation)', 'NanTess',
     shcMaterialsVfxLighting, 423, 'nanite adaptive tessellation micro polygon displacement fnanitetessellation r.nanite.tessellation barycentric dice center magnitude cobblestone basalt relief zero crack mcp',
     'Screen-space 2px barycentric micro-polygon tessellation & crack-free Center/Magnitude height displacement (66th MCP).');
+  Reg('local_fog_heterogeneous_volumes', 'Local Fog Volumes & Sparse VDB Heterogeneous Volumes Studio (UHeterogeneousVolumeComponent)', 'HetVol',
+    shcMaterialsVfxLighting, 424, 'local fog volume ulocalfogvolumecomponent heterogeneous volume uheterogeneousvolumecomponent sparse openvdb nanovdb brick beer lambert blackbody kelvin fireball smoke raymarch mcp',
+    'Analytic ULocalFogVolumeComponent + sparse 8x8x8 NanoVDB Beer-Lambert & Planckian blackbody raymarcher (67th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

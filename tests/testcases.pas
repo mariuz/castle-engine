@@ -251,6 +251,7 @@ uses
   TestToolDataflowFracture,
   TestToolChaosClothPanel,
   TestToolNaniteTessellation,
+  TestToolHeterogeneousVolumes,
   TestCastleVulkanRHI;
 
 implementation

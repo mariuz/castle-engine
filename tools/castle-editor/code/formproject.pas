@@ -737,6 +737,7 @@ type
       MenuItemDataflowFracture: TMenuItem;
       MenuItemChaosClothPanel: TMenuItem;
       MenuItemNaniteTessellation: TMenuItem;
+      MenuItemHeterogeneousVolumes: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -894,6 +895,7 @@ type
     procedure MenuItemDataflowFractureClick(Sender: TObject);
     procedure MenuItemChaosClothPanelClick(Sender: TObject);
     procedure MenuItemNaniteTessellationClick(Sender: TObject);
+    procedure MenuItemHeterogeneousVolumesClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3240,6 +3242,11 @@ begin
   MenuItemNaniteTessellation.Caption := 'Nanite Adaptive Tessellation & Micro-Displacement Studio (FNaniteTessellation)...';
   MenuItemNaniteTessellation.OnClick := @MenuItemNaniteTessellationClick;
   MenuItemDesign.Add(MenuItemNaniteTessellation);
+
+  MenuItemHeterogeneousVolumes := TMenuItem.Create(MenuItemDesign);
+  MenuItemHeterogeneousVolumes.Caption := 'Local Fog Volumes & Sparse VDB Heterogeneous Volumes Studio (UHeterogeneousVolumeComponent)...';
+  MenuItemHeterogeneousVolumes.OnClick := @MenuItemHeterogeneousVolumesClick;
+  MenuItemDesign.Add(MenuItemHeterogeneousVolumes);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7147,6 +7154,12 @@ procedure TProjectForm.MenuItemNaniteTessellationClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowNaniteTessellationDialog;
+end;
+
+procedure TProjectForm.MenuItemHeterogeneousVolumesClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowHeterogeneousVolumesDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

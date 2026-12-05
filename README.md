@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **423+ Completed Phases** (Horizons 1–15 Complete; Horizon 16 Active), **143 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **66-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **424+ Completed Phases** (Horizons 1–15 Complete; Horizon 16 Active), **144 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **67-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -113,6 +113,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Chaos Cloth 2D Sewing Pattern Tailor & 3D Garment Draping Studio (UE 5.5 UChaosClothAsset, 6-Panel Pattern Sheet, 10 Seam Stitches & XPBD Draping)](docs/images/chaos_cloth_panel_dataflow_editor.png)
 
 ![Castle Game Engine — Nanite Adaptive Tessellation & Micro-Displacement Studio (UE 5.5 FNaniteTessellation, 2px Barycentric Micro-Polygon Dicing & Crack-Free Scalar Displacement)](docs/images/nanite_tessellation_displacement_editor.png)
+
+![Castle Game Engine — Local Fog Volumes & Sparse VDB Heterogeneous Volumes Studio (UE 5.5 UHeterogeneousVolumeComponent, NanoVDB Brick Skip & Planckian Blackbody Raymarch)](docs/images/local_fog_heterogeneous_volumes_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

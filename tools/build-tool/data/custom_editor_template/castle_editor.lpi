@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="320">
+    <Units Count="322">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1682,6 +1682,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormNaniteTessellation"/>
       </Unit319>
+      <Unit320>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolheterogeneousvolumes.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolHeterogeneousVolumes"/>
+      </Unit320>
+      <Unit321>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formheterogeneousvolumes.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormHeterogeneousVolumes"/>
+      </Unit321>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
