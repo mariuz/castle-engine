@@ -240,8 +240,9 @@
       part by a per-light value). }
     property SharedUniforms: Boolean read FSharedUniforms write FSharedUniforms default false;
 
-    { Hash of the effect's shader code (language, shader libraries, parts'
-      types and contents), for the renderer's cache of shader programs.
+    { Calculate the hash of the effect's shader code (language,
+      shader libraries, parts' types and contents),
+      for the renderer's cache of shader programs.
 
       Returns @false when the effect has interface declarations (uniforms
       with values that belong to this node): such effect cannot share
@@ -261,7 +262,7 @@
   strict private
     ContentsCached: boolean;
     ContentsCache: String;
-    ContentsHashCached: boolean;
+    ContentsHashCached: Boolean;
     ContentsHashCache: UInt32;
     procedure EventUrlReceive(
       const Event: TX3DEvent; const Value: TX3DField; const Time: TX3DTime);
@@ -282,7 +283,8 @@
       Setting this overrides the URL field, to specify only the given shader code. }
     property Contents: String read GetContents write SetContents;
 
-    { Hash of @link(Contents), calculated once for given contents.
+    { Hash of @link(Contents).
+      Calculated once and cached, until the contents change.
       @exclude }
     function InternalContentsHash: UInt32;
 
@@ -675,21 +677,28 @@ begin
   CDataField := FdUrl;
 end;
 
-{ FNV-1a hash of a string's bytes. }
-function EffectStringHash(const S: String; const Seed: UInt32): UInt32;
+const
+  { Parameters of the FNV-1a hash,
+    see https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function . }
+  FnvOffsetBasis = UInt32(2166136261);
+  FnvPrime = 16777619;
+
+{$include norqcheckbegin.inc}
+
+{ FNV-1a hash of the string's raw bytes (whatever the String encoding is),
+  continuing from the Seed. }
+function StringHashFnv1a(const S: String; const Seed: UInt32): UInt32;
 var
   P: PByte;
   I: Integer;
 begin
-  {$include norqcheckbegin.inc}
   Result := Seed;
   P := PByte(Pointer(S));
   for I := 1 to Length(S) * SizeOf(Char) do
   begin
-    Result := (Result xor P^) * 16777619;
+    Result := (Result xor P^) * FnvPrime;
     Inc(P);
   end;
-  {$include norqcheckend.inc}
 end;
 
 function TEffectNode.InternalCodeHash(out Hash: UInt32): Boolean;
@@ -698,49 +707,54 @@ var
   Part: TEffectPartNode;
 begin
   Hash := 0;
-  if (InterfaceDeclarations <> nil) and (InterfaceDeclarations.Count <> 0) then
+  if InterfaceDeclarations.Count <> 0 then
   begin
+    { Uniforms have values that belong to this node, so the code alone
+      doesn't describe the effect, unless the values are set per shape. }
     if not SharedUniforms then
       Exit(false);
-    { events have no value to set before rendering a shape }
+    { Events have no value to set before rendering a shape. }
     for I := 0 to InterfaceDeclarations.Count - 1 do
       if InterfaceDeclarations[I].Field = nil then
         Exit(false);
   end;
-  {$include norqcheckbegin.inc}
-  Hash := UInt32(2166136261) + UInt32(FdLanguage.EnumValue);
-  if (InterfaceDeclarations <> nil) and (InterfaceDeclarations.Count <> 0) then
+
+  Hash := FnvOffsetBasis + UInt32(FdLanguage.EnumValue);
+  if InterfaceDeclarations.Count <> 0 then
   begin
-    { the uniforms: names and types (not values, set per shape) }
+    { The uniforms: names and types (not values, they are set per shape). }
     Hash := Hash * 31 + 3;
     for I := 0 to InterfaceDeclarations.Count - 1 do
     begin
-      Hash := EffectStringHash(InterfaceDeclarations[I].Field.X3DName, Hash * 31 + 11);
-      Hash := EffectStringHash(InterfaceDeclarations[I].Field.ClassName, Hash * 31 + 13);
+      Hash := StringHashFnv1a(InterfaceDeclarations[I].Field.X3DName, Hash * 31 + 11);
+      Hash := StringHashFnv1a(InterfaceDeclarations[I].Field.ClassName, Hash * 31 + 13);
     end;
   end;
   for I := 0 to FdShaderLibraries.Count - 1 do
-    Hash := EffectStringHash(FdShaderLibraries.Items[I], Hash * 31 + 7);
+    Hash := StringHashFnv1a(FdShaderLibraries.Items[I], Hash * 31 + 7);
   for I := 0 to FdParts.Count - 1 do
     if FdParts[I] is TEffectPartNode then
     begin
       Part := TEffectPartNode(FdParts[I]);
-      Hash := (Hash * 31 + UInt32(Ord(Part.ShaderType)) + 1) * 16777619 + Part.InternalContentsHash;
+      Hash :=
+        (Hash * 31 + UInt32(Ord(Part.ShaderType)) + 1) * FnvPrime +
+        Part.InternalContentsHash;
     end;
-  {$include norqcheckend.inc}
   Result := true;
 end;
+
+{$include norqcheckend.inc}
 
 function TEffectPartNode.InternalContentsHash: UInt32;
 var
   S: String;
 begin
-  { GetContents may load them (and then ContentsCached says whether
-    our hash is of the current contents) }
+  { Call GetContents first: it reloads the contents if needed,
+    and then resets ContentsHashCached. }
   S := GetContents;
   if not ContentsHashCached then
   begin
-    ContentsHashCache := EffectStringHash(S, 2166136261);
+    ContentsHashCache := StringHashFnv1a(S, FnvOffsetBasis);
     ContentsHashCached := true;
   end;
   Result := ContentsHashCache;
