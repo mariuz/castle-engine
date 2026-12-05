@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1433,6 +1433,13 @@ begin
   AddToolDef('cge_generate_pcg_biome_core',
     'Execute UE 5.5 PCG Biome Core (UPCGBiomeCore) priority-ordered biome ecotone blending (Redwood, Alpine, PeatBog, Volcanic) & Unbounded->64m->16m->4m hierarchical self-pruned generation.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('frameIndex', MakePropSchema('integer', 'Chaos Visual Debugger (CVD) recorded solver frame index 0..59 (default 15 impact peak).'));
+  P.Add('showSceneQueries', MakePropSchema('boolean', 'Whether to visualize recorded Raycast/SphereSweep/Overlap SQ traces in the 3D scene (default true).'));
+  AddToolDef('cge_inspect_chaos_visual_debugger',
+    'Scrub and inspect UE 5.5 Chaos Visual Debugger (FChaosVDRuntimeModule) PBDRigids Evolution timeline frames, awake/sleeping islands, contact normal/friction impulses, joint lambdas & scene queries.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1717,6 +1724,10 @@ var
   BiomeEcoScale: Single;
   BiomeEnable4m: Boolean;
   BiomeRep: TPcgBiomeCoreReport;
+  CvdRec: TChaosVisualDebuggerRecorder;
+  CvdFrameIdx: Integer;
+  CvdShowSq: Boolean;
+  CvdSum: TCvdTraceSummaryReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5326,6 +5337,54 @@ begin
       end;
     finally
       FreeAndNil(BiomeGen);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_inspect_chaos_visual_debugger' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    CvdFrameIdx := 15;
+    CvdShowSq := true;
+    if ArgsObj <> nil then
+    begin
+      CvdFrameIdx := EnsureRange(ArgsObj.Get('frameIndex', 15), 0, 59);
+      CvdShowSq := ArgsObj.Get('showSceneQueries', true);
+    end;
+
+    CvdRec := TChaosVisualDebuggerRecorder.Create;
+    try
+      CvdRec.ShowSceneQueriesOverlay := CvdShowSq;
+      CvdSum := CvdRec.InspectFrame(CvdFrameIdx);
+      CvdRec.SpawnFrameVisualizerInDesign(CvdFrameIdx, DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Inspect Chaos Visual Debugger');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', CvdSum.RecordedFrameCount > 0);
+        OutPayload.Add('recordedFrameCount', CvdSum.RecordedFrameCount);
+        OutPayload.Add('inspectedFrameIndex', CvdSum.InspectedFrameIndex);
+        OutPayload.Add('awakeBodyCount', CvdSum.AwakeBodyCount);
+        OutPayload.Add('sleepingBodyCount', CvdSum.SleepingBodyCount);
+        OutPayload.Add('contactManifoldCount', CvdSum.ContactManifoldCount);
+        OutPayload.Add('peakNormalImpulseNs', CvdSum.PeakNormalImpulseNs);
+        OutPayload.Add('blockingQueryHitCount', CvdSum.BlockingQueryHitCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(CvdRec);
     end;
     Exit;
   end;

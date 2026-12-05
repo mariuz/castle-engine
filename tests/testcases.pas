@@ -241,6 +241,7 @@ uses
   TestToolMovieRenderQueue,
   TestToolVirtualShadowMaps,
   TestToolPcgBiomeCore,
+  TestToolChaosVisualDebugger,
   TestCastleVulkanRHI;
 
 implementation

@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="300">
+    <Units Count="302">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1582,6 +1582,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormPcgBiomeCore"/>
       </Unit299>
+      <Unit300>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolchaosvisualdebugger.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolChaosVisualDebugger"/>
+      </Unit300>
+      <Unit301>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formchaosvisualdebugger.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormChaosVisualDebugger"/>
+      </Unit301>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

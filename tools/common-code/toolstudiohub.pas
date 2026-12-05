@@ -649,6 +649,9 @@ begin
   Reg('pcg_biome_core', 'PCG Biome Core & Hierarchical Ecotone Grid Studio (UPCGBiomeCore)', 'PCGBiome',
     shcWorldEnvironment, 413, 'pcg biome core upcgbiomecore ubiomedefinition biometexture ecotone blend priority redwood alpine peatbog volcanic hierarchical grid 64m 16m 4m self pruning mcp',
     'Priority-blended 4-biome ecotone transitions (Sum=1.0) & Unbounded->64m->16m->4m hierarchical self-pruning grids (56th MCP).');
+  Reg('chaos_visual_debugger', 'Chaos Visual Debugger (CVD) Frame Scrubber, Manifolds & SQ Studio (FChaosVDRuntimeModule)', 'ChaosCVD',
+    shcPerformanceQaDeploy, 414, 'chaos visual debugger cvd fchaosvdruntimemodule pbdrigids evolution timeline awake sleeping islands contact manifold impulse joint lambda raycast sweep overlap scene query mcp',
+    '60-frame Chaos PBDRigids timeline scrubber, awake/sleeping islands, contact normal/friction impulses & SQ traces (57th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

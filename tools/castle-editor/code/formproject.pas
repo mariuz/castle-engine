@@ -727,6 +727,7 @@ type
       MenuItemMovieRenderQueue: TMenuItem;
       MenuItemVirtualShadowMaps: TMenuItem;
       MenuItemPcgBiomeCore: TMenuItem;
+      MenuItemChaosVisualDebugger: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -874,6 +875,7 @@ type
     procedure MenuItemMovieRenderQueueClick(Sender: TObject);
     procedure MenuItemVirtualShadowMapsClick(Sender: TObject);
     procedure MenuItemPcgBiomeCoreClick(Sender: TObject);
+    procedure MenuItemChaosVisualDebuggerClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3170,6 +3172,11 @@ begin
   MenuItemPcgBiomeCore.Caption := 'PCG Biome Core & Hierarchical Ecotone Grid Studio (UPCGBiomeCore)...';
   MenuItemPcgBiomeCore.OnClick := @MenuItemPcgBiomeCoreClick;
   MenuItemDesign.Add(MenuItemPcgBiomeCore);
+
+  MenuItemChaosVisualDebugger := TMenuItem.Create(MenuItemDesign);
+  MenuItemChaosVisualDebugger.Caption := 'Chaos Visual Debugger (CVD) Frame Scrubber, Manifolds & SQ Studio (FChaosVDRuntimeModule)...';
+  MenuItemChaosVisualDebugger.OnClick := @MenuItemChaosVisualDebuggerClick;
+  MenuItemDesign.Add(MenuItemChaosVisualDebugger);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7017,6 +7024,12 @@ procedure TProjectForm.MenuItemPcgBiomeCoreClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowPcgBiomeCoreDialog;
+end;
+
+procedure TProjectForm.MenuItemChaosVisualDebuggerClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowChaosVisualDebuggerDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
