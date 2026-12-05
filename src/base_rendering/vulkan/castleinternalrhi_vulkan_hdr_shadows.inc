@@ -15,6 +15,63 @@
 }
 
 {$ifdef read_implementation}
+
+function CreateDescriptorLayoutFromTypes(const ADevice: TRHIDevice;
+  const AStageFlags: TRHIShaderStageFlags;
+  const ATypes: array of TRHIDescriptorType): TRHIDescriptorSetLayout;
+var
+  Bindings: array of TRHIDescriptorBindingDesc;
+  I: Integer;
+begin
+  SetLength(Bindings, Length(ATypes));
+  for I := 0 to High(ATypes) do
+  begin
+    FillChar(Bindings[I], SizeOf(TRHIDescriptorBindingDesc), 0);
+    Bindings[I].Binding := Cardinal(I);
+    Bindings[I].DescriptorType := ATypes[I];
+    Bindings[I].Count := 1;
+    Bindings[I].StageFlags := AStageFlags;
+  end;
+  Result := ADevice.CreateDescriptorSetLayout(Bindings);
+end;
+
+function CreateSingleSetComputePSO(const ADevice: TRHIDevice;
+  const AComputeShader: TRHIShaderModule;
+  const ALayout: TRHIDescriptorSetLayout;
+  const APushConstantSize: Cardinal;
+  const ADebugName: String): TRHIComputePipeline;
+var
+  CompDesc: TRHIComputePipelineDesc;
+begin
+  CompDesc.ComputeShader := AComputeShader;
+  SetLength(CompDesc.DescriptorSetLayouts, 1);
+  CompDesc.DescriptorSetLayouts[0] := ALayout;
+  CompDesc.PushConstantSize := APushConstantSize;
+  if APushConstantSize > 0 then
+    CompDesc.PushConstantStages := [ssCompute]
+  else
+    CompDesc.PushConstantStages := [];
+  CompDesc.DebugName := ADebugName;
+  Result := ADevice.GetOrCreateComputePipeline(CompDesc);
+end;
+
+function CreateLinearClampSampler(const ADevice: TRHIDevice): TRHISampler;
+var
+  SamplerDesc: TRHISamplerDesc;
+begin
+  if ADevice = nil then
+    Exit(nil);
+  FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
+  SamplerDesc.MinFilter := sfLinear;
+  SamplerDesc.MagFilter := sfLinear;
+  SamplerDesc.MipFilter := sfLinear;
+  SamplerDesc.AddressModeU := amClampToEdge;
+  SamplerDesc.AddressModeV := amClampToEdge;
+  SamplerDesc.AddressModeW := amClampToEdge;
+  SamplerDesc.MaxAnisotropy := 1.0;
+  Result := ADevice.CreateSampler(SamplerDesc);
+end;
+
 { ---------------------------------------------------------------------------- }
 { TCastleVulkanClusteredLightCuller                                            }
 { ---------------------------------------------------------------------------- }
@@ -274,76 +331,35 @@ end;
 
 procedure TCastleVulkanClusteredLightCuller.EnsureResourcesCreated;
 var
-  BufDesc: TRHIBufferDesc;
-  Bindings: array[0..3] of TRHIDescriptorBindingDesc;
   ShaderGen: TCastleShaderGeneratorRHI;
-  CompDesc: TRHIComputePipelineDesc;
   Total: Cardinal;
 begin
   if FDevice = nil then Exit;
   Total := Max(Cardinal(1), GetTotalClusters);
 
   if FClusterUniformBuffer = nil then
-  begin
-    BufDesc := Default(TRHIBufferDesc);
-    BufDesc.Size := SizeOf(TCastleClusterCullingUniformBlock);
-    BufDesc.Usage := [buUniform, buTransferDst];
-    BufDesc.MemoryUsage := muCpuToGpu;
-    BufDesc.DebugName := 'ClusterCullingUBO';
-    FClusterUniformBuffer := FDevice.CreateBuffer(BufDesc);
-  end;
+    FClusterUniformBuffer := FDevice.CreateBuffer(TRHIBufferDesc.Create(
+      SizeOf(TCastleClusterCullingUniformBlock),
+      [buUniform, buTransferDst], muCpuToGpu, 'ClusterCullingUBO'));
 
   if FLightStorageBuffer = nil then
-  begin
-    BufDesc := Default(TRHIBufferDesc);
-    BufDesc.Size := PtrUInt(CASTLE_MAX_CLUSTERED_LIGHTS) * SizeOf(TCastleClusteredLight);
-    BufDesc.Usage := [buStorage, buTransferDst];
-    BufDesc.MemoryUsage := muCpuToGpu;
-    BufDesc.DebugName := 'ClusteredLightsSSBO';
-    FLightStorageBuffer := FDevice.CreateBuffer(BufDesc);
-  end;
+    FLightStorageBuffer := FDevice.CreateBuffer(TRHIBufferDesc.Create(
+      PtrUInt(CASTLE_MAX_CLUSTERED_LIGHTS) * SizeOf(TCastleClusteredLight),
+      [buStorage, buTransferDst], muCpuToGpu, 'ClusteredLightsSSBO'));
 
   if FClusterGridBuffer = nil then
-  begin
-    BufDesc := Default(TRHIBufferDesc);
-    BufDesc.Size := PtrUInt(Total) * SizeOf(TCastleClusterGridEntry);
-    BufDesc.Usage := [buStorage, buTransferDst, buTransferSrc];
-    BufDesc.MemoryUsage := muCpuToGpu;
-    BufDesc.DebugName := 'ClusterGridSSBO';
-    FClusterGridBuffer := FDevice.CreateBuffer(BufDesc);
-  end;
+    FClusterGridBuffer := FDevice.CreateBuffer(TRHIBufferDesc.Create(
+      PtrUInt(Total) * SizeOf(TCastleClusterGridEntry),
+      [buStorage, buTransferDst, buTransferSrc], muCpuToGpu, 'ClusterGridSSBO'));
 
   if FLightIndexBuffer = nil then
-  begin
-    BufDesc := Default(TRHIBufferDesc);
-    BufDesc.Size := PtrUInt(Total) * CASTLE_MAX_LIGHTS_PER_CLUSTER * SizeOf(Cardinal);
-    BufDesc.Usage := [buStorage, buTransferDst, buTransferSrc];
-    BufDesc.MemoryUsage := muCpuToGpu;
-    BufDesc.DebugName := 'ClusterLightIndicesSSBO';
-    FLightIndexBuffer := FDevice.CreateBuffer(BufDesc);
-  end;
+    FLightIndexBuffer := FDevice.CreateBuffer(TRHIBufferDesc.Create(
+      PtrUInt(Total) * CASTLE_MAX_LIGHTS_PER_CLUSTER * SizeOf(Cardinal),
+      [buStorage, buTransferDst, buTransferSrc], muCpuToGpu, 'ClusterLightIndicesSSBO'));
 
   if FDescriptorLayout = nil then
-  begin
-    FillChar(Bindings, SizeOf(Bindings), 0);
-    Bindings[0].Binding := 0;
-    Bindings[0].DescriptorType := dtUniformBuffer;
-    Bindings[0].Count := 1;
-    Bindings[0].StageFlags := [ssCompute];
-    Bindings[1].Binding := 1;
-    Bindings[1].DescriptorType := dtStorageBuffer;
-    Bindings[1].Count := 1;
-    Bindings[1].StageFlags := [ssCompute];
-    Bindings[2].Binding := 2;
-    Bindings[2].DescriptorType := dtStorageBuffer;
-    Bindings[2].Count := 1;
-    Bindings[2].StageFlags := [ssCompute];
-    Bindings[3].Binding := 3;
-    Bindings[3].DescriptorType := dtStorageBuffer;
-    Bindings[3].Count := 1;
-    Bindings[3].StageFlags := [ssCompute];
-    FDescriptorLayout := FDevice.CreateDescriptorSetLayout(Bindings);
-  end;
+    FDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+      [dtUniformBuffer, dtStorageBuffer, dtStorageBuffer, dtStorageBuffer]);
 
   if FDescriptorSet = nil then
     FDescriptorSet := FDevice.CreateDescriptorSet(FDescriptorLayout);
@@ -365,15 +381,8 @@ begin
     finally
       FreeAndNil(ShaderGen);
     end;
-
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FComputeShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FDescriptorLayout;
-    CompDesc.PushConstantSize := 0;
-    CompDesc.PushConstantStages := [];
-    CompDesc.DebugName := 'ClusteredLightCullingPSO';
-    FComputePipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
+    FComputePipeline := CreateSingleSetComputePSO(
+      FDevice, FComputeShader, FDescriptorLayout, 0, 'ClusteredLightCullingPSO');
   end;
 end;
 
@@ -477,8 +486,8 @@ begin
     ACmd.Dispatch(GroupCountX, 1, 1);
     if ACmd is TVulkanRHICommandList then
     begin
-      TVulkanRHICommandList(ACmd).TransitionBuffer(FClusterGridBuffer, rsTransferDst, rsShaderRead);
-      TVulkanRHICommandList(ACmd).TransitionBuffer(FLightIndexBuffer, rsTransferDst, rsShaderRead);
+      TVulkanRHICommandList(ACmd).TransitionBuffer(FClusterGridBuffer, rsUnorderedAccess, rsShaderRead);
+      TVulkanRHICommandList(ACmd).TransitionBuffer(FLightIndexBuffer, rsUnorderedAccess, rsShaderRead);
     end;
   end;
 
@@ -538,7 +547,6 @@ procedure TCastleVulkanShadowAtlas.EnsureAtlasResourcesCreated;
 var
   TexDesc: TRHITextureDesc;
   SamplerDesc: TRHISamplerDesc;
-  BufDesc: TRHIBufferDesc;
 begin
   if FDevice = nil then Exit;
 
@@ -568,24 +576,14 @@ begin
   end;
 
   if FCascadeUniformBuffer = nil then
-  begin
-    BufDesc := Default(TRHIBufferDesc);
-    BufDesc.Size := SizeOf(TCastleDirectionalCascadeShadowBlock);
-    BufDesc.Usage := [buUniform, buTransferDst];
-    BufDesc.MemoryUsage := muCpuToGpu;
-    BufDesc.DebugName := 'DirectionalCascadeShadowUBO';
-    FCascadeUniformBuffer := FDevice.CreateBuffer(BufDesc);
-  end;
+    FCascadeUniformBuffer := FDevice.CreateBuffer(TRHIBufferDesc.Create(
+      SizeOf(TCastleDirectionalCascadeShadowBlock),
+      [buUniform, buTransferDst], muCpuToGpu, 'DirectionalCascadeShadowUBO'));
 
   if FPositionalTileBuffer = nil then
-  begin
-    BufDesc := Default(TRHIBufferDesc);
-    BufDesc.Size := PtrUInt(CASTLE_MAX_SHADOW_ATLAS_TILES) * SizeOf(TCastlePositionalShadowTileEntry);
-    BufDesc.Usage := [buStorage, buTransferDst];
-    BufDesc.MemoryUsage := muCpuToGpu;
-    BufDesc.DebugName := 'PositionalShadowTilesSSBO';
-    FPositionalTileBuffer := FDevice.CreateBuffer(BufDesc);
-  end;
+    FPositionalTileBuffer := FDevice.CreateBuffer(TRHIBufferDesc.Create(
+      PtrUInt(CASTLE_MAX_SHADOW_ATLAS_TILES) * SizeOf(TCastlePositionalShadowTileEntry),
+      [buStorage, buTransferDst], muCpuToGpu, 'PositionalShadowTilesSSBO'));
 end;
 
 function TCastleVulkanShadowAtlas.GetCascadeViewportRect(
@@ -790,22 +788,13 @@ procedure TCastleVulkanShadowAtlas.RecordShadowTilePass(
   const ACmd: TRHICommandList;
   const AViewportRect: TRectangle;
   const ADepthBiasConstant, ADepthBiasSlope: Single);
-var
-  RenderInfo: TRHIRenderingInfo;
 begin
   EnsureAtlasResourcesCreated;
   if (ACmd = nil) or (FShadowAtlasTexture = nil) then
     Exit;
 
-  RenderInfo := Default(TRHIRenderingInfo);
-  RenderInfo.RenderArea := AViewportRect;
-  SetLength(RenderInfo.ColorAttachments, 0);
-  RenderInfo.DepthAttachment.Texture := FShadowAtlasTexture;
-  RenderInfo.DepthAttachment.LoadOp := loClear;
-  RenderInfo.DepthAttachment.StoreOp := soStore;
-  RenderInfo.DepthAttachment.ClearDepth := 1.0;
-
-  ACmd.BeginRendering(RenderInfo);
+  ACmd.BeginRendering(TRHIRenderingInfo.CreateDepthOnly(
+    AViewportRect, FShadowAtlasTexture, loClear, soStore, 1.0));
   ACmd.SetViewport(FloatRectangle(AViewportRect), 0.0, 1.0);
   ACmd.SetScissor(AViewportRect);
   ACmd.SetDepthBias(ADepthBiasConstant, ADepthBiasSlope);
@@ -956,16 +945,10 @@ end;
 
 procedure TCastleVulkanHDRPostProcessor.EnsurePipelinesCreated;
 var
-  SamplerDesc: TRHISamplerDesc;
   BufDesc: TRHIBufferDesc;
   BlackDesc: TRHITextureDesc;
   BlackImg: TRGBAlphaImage;
-  BloomBindings: array[0..1] of TRHIDescriptorBindingDesc;
-  HistBindings: array[0..2] of TRHIDescriptorBindingDesc;
-  CompBindings: array[0..2] of TRHIDescriptorBindingDesc;
-  ModBindings: array[0..3] of TRHIDescriptorBindingDesc;
   ShaderGen: TCastleShaderGeneratorRHI;
-  CompDesc: TRHIComputePipelineDesc;
   InitialExposureState: array[0..3] of Single;
   ZeroHistBins: array[0..CASTLE_LUMINANCE_HISTOGRAM_BINS - 1] of Cardinal;
   I: Integer;
@@ -973,17 +956,7 @@ begin
   if FDevice = nil then Exit;
 
   if FLinearClampSampler = nil then
-  begin
-    FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-    SamplerDesc.MinFilter := sfLinear;
-    SamplerDesc.MagFilter := sfLinear;
-    SamplerDesc.MipFilter := sfLinear;
-    SamplerDesc.AddressModeU := amClampToEdge;
-    SamplerDesc.AddressModeV := amClampToEdge;
-    SamplerDesc.AddressModeW := amClampToEdge;
-    SamplerDesc.MaxAnisotropy := 1.0;
-    FLinearClampSampler := FDevice.CreateSampler(SamplerDesc);
-  end;
+    FLinearClampSampler := CreateLinearClampSampler(FDevice);
 
   if FBlackFallbackTexture = nil then
   begin
@@ -1023,16 +996,8 @@ begin
 
   if FBloomDescriptorLayout = nil then
   begin
-    FillChar(BloomBindings, SizeOf(BloomBindings), 0);
-    BloomBindings[0].Binding := 0;
-    BloomBindings[0].DescriptorType := dtCombinedImageSampler;
-    BloomBindings[0].Count := 1;
-    BloomBindings[0].StageFlags := [ssCompute];
-    BloomBindings[1].Binding := 1;
-    BloomBindings[1].DescriptorType := dtStorageImage;
-    BloomBindings[1].Count := 1;
-    BloomBindings[1].StageFlags := [ssCompute];
-    FBloomDescriptorLayout := FDevice.CreateDescriptorSetLayout(BloomBindings);
+    FBloomDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+      [dtCombinedImageSampler, dtStorageImage]);
     FBloomDescriptorSet := FDevice.CreateDescriptorSet(FBloomDescriptorLayout);
     for I := 0 to CASTLE_BLOOM_MAX_MIP_LEVELS - 1 do
     begin
@@ -1043,72 +1008,29 @@ begin
 
   if FHistogramDescriptorLayout = nil then
   begin
-    FillChar(HistBindings, SizeOf(HistBindings), 0);
-    HistBindings[0].Binding := 0;
-    HistBindings[0].DescriptorType := dtCombinedImageSampler;
-    HistBindings[0].Count := 1;
-    HistBindings[0].StageFlags := [ssCompute];
-    HistBindings[1].Binding := 1;
-    HistBindings[1].DescriptorType := dtStorageBuffer;
-    HistBindings[1].Count := 1;
-    HistBindings[1].StageFlags := [ssCompute];
-    HistBindings[2].Binding := 2;
-    HistBindings[2].DescriptorType := dtStorageBuffer;
-    HistBindings[2].Count := 1;
-    HistBindings[2].StageFlags := [ssCompute];
-    FHistogramDescriptorLayout := FDevice.CreateDescriptorSetLayout(HistBindings);
+    FHistogramDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+      [dtCombinedImageSampler, dtStorageBuffer, dtStorageBuffer]);
     FHistogramDescriptorSet := FDevice.CreateDescriptorSet(FHistogramDescriptorLayout);
   end;
 
   if FCompositeDescriptorLayout = nil then
   begin
-    FillChar(CompBindings, SizeOf(CompBindings), 0);
-    CompBindings[0].Binding := 0;
-    CompBindings[0].DescriptorType := dtCombinedImageSampler;
-    CompBindings[0].Count := 1;
-    CompBindings[0].StageFlags := [ssFragment];
-    CompBindings[1].Binding := 1;
-    CompBindings[1].DescriptorType := dtCombinedImageSampler;
-    CompBindings[1].Count := 1;
-    CompBindings[1].StageFlags := [ssFragment];
-    CompBindings[2].Binding := 2;
-    CompBindings[2].DescriptorType := dtStorageBuffer;
-    CompBindings[2].Count := 1;
-    CompBindings[2].StageFlags := [ssFragment];
-    FCompositeDescriptorLayout := FDevice.CreateDescriptorSetLayout(CompBindings);
+    FCompositeDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssFragment],
+      [dtCombinedImageSampler, dtCombinedImageSampler, dtStorageBuffer]);
     FCompositeDescriptorSet := FDevice.CreateDescriptorSet(FCompositeDescriptorLayout);
   end;
 
   if FModulateDescriptorLayout = nil then
   begin
-    FillChar(ModBindings, SizeOf(ModBindings), 0);
-    for I := 0 to 2 do
-    begin
-      ModBindings[I].Binding := Cardinal(I);
-      ModBindings[I].DescriptorType := dtCombinedImageSampler;
-      ModBindings[I].Count := 1;
-      ModBindings[I].StageFlags := [ssCompute];
-    end;
-    ModBindings[3].Binding := 3;
-    ModBindings[3].DescriptorType := dtStorageImage;
-    ModBindings[3].Count := 1;
-    ModBindings[3].StageFlags := [ssCompute];
-    FModulateDescriptorLayout := FDevice.CreateDescriptorSetLayout(ModBindings);
+    FModulateDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+      [dtCombinedImageSampler, dtCombinedImageSampler, dtCombinedImageSampler, dtStorageImage]);
     FModulateDescriptorSet := FDevice.CreateDescriptorSet(FModulateDescriptorLayout);
   end;
 
   if FHiZCopyDescriptorLayout = nil then
   begin
-    FillChar(BloomBindings, SizeOf(BloomBindings), 0);
-    BloomBindings[0].Binding := 0;
-    BloomBindings[0].DescriptorType := dtCombinedImageSampler;
-    BloomBindings[0].Count := 1;
-    BloomBindings[0].StageFlags := [ssCompute];
-    BloomBindings[1].Binding := 1;
-    BloomBindings[1].DescriptorType := dtStorageImage;
-    BloomBindings[1].Count := 1;
-    BloomBindings[1].StageFlags := [ssCompute];
-    FHiZCopyDescriptorLayout := FDevice.CreateDescriptorSetLayout(BloomBindings);
+    FHiZCopyDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+      [dtCombinedImageSampler, dtStorageImage]);
     FHiZCopyDescriptorSet := FDevice.CreateDescriptorSet(FHiZCopyDescriptorLayout);
   end;
 
@@ -1134,45 +1056,16 @@ begin
       FreeAndNil(ShaderGen);
     end;
 
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FBloomDownsampleShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FBloomDescriptorLayout;
-    CompDesc.PushConstantSize := SizeOf(TCastleBloomPushConstants);
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'BloomDownsamplePSO';
-    FBloomDownsamplePipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
-
-    CompDesc.ComputeShader := FBloomUpsampleShader;
-    CompDesc.DebugName := 'BloomUpsamplePSO';
-    FBloomUpsamplePipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
-
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FHistogramShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FHistogramDescriptorLayout;
-    CompDesc.PushConstantSize := SizeOf(TCastleAutoExposureParams);
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'LuminanceHistogramPSO';
-    FHistogramPipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
-
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FModulateShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FModulateDescriptorLayout;
-    CompDesc.PushConstantSize := SizeOf(TCastlePostProcessModulatePushConstants);
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'PostProcessModulatePSO';
-    FModulatePipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
-
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FHiZCopyShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FHiZCopyDescriptorLayout;
-    CompDesc.PushConstantSize := SizeOf(TCastleHiZPushConstants);
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'PostProcessHiZCopyPSO';
-    FHiZCopyPipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
+    FBloomDownsamplePipeline := CreateSingleSetComputePSO(FDevice, FBloomDownsampleShader,
+      FBloomDescriptorLayout, SizeOf(TCastleBloomPushConstants), 'BloomDownsamplePSO');
+    FBloomUpsamplePipeline := CreateSingleSetComputePSO(FDevice, FBloomUpsampleShader,
+      FBloomDescriptorLayout, SizeOf(TCastleBloomPushConstants), 'BloomUpsamplePSO');
+    FHistogramPipeline := CreateSingleSetComputePSO(FDevice, FHistogramShader,
+      FHistogramDescriptorLayout, SizeOf(TCastleAutoExposureParams), 'LuminanceHistogramPSO');
+    FModulatePipeline := CreateSingleSetComputePSO(FDevice, FModulateShader,
+      FModulateDescriptorLayout, SizeOf(TCastlePostProcessModulatePushConstants), 'PostProcessModulatePSO');
+    FHiZCopyPipeline := CreateSingleSetComputePSO(FDevice, FHiZCopyShader,
+      FHiZCopyDescriptorLayout, SizeOf(TCastleHiZPushConstants), 'PostProcessHiZCopyPSO');
   end;
 end;
 
@@ -1191,9 +1084,13 @@ begin
   if (FCompositePipeline <> nil) and (FCompositePipelineFormat = EffFormat) then
     Exit(FCompositePipeline);
 
-  PipeDesc := Default(TRHIGraphicsPipelineDesc);
   PipeDesc.VertexShader := FCompositeVertShader;
   PipeDesc.FragmentShader := FCompositeFragShader;
+  PipeDesc.GeometryShader := nil;
+  PipeDesc.TaskShader := nil;
+  PipeDesc.MeshShader := nil;
+  PipeDesc.VertexInput.Bindings := nil;
+  PipeDesc.VertexInput.Attributes := nil;
   PipeDesc.Topology := ptTriangleList;
   PipeDesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
   PipeDesc.Rasterizer.CullMode := cmNone;
@@ -1218,13 +1115,43 @@ function TCastleVulkanHDRPostProcessor.DispatchBloomPyramidFromTexture(
   const ACmd: TRHICommandList;
   const ASrcHDRTexture: TRHITexture;
   const ADstBloomMip0Override: TRHITexture): Cardinal;
+
+  procedure DispatchBloomStep(const ASrcTex, ADstTex: TRHITexture;
+    const AMipLevel, AIsFirstDownsample: Cardinal;
+    const ASet: TRHIDescriptorSet; const APipeline: TRHIComputePipeline;
+    var ADispatchCounter: Cardinal);
+  var
+    PC: TCastleBloomPushConstants;
+  begin
+    FillChar(PC, SizeOf(PC), 0);
+    PC.SrcTexelSize := Vector2(1.0 / Max(Cardinal(1), ASrcTex.Desc.Width),
+                               1.0 / Max(Cardinal(1), ASrcTex.Desc.Height));
+    PC.Threshold := FBloomThreshold;
+    PC.Knee := FBloomKnee;
+    PC.FilterRadius := FBloomFilterRadius;
+    PC.MipLevel := AMipLevel;
+    PC.IsFirstDownsample := AIsFirstDownsample;
+    PC.DstPackedSize := (ADstTex.Desc.Height shl 16) or (ADstTex.Desc.Width and $FFFF);
+
+    if ACmd <> nil then
+    begin
+      ACmd.TransitionTexture(ASrcTex, rsShaderRead);
+      ACmd.TransitionTexture(ADstTex, rsUnorderedAccess);
+      ASet.BindTexture(0, ASrcTex, FLinearClampSampler);
+      ASet.BindTexture(1, ADstTex, FLinearClampSampler);
+      ASet.Update;
+      ACmd.BindComputePipeline(APipeline);
+      ACmd.BindComputeDescriptorSet(0, ASet, []);
+      ACmd.PushConstants([ssCompute], 0, SizeOf(PC), PC);
+      ACmd.Dispatch((ADstTex.Desc.Width + 7) div 8, (ADstTex.Desc.Height + 7) div 8, 1);
+    end;
+    Inc(ADispatchCounter);
+    Inc(Result);
+  end;
+
 var
   M: Integer;
-  SrcTex, DstTex, RootHDR: TRHITexture;
-  Mip0Target: TRHITexture;
-  ActiveSet: TRHIDescriptorSet;
-  PC: TCastleBloomPushConstants;
-  GroupsX, GroupsY: Cardinal;
+  SrcTex, DstTex, RootHDR, Mip0Target: TRHITexture;
 begin
   Result := 0;
   if (FWidth = 0) or (FHeight = 0) then
@@ -1252,48 +1179,16 @@ begin
   { 1. Progressive 13-tap Jiménez Downsample Chain (RootHDR -> Mip 0 -> Mip 1 -> ... -> Mip N-1) }
   for M := 0 to Integer(FBloomMipCount) - 1 do
   begin
-    if M = 0 then
-      SrcTex := RootHDR
-    else if M = 1 then
-      SrcTex := Mip0Target
-    else
-      SrcTex := FBloomMipTextures[M - 1];
+    if M = 0 then SrcTex := RootHDR
+    else if M = 1 then SrcTex := Mip0Target
+    else SrcTex := FBloomMipTextures[M - 1];
 
-    if M = 0 then
-      DstTex := Mip0Target
-    else
-      DstTex := FBloomMipTextures[M];
+    if M = 0 then DstTex := Mip0Target
+    else DstTex := FBloomMipTextures[M];
     if (SrcTex = nil) or (DstTex = nil) then Continue;
 
-    FillChar(PC, SizeOf(PC), 0);
-    PC.SrcTexelSize := Vector2(1.0 / Max(Cardinal(1), SrcTex.Desc.Width),
-                               1.0 / Max(Cardinal(1), SrcTex.Desc.Height));
-    PC.Threshold := FBloomThreshold;
-    PC.Knee := FBloomKnee;
-    PC.FilterRadius := FBloomFilterRadius;
-    PC.MipLevel := Cardinal(M);
-    if M = 0 then PC.IsFirstDownsample := 1 else PC.IsFirstDownsample := 0;
-    PC.DstPackedSize := (DstTex.Desc.Height shl 16) or (DstTex.Desc.Width and $FFFF);
-
-    GroupsX := (DstTex.Desc.Width + 7) div 8;
-    GroupsY := (DstTex.Desc.Height + 7) div 8;
-
-    if ACmd <> nil then
-    begin
-      ACmd.TransitionTexture(SrcTex, rsShaderRead);
-      ACmd.TransitionTexture(DstTex, rsUnorderedAccess);
-      ActiveSet := FBloomDownsampleSets[M];
-      ActiveSet.BindTexture(0, SrcTex, FLinearClampSampler);
-      ActiveSet.BindTexture(1, DstTex, FLinearClampSampler);
-      ActiveSet.Update;
-      ACmd.BindComputePipeline(FBloomDownsamplePipeline);
-      ACmd.BindComputeDescriptorSet(0, ActiveSet, []);
-      ACmd.PushConstants([ssCompute], 0, SizeOf(PC), PC);
-      ACmd.Dispatch(GroupsX, GroupsY, 1);
-    end;
-
-    Inc(FTotalBloomDownsampleDispatches);
-    Inc(Result);
+    DispatchBloomStep(SrcTex, DstTex, Cardinal(M), Ord(M = 0),
+      FBloomDownsampleSets[M], FBloomDownsamplePipeline, FTotalBloomDownsampleDispatches);
   end;
 
   { 2. Progressive 9-tap 3x3 Tent-Filter Upsample Chain (Mip N-1 -> Mip N-2 -> ... -> Mip 0 / Override) }
@@ -1307,35 +1202,8 @@ begin
         DstTex := FBloomMipTextures[M - 1];
       if (SrcTex = nil) or (DstTex = nil) then Continue;
 
-      FillChar(PC, SizeOf(PC), 0);
-      PC.SrcTexelSize := Vector2(1.0 / Max(Cardinal(1), SrcTex.Desc.Width),
-                                 1.0 / Max(Cardinal(1), SrcTex.Desc.Height));
-      PC.Threshold := FBloomThreshold;
-      PC.Knee := FBloomKnee;
-      PC.FilterRadius := FBloomFilterRadius;
-      PC.MipLevel := Cardinal(M - 1);
-      PC.IsFirstDownsample := 0;
-      PC.DstPackedSize := (DstTex.Desc.Height shl 16) or (DstTex.Desc.Width and $FFFF);
-
-      GroupsX := (DstTex.Desc.Width + 7) div 8;
-      GroupsY := (DstTex.Desc.Height + 7) div 8;
-
-      if ACmd <> nil then
-      begin
-        ACmd.TransitionTexture(SrcTex, rsShaderRead);
-        ACmd.TransitionTexture(DstTex, rsUnorderedAccess);
-        ActiveSet := FBloomUpsampleSets[M];
-        ActiveSet.BindTexture(0, SrcTex, FLinearClampSampler);
-        ActiveSet.BindTexture(1, DstTex, FLinearClampSampler);
-        ActiveSet.Update;
-        ACmd.BindComputePipeline(FBloomUpsamplePipeline);
-        ACmd.BindComputeDescriptorSet(0, ActiveSet, []);
-        ACmd.PushConstants([ssCompute], 0, SizeOf(PC), PC);
-        ACmd.Dispatch(GroupsX, GroupsY, 1);
-      end;
-
-      Inc(FTotalBloomUpsampleDispatches);
-      Inc(Result);
+      DispatchBloomStep(SrcTex, DstTex, Cardinal(M - 1), 0,
+        FBloomUpsampleSets[M], FBloomUpsamplePipeline, FTotalBloomUpsampleDispatches);
     end;
 
   if (ACmd <> nil) and (Mip0Target <> nil) then
