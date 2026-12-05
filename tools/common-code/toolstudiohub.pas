@@ -638,6 +638,11 @@ begin
   Reg('rhi_compute_bridge', 'Vulkan 1.3 / OpenGL 4.6 RHI Compute & Hardware Ray-Query Bridge Studio (FRDGBuilder)', 'RHIComp',
     shcPerformanceQaDeploy, 410, 'vulkan 1.3 opengl 4.6 rhi compute shader spirv 1.5 vk_khr_ray_query gl_ext_ray_query frdgbuilder ssbo rgba16f uav dispatchindirect pso cache sync2 barrier lumen sh2 gi gpu lightmass quad overdraw mcp',
     'Vulkan 1.3 SPIR-V 1.5 RayQueryKHR & OpenGL 4.6 SSBO compute dispatches bridging Lumen SH2 GI, GPU Lightmass & Overdraw (53rd MCP).');
+
+  { Horizon 15 (Phases 411-420 — UE 5.5 Movie Render Queue, Virtual Shadow Maps, PCG Biome Core, Chaos Visual Debugger, MetaHuman RigLogic, Modular Control Rig, Gameplay Camera System, Zen DDC, Pixel Streaming 2 & Functional Tests) }
+  Reg('movie_render_queue', 'Movie Render Queue & Multi-Pass AOV Render Graph Studio (UMovieGraphConfig)', 'MovieRQ',
+    shcCinematicsAudioInput, 411, 'movie render queue mrq umoviepipelinequeue umoviegraphconfig halton spatial temporal anti aliasing shutter angle motion blur high res cosine feathered tiles beauty depth normal cryptomatte smpte burn in mcp',
+    'Halton(2,3) spatial/temporal AA, shutter motion blur, cosine-feathered 4K/8K tiles, 5-pass AOVs & SMPTE Burn-In (54th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

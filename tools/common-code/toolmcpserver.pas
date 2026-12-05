@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1411,6 +1411,13 @@ begin
   AddToolDef('cge_dispatch_rhi_compute',
     'Record and dispatch a Vulkan 1.3 SPIR-V 1.5 RayQueryKHR / OpenGL 4.6 SSBO compute pass (TLAS/BLAS BVH SSBO, RGBA16F StorageImage UAV, DispatchIndirect & Sync2 barriers) bridging GPU Lightmass, Lumen Surface Cache SH2 GI, or Quad Overdraw.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('preset', MakePropSchema('string', 'Movie Render Queue preset: 4k_archviz, 8k_film, or 1080p_dailies (default 4k_archviz).'));
+  P.Add('frame', MakePropSchema('integer', 'Frame number to evaluate across the 5-pass AOV Render Graph (default 48).'));
+  AddToolDef('cge_render_movie_queue',
+    'Evaluate a UE 5.5 UMoviePipelineQueue / UMovieGraphConfig cinematic render job with Halton(2,3) spatial/temporal AA, shutter-angle motion blur, cosine-feathered 4K/8K tiles, 5 AOV passes & SMPTE Burn-In.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1682,6 +1689,10 @@ var
   RhiKernel: TRhiComputeKernelKind;
   RhiSpawnScene: Boolean;
   RhiRep: TRhiComputeDispatchReport;
+  MrqQueue: TMovieRenderQueueManager;
+  MrqPresetStr: String;
+  MrqJobIdx, MrqFrameVal: Integer;
+  MrqRep: TMrqExecutionReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5135,6 +5146,60 @@ begin
       end;
     finally
       FreeAndNil(RhiSess);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_render_movie_queue' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MrqPresetStr := '4k_archviz';
+    MrqFrameVal := 48;
+    if ArgsObj <> nil then
+    begin
+      MrqPresetStr := LowerCase(Trim(ArgsObj.Get('preset', '4k_archviz')));
+      MrqFrameVal := Max(0, ArgsObj.Get('frame', 48));
+    end;
+
+    if (MrqPresetStr = '8k_film') or (MrqPresetStr = '8k') then
+      MrqJobIdx := 1
+    else if (MrqPresetStr = '1080p_dailies') or (MrqPresetStr = '1080p') then
+      MrqJobIdx := 2
+    else
+      MrqJobIdx := 0;
+
+    MrqQueue := TMovieRenderQueueManager.Create;
+    try
+      MrqRep := MrqQueue.ExecuteRenderGraphPreviewFrame(MrqJobIdx, MrqFrameVal, 96, 54);
+      MrqQueue.SpawnMrqCinematicStageInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Render Movie Queue Frame');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MrqRep.ActiveAovPassCount = 5);
+        OutPayload.Add('shotName', MrqRep.ShotName);
+        OutPayload.Add('smpteTimecode', MrqRep.SmpteTimecode);
+        OutPayload.Add('effectiveOutputWidth', MrqRep.EffectiveOutputWidth);
+        OutPayload.Add('effectiveOutputHeight', MrqRep.EffectiveOutputHeight);
+        OutPayload.Add('tileGridDim', MrqRep.TileGridDim);
+        OutPayload.Add('totalSamplesPerPixel', MrqRep.TotalRaysOrSamplesPerPixel);
+        OutPayload.Add('activeAovPassCount', MrqRep.ActiveAovPassCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MrqQueue);
     end;
     Exit;
   end;

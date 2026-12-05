@@ -195,7 +195,7 @@ var
   FoundTool: Boolean;
   I: Integer;
 begin
-  AssertEquals(130, TStudioHubManager.StudioCount);
+  AssertEquals(131, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('mesh_vertex_paint', Entry));
   AssertEquals(396, Entry.PhaseNumber);
 
@@ -217,7 +217,7 @@ begin
     try
       ToolsArr := ParsedResp.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(53, ToolsArr.Count);
+      AssertEquals(54, ToolsArr.Count);
       FoundTool := False;
       for I := 0 to ToolsArr.Count - 1 do
         if TJSONObject(ToolsArr.Items[I]).Get('name', '') = 'cge_paint_mesh_vertices' then
@@ -236,7 +236,7 @@ begin
       try
         AssertEquals(1, TJSONObject(InnerData).Get('paintedMeshCount', 0));
         AssertEquals(221, TJSONObject(InnerData).Get('vertexCount', 0));
-        AssertEquals(130, TJSONObject(InnerData).Get('studioCatalogCount', 0));
+        AssertEquals(131, TJSONObject(InnerData).Get('studioCatalogCount', 0));
       finally
         FreeAndNil(InnerData);
       end;
@@ -261,7 +261,7 @@ begin
     end;
 
     MdReport := TStudioHubManager.BuildExecutiveMarkdownReport(RootUi, OwnerComp);
-    AssertTrue(Pos('`130` across `6` domains', MdReport) > 0);
+    AssertTrue(Pos('`131` across `6` domains', MdReport) > 0);
   finally
     FreeAndNil(Mcp);
     FreeAndNil(OwnerComp);

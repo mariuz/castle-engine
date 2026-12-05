@@ -238,6 +238,7 @@ uses
   TestToolGpuNiagaraRenderer,
   TestToolAssetReferenceViewer,
   TestToolRhiComputeBridge,
+  TestToolMovieRenderQueue,
   TestCastleVulkanRHI;
 
 implementation

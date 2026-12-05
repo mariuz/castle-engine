@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="294">
+    <Units Count="296">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1552,6 +1552,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormRhiComputeBridge"/>
       </Unit293>
+      <Unit294>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolmovierenderqueue.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolMovieRenderQueue"/>
+      </Unit294>
+      <Unit295>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formmovierenderqueue.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormMovieRenderQueue"/>
+      </Unit295>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

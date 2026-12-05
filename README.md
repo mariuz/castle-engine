@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **all 410 Completed Phases** (Horizons 1–14 Complete), **130 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **53-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **411+ Completed Phases** (Horizons 1–14 Complete; Horizon 15 Active), **131 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **54-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -87,6 +87,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Content Browser Custom Asset Thumbnails, Tab Router & Reference Viewer (UE 5.5 SAssetThumbnail, EdGraph_ReferenceViewer Hard/Soft Bezier Wires & Size-Map Rollup)](docs/images/asset_reference_viewer_editor.png)
 
 ![Castle Game Engine — Vulkan 1.3 / OpenGL 4.6 RHI Compute & Hardware Ray-Query Bridge Studio (UE 5.5 FRDGBuilder, SPIR-V 1.5 RayQueryKHR, 3D Cornell Radiosity Preview & RGBA16F Lightmass UAV)](docs/images/rhi_compute_bridge_editor.png)
+
+![Castle Game Engine — Movie Render Queue & Multi-Pass AOV Render Graph Studio (UE 5.5 UMovieGraphConfig, Halton Spatial/Temporal AA, 4K/8K Cosine Tiles, 2x2 AOV Quad-View & SMPTE Burn-In)](docs/images/movie_render_queue_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

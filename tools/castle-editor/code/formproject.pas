@@ -724,6 +724,7 @@ type
       MenuItemGpuNiagaraRenderer: TMenuItem;
       MenuItemAssetReferenceViewer: TMenuItem;
       MenuItemRhiComputeBridge: TMenuItem;
+      MenuItemMovieRenderQueue: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -868,6 +869,7 @@ type
     procedure MenuItemGpuNiagaraRendererClick(Sender: TObject);
     procedure MenuItemAssetReferenceViewerClick(Sender: TObject);
     procedure MenuItemRhiComputeBridgeClick(Sender: TObject);
+    procedure MenuItemMovieRenderQueueClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3149,6 +3151,11 @@ begin
   MenuItemRhiComputeBridge.Caption := 'Vulkan 1.3 / OpenGL 4.6 RHI Compute & Hardware Ray-Query Bridge Studio (FRDGBuilder)...';
   MenuItemRhiComputeBridge.OnClick := @MenuItemRhiComputeBridgeClick;
   MenuItemDesign.Add(MenuItemRhiComputeBridge);
+
+  MenuItemMovieRenderQueue := TMenuItem.Create(MenuItemDesign);
+  MenuItemMovieRenderQueue.Caption := 'Movie Render Queue & Multi-Pass AOV Render Graph Studio (UMovieGraphConfig)...';
+  MenuItemMovieRenderQueue.OnClick := @MenuItemMovieRenderQueueClick;
+  MenuItemDesign.Add(MenuItemMovieRenderQueue);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6978,6 +6985,12 @@ procedure TProjectForm.MenuItemRhiComputeBridgeClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowRhiComputeBridgeDialog;
+end;
+
+procedure TProjectForm.MenuItemMovieRenderQueueClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMovieRenderQueueDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
