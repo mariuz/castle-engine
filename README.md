@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **415+ Completed Phases** (Horizons 1–14 Complete; Horizon 15 Active), **135 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **58-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **416+ Completed Phases** (Horizons 1–14 Complete; Horizon 15 Active), **136 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **59-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -97,6 +97,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Chaos Visual Debugger Studio (UE 5.5 FChaosVDRuntimeModule, 60-Frame PBDRigids Timeline Scrubber, Awake/Sleeping Islands, Contact Impulses & SQ Traces)](docs/images/chaos_visual_debugger_editor.png)
 
 ![Castle Game Engine — MetaHuman Facial ControlBoard & RigLogic 52-FACS Studio (UE 5.5 FRigLogic / .dna, CTRL_expressions 2D Rig Board, PSD Combos & 3-Zone Wrinkle Masks)](docs/images/metahuman_riglogic_editor.png)
+
+![Castle Game Engine — Modular Control Rig Socket Connector Studio (UE 5.5 UModularRig, FRigModuleConnector Socket DAG, Analytic 2-Bone IK & Reverse-Foot Pivots)](docs/images/modular_control_rig_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

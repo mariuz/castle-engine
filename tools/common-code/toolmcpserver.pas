@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1447,6 +1447,13 @@ begin
   AddToolDef('cge_evaluate_metahuman_riglogic',
     'Evaluate UE 5.5 MetaHuman Facial ControlBoard (FRigLogic / .dna) across 52 ARKit/FACS channels, quadratic PSD combos, 3-zone wrinkle masks & live deformed 3D head mesh.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('archetype', MakePropSchema('string', 'Modular rig archetype: humanoid or quadruped (default humanoid).'));
+  P.Add('footRollDeg', MakePropSchema('number', 'Reverse-Foot heel/ball/toe roll angle in degrees 0..40 (default 18.0).'));
+  AddToolDef('cge_assemble_modular_control_rig',
+    'Assemble UE 5.5 Modular Control Rig (UModularRig) from typed FRigModuleConnector modules (Root, Spine, 2-Bone Arm IK, Hand Digits, Reverse-Foot Leg, Digitigrade, SplineTail) in 3D.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1739,6 +1746,10 @@ var
   MhPresetStr: String;
   MhShowWrinkle: Boolean;
   MhRep: TMetaHumanRigLogicReport;
+  ModRigAsm: TModularControlRigAssembler;
+  ModRigArchStr: String;
+  ModRigFootRoll: Single;
+  ModRigRep: TModularControlRigReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5454,6 +5465,56 @@ begin
       end;
     finally
       FreeAndNil(MhSolver);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_assemble_modular_control_rig' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    ModRigArchStr := 'humanoid';
+    ModRigFootRoll := 18.0;
+    if ArgsObj <> nil then
+    begin
+      ModRigArchStr := LowerCase(ArgsObj.Get('archetype', 'humanoid'));
+      ModRigFootRoll := EnsureRange(JsonGetFloat(ArgsObj, 'footRollDeg', 18.0), 0.0, 45.0);
+    end;
+
+    ModRigAsm := TModularControlRigAssembler.Create;
+    try
+      if ModRigArchStr = 'quadruped' then
+        ModRigAsm.Archetype := mcraQuadrupedCreature
+      else
+        ModRigAsm.Archetype := mcraHumanoidBiped;
+      ModRigAsm.ReverseFootRollDeg := ModRigFootRoll;
+      ModRigRep := ModRigAsm.AssembleModularRig;
+      ModRigAsm.SpawnModularRigInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Assemble Modular Control Rig');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', (ModRigRep.UnresolvedConnectorCount = 0) and (not ModRigRep.HasCyclicDependency));
+        OutPayload.Add('moduleCount', ModRigRep.ModuleCount);
+        OutPayload.Add('resolvedConnectorCount', ModRigRep.ResolvedConnectorCount);
+        OutPayload.Add('unresolvedConnectorCount', ModRigRep.UnresolvedConnectorCount);
+        OutPayload.Add('totalRigControlCount', ModRigRep.TotalRigControlCount);
+        OutPayload.Add('totalSolvedBoneCount', ModRigRep.TotalSolvedBoneCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(ModRigAsm);
     end;
     Exit;
   end;

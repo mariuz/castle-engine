@@ -655,6 +655,9 @@ begin
   Reg('metahuman_riglogic', 'MetaHuman Facial ControlBoard & RigLogic 52-FACS Studio (FRigLogic / .dna)', 'MetaHuman',
     shcCharactersAiGas, 415, 'metahuman facial controlboard ctrl_expressions riglogic dna 52 arkit facs action units psd corrective blendshapes wrinkle maps viseme lip sync mcp',
     'CTRL_expressions 2D facial rig board driving 52 ARKit/FACS channels, quadratic PSD combos & 3-zone wrinkle masks (58th MCP).');
+  Reg('modular_control_rig', 'Modular Control Rig Socket Connector & Multi-Limb Studio (UModularRig)', 'ModRig',
+    shcCharactersAiGas, 416, 'modular control rig umodularrig frigmoduleconnector socket connector spine arm leg reverse foot digitigrade quadruped spline tail 2bone ik mcp',
+    'Typed FRigModuleConnector socket assembly across Humanoid & Quadruped rigs with 2-Bone IK & Reverse-Foot pivots (59th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

@@ -243,6 +243,7 @@ uses
   TestToolPcgBiomeCore,
   TestToolChaosVisualDebugger,
   TestToolMetaHumanRigLogic,
+  TestToolModularControlRig,
   TestCastleVulkanRHI;
 
 implementation

@@ -729,6 +729,7 @@ type
       MenuItemPcgBiomeCore: TMenuItem;
       MenuItemChaosVisualDebugger: TMenuItem;
       MenuItemMetaHumanRigLogic: TMenuItem;
+      MenuItemModularControlRig: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -878,6 +879,7 @@ type
     procedure MenuItemPcgBiomeCoreClick(Sender: TObject);
     procedure MenuItemChaosVisualDebuggerClick(Sender: TObject);
     procedure MenuItemMetaHumanRigLogicClick(Sender: TObject);
+    procedure MenuItemModularControlRigClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3184,6 +3186,11 @@ begin
   MenuItemMetaHumanRigLogic.Caption := 'MetaHuman Facial ControlBoard & RigLogic 52-FACS Studio (FRigLogic / .dna)...';
   MenuItemMetaHumanRigLogic.OnClick := @MenuItemMetaHumanRigLogicClick;
   MenuItemDesign.Add(MenuItemMetaHumanRigLogic);
+
+  MenuItemModularControlRig := TMenuItem.Create(MenuItemDesign);
+  MenuItemModularControlRig.Caption := 'Modular Control Rig Socket Connector & Multi-Limb Studio (UModularRig)...';
+  MenuItemModularControlRig.OnClick := @MenuItemModularControlRigClick;
+  MenuItemDesign.Add(MenuItemModularControlRig);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7043,6 +7050,12 @@ procedure TProjectForm.MenuItemMetaHumanRigLogicClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMetaHumanRigLogicDialog;
+end;
+
+procedure TProjectForm.MenuItemModularControlRigClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowModularControlRigDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
