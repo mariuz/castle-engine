@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="316">
+    <Units Count="318">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1662,6 +1662,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormDataflowFracture"/>
       </Unit315>
+      <Unit316>
+        <Filename Value="../common-code/toolchaosclothpanel.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolChaosClothPanel"/>
+      </Unit316>
+      <Unit317>
+        <Filename Value="code/formchaosclothpanel.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormChaosClothPanel"/>
+      </Unit317>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

@@ -735,6 +735,7 @@ type
       MenuItemPixelStreaming2: TMenuItem;
       MenuItemFunctionalTestFrontend: TMenuItem;
       MenuItemDataflowFracture: TMenuItem;
+      MenuItemChaosClothPanel: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -890,6 +891,7 @@ type
     procedure MenuItemPixelStreaming2Click(Sender: TObject);
     procedure MenuItemFunctionalTestFrontendClick(Sender: TObject);
     procedure MenuItemDataflowFractureClick(Sender: TObject);
+    procedure MenuItemChaosClothPanelClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3226,6 +3228,11 @@ begin
   MenuItemDataflowFracture.Caption := 'Chaos Fracture & UDataflow Geometry Collection Studio (UGeometryCollection)...';
   MenuItemDataflowFracture.OnClick := @MenuItemDataflowFractureClick;
   MenuItemDesign.Add(MenuItemDataflowFracture);
+
+  MenuItemChaosClothPanel := TMenuItem.Create(MenuItemDesign);
+  MenuItemChaosClothPanel.Caption := 'Chaos Cloth 2D Sewing Pattern Tailor & 3D Garment Draping Studio (UChaosClothAsset)...';
+  MenuItemChaosClothPanel.OnClick := @MenuItemChaosClothPanelClick;
+  MenuItemDesign.Add(MenuItemChaosClothPanel);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7121,6 +7128,12 @@ procedure TProjectForm.MenuItemDataflowFractureClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowDataflowFractureDialog;
+end;
+
+procedure TProjectForm.MenuItemChaosClothPanelClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowChaosClothPanelDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

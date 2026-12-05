@@ -249,6 +249,7 @@ uses
   TestToolPixelStreaming2,
   TestToolFunctionalTestFrontend,
   TestToolDataflowFracture,
+  TestToolChaosClothPanel,
   TestCastleVulkanRHI;
 
 implementation

@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1491,6 +1491,13 @@ begin
   AddToolDef('cge_evaluate_dataflow_fracture',
     'Evaluate UE 5.5 Chaos Fracture & UDataflow Geometry Collection DAG (Voronoi, Radial Spiderweb, Masonry Brick) with Level 1..2 strain connectivity & exploded 3D shards.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('fabricPreset', MakePropSchema('string', 'Physical fabric preset: silk, wool, or kevlar (default silk).'));
+  P.Add('windMps', MakePropSchema('number', 'Lateral wind velocity in m/s 0..18 (default 4.2).'));
+  AddToolDef('cge_tailor_chaos_cloth_panels',
+    'Tailor UE 5.5 Chaos Cloth Asset (UChaosClothAsset) 6-panel 2D sewing patterns, weld 10 seam stitch pairs & XPBD-drape onto a 3D mannequin.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1807,6 +1814,10 @@ var
   DfPatStr: String;
   DfStrain, DfExplode: Single;
   DfRep: TDataflowFractureReport;
+  ClothTailor: TChaosClothPanelTailor;
+  ClothFabStr: String;
+  ClothWind: Single;
+  ClothRep: TChaosClothTailorReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5848,6 +5859,59 @@ begin
       end;
     finally
       FreeAndNil(DfEval);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_tailor_chaos_cloth_panels' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    ClothFabStr := 'silk';
+    ClothWind := 4.2;
+    if ArgsObj <> nil then
+    begin
+      ClothFabStr := LowerCase(ArgsObj.Get('fabricPreset', 'silk'));
+      ClothWind := EnsureRange(JsonGetFloat(ArgsObj, 'windMps', 4.2), 0.0, 20.0);
+    end;
+
+    ClothTailor := TChaosClothPanelTailor.Create;
+    try
+      if ClothFabStr = 'wool' then
+        ClothTailor.FabricPreset := cfpHeavyWoolSurcoat
+      else if ClothFabStr = 'kevlar' then
+        ClothTailor.FabricPreset := cfpTacticalBallisticVest
+      else
+        ClothTailor.FabricPreset := cfpSilkFlowingTunic;
+      ClothTailor.WindVelocityMps := ClothWind;
+
+      ClothRep := ClothTailor.TailorAndDrapeGarment;
+      ClothTailor.SpawnDrapedMannequinInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Tailor Chaos Cloth Panels');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', ClothRep.CapsulePenetrationCount = 0);
+        OutPayload.Add('patternPanelCount', ClothRep.PatternPanelCount);
+        OutPayload.Add('seamStitchCount', ClothRep.SeamStitchCount);
+        OutPayload.Add('maxSeamResidualMm', ClothRep.MaxSeamResidualMm);
+        OutPayload.Add('warpStretchStiffness', ClothRep.WarpStretchStiffness);
+        OutPayload.Add('drapedHemDropMeters', ClothRep.DrapedHemDropMeters);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(ClothTailor);
     end;
     Exit;
   end;

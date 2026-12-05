@@ -675,6 +675,9 @@ begin
   Reg('dataflow_fracture_graph', 'Chaos Fracture & UDataflow Geometry Collection Studio (UGeometryCollection)', 'Dataflow',
     shcArchitecturePcg, 421, 'chaos fracture mode udataflow ugeometrycollection non destructive voronoi radial spiderweb masonry brick level cluster proximity connectivity strain threshold exploded view mcp',
     '7-node UDataflow fracture DAG (Voronoi/Radial/Brick), Level 1..2 strain clusters & exploded view (64th MCP).');
+  Reg('chaos_cloth_panel_dataflow', 'Chaos Cloth 2D Sewing Pattern Tailor & 3D Garment Draping Studio (UChaosClothAsset)', 'Cloth2D',
+    shcArchitecturePcg, 422, 'chaos cloth asset uchaosclothasset fclothpatterntodynamicmesh 2d sewing pattern bodice sleeve pleated skirt seam stitch weld warp weft xpbd garment drape mcp',
+    '6-panel 2D garment sewing pattern sheet, 10 welded seam stitch pairs & XPBD 3D mannequin draping (65th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
