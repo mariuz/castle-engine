@@ -643,6 +643,9 @@ begin
   Reg('movie_render_queue', 'Movie Render Queue & Multi-Pass AOV Render Graph Studio (UMovieGraphConfig)', 'MovieRQ',
     shcCinematicsAudioInput, 411, 'movie render queue mrq umoviepipelinequeue umoviegraphconfig halton spatial temporal anti aliasing shutter angle motion blur high res cosine feathered tiles beauty depth normal cryptomatte smpte burn in mcp',
     'Halton(2,3) spatial/temporal AA, shutter motion blur, cosine-feathered 4K/8K tiles, 5-pass AOVs & SMPTE Burn-In (54th MCP).');
+  Reg('virtual_shadow_maps', 'Virtual Shadow Maps (VSM) Clipmap & 16K Page Cache Visualizer (FVirtualShadowMapArray)', 'VSM16K',
+    shcMaterialsVfxLighting, 412, 'virtual shadow maps vsm fvirtualshadowmaparray fvirtualshadowmapclipmap 16k page table cached static page movable invalidation wpo toroidal scroll smrt soft penumbra mcp',
+    '16Kx16K virtual shadow paging, 6 directional clipmaps (0.98mm/tx), static green cache vs movable red invalidation & SMRT (55th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

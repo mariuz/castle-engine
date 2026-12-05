@@ -239,6 +239,7 @@ uses
   TestToolAssetReferenceViewer,
   TestToolRhiComputeBridge,
   TestToolMovieRenderQueue,
+  TestToolVirtualShadowMaps,
   TestCastleVulkanRHI;
 
 implementation

@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1418,6 +1418,13 @@ begin
   AddToolDef('cge_render_movie_queue',
     'Evaluate a UE 5.5 UMoviePipelineQueue / UMovieGraphConfig cinematic render job with Halton(2,3) spatial/temporal AA, shutter-angle motion blur, cosine-feathered 4K/8K tiles, 5 AOV passes & SMPTE Burn-In.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('advanceMovable', MakePropSchema('boolean', 'Whether movable/WPO shadow casters move on the warm frame to trigger selective red page invalidation (default true).'));
+  P.Add('sunAngleDeg', MakePropSchema('number', 'Solar angular diameter in degrees for SMRT soft contact penumbra (default 0.53).'));
+  AddToolDef('cge_evaluate_virtual_shadow_maps',
+    'Evaluate UE 5.5 16Kx16K Virtual Shadow Maps (FVirtualShadowMapArray) across 6 directional clipmaps (L0..L5), auditing cached static pages vs. movable actor invalidations, VRAM savings & SMRT penumbra.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1693,6 +1700,10 @@ var
   MrqPresetStr: String;
   MrqJobIdx, MrqFrameVal: Integer;
   MrqRep: TMrqExecutionReport;
+  VsmMgr: TVirtualShadowMapManager;
+  VsmMoveActors: Boolean;
+  VsmSunDeg: Single;
+  VsmRep: TVsmTelemetryReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -5200,6 +5211,56 @@ begin
       end;
     finally
       FreeAndNil(MrqQueue);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_evaluate_virtual_shadow_maps' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    VsmMoveActors := true;
+    VsmSunDeg := 0.53;
+    if ArgsObj <> nil then
+    begin
+      VsmMoveActors := ArgsObj.Get('advanceMovable', true);
+      VsmSunDeg := EnsureRange(JsonGetFloat(ArgsObj, 'sunAngleDeg', 0.53), 0.1, 10.0);
+    end;
+
+    VsmMgr := TVirtualShadowMapManager.Create;
+    try
+      VsmMgr.SunAngularDiameterDeg := VsmSunDeg;
+      { Cold warm-up frame followed by cached static + selective movable frame }
+      VsmMgr.StepVsmFrame(Vector3(0, 2.5, 0), false);
+      VsmRep := VsmMgr.StepVsmFrame(Vector3(0, 2.5, 0), VsmMoveActors);
+      VsmMgr.SpawnVsmCourtyardShowcaseInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate Virtual Shadow Maps');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', VsmRep.AllocatedPhysicalPages > 0);
+        OutPayload.Add('virtualResolutionTexels', VsmRep.VirtualResolutionTexels);
+        OutPayload.Add('allocatedPhysicalPages', VsmRep.AllocatedPhysicalPages);
+        OutPayload.Add('cachedCleanPages', VsmRep.CachedCleanPages);
+        OutPayload.Add('invalidatedDynamicPages', VsmRep.InvalidatedDynamicPages);
+        OutPayload.Add('cacheHitRatePercent', VsmRep.CacheHitRatePercent);
+        OutPayload.Add('vramSavingsPercent', VsmRep.VramSavingsPercent);
+        OutPayload.Add('sampleContactPenumbraMm', VsmRep.SampleContactPenumbraMm);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(VsmMgr);
     end;
     Exit;
   end;

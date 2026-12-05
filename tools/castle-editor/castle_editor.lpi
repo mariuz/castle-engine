@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="296">
+    <Units Count="298">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1562,6 +1562,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMovieRenderQueue"/>
       </Unit295>
+      <Unit296>
+        <Filename Value="../common-code/toolvirtualshadowmaps.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolVirtualShadowMaps"/>
+      </Unit296>
+      <Unit297>
+        <Filename Value="code/formvirtualshadowmaps.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormVirtualShadowMaps"/>
+      </Unit297>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

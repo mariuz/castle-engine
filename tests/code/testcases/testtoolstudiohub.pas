@@ -48,7 +48,7 @@ var
   Entry: TStudioCatalogEntry;
 begin
   { Verify all 96 Horizon 2-11 studios are indexed across all 6 domain categories }
-  AssertEquals(131, TStudioHubManager.StudioCount);
+  AssertEquals(132, TStudioHubManager.StudioCount);
 
   for Cat in TStudioHubCategory do
   begin

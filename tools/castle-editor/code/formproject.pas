@@ -725,6 +725,7 @@ type
       MenuItemAssetReferenceViewer: TMenuItem;
       MenuItemRhiComputeBridge: TMenuItem;
       MenuItemMovieRenderQueue: TMenuItem;
+      MenuItemVirtualShadowMaps: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -870,6 +871,7 @@ type
     procedure MenuItemAssetReferenceViewerClick(Sender: TObject);
     procedure MenuItemRhiComputeBridgeClick(Sender: TObject);
     procedure MenuItemMovieRenderQueueClick(Sender: TObject);
+    procedure MenuItemVirtualShadowMapsClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3156,6 +3158,11 @@ begin
   MenuItemMovieRenderQueue.Caption := 'Movie Render Queue & Multi-Pass AOV Render Graph Studio (UMovieGraphConfig)...';
   MenuItemMovieRenderQueue.OnClick := @MenuItemMovieRenderQueueClick;
   MenuItemDesign.Add(MenuItemMovieRenderQueue);
+
+  MenuItemVirtualShadowMaps := TMenuItem.Create(MenuItemDesign);
+  MenuItemVirtualShadowMaps.Caption := 'Virtual Shadow Maps (VSM) Clipmap & 16K Page Cache Visualizer (FVirtualShadowMapArray)...';
+  MenuItemVirtualShadowMaps.OnClick := @MenuItemVirtualShadowMapsClick;
+  MenuItemDesign.Add(MenuItemVirtualShadowMaps);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -6991,6 +6998,12 @@ procedure TProjectForm.MenuItemMovieRenderQueueClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMovieRenderQueueDialog;
+end;
+
+procedure TProjectForm.MenuItemVirtualShadowMapsClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowVirtualShadowMapsDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
