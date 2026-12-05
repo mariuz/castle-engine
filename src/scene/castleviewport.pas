@@ -2844,9 +2844,19 @@ begin
 end;
 
 function TCastleViewport.ShadowVolumesLights(const GlobalLights: TAbstractLightInstancesList): Integer;
+
+  function CastsShadowVolumes(const Light: TAbstractLightNode): Boolean;
+  begin
+    Result :=
+      (Light is TAbstractPunctualLightNode) and
+      Light.FdOn.Value and
+      TAbstractPunctualLightNode(Light).FdShadowVolumes.Value and
+      TAbstractPunctualLightNode(Light).FdShadowVolumesMain.Value;
+  end;
+
 var
   Lights: TLightInstancesList;
-  L: PLightInstance;
+  Light: PLightInstance;
   I: Integer;
 begin
   FShadowVolumesLights.Clear;
@@ -2857,22 +2867,19 @@ begin
   begin
     if Cardinal(FShadowVolumesLights.Count) >= ShadowVolumesMaxLights then
       Break;
-    L := PLightInstance(Lights.Ptr(I));
-    if (L^.Node is TAbstractPunctualLightNode) and
-       L^.Node.FdOn.Value and
-       TAbstractPunctualLightNode(L^.Node).FdShadowVolumes.Value and
-       TAbstractPunctualLightNode(L^.Node).FdShadowVolumesMain.Value then
+    Light := PLightInstance(Lights.Ptr(I));
+    if CastsShadowVolumes(Light^.Node) then
     begin
-      FShadowVolumesLights.Add(L^.Node);
+      FShadowVolumesLights.Add(Light^.Node);
       SetLength(FShadowVolumesLightPositions, Length(FShadowVolumesLightPositions) + 1);
       { GlobalLights are in world space, see TCastleViewport.AddGlobalLightsFromScene. }
-      FShadowVolumesLightPositions[High(FShadowVolumesLightPositions)] := L^.Position;
+      FShadowVolumesLightPositions[High(FShadowVolumesLightPositions)] := Light^.Position;
       { The light shader cuts the light off at the radius, if the light has one
         (see LIGHT<Light>_HAS_RADIUS), so it adds nothing further. }
       SetLength(FShadowVolumesLightRadii, Length(FShadowVolumesLightRadii) + 1);
-      if (L^.Node is TAbstractPositionalLightNode) and
-         TAbstractPositionalLightNode(L^.Node).HasRadius then
-        FShadowVolumesLightRadii[High(FShadowVolumesLightRadii)] := L^.Radius
+      if (Light^.Node is TAbstractPositionalLightNode) and
+         TAbstractPositionalLightNode(Light^.Node).HasRadius then
+        FShadowVolumesLightRadii[High(FShadowVolumesLightRadii)] := Light^.Radius
       else
         FShadowVolumesLightRadii[High(FShadowVolumesLightRadii)] := -1;
     end;
@@ -3185,19 +3192,19 @@ begin
   Assert(Params.Collector = AllShapesCollector);
   Params.Frustum := @Params.RenderingCamera.Frustum;
   FShadowVolumesLights.Clear;
-  if GLFeatures.ShadowVolumesPossible and
-     ShadowVolumes and
-     ((ShadowVolumesMaxLights > 1) or InternalShadowVolumesAdditive) and
-     (ShadowVolumesLights(Params.GlobalLights) > 0) then
+  Params.UsingShadowVolumes := false;
+  if GLFeatures.ShadowVolumesPossible and ShadowVolumes then
   begin
-    Params.UsingShadowVolumes := true;
-    { With one light found, render like ShadowVolumesMaxLights = 1. }
-    MainLightPosition := FShadowVolumesLightPositions[0];
-  end else
-    Params.UsingShadowVolumes :=
-      GLFeatures.ShadowVolumesPossible and
-      ShadowVolumes and
-      MainLightForShadowVolumes(MainLightPosition);
+    if ((ShadowVolumesMaxLights > 1) or InternalShadowVolumesAdditive) and
+       (ShadowVolumesLights(Params.GlobalLights) > 0) then
+    begin
+      Params.UsingShadowVolumes := true;
+      { When only one light is found, RenderWithShadowVolumes renders
+        like with ShadowVolumesMaxLights = 1, using this position. }
+      MainLightPosition := FShadowVolumesLightPositions[0];
+    end else
+      Params.UsingShadowVolumes := MainLightForShadowVolumes(MainLightPosition);
+  end;
   Items.Render(Params);
 
   // call RenderOnePass multiple times, filtering AllShapesCollector in different ways

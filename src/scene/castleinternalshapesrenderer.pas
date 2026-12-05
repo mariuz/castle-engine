@@ -80,7 +80,9 @@ type
     FOcclusionCullingRenderer: TOcclusionCullingRenderer;
     FBlendingRenderer: TBlendingRenderer;
     FRenderer: TRenderer;
-    { Valid only during @link(Render), copied from TRenderOnePassParams. }
+    { Copies of TRenderOnePassParams.ShadowVolumesLights
+      and TRenderOnePassParams.LightContributionOnly,
+      for the LightRender* methods. Valid only during @link(Render). }
     FShadowVolumesLights: Contnrs.TObjectList;
     FLightContributionOnly: TObject;
     { The global light of FLightContributionOnly, nil when not found. }
@@ -800,21 +802,21 @@ begin
   if PassParams.DisableShadowVolumeCastingLights and
      PassParams.ZeroShadowVolumeCastingLights then
   begin
-    { keep the lights in the shaders, with zero contribution:
-      the shaders are then the same as in the lit pass }
+    { Keep the lights in the shaders, with zero contribution:
+      the shaders are then the same as in the lit pass. }
     LightRenderEvent := {$ifdef FPC}@{$endif}LightRender;
     if PassParams.ShadowVolumesLights <> nil then
       LightZeroEvent := {$ifdef FPC}@{$endif}LightZeroListedLights
     else
       LightZeroEvent := {$ifdef FPC}@{$endif}LightZeroShadowVolumeCastingLights;
   end else
-  if PassParams.DisableShadowVolumeCastingLights and
-     (PassParams.ShadowVolumesLights <> nil) then
-    LightRenderEvent := {$ifdef FPC}@{$endif}LightRenderDisableListedLights
-  else
   if PassParams.DisableShadowVolumeCastingLights then
-    LightRenderEvent := {$ifdef FPC}@{$endif}LightRenderDisableShadowVolumeCastingLights
-  else
+  begin
+    if PassParams.ShadowVolumesLights <> nil then
+      LightRenderEvent := {$ifdef FPC}@{$endif}LightRenderDisableListedLights
+    else
+      LightRenderEvent := {$ifdef FPC}@{$endif}LightRenderDisableShadowVolumeCastingLights;
+  end else
     LightRenderEvent := {$ifdef FPC}@{$endif}LightRender;
 
   if EffectiveOcclusionCulling then

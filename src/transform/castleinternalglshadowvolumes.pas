@@ -1046,12 +1046,6 @@ begin
   CurrentLight := nil;
   Params.InternalPass := 1;
 
-  FCountCasters := SumCasters;
-  FCountShadowsNotVisible := SumShadowsNotVisible;
-  FCountZPass := SumZPass;
-  FCountZFailNoLightCap := SumZFailNoLightCap;
-  FCountZFailAndLightCap := SumZFailAndLightCap;
-
   if DebugRender then
   begin
     SavedCount := Count;
@@ -1078,6 +1072,14 @@ begin
 
     Count := SavedCount;
   end;
+
+  { Store the sums after the DebugRender above:
+    its InitFrustumAndLight calls reset the counters. }
+  FCountCasters := SumCasters;
+  FCountShadowsNotVisible := SumShadowsNotVisible;
+  FCountZPass := SumZPass;
+  FCountZFailNoLightCap := SumZFailNoLightCap;
+  FCountZFailAndLightCap := SumZFailAndLightCap;
 
   // render all transparent stuff, never in shadow
   PassParams.Init;
