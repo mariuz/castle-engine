@@ -214,7 +214,7 @@ type
       const RenderOnePass: TSVRenderOnePassProc;
       const RenderShadowVolumes: TSVRenderProc;
       const Lights: Contnrs.TObjectList;
-      const LightPositions: array of TVector4;
+      const LightPositions: TVector4List;
       const LightScissors: array of TRectangle;
       const LightDepthBounds: array of TVector2);
 
@@ -891,7 +891,7 @@ procedure TGLShadowVolumeRenderer.RenderSeveralLights(
   const RenderOnePass: TSVRenderOnePassProc;
   const RenderShadowVolumes: TSVRenderProc;
   const Lights: Contnrs.TObjectList;
-  const LightPositions: array of TVector4;
+  const LightPositions: TVector4List;
   const LightScissors: array of TRectangle;
   const LightDepthBounds: array of TVector2);
 const
@@ -907,7 +907,7 @@ var
   SumCasters, SumShadowsNotVisible, SumZPass, SumZFailNoLightCap, SumZFailAndLightCap: Cardinal;
 begin
   Assert(GLFeatures.ShadowVolumesPossible);
-  Assert(Lights.Count = Length(LightPositions));
+  Assert(Lights.Count = LightPositions.Count);
   Assert((Length(LightScissors) = 0) or (Lights.Count = Length(LightScissors)));
   Assert((Length(LightDepthBounds) = 0) or (Lights.Count = Length(LightDepthBounds)));
   FCountLightsOutside := 0;
