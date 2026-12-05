@@ -168,6 +168,12 @@ type
     { Obscure inherited SoundEngine, returns the same thing but typecasted
       to TOpenALSoundEngineBackend. }
     function SoundEngine: TOpenALSoundEngineBackend;
+
+    { Send the source to the reverb (when spatial) or not,
+      through the low-pass filter when it is on. }
+    procedure UpdateReverbSend;
+    { Set the source's direct filter: the low-pass filter when it is on. }
+    procedure UpdateDirectFilter;
   public
     constructor Create(const ASoundEngine: TSoundEngineBackend);
     procedure ContextOpen; override;
@@ -180,11 +186,6 @@ type
     procedure SetVelocity(const Value: TVector3); override;
     procedure SetLoop(const Value: boolean); override;
     procedure SetSpatial(const Value: boolean); override;
-    { Send the source to the reverb (when spatial) or not,
-      through the low-pass filter when it is on. }
-    procedure UpdateReverbSend;
-    { Set the source's direct filter: the low-pass filter when it is on. }
-    procedure UpdateDirectFilter;
     procedure SetVolume(const Value: Single); override;
     procedure SetMinGain(const Value: Single); override;
     procedure SetMaxGain(const Value: Single); override;
