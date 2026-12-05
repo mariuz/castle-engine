@@ -162,7 +162,7 @@ var
   PayloadObj: TJSONObject;
 begin
   { 1. Verify 109 UE Studios in Studio Hub (Phase 389 uv_editor) }
-  AssertEquals(152, TStudioHubManager.StudioCount);
+  AssertEquals(153, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('uv_editor', Entry));
   AssertEquals(389, Entry.PhaseNumber);
 
@@ -182,7 +182,7 @@ begin
     try
       ToolsArr := OuterJson.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(75, ToolsArr.Count);
+      AssertEquals(76, ToolsArr.Count);
     finally
       FreeAndNil(OuterJson);
     end;
@@ -197,7 +197,7 @@ begin
         PayloadObj := InnerJson as TJSONObject;
         AssertEquals(1, PayloadObj.Integers['meshCount']);
         AssertTrue(PayloadObj.Integers['totalOverlappingPairs'] >= 15);
-        AssertEquals(152, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(153, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(InnerJson);
       end;

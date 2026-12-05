@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="338">
+    <Units Count="340">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1772,6 +1772,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormComposurePlate"/>
       </Unit337>
+      <Unit338>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolmotiondesigncloner.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolMotionDesignCloner"/>
+      </Unit338>
+      <Unit339>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formmotiondesigncloner.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormMotionDesignCloner"/>
+      </Unit339>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

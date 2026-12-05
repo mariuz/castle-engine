@@ -746,6 +746,7 @@ type
       MenuItemUnrealHordeUba: TMenuItem;
       MenuItemUsdStageLayer: TMenuItem;
       MenuItemComposurePlate: TMenuItem;
+      MenuItemMotionDesignCloner: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -912,6 +913,7 @@ type
     procedure MenuItemUnrealHordeUbaClick(Sender: TObject);
     procedure MenuItemUsdStageLayerClick(Sender: TObject);
     procedure MenuItemComposurePlateClick(Sender: TObject);
+    procedure MenuItemMotionDesignClonerClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3303,6 +3305,11 @@ begin
   MenuItemComposurePlate.Caption := 'Composure Real-Time Media Plate, Despill Chromakey & CG Holdout Studio (ACompositingElement)...';
   MenuItemComposurePlate.OnClick := @MenuItemComposurePlateClick;
   MenuItemDesign.Add(MenuItemComposurePlate);
+
+  MenuItemMotionDesignCloner := TMenuItem.Create(MenuItemDesign);
+  MenuItemMotionDesignCloner.Caption := 'Motion Design (Project Avalanche) 3D Cloner & Effector Studio (UCEClonerComponent)...';
+  MenuItemMotionDesignCloner.OnClick := @MenuItemMotionDesignClonerClick;
+  MenuItemDesign.Add(MenuItemMotionDesignCloner);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7264,6 +7271,12 @@ procedure TProjectForm.MenuItemComposurePlateClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowComposurePlateDialog;
+end;
+
+procedure TProjectForm.MenuItemMotionDesignClonerClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMotionDesignClonerDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

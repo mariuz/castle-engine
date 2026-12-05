@@ -710,6 +710,9 @@ begin
   Reg('composure_cg_plate_compositor', 'Composure Real-Time Media Plate, Despill Chromakey & CG Holdout Studio (ACompositingElement)', 'Composr',
     shcCinematicsAudioInput, 432, 'composure acompositingelement amediaplatecompelement acglayercompelement chromakeyer green blue screen luma despill brown conrady lens stmap shadow catcher holdout mcp',
     '4-layer Composure SDI MediaPlate ChromaKeyer, luma despill, Brown-Conrady STMap & CG holdout (75th MCP).');
+  Reg('motion_design_cloner_effectors', 'Motion Design (Project Avalanche) 3D Cloner & Effector Studio (UCEClonerComponent)', 'AvaClone',
+    shcCinematicsAudioInput, 433, 'motion design project avalanche uceclonercomponent aceeffectoractor honeycomb hex phyllotaxis golden spiral cloner spherical push step ripple effector broadcast mograph mcp',
+    '64-instance Honeycomb / Phyllotaxis / 8x8 Motion Design Cloner + Hermite falloff Push/Step/Ripple Effectors (76th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

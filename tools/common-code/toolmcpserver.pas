@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1570,6 +1570,13 @@ begin
   AddToolDef('cge_composite_composure_plate',
     'Evaluate UE 5.5 Composure (ACompositingElement) real-time SDI MediaPlate ChromaKeyer, despill suppression, lens STMap & CG holdout composite.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('layout', MakePropSchema('string', 'Avalanche Cloner layout: honeycomb, spiral, or grid (default honeycomb).'));
+  P.Add('effectorMode', MakePropSchema('string', 'Effector modulation mode: push, step, or ripple (default push).'));
+  AddToolDef('cge_evaluate_ava_motion_cloner',
+    'Evaluate UE 5.5 Motion Design (Project Avalanche) UCEClonerComponent 3D layouts & ACEEffectorActor Hermite falloff fields.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1931,6 +1938,9 @@ var
   CompBackStr: String;
   CompDespill: Boolean;
   CompRep: TComposureCompositeReport;
+  AvaEval: TMotionDesignClonerEvaluator;
+  AvaLayoutStr, AvaEffStr: String;
+  AvaRep: TAvaMotionClonerReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6550,6 +6560,64 @@ begin
       end;
     finally
       FreeAndNil(CompShot);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_evaluate_ava_motion_cloner' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    AvaLayoutStr := 'honeycomb';
+    AvaEffStr := 'push';
+    if ArgsObj <> nil then
+    begin
+      AvaLayoutStr := LowerCase(ArgsObj.Get('layout', 'honeycomb'));
+      AvaEffStr := LowerCase(ArgsObj.Get('effectorMode', 'push'));
+    end;
+
+    AvaEval := TMotionDesignClonerEvaluator.Create;
+    try
+      if AvaLayoutStr = 'spiral' then
+        AvaEval.LayoutKind := aclkPhyllotaxisGoldenSpiral64
+      else if AvaLayoutStr = 'grid' then
+        AvaEval.LayoutKind := aclkRectilinearMatrix8x8
+      else
+        AvaEval.LayoutKind := aclkHoneycombHexGrid64;
+
+      if AvaEffStr = 'step' then
+        AvaEval.EffectorMode := aemkDiagonalStepCascade
+      else if AvaEffStr = 'ripple' then
+        AvaEval.EffectorMode := aemkRadialVortexRipple
+      else
+        AvaEval.EffectorMode := aemkSphericalPushWave;
+
+      AvaRep := AvaEval.EvaluateClonerAndEffectors;
+      AvaEval.SpawnClonerBroadcastStageInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate Motion Design Cloner');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', AvaRep.TotalCloneCount = 64);
+        OutPayload.Add('totalCloneCount', AvaRep.TotalCloneCount);
+        OutPayload.Add('affectedCloneCount', AvaRep.AffectedCloneCount);
+        OutPayload.Add('meanElevationLiftM', AvaRep.MeanElevationLiftM);
+        OutPayload.Add('maxCloneScale', AvaRep.MaxCloneScale);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(AvaEval);
     end;
     Exit;
   end;

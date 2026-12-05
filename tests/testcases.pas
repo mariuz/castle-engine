@@ -260,6 +260,7 @@ uses
   TestToolUnrealHordeUba,
   TestToolUsdStageLayer,
   TestToolComposurePlate,
+  TestToolMotionDesignCloner,
   TestCastleVulkanRHI;
 
 implementation
