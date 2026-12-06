@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="390">
+    <Units Count="392">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2032,6 +2032,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormColorCorrectRegions"/>
       </Unit389>
+      <Unit390>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolelectraimgmediaexr.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolElectraImgMediaExr"/>
+      </Unit390>
+      <Unit391>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formelectraimgmediaexr.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormElectraImgMediaExr"/>
+      </Unit391>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

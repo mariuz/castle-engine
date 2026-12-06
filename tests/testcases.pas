@@ -286,6 +286,7 @@ uses
   TestToolModelingCageBaker,
   TestToolAnimNextSchedule,
   TestToolColorCorrectRegions,
+  TestToolElectraImgMediaExr,
   TestCastleVulkanRHI;
 
 implementation

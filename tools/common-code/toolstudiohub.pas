@@ -792,6 +792,9 @@ begin
   Reg('color_correct_regions_cdl', 'Color Correct Regions 3D ASC-CDL & Kelvin Studio (AColorCorrectRegion)', 'CCReg',
     shcCinematicsAudioInput, 458, 'color correct regions acolorcorrectregion acolorcorrectwindow asc cdl slope offset power shadows midtones highlights color wheels kelvin stencil mask mcp',
     'Priority-sorted 3D AColorCorrectRegion/Window volumes with ASC-CDL Slope/Offset/Power & Kelvin wheels (101st MCP).');
+  Reg('electra_imgmedia_exr_streamer', 'Electra & ImgMedia Tiled OpenEXR Mip Streamer Studio (UImgMediaSource)', 'ImgEXR',
+    shcCinematicsAudioInput, 459, 'electra media player imgmedia uimgmediasource umediaplatecomponent tiled openexr exr mip camera distance frustum tile culling pts lip sync ring buffer mcp',
+    'Camera-distance UImgMediaSource tiled OpenEXR mip/tile culling & Electra PTS A/V sync (102nd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

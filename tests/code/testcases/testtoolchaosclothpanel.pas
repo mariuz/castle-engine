@@ -100,7 +100,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(178, TStudioHubManager.StudioCount);
+  AssertEquals(179, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('chaos_cloth_panel_dataflow', Entry));
   AssertEquals(422, Entry.PhaseNumber);
 
@@ -117,7 +117,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(101, ToolsArr.Count);
+      AssertEquals(102, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(6, PayloadObj.Integers['patternPanelCount']);
         AssertEquals(10, PayloadObj.Integers['seamStitchCount']);
-        AssertEquals(178, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(179, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

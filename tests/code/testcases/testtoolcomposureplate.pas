@@ -102,7 +102,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(178, TStudioHubManager.StudioCount);
+  AssertEquals(179, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('composure_cg_plate_compositor', Entry));
   AssertEquals(432, Entry.PhaseNumber);
 
@@ -119,7 +119,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(101, ToolsArr.Count);
+      AssertEquals(102, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -134,7 +134,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['residualChromaSpillPct'] < 2.0);
-        AssertEquals(178, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(179, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

@@ -772,6 +772,7 @@ type
       MenuItemModelingCageBaker: TMenuItem;
       MenuItemAnimNextSchedule: TMenuItem;
       MenuItemColorCorrectRegions: TMenuItem;
+      MenuItemElectraImgMediaExr: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -964,6 +965,7 @@ type
     procedure MenuItemModelingCageBakerClick(Sender: TObject);
     procedure MenuItemAnimNextScheduleClick(Sender: TObject);
     procedure MenuItemColorCorrectRegionsClick(Sender: TObject);
+    procedure MenuItemElectraImgMediaExrClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3485,6 +3487,11 @@ begin
   MenuItemColorCorrectRegions.Caption := 'Color Correct Regions 3D ASC-CDL & Kelvin Studio (AColorCorrectRegion)...';
   MenuItemColorCorrectRegions.OnClick := @MenuItemColorCorrectRegionsClick;
   MenuItemDesign.Add(MenuItemColorCorrectRegions);
+
+  MenuItemElectraImgMediaExr := TMenuItem.Create(MenuItemDesign);
+  MenuItemElectraImgMediaExr.Caption := 'Electra & ImgMedia Tiled OpenEXR Mip Streamer Studio (UImgMediaSource)...';
+  MenuItemElectraImgMediaExr.OnClick := @MenuItemElectraImgMediaExrClick;
+  MenuItemDesign.Add(MenuItemElectraImgMediaExr);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7602,6 +7609,12 @@ procedure TProjectForm.MenuItemColorCorrectRegionsClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowColorCorrectRegionsDialog;
+end;
+
+procedure TProjectForm.MenuItemElectraImgMediaExrClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowElectraImgMediaExrDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
