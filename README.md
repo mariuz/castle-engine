@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **451+ Completed Phases** (Horizons 1–18 Complete; Horizon 19 Active), **171 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **94-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **452+ Completed Phases** (Horizons 1–18 Complete; Horizon 19 Active), **172 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **95-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -169,6 +169,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Memory Insights A..B Leak Hunter & LLM Tag Budget Studio (UE 5.5 FLowLevelMemTracker — 170 UE Studios Milestone)](docs/images/memory_insights_llm_alloc_tracker_editor.png)
 
 ![Castle Game Engine — Streaming Virtual Texturing (SVT) & UDIM Physical Tile Pool Studio (UE 5.5 UVirtualTexture2D)](docs/images/virtual_texture_streaming_mip_pool_editor.png)
+
+![Castle Game Engine — Chaos Caching Deterministic Destruction Scrub & Kinematic Playback Studio (UE 5.5 AChaosCacheManager)](docs/images/chaos_destruction_cache_player_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

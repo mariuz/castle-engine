@@ -279,6 +279,7 @@ uses
   TestToolLumenCardAtlas,
   TestToolMemoryInsightsLlm,
   TestToolSvtVirtualTexturePool,
+  TestToolChaosCachePlayer,
   TestCastleVulkanRHI;
 
 implementation

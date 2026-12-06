@@ -771,6 +771,9 @@ begin
   Reg('virtual_texture_streaming_mip_pool', 'Streaming Virtual Texturing (SVT) & UDIM Tile Pool Studio (UVirtualTexture2D)', 'SVTPool',
     shcMaterialsVfxLighting, 451, 'streaming virtual texture svt uvirtualtexture2d fvirtualtexturesystem udim 1001 1034 gpu feedback buffer 136x136 4px border bc7 bc5 bc4 poolsizescale mip drop mcp',
     'UVirtualTexture2D 4x4 UDIM GPU feedback mips, 136x136 border physical BC7/BC5/BC4 pools & VRAM savings (94th MCP).');
+  Reg('chaos_destruction_cache_player', 'Chaos Caching Record & Deterministic Scrub Studio (AChaosCacheManager)', 'ChaosCch',
+    shcArchitecturePcg, 452, 'chaos caching achaoscachemanager uchaoscachecollection ecachemode play record fobservedcomponent hermite bone transform track fbreakingeventdata kinematic scrub mcp',
+    'AChaosCacheManager Hermite-compressed UGeometryCollection bone tracks, FBreakingEventData & 0.09ms scrub (95th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

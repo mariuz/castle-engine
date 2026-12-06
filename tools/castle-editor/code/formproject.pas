@@ -765,6 +765,7 @@ type
       MenuItemLumenCardAtlas: TMenuItem;
       MenuItemMemoryInsightsLlm: TMenuItem;
       MenuItemSvtVirtualTexturePool: TMenuItem;
+      MenuItemChaosCachePlayer: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -950,6 +951,7 @@ type
     procedure MenuItemLumenCardAtlasClick(Sender: TObject);
     procedure MenuItemMemoryInsightsLlmClick(Sender: TObject);
     procedure MenuItemSvtVirtualTexturePoolClick(Sender: TObject);
+    procedure MenuItemChaosCachePlayerClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3436,6 +3438,11 @@ begin
   MenuItemSvtVirtualTexturePool.Caption := 'Streaming Virtual Texturing (SVT) & UDIM Tile Pool Studio (UVirtualTexture2D)...';
   MenuItemSvtVirtualTexturePool.OnClick := @MenuItemSvtVirtualTexturePoolClick;
   MenuItemDesign.Add(MenuItemSvtVirtualTexturePool);
+
+  MenuItemChaosCachePlayer := TMenuItem.Create(MenuItemDesign);
+  MenuItemChaosCachePlayer.Caption := 'Chaos Caching Record & Deterministic Scrub Studio (AChaosCacheManager)...';
+  MenuItemChaosCachePlayer.OnClick := @MenuItemChaosCachePlayerClick;
+  MenuItemDesign.Add(MenuItemChaosCachePlayer);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7511,6 +7518,12 @@ procedure TProjectForm.MenuItemSvtVirtualTexturePoolClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowSvtVirtualTexturePoolDialog;
+end;
+
+procedure TProjectForm.MenuItemChaosCachePlayerClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowChaosCachePlayerDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

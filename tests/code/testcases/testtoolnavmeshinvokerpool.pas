@@ -99,7 +99,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(171, TStudioHubManager.StudioCount);
+  AssertEquals(172, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('smart_navmesh_invoker_octree', Entry));
   AssertEquals(445, Entry.PhaseNumber);
 
@@ -116,7 +116,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(94, ToolsArr.Count);
+      AssertEquals(95, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -131,7 +131,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Integers['dirtyOctreeRebuiltTiles'] >= 2);
-        AssertEquals(171, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(172, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

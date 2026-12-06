@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="376">
+    <Units Count="378">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1962,6 +1962,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormSvtVirtualTexturePool"/>
       </Unit375>
+      <Unit376>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolchaoscacheplayer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolChaosCachePlayer"/>
+      </Unit376>
+      <Unit377>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formchaoscacheplayer.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormChaosCachePlayer"/>
+      </Unit377>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
