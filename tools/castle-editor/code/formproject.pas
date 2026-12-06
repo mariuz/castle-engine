@@ -757,6 +757,7 @@ type
       MenuItemPathTracerReference: TMenuItem;
       MenuItemLandscapeGrassWpo: TMenuItem;
       MenuItemRbfPoseDriver: TMenuItem;
+      MenuItemAudioInsightsModulation: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -934,6 +935,7 @@ type
     procedure MenuItemPathTracerReferenceClick(Sender: TObject);
     procedure MenuItemLandscapeGrassWpoClick(Sender: TObject);
     procedure MenuItemRbfPoseDriverClick(Sender: TObject);
+    procedure MenuItemAudioInsightsModulationClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3380,6 +3382,11 @@ begin
   MenuItemRbfPoseDriver.Caption := 'UPoseAsset & RBF AnimNode_PoseDriver Corrective Morph Studio (FRBFParams)...';
   MenuItemRbfPoseDriver.OnClick := @MenuItemRbfPoseDriverClick;
   MenuItemDesign.Add(MenuItemRbfPoseDriver);
+
+  MenuItemAudioInsightsModulation := TMenuItem.Create(MenuItemDesign);
+  MenuItemAudioInsightsModulation.Caption := 'Audio Insights & Audio Modulation ControlBus Matrix Studio (USoundControlBusMix)...';
+  MenuItemAudioInsightsModulation.OnClick := @MenuItemAudioInsightsModulationClick;
+  MenuItemDesign.Add(MenuItemAudioInsightsModulation);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7407,6 +7414,12 @@ procedure TProjectForm.MenuItemRbfPoseDriverClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowRbfPoseDriverDialog;
+end;
+
+procedure TProjectForm.MenuItemAudioInsightsModulationClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowAudioInsightsModulationDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

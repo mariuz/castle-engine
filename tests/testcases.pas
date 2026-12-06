@@ -271,6 +271,7 @@ uses
   TestToolPathTracerReference,
   TestToolLandscapeGrassWpo,
   TestToolRbfPoseDriver,
+  TestToolAudioInsightsModulation,
   TestCastleVulkanRHI;
 
 implementation

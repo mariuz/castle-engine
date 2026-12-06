@@ -100,7 +100,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(163, TStudioHubManager.StudioCount);
+  AssertEquals(164, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('landscape_grass_nanite_wpo', Entry));
   AssertEquals(442, Entry.PhaseNumber);
 
@@ -117,7 +117,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(86, ToolsArr.Count);
+      AssertEquals(87, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Integers['totalGrassInstances'] > 10000);
         AssertTrue(PayloadObj.Floats['vsmPageInvalidationsSavedPct'] > 60.0);
-        AssertEquals(163, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(164, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

@@ -745,6 +745,9 @@ begin
   Reg('skeleton_curve_morph_pose_driver', 'UPoseAsset & RBF AnimNode_PoseDriver Corrective Morph Studio (FRBFParams)', 'RBFMorph',
     shcCharactersAiGas, 443, 'uposeasset fanimnode_posedriver frbfparams radial basis function gaussian exponential cubic swing cone clavicle deltoid corrective umorphtarget partition of unity mcp',
     'Swing-space RBF PoseDriver (Gaussian/Exp/Cubic) driving 5 corrective shoulder morph curves with Sum(w)=1.0 (86th MCP).');
+  Reg('audio_insights_modulation_matrix', 'Audio Insights & Audio Modulation ControlBus Matrix Studio (USoundControlBusMix)', 'AudioMod',
+    shcCinematicsAudioInput, 444, 'audio insights faudioinsightsmodule audio modulation usoundcontrolbus usoundcontrolbusmix envelope follower lfo lpf hpf loudness lufs physical virtualized loop voice mcp',
+    'Audio Insights physical/virtualized loop voice profiler, EBU R128 LUFS & USoundControlBusMix matrix (87th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

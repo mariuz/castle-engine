@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="360">
+    <Units Count="362">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1882,6 +1882,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormRbfPoseDriver"/>
       </Unit359>
+      <Unit360>
+        <Filename Value="../common-code/toolaudioinsightsmodulation.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolAudioInsightsModulation"/>
+      </Unit360>
+      <Unit361>
+        <Filename Value="code/formaudioinsightsmodulation.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormAudioInsightsModulation"/>
+      </Unit361>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
