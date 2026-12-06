@@ -1940,7 +1940,9 @@ begin
         BufBarriers2[I].srcAccessMask := VK_ACCESS_2_NONE;
       end else
       begin
-        BufBarriers2[I].srcStageMask := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+        { Vulkan 1.3 Synchronization2: narrow DMA copy source stage to COPY_BIT
+          instead of ALL_TRANSFER_BIT so concurrent blits/clears/resolves don't stall. }
+        BufBarriers2[I].srcStageMask := VK_PIPELINE_STAGE_2_COPY_BIT;
         BufBarriers2[I].srcAccessMask := VK_ACCESS_2_TRANSFER_WRITE_BIT;
       end;
       if AIsAsyncRelease then
@@ -2083,6 +2085,7 @@ begin
       Inc(FQueueOwnershipTransferCount);
     if not APreCopyToTransferDst then
     begin
+      ImgItem.DstTexture.FAttachmentHazardPending := False;
       if KeepTransferDst then
         ImgItem.DstTexture.CurrentState := rsTransferDst
       else
@@ -2111,9 +2114,9 @@ begin
       ImgBarriers2[OutCount].sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
       if APreCopyToTransferDst then
       begin
-        ImgBarriers2[OutCount].srcStageMask := VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT;
+        ImgBarriers2[OutCount].srcStageMask := VK_PIPELINE_STAGE_2_NONE;
         ImgBarriers2[OutCount].srcAccessMask := VK_ACCESS_2_NONE;
-        ImgBarriers2[OutCount].dstStageMask := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+        ImgBarriers2[OutCount].dstStageMask := VK_PIPELINE_STAGE_2_COPY_BIT;
         ImgBarriers2[OutCount].dstAccessMask := VK_ACCESS_2_TRANSFER_WRITE_BIT;
         ImgBarriers2[OutCount].oldLayout := VK_IMAGE_LAYOUT_UNDEFINED;
         ImgBarriers2[OutCount].newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
@@ -2131,7 +2134,7 @@ begin
           ImgBarriers2[OutCount].srcAccessMask := VK_ACCESS_2_NONE;
         end else
         begin
-          ImgBarriers2[OutCount].srcStageMask := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+          ImgBarriers2[OutCount].srcStageMask := VK_PIPELINE_STAGE_2_COPY_BIT;
           ImgBarriers2[OutCount].srcAccessMask := VK_ACCESS_2_TRANSFER_WRITE_BIT;
         end;
 
@@ -2141,7 +2144,7 @@ begin
           ImgBarriers2[OutCount].dstAccessMask := VK_ACCESS_2_NONE;
         end else if KeepTransferDst then
         begin
-          ImgBarriers2[OutCount].dstStageMask := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+          ImgBarriers2[OutCount].dstStageMask := VK_PIPELINE_STAGE_2_BLIT_BIT;
           ImgBarriers2[OutCount].dstAccessMask := VK_ACCESS_2_TRANSFER_READ_BIT or VK_ACCESS_2_TRANSFER_WRITE_BIT;
         end else
         begin
@@ -3832,80 +3835,56 @@ begin
     Result := Min(MaxDraws, FLastVisibleInstanceCount);
 end;
 
-function TCastleVulkanComputeCuller.ReadBackVisibleCount: Cardinal;
+function ReadBackMappedGpuBufferRange(const ADevice: TVulkanRHIDevice;
+  const ABuffer: TRHIBuffer; const AByteOffset, AByteSize: PtrUInt;
+  out ADst): Boolean;
 var
-  MappedVis: PCardinal;
+  Mapped: Pointer;
 begin
-  Result := FLastVisibleInstanceCount;
-  if FVisibilityOutputBuffer <> nil then
+  Result := False;
+  if (ABuffer = nil) or (AByteSize = 0) then
+    Exit;
+  if (ADevice <> nil) and (ADevice.Handle <> nil) then
   begin
-    if (FDevice <> nil) and (FDevice.Handle <> nil) then
+    ADevice.WaitIdle;
+    if (ADevice.MemoryAllocator <> nil) and (ABuffer is TVulkanRHIBuffer) then
+      ADevice.MemoryAllocator.InvalidateAllocation(
+        TVulkanRHIBuffer(ABuffer).Allocation, 0, AByteOffset + AByteSize);
+  end;
+  Mapped := ABuffer.Map;
+  try
+    if Mapped <> nil then
     begin
-      FDevice.WaitIdle;
-      if (FDevice.MemoryAllocator <> nil) and (FVisibilityOutputBuffer is TVulkanRHIBuffer) then
-        FDevice.MemoryAllocator.InvalidateAllocation(
-          TVulkanRHIBuffer(FVisibilityOutputBuffer).Allocation, 0, SizeOf(Cardinal));
+      Move(PByte(PtrUInt(Mapped) + AByteOffset)^, ADst, AByteSize);
+      Result := True;
     end;
-    MappedVis := PCardinal(FVisibilityOutputBuffer.Map);
-    try
-      if MappedVis <> nil then
-        Result := MappedVis^;
-    finally
-      FVisibilityOutputBuffer.Unmap;
-    end;
+  finally
+    ABuffer.Unmap;
   end;
 end;
 
+function TCastleVulkanComputeCuller.ReadBackVisibleCount: Cardinal;
+begin
+  Result := FLastVisibleInstanceCount;
+  ReadBackMappedGpuBufferRange(FDevice, FVisibilityOutputBuffer, 0, SizeOf(Cardinal), Result);
+end;
+
 function TCastleVulkanComputeCuller.ReadBackVisibilityFlag(const AIndex: Cardinal): Cardinal;
-var
-  MappedVis: PCardinal;
 begin
   Result := 0;
-  if (FVisibilityOutputBuffer <> nil) and (AIndex < FMaxInstances) then
-  begin
-    if (FDevice <> nil) and (FDevice.Handle <> nil) then
-    begin
-      FDevice.WaitIdle;
-      if (FDevice.MemoryAllocator <> nil) and (FVisibilityOutputBuffer is TVulkanRHIBuffer) then
-        FDevice.MemoryAllocator.InvalidateAllocation(
-          TVulkanRHIBuffer(FVisibilityOutputBuffer).Allocation, 0,
-          PtrUInt(AIndex + 2) * SizeOf(Cardinal));
-    end;
-    MappedVis := PCardinal(FVisibilityOutputBuffer.Map);
-    try
-      if MappedVis <> nil then
-        Result := PCardinal(PtrUInt(MappedVis) + PtrUInt(AIndex + 1) * SizeOf(Cardinal))^;
-    finally
-      FVisibilityOutputBuffer.Unmap;
-    end;
-  end;
+  if AIndex < FMaxInstances then
+    ReadBackMappedGpuBufferRange(FDevice, FVisibilityOutputBuffer,
+      PtrUInt(AIndex + 1) * SizeOf(Cardinal), SizeOf(Cardinal), Result);
 end;
 
 function TCastleVulkanComputeCuller.ReadBackIndirectCommand(
   const AIndex: Cardinal): TRHIDrawIndexedIndirectCommand;
-var
-  MappedIndirect: PRHIDrawIndexedIndirectCommand;
 begin
   FillChar(Result, SizeOf(Result), 0);
-  if (FIndirectOutputBuffer <> nil) and (AIndex < FMaxInstances) then
-  begin
-    if (FDevice <> nil) and (FDevice.Handle <> nil) then
-    begin
-      FDevice.WaitIdle;
-      if (FDevice.MemoryAllocator <> nil) and (FIndirectOutputBuffer is TVulkanRHIBuffer) then
-        FDevice.MemoryAllocator.InvalidateAllocation(
-          TVulkanRHIBuffer(FIndirectOutputBuffer).Allocation, 0,
-          PtrUInt(AIndex + 1) * SizeOf(TRHIDrawIndexedIndirectCommand));
-    end;
-    MappedIndirect := PRHIDrawIndexedIndirectCommand(FIndirectOutputBuffer.Map);
-    try
-      if MappedIndirect <> nil then
-        Result := PRHIDrawIndexedIndirectCommand(
-          PtrUInt(MappedIndirect) + PtrUInt(AIndex) * SizeOf(TRHIDrawIndexedIndirectCommand))^;
-    finally
-      FIndirectOutputBuffer.Unmap;
-    end;
-  end;
+  if AIndex < FMaxInstances then
+    ReadBackMappedGpuBufferRange(FDevice, FIndirectOutputBuffer,
+      PtrUInt(AIndex) * SizeOf(TRHIDrawIndexedIndirectCommand),
+      SizeOf(TRHIDrawIndexedIndirectCommand), Result);
 end;
 
 { ---------------------------------------------------------------------------- }

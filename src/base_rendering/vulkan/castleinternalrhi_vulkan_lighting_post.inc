@@ -855,7 +855,7 @@ begin
 
   TexDesc := TRHITextureDesc.Create2D(
     FWidth, FHeight, pfR16_Float,
-    [tuSampled, tuStorage, tuColorAttachment, tuTransferSrc, tuTransferDst], 1, 1);
+    [tuSampled, tuStorage, tuTransferSrc, tuTransferDst], 1, 1);
   TexDesc.DebugName := 'GTAORawTexture';
   FRawGTAOTexture := FDevice.CreateTexture(TexDesc) as TVulkanRHITexture;
 
@@ -1083,7 +1083,7 @@ begin
 
   TexDesc := TRHITextureDesc.Create2D(
     FWidth, FHeight, pfRGBA16_Float,
-    [tuSampled, tuStorage, tuColorAttachment, tuTransferSrc, tuTransferDst], 1, 1);
+    [tuSampled, tuStorage, tuTransferSrc, tuTransferDst], 1, 1);
   TexDesc.DebugName := 'HiZSSRReflectionTexture';
   FSSRReflectionTexture := FDevice.CreateTexture(TexDesc) as TVulkanRHITexture;
 end;

@@ -768,6 +768,10 @@ type
     { Resource Barriers & Transitions }
     procedure TransitionTexture(const Texture: TRHITexture;
       const NewState: TRHIResourceState); virtual; abstract;
+    { Coalesces multiple texture state transitions into a single batched barrier call
+      (e.g. one vkCmdPipelineBarrier2 packet on Vulkan 1.3 / Synchronization2). }
+    procedure TransitionTexturesBatch(const Textures: array of TRHITexture;
+      const NewStates: array of TRHIResourceState); virtual;
     { Emits an explicit physical memory aliasing barrier before activating NewTexture
       on shared transient memory previously written/read through OldTexture (Phase 111.1). }
     procedure EmitAliasingBarrier(const OldTexture, NewTexture: TRHITexture); virtual;

@@ -197,6 +197,9 @@ var
   Allocator: TCastleVulkanMemoryAllocator;
   AllocA, AllocB, AllocStaging, AllocReBar: TVulkanMemoryAllocation;
   NonReBarProps, ReBarProps: VkPhysicalDeviceMemoryProperties;
+  HeadlessDev: TVulkanRHIDevice;
+  BatchCmd: TVulkanRHICommandList;
+  TexA, TexB, TexC: TRHITexture;
 begin
   { 1. Hardware Vendor ID & Driver ID classification across desktop, Apple & mobile GPUs }
   AssertEquals('0x10DE must classify as vvNVIDIA',
@@ -342,6 +345,45 @@ begin
     Int64(256), Int64(RangeOffset));
   AssertEquals('Non-coherent flush size must round up to 64B atom multiple covering [273..323) = 128',
     Int64(128), Int64(RangeSize));
+
+  { 6. AMD RDNA DCC / NVIDIA ROP Compression Usage Hygiene & Coalesced TransitionTexturesBatch }
+  HeadlessDev := TVulkanRHIDevice.CreateHeadless(VkPhysicalDevice(PtrUInt($1234)), False, True, VK_API_VERSION_1_3);
+  BatchCmd := nil;
+  TexA := nil;
+  TexB := nil;
+  TexC := nil;
+  try
+    HeadlessDev.HDRPostProcessor.EnsureHDRTargets(1280, 720);
+    HeadlessDev.GTAO.EnsureGTAOTargets(1280, 720, False);
+    HeadlessDev.SSR.EnsureSSRTarget(1280, 720);
+    AssertFalse('HDRSceneTexture must NOT carry tuStorage so AMD DCC / NVIDIA ROP compression stays active',
+      tuStorage in HeadlessDev.HDRPostProcessor.HDRSceneTexture.Desc.Usage);
+    AssertFalse('Compute-only BloomMipTextures[0] must NOT carry tuColorAttachment',
+      tuColorAttachment in HeadlessDev.HDRPostProcessor.BloomMipTextures[0].Desc.Usage);
+    AssertFalse('Compute-only RawGTAOTexture must NOT carry tuColorAttachment',
+      tuColorAttachment in HeadlessDev.GTAO.RawGTAOTexture.Desc.Usage);
+    AssertFalse('Compute-only SSRReflectionTexture must NOT carry tuColorAttachment',
+      tuColorAttachment in HeadlessDev.SSR.SSRReflectionTexture.Desc.Usage);
+
+    TexA := HeadlessDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm, [tuSampled, tuStorage]));
+    TexB := HeadlessDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm, [tuSampled, tuStorage]));
+    TexC := HeadlessDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm, [tuSampled, tuStorage]));
+    BatchCmd := TVulkanRHICommandList.Create(HeadlessDev, 0);
+    BatchCmd.BeginRecording;
+    BatchCmd.TransitionTexturesBatch([TexA, TexB, TexC],
+      [rsUnorderedAccess, rsUnorderedAccess, rsShaderRead]);
+    BatchCmd.EndRecording;
+    AssertEquals('TransitionTexturesBatch across 3 textures must record 3 logical transitions',
+      Cardinal(3), BatchCmd.BarrierCount);
+    AssertEquals('TransitionTexturesBatch across 3 textures must coalesce into 1 Sync2 barrier packet',
+      Cardinal(1), BatchCmd.Sync2BarrierCount);
+  finally
+    FreeAndNil(BatchCmd);
+    FreeAndNil(TexC);
+    FreeAndNil(TexB);
+    FreeAndNil(TexA);
+    FreeAndNil(HeadlessDev);
+  end;
 end;
 
 procedure TTestCastleVulkanRHI.TestMoltenVKPortabilitySubsetNegotiationAndPipelineAdaptationRHI;

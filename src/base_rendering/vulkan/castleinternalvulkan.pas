@@ -479,6 +479,9 @@ const
   VK_RENDERING_SUSPENDING_BIT = $00000002;
   VK_RENDERING_RESUMING_BIT = $00000004;
   VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES = 51;
+  VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES = 53;
+  VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT = $00000100;
+  VK_PIPELINE_CREATE_EARLY_RETURN_ON_FAILURE_BIT = $00000200;
   VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DRAW_PARAMETERS_FEATURES = 1000063000;
   VK_IMAGE_CREATE_ALIAS_BIT = $00000400;
   VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_NAME_INFO_EXT = 1000128000;
@@ -2300,6 +2303,27 @@ type
     subgroupBroadcastDynamicId: VkBool32;
   end;
   PVkPhysicalDeviceVulkan12Features = ^VkPhysicalDeviceVulkan12Features;
+
+  VkPhysicalDeviceVulkan13Features = record
+    sType: VkStructureType;
+    pNext: Pointer;
+    robustImageAccess: VkBool32;
+    inlineUniformBlock: VkBool32;
+    descriptorBindingInlineUniformBlockUpdateAfterBind: VkBool32;
+    pipelineCreationCacheControl: VkBool32;
+    privateData: VkBool32;
+    shaderDemoteToHelperInvocation: VkBool32;
+    shaderTerminateInvocation: VkBool32;
+    subgroupSizeControl: VkBool32;
+    computeFullSubgroups: VkBool32;
+    synchronization2: VkBool32;
+    textureCompressionASTC_HDR: VkBool32;
+    shaderZeroInitializeWorkgroupMemory: VkBool32;
+    dynamicRendering: VkBool32;
+    shaderIntegerDotProduct: VkBool32;
+    maintenance4: VkBool32;
+  end;
+  PVkPhysicalDeviceVulkan13Features = ^VkPhysicalDeviceVulkan13Features;
 
   VkMemoryBarrier = record
     sType: VkStructureType;

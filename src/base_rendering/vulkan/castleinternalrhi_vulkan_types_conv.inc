@@ -1732,4 +1732,138 @@ begin
   end;
 end;
 
+type
+  TVkVertexBindingDescArray = array of VkVertexInputBindingDescription;
+  TVkVertexAttrDescArray = array of VkVertexInputAttributeDescription;
+  TVkColorBlendAttachmentArray = array of VkPipelineColorBlendAttachmentState;
+  TVkFormatArray = array of VkFormat;
+
+procedure BuildVkVertexInputDescriptions(const AInput: TRHIVertexInputDesc;
+  out ABindings: TVkVertexBindingDescArray;
+  out AAttrs: TVkVertexAttrDescArray;
+  out AInfo: VkPipelineVertexInputStateCreateInfo);
+var
+  I: Integer;
+begin
+  SetLength(ABindings, Length(AInput.Bindings));
+  for I := 0 to High(AInput.Bindings) do
+  begin
+    ABindings[I].binding := AInput.Bindings[I].Binding;
+    ABindings[I].stride := AInput.Bindings[I].Stride;
+    if AInput.Bindings[I].PerInstance then
+      ABindings[I].inputRate := VK_VERTEX_INPUT_RATE_INSTANCE
+    else
+      ABindings[I].inputRate := VK_VERTEX_INPUT_RATE_VERTEX;
+  end;
+
+  SetLength(AAttrs, Length(AInput.Attributes));
+  for I := 0 to High(AInput.Attributes) do
+  begin
+    AAttrs[I].location := AInput.Attributes[I].Location;
+    AAttrs[I].binding := AInput.Attributes[I].Binding;
+    AAttrs[I].format := RHIToVkVertexFormat(AInput.Attributes[I].Format);
+    AAttrs[I].offset := AInput.Attributes[I].Offset;
+  end;
+
+  FillChar(AInfo, SizeOf(AInfo), 0);
+  AInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+  AInfo.vertexBindingDescriptionCount := Length(ABindings);
+  if Length(ABindings) > 0 then
+    AInfo.pVertexBindingDescriptions := @ABindings[0];
+  AInfo.vertexAttributeDescriptionCount := Length(AAttrs);
+  if Length(AAttrs) > 0 then
+    AInfo.pVertexAttributeDescriptions := @AAttrs[0];
+end;
+
+procedure InitVkRasterizationState(const ARast: TRHIRasterizerStateDesc;
+  out AInfo: VkPipelineRasterizationStateCreateInfo);
+begin
+  FillChar(AInfo, SizeOf(AInfo), 0);
+  AInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+  AInfo.depthClampEnable := Ord(ARast.DepthClampEnable);
+  AInfo.rasterizerDiscardEnable := VK_FALSE;
+  AInfo.polygonMode := RHIToVkPolygonMode(ARast.PolygonMode);
+  AInfo.cullMode := RHIToVkCullMode(ARast.CullMode);
+  AInfo.frontFace := RHIToVkFrontFace(ARast.FrontFace);
+  AInfo.depthBiasEnable := Ord(ARast.DepthBiasEnable);
+  AInfo.lineWidth := 1.0;
+end;
+
+procedure InitVkDepthStencilState(const ADS: TRHIDepthStencilStateDesc;
+  const ADepthFormat: TRHIPixelFormat;
+  out AInfo: VkPipelineDepthStencilStateCreateInfo);
+begin
+  FillChar(AInfo, SizeOf(AInfo), 0);
+  AInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+  if ADepthFormat <> pfUndefined then
+  begin
+    AInfo.depthTestEnable := Ord(ADS.DepthTestEnable);
+    AInfo.depthWriteEnable := Ord(ADS.DepthWriteEnable);
+    AInfo.depthCompareOp := RHIToVkCompareOp(ADS.DepthCompareOp);
+    if ADepthFormat in [pfD24_UNorm_S8_UInt, pfD32_Float_S8_UInt] then
+      AInfo.stencilTestEnable := Ord(ADS.StencilTestEnable);
+  end;
+  AInfo.front := RHIToVkStencilOpState(ADS.FrontStencil);
+  AInfo.back := RHIToVkStencilOpState(ADS.BackStencil);
+end;
+
+procedure BuildVkColorBlendState(const ABlend: TRHIBlendStateDesc;
+  const AAttachmentCount: Integer;
+  out AAttachments: TVkColorBlendAttachmentArray;
+  out AInfo: VkPipelineColorBlendStateCreateInfo);
+var
+  I: Integer;
+begin
+  SetLength(AAttachments, Max(0, AAttachmentCount));
+  for I := 0 to High(AAttachments) do
+  begin
+    FillChar(AAttachments[I], SizeOf(VkPipelineColorBlendAttachmentState), 0);
+    AAttachments[I].blendEnable := Ord(ABlend.BlendEnable);
+    AAttachments[I].srcColorBlendFactor := RHIToVkBlendFactor(ABlend.SrcColorBlendFactor);
+    AAttachments[I].dstColorBlendFactor := RHIToVkBlendFactor(ABlend.DstColorBlendFactor);
+    AAttachments[I].colorBlendOp := RHIToVkBlendOp(ABlend.ColorBlendOp);
+    AAttachments[I].srcAlphaBlendFactor := RHIToVkBlendFactor(ABlend.SrcAlphaBlendFactor);
+    AAttachments[I].dstAlphaBlendFactor := RHIToVkBlendFactor(ABlend.DstAlphaBlendFactor);
+    AAttachments[I].alphaBlendOp := RHIToVkBlendOp(ABlend.AlphaBlendOp);
+    if ABlend.DisableColorWrites then
+      AAttachments[I].colorWriteMask := 0
+    else if ABlend.ColorWriteMask <> 0 then
+      AAttachments[I].colorWriteMask := ABlend.ColorWriteMask
+    else
+      AAttachments[I].colorWriteMask := $0F;
+  end;
+
+  FillChar(AInfo, SizeOf(AInfo), 0);
+  AInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+  AInfo.attachmentCount := Length(AAttachments);
+  if Length(AAttachments) > 0 then
+    AInfo.pAttachments := @AAttachments[0];
+  AInfo.blendConstants[0] := 1.0;
+  AInfo.blendConstants[1] := 1.0;
+  AInfo.blendConstants[2] := 1.0;
+  AInfo.blendConstants[3] := 1.0;
+end;
+
+procedure BuildVkPipelineRenderingInfo(
+  const AColorFormatsRHI: array of TRHIPixelFormat;
+  const ADepthFormat: TRHIPixelFormat;
+  out AColorFormatsVk: TVkFormatArray;
+  out AInfo: VkPipelineRenderingCreateInfoKHR);
+var
+  I: Integer;
+begin
+  SetLength(AColorFormatsVk, Length(AColorFormatsRHI));
+  for I := 0 to High(AColorFormatsRHI) do
+    AColorFormatsVk[I] := RHIToVkFormat(AColorFormatsRHI[I]);
+
+  FillChar(AInfo, SizeOf(AInfo), 0);
+  AInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR;
+  AInfo.colorAttachmentCount := Length(AColorFormatsVk);
+  if Length(AColorFormatsVk) > 0 then
+    AInfo.pColorAttachmentFormats := @AColorFormatsVk[0];
+  AInfo.depthAttachmentFormat := RHIToVkFormat(ADepthFormat);
+  if ADepthFormat in [pfD24_UNorm_S8_UInt, pfD32_Float_S8_UInt] then
+    AInfo.stencilAttachmentFormat := AInfo.depthAttachmentFormat;
+end;
+
 {$endif read_implementation}

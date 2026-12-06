@@ -78,6 +78,7 @@
     FLastRenderedMipLevel: Cardinal;
     FLastRenderedArrayLayer: Cardinal;
     FRenderedLayerMask: Cardinal;
+    FAttachmentHazardPending: Boolean;
     FPresentReadbackShadow: TVulkanRHITexture;
     FPresentReadbackStaging: TVulkanRHIBuffer;
     FMip0FacePixels: array[0..5] of array of Byte;
@@ -458,6 +459,8 @@
 
     procedure TransitionTexture(const Texture: TRHITexture;
       const NewState: TRHIResourceState); override;
+    procedure TransitionTexturesBatch(const Textures: array of TRHITexture;
+      const NewStates: array of TRHIResourceState); override;
     procedure EmitAliasingBarrier(const OldTexture, NewTexture: TRHITexture); override;
     procedure TransitionBuffer(const Buffer: TRHIBuffer;
       const OldState, NewState: TRHIResourceState);
@@ -3186,25 +3189,24 @@ var
   Stages: array[0..3] of VkPipelineShaderStageCreateInfo;
   IsMeshPipeline: Boolean;
   StageCount: Cardinal;
-  VertexBindings: array of VkVertexInputBindingDescription;
-  VertexAttrs: array of VkVertexInputAttributeDescription;
+  VertexBindings: TVkVertexBindingDescArray;
+  VertexAttrs: TVkVertexAttrDescArray;
   VertexInputInfo: VkPipelineVertexInputStateCreateInfo;
   InputAssembly: VkPipelineInputAssemblyStateCreateInfo;
   ViewportState: VkPipelineViewportStateCreateInfo;
   Rasterizer: VkPipelineRasterizationStateCreateInfo;
   Multisampling: VkPipelineMultisampleStateCreateInfo;
   DepthStencil: VkPipelineDepthStencilStateCreateInfo;
-  BlendAttachments: array of VkPipelineColorBlendAttachmentState;
+  BlendAttachments: TVkColorBlendAttachmentArray;
   ColorBlending: VkPipelineColorBlendStateCreateInfo;
   DynamicStates: array[0..9] of VkDynamicState;
   DynamicStateCount: Cardinal;
   DynamicStateInfo: VkPipelineDynamicStateCreateInfo;
-  ColorFormats: array of VkFormat;
+  ColorFormats: TVkFormatArray;
   RenderingInfo: VkPipelineRenderingCreateInfoKHR;
   PipelineInfo: VkGraphicsPipelineCreateInfo;
   LibHandles: array[0..3] of VkPipeline;
   LinkInfo: VkPipelineLibraryCreateInfoKHR;
-  I: Integer;
 begin
   if (ADevice <> nil) and ADevice.PortabilitySubsetCaps.Active then
     ADesc := AdaptPipelineDescForPortabilitySubset(AInputDesc, ADevice.PortabilitySubsetCaps)
@@ -3305,37 +3307,9 @@ begin
     AppendVkShaderStage(Stages, StageCount, ADesc.GeometryShader, VK_SHADER_STAGE_GEOMETRY_BIT);
   end;
 
-  { 3. Vertex Input Layout }
-  SetLength(VertexBindings, Length(ADesc.VertexInput.Bindings));
-  for I := 0 to High(ADesc.VertexInput.Bindings) do
-  begin
-    VertexBindings[I].binding := ADesc.VertexInput.Bindings[I].Binding;
-    VertexBindings[I].stride := ADesc.VertexInput.Bindings[I].Stride;
-    if ADesc.VertexInput.Bindings[I].PerInstance then
-      VertexBindings[I].inputRate := VK_VERTEX_INPUT_RATE_INSTANCE
-    else
-      VertexBindings[I].inputRate := VK_VERTEX_INPUT_RATE_VERTEX;
-  end;
+  { 3. Vertex Input & Fixed-Function States }
+  BuildVkVertexInputDescriptions(ADesc.VertexInput, VertexBindings, VertexAttrs, VertexInputInfo);
 
-  SetLength(VertexAttrs, Length(ADesc.VertexInput.Attributes));
-  for I := 0 to High(ADesc.VertexInput.Attributes) do
-  begin
-    VertexAttrs[I].location := ADesc.VertexInput.Attributes[I].Location;
-    VertexAttrs[I].binding := ADesc.VertexInput.Attributes[I].Binding;
-    VertexAttrs[I].format := RHIToVkVertexFormat(ADesc.VertexInput.Attributes[I].Format);
-    VertexAttrs[I].offset := ADesc.VertexInput.Attributes[I].Offset;
-  end;
-
-  FillChar(VertexInputInfo, SizeOf(VertexInputInfo), 0);
-  VertexInputInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-  VertexInputInfo.vertexBindingDescriptionCount := Length(VertexBindings);
-  if Length(VertexBindings) > 0 then
-    VertexInputInfo.pVertexBindingDescriptions := @VertexBindings[0];
-  VertexInputInfo.vertexAttributeDescriptionCount := Length(VertexAttrs);
-  if Length(VertexAttrs) > 0 then
-    VertexInputInfo.pVertexAttributeDescriptions := @VertexAttrs[0];
-
-  { 4. Fixed-function states }
   FillChar(InputAssembly, SizeOf(InputAssembly), 0);
   InputAssembly.sType := VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
   InputAssembly.topology := RHIToVkTopology(ADesc.Topology);
@@ -3346,61 +3320,14 @@ begin
   ViewportState.viewportCount := 1;
   ViewportState.scissorCount := 1;
 
-  FillChar(Rasterizer, SizeOf(Rasterizer), 0);
-  Rasterizer.sType := VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
-  Rasterizer.depthClampEnable := Ord(ADesc.Rasterizer.DepthClampEnable);
-  Rasterizer.rasterizerDiscardEnable := VK_FALSE;
-  Rasterizer.polygonMode := RHIToVkPolygonMode(ADesc.Rasterizer.PolygonMode);
-  Rasterizer.cullMode := RHIToVkCullMode(ADesc.Rasterizer.CullMode);
-  Rasterizer.frontFace := RHIToVkFrontFace(ADesc.Rasterizer.FrontFace);
-  Rasterizer.depthBiasEnable := Ord(ADesc.Rasterizer.DepthBiasEnable);
-  Rasterizer.lineWidth := 1.0;
+  InitVkRasterizationState(ADesc.Rasterizer, Rasterizer);
 
   FillChar(Multisampling, SizeOf(Multisampling), 0);
   Multisampling.sType := VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
   Multisampling.rasterizationSamples := RHIToVkSampleCountFlags(ADesc.SampleCount);
 
-  FillChar(DepthStencil, SizeOf(DepthStencil), 0);
-  DepthStencil.sType := VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
-  if ADesc.DepthAttachmentFormat <> pfUndefined then
-  begin
-    DepthStencil.depthTestEnable := Ord(ADesc.DepthStencil.DepthTestEnable);
-    DepthStencil.depthWriteEnable := Ord(ADesc.DepthStencil.DepthWriteEnable);
-    DepthStencil.depthCompareOp := RHIToVkCompareOp(ADesc.DepthStencil.DepthCompareOp);
-    if ADesc.DepthAttachmentFormat in [pfD24_UNorm_S8_UInt, pfD32_Float_S8_UInt] then
-      DepthStencil.stencilTestEnable := Ord(ADesc.DepthStencil.StencilTestEnable);
-  end;
-  DepthStencil.front := RHIToVkStencilOpState(ADesc.DepthStencil.FrontStencil);
-  DepthStencil.back := RHIToVkStencilOpState(ADesc.DepthStencil.BackStencil);
-
-  SetLength(BlendAttachments, Length(ADesc.ColorAttachmentFormats));
-  for I := 0 to High(BlendAttachments) do
-  begin
-    FillChar(BlendAttachments[I], SizeOf(VkPipelineColorBlendAttachmentState), 0);
-    BlendAttachments[I].blendEnable := Ord(ADesc.BlendState.BlendEnable);
-    BlendAttachments[I].srcColorBlendFactor := RHIToVkBlendFactor(ADesc.BlendState.SrcColorBlendFactor);
-    BlendAttachments[I].dstColorBlendFactor := RHIToVkBlendFactor(ADesc.BlendState.DstColorBlendFactor);
-    BlendAttachments[I].colorBlendOp := RHIToVkBlendOp(ADesc.BlendState.ColorBlendOp);
-    BlendAttachments[I].srcAlphaBlendFactor := RHIToVkBlendFactor(ADesc.BlendState.SrcAlphaBlendFactor);
-    BlendAttachments[I].dstAlphaBlendFactor := RHIToVkBlendFactor(ADesc.BlendState.DstAlphaBlendFactor);
-    BlendAttachments[I].alphaBlendOp := RHIToVkBlendOp(ADesc.BlendState.AlphaBlendOp);
-    if ADesc.BlendState.DisableColorWrites then
-      BlendAttachments[I].colorWriteMask := 0
-    else if ADesc.BlendState.ColorWriteMask <> 0 then
-      BlendAttachments[I].colorWriteMask := ADesc.BlendState.ColorWriteMask
-    else
-      BlendAttachments[I].colorWriteMask := $0F;
-  end;
-
-  FillChar(ColorBlending, SizeOf(ColorBlending), 0);
-  ColorBlending.sType := VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
-  ColorBlending.attachmentCount := Length(BlendAttachments);
-  if Length(BlendAttachments) > 0 then
-    ColorBlending.pAttachments := @BlendAttachments[0];
-  ColorBlending.blendConstants[0] := 1.0;
-  ColorBlending.blendConstants[1] := 1.0;
-  ColorBlending.blendConstants[2] := 1.0;
-  ColorBlending.blendConstants[3] := 1.0;
+  InitVkDepthStencilState(ADesc.DepthStencil, ADesc.DepthAttachmentFormat, DepthStencil);
+  BuildVkColorBlendState(ADesc.BlendState, Length(ADesc.ColorAttachmentFormats), BlendAttachments, ColorBlending);
 
   DynamicStateCount := 0;
   AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_VIEWPORT);
@@ -3424,20 +3351,10 @@ begin
   DynamicStateInfo.dynamicStateCount := DynamicStateCount;
   DynamicStateInfo.pDynamicStates := @DynamicStates[0];
 
-  { 5. Set up VkPipelineRenderingCreateInfoKHR (Vulkan 1.3 Dynamic Rendering)
+  { 4. Set up VkPipelineRenderingCreateInfoKHR (Vulkan 1.3 Dynamic Rendering)
     or fallback VkRenderPass (Vulkan 1.1/1.2 without VK_KHR_dynamic_rendering) }
-  SetLength(ColorFormats, Length(ADesc.ColorAttachmentFormats));
-  for I := 0 to High(ADesc.ColorAttachmentFormats) do
-    ColorFormats[I] := RHIToVkFormat(ADesc.ColorAttachmentFormats[I]);
-
-  FillChar(RenderingInfo, SizeOf(RenderingInfo), 0);
-  RenderingInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR;
-  RenderingInfo.colorAttachmentCount := Length(ColorFormats);
-  if Length(ColorFormats) > 0 then
-    RenderingInfo.pColorAttachmentFormats := @ColorFormats[0];
-  RenderingInfo.depthAttachmentFormat := RHIToVkFormat(ADesc.DepthAttachmentFormat);
-  if ADesc.DepthAttachmentFormat in [pfD24_UNorm_S8_UInt, pfD32_Float_S8_UInt] then
-    RenderingInfo.stencilAttachmentFormat := RenderingInfo.depthAttachmentFormat;
+  BuildVkPipelineRenderingInfo(ADesc.ColorAttachmentFormats, ADesc.DepthAttachmentFormat,
+    ColorFormats, RenderingInfo);
 
   { 6. Create Graphics Pipeline }
   FillChar(PipelineInfo, SizeOf(PipelineInfo), 0);

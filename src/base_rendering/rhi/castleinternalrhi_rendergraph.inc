@@ -235,7 +235,6 @@ begin
   FIsCompiled := False;
   Idx := Length(FVirtualTextures);
   SetLength(FVirtualTextures, Idx + 1);
-  FVirtualTextures[Idx] := Default(TVirtualTextureEntry);
   FVirtualTextures[Idx].Name := AName;
   FVirtualTextures[Idx].Desc := ADesc;
   FVirtualTextures[Idx].Desc.DebugName := AName;
@@ -260,10 +259,14 @@ begin
   FIsCompiled := False;
   Idx := Length(FVirtualTextures);
   SetLength(FVirtualTextures, Idx + 1);
-  FVirtualTextures[Idx] := Default(TVirtualTextureEntry);
   FVirtualTextures[Idx].Name := AName;
   if ATexture <> nil then
-    FVirtualTextures[Idx].Desc := ATexture.Desc;
+    FVirtualTextures[Idx].Desc := ATexture.Desc
+  else
+  begin
+    FVirtualTextures[Idx].Desc := TRHITextureDesc.Create2D(1, 1, pfRGBA8_UNorm);
+    FVirtualTextures[Idx].Desc.DebugName := '';
+  end;
   FVirtualTextures[Idx].IsImported := True;
   if (AInitialState = rsUndefined) and (ATexture <> nil) then
     FVirtualTextures[Idx].InitialState := ATexture.CurrentState
@@ -661,9 +664,11 @@ begin
 
           ChosenSlot := Length(FTransientPool);
           SetLength(FTransientPool, ChosenSlot + 1);
-          FTransientPool[ChosenSlot] := Default(TTransientPoolSlot);
           FTransientPool[ChosenSlot].Desc := FVirtualTextures[H].Desc;
           FTransientPool[ChosenSlot].CarrierCapacityBytes := CarrierBytes;
+          SetLength(FTransientPool[ChosenSlot].AliasedVariants, 0);
+          FTransientPool[ChosenSlot].LastAssignedOrder := -1;
+          FTransientPool[ChosenSlot].LastActiveTexture := nil;
           if FDevice <> nil then
             FTransientPool[ChosenSlot].Texture := FDevice.CreateTransientCarrierTexture(
               FVirtualTextures[H].Desc, CarrierBytes)
@@ -839,9 +844,11 @@ end;
 
 procedure TRHIRenderGraph.Execute(const ACmd: TRHICommandList);
 var
-  OrderIdx, I, ColorCount: Integer;
+  OrderIdx, I, ColorCount, BatchCount: Integer;
   Pass: TRHIRenderGraphPass;
   PhysTex: TRHITexture;
+  BatchTextures: array of TRHITexture;
+  BatchStates: array of TRHIResourceState;
   RenderInfo: TRHIRenderingInfo;
   TargetW, TargetH: Cardinal;
   HasAttachments: Boolean;
@@ -866,8 +873,12 @@ begin
       Inc(FDebugScopesEmittedCount);
     end;
     try
-      { 1. Emit hoisted pre-pass physical memory aliasing & layout transition barriers }
-      if ACmd <> nil then
+      { 1. Emit hoisted pre-pass physical memory aliasing & coalesced layout transition barriers }
+      if (ACmd <> nil) and (Length(Pass.FPrePassBarriers) > 0) then
+      begin
+        SetLength(BatchTextures, Length(Pass.FPrePassBarriers));
+        SetLength(BatchStates, Length(Pass.FPrePassBarriers));
+        BatchCount := 0;
         for I := 0 to Length(Pass.FPrePassBarriers) - 1 do
         begin
           PhysTex := ResolvePhysicalTexture(Pass.FPrePassBarriers[I].TextureHandle);
@@ -880,15 +891,28 @@ begin
                 prior metadata and transitions from VK_IMAGE_LAYOUT_UNDEFINED }
               PhysTex.CurrentState := rsUndefined;
             end;
-            ACmd.TransitionTexture(PhysTex, Pass.FPrePassBarriers[I].AfterState);
+            BatchTextures[BatchCount] := PhysTex;
+            BatchStates[BatchCount] := Pass.FPrePassBarriers[I].AfterState;
+            Inc(BatchCount);
           end;
         end;
+        if BatchCount > 0 then
+        begin
+          SetLength(BatchTextures, BatchCount);
+          SetLength(BatchStates, BatchCount);
+          ACmd.TransitionTexturesBatch(BatchTextures, BatchStates);
+        end;
+      end;
 
       { 2. Automatically wrap graphics passes with attachments in BeginRendering/EndRendering }
       HasAttachments := False;
       if (ACmd <> nil) and (Pass.FPassType = rgptGraphics) and (Length(Pass.FTextureWrites) > 0) then
       begin
-        RenderInfo := Default(TRHIRenderingInfo);
+        RenderInfo.RenderArea := TRectangle.Empty;
+        SetLength(RenderInfo.ColorAttachments, 0);
+        RenderInfo.HasDepthAttachment := False;
+        FillChar(RenderInfo.DepthAttachment, SizeOf(TRHIRenderingAttachment), 0);
+        RenderInfo.ContentsSecondaryCommandBuffers := False;
         ColorCount := 0;
         TargetW := 0;
         TargetH := 0;
@@ -953,14 +977,29 @@ begin
     end;
   end;
 
-  { 4. Emit final export barriers }
-  if ACmd <> nil then
+  { 4. Emit coalesced final export barriers }
+  if (ACmd <> nil) and (Length(FFinalExportBarriers) > 0) then
+  begin
+    SetLength(BatchTextures, Length(FFinalExportBarriers));
+    SetLength(BatchStates, Length(FFinalExportBarriers));
+    BatchCount := 0;
     for I := 0 to Length(FFinalExportBarriers) - 1 do
     begin
       PhysTex := ResolvePhysicalTexture(FFinalExportBarriers[I].TextureHandle);
       if PhysTex <> nil then
-        ACmd.TransitionTexture(PhysTex, FFinalExportBarriers[I].AfterState);
+      begin
+        BatchTextures[BatchCount] := PhysTex;
+        BatchStates[BatchCount] := FFinalExportBarriers[I].AfterState;
+        Inc(BatchCount);
+      end;
     end;
+    if BatchCount > 0 then
+    begin
+      SetLength(BatchTextures, BatchCount);
+      SetLength(BatchStates, BatchCount);
+      ACmd.TransitionTexturesBatch(BatchTextures, BatchStates);
+    end;
+  end;
 
   Inc(FExecutionCount);
 end;
