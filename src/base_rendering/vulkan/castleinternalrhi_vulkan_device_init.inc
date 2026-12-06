@@ -314,6 +314,7 @@ var
   TimelineFeatures: VkPhysicalDeviceTimelineSemaphoreFeatures;
   HostQueryResetFeatures: VkPhysicalDeviceHostQueryResetFeatures;
   Vulkan12Features: VkPhysicalDeviceVulkan12Features;
+  Vulkan13Features: VkPhysicalDeviceVulkan13Features;
   BdaFeatures: VkPhysicalDeviceBufferDeviceAddressFeatures;
   AccelStructFeatures: VkPhysicalDeviceAccelerationStructureFeaturesKHR;
   RayQueryFeatures: VkPhysicalDeviceRayQueryFeaturesKHR;
@@ -328,6 +329,7 @@ var
   GplProps: VkPhysicalDeviceGraphicsPipelineLibraryPropertiesEXT;
   DescIdxProps: VkPhysicalDeviceDescriptorIndexingProperties;
   Maint3Props: TVkPhysicalDeviceMaintenance3PropertiesLocal;
+  FeaturesChainHead, PropsChainHead: Pointer;
   HasGplFeature, HasExtDynFeature, HasSync2Feature, HasTimelineFeature: Boolean;
   DeviceFilterEnv, VendorFilterEnv, CandidateDevName: String;
   BestScore, CandidateScore: Int64;
@@ -434,48 +436,138 @@ begin
   FDeviceId := ChosenProps.deviceID;
   FDeviceApiVersion := ChosenProps.apiVersion;
   FMaxPerStageDescriptorSamplers := ChosenProps.limits.maxPerStageDescriptorSamplers;
-  FDriverId := 0;
-  FDriverName := '';
-  FDriverInfo := '';
-  if ((FDeviceApiVersion >= VK_API_VERSION_1_2) or
-      IsDeviceExtensionSupported(VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME)) and
-     Assigned(vkGetPhysicalDeviceProperties2) then
-  begin
-    FillChar(DriverProps, SizeOf(DriverProps), 0);
-    DriverProps.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES;
-    FillChar(Props2, SizeOf(Props2), 0);
-    Props2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
-    Props2.pNext := @DriverProps;
-    vkGetPhysicalDeviceProperties2(FPhysicalDevice, @Props2);
-    FDriverId := DriverProps.driverID;
-    FDriverName := Trim(String(PAnsiChar(@DriverProps.driverName[0])));
-    FDriverInfo := Trim(String(PAnsiChar(@DriverProps.driverInfo[0])));
-  end;
-  FVendorKind := ClassifyVulkanVendor(
-    ChosenProps.vendorID, FDriverId, String(PAnsiChar(@ChosenProps.deviceName[0])));
+  CacheSupportedDeviceExtensions;
 
+  { Initialize all extension/version feature & property query structs upfront and query
+    them in at most ONE vkGetPhysicalDeviceFeatures2 + ONE vkGetPhysicalDeviceProperties2
+    driver round-trip instead of 18 separate driver calls. }
+  FillChar(DriverProps, SizeOf(DriverProps), 0);
+  DriverProps.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES;
   FillChar(FPortabilitySubsetFeatures, SizeOf(FPortabilitySubsetFeatures), 0);
   FPortabilitySubsetFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR;
   FillChar(PortabilityProps, SizeOf(PortabilityProps), 0);
   PortabilityProps.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR;
+  FillChar(GplFeatures, SizeOf(GplFeatures), 0);
+  GplFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_FEATURES_EXT;
+  FillChar(GplProps, SizeOf(GplProps), 0);
+  GplProps.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_PROPERTIES_EXT;
+  FillChar(DescIdxFeatures, SizeOf(DescIdxFeatures), 0);
+  DescIdxFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES;
+  FillChar(DescIdxProps, SizeOf(DescIdxProps), 0);
+  DescIdxProps.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES;
+  FillChar(Maint3Props, SizeOf(Maint3Props), 0);
+  Maint3Props.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_3_PROPERTIES_LOCAL;
+  FillChar(ExtDynFeatures, SizeOf(ExtDynFeatures), 0);
+  ExtDynFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT;
+  FillChar(Sync2Features, SizeOf(Sync2Features), 0);
+  Sync2Features.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES;
+  FillChar(TimelineFeatures, SizeOf(TimelineFeatures), 0);
+  TimelineFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES;
+  FillChar(HostQueryResetFeatures, SizeOf(HostQueryResetFeatures), 0);
+  HostQueryResetFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_QUERY_RESET_FEATURES;
+  FillChar(Vulkan12Features, SizeOf(Vulkan12Features), 0);
+  Vulkan12Features.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+  FillChar(Vulkan13Features, SizeOf(Vulkan13Features), 0);
+  Vulkan13Features.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+  FillChar(BdaFeatures, SizeOf(BdaFeatures), 0);
+  BdaFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES;
+  FillChar(AccelStructFeatures, SizeOf(AccelStructFeatures), 0);
+  AccelStructFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR;
+  FillChar(RayQueryFeatures, SizeOf(RayQueryFeatures), 0);
+  RayQueryFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR;
+  FillChar(RayTracingPipeFeatures, SizeOf(RayTracingPipeFeatures), 0);
+  RayTracingPipeFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_FEATURES_KHR;
+  FillChar(RayTracingPipeProps, SizeOf(RayTracingPipeProps), 0);
+  RayTracingPipeProps.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_PROPERTIES_KHR;
+  FillChar(MeshShaderFeatures, SizeOf(MeshShaderFeatures), 0);
+  MeshShaderFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_FEATURES_EXT;
+  FillChar(ShaderDrawParamsFeatures, SizeOf(ShaderDrawParamsFeatures), 0);
+  ShaderDrawParamsFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DRAW_PARAMETERS_FEATURES;
+
   FIsPortabilitySubsetDevice := IsDeviceExtensionSupported(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME);
-  if FIsPortabilitySubsetDevice then
+  HasSpirv14 := (FDeviceApiVersion >= VK_API_VERSION_1_2) or
+    (IsDeviceExtensionSupported(VK_KHR_spirv_1_4) and IsDeviceExtensionSupported(VK_KHR_shader_float_controls));
+
+  FeaturesChainHead := nil;
+  if Assigned(vkGetPhysicalDeviceFeatures2) then
   begin
-    if Assigned(vkGetPhysicalDeviceFeatures2) then
+    if FIsPortabilitySubsetDevice then
+      PrependVkStructToPNext(FeaturesChainHead, @FPortabilitySubsetFeatures);
+    if IsDeviceExtensionSupported(VK_KHR_pipeline_library) and
+       IsDeviceExtensionSupported(VK_EXT_graphics_pipeline_library) then
+      PrependVkStructToPNext(FeaturesChainHead, @GplFeatures);
+    if FDeviceApiVersion >= VK_API_VERSION_1_3 then
+      PrependVkStructToPNext(FeaturesChainHead, @Vulkan13Features)
+    else if IsDeviceExtensionSupported(VK_KHR_synchronization2) then
+      PrependVkStructToPNext(FeaturesChainHead, @Sync2Features);
+    if (FDeviceApiVersion >= VK_API_VERSION_1_3) or IsDeviceExtensionSupported(VK_EXT_extended_dynamic_state) then
+      PrependVkStructToPNext(FeaturesChainHead, @ExtDynFeatures);
+    if FDeviceApiVersion >= VK_API_VERSION_1_2 then
+      PrependVkStructToPNext(FeaturesChainHead, @Vulkan12Features)
+    else
+    begin
+      if IsDeviceExtensionSupported(VK_EXT_descriptor_indexing) then
+        PrependVkStructToPNext(FeaturesChainHead, @DescIdxFeatures);
+      if IsDeviceExtensionSupported(VK_KHR_timeline_semaphore) then
+        PrependVkStructToPNext(FeaturesChainHead, @TimelineFeatures);
+      if IsDeviceExtensionSupported(VK_EXT_HOST_QUERY_RESET_EXTENSION_NAME) then
+        PrependVkStructToPNext(FeaturesChainHead, @HostQueryResetFeatures);
+      if IsDeviceExtensionSupported(VK_KHR_buffer_device_address) then
+        PrependVkStructToPNext(FeaturesChainHead, @BdaFeatures);
+    end;
+    if IsDeviceExtensionSupported(VK_KHR_deferred_host_operations) and
+       IsDeviceExtensionSupported(VK_KHR_acceleration_structure) then
+      PrependVkStructToPNext(FeaturesChainHead, @AccelStructFeatures);
+    if HasSpirv14 and IsDeviceExtensionSupported(VK_KHR_ray_query) then
+      PrependVkStructToPNext(FeaturesChainHead, @RayQueryFeatures);
+    if HasSpirv14 and IsDeviceExtensionSupported(VK_KHR_ray_tracing_pipeline) then
+      PrependVkStructToPNext(FeaturesChainHead, @RayTracingPipeFeatures);
+    if HasSpirv14 and IsDeviceExtensionSupported(VK_EXT_mesh_shader) then
+      PrependVkStructToPNext(FeaturesChainHead, @MeshShaderFeatures);
+    if FDeviceApiVersion >= VK_API_VERSION_1_1 then
+      PrependVkStructToPNext(FeaturesChainHead, @ShaderDrawParamsFeatures);
+
+    if FeaturesChainHead <> nil then
     begin
       FillChar(Features2, SizeOf(Features2), 0);
       Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @FPortabilitySubsetFeatures;
+      Features2.pNext := FeaturesChainHead;
       vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
     end;
-    if Assigned(vkGetPhysicalDeviceProperties2) then
+  end;
+
+  PropsChainHead := nil;
+  if Assigned(vkGetPhysicalDeviceProperties2) then
+  begin
+    if (FDeviceApiVersion >= VK_API_VERSION_1_2) or
+       IsDeviceExtensionSupported(VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME) then
+      PrependVkStructToPNext(PropsChainHead, @DriverProps);
+    if FIsPortabilitySubsetDevice then
+      PrependVkStructToPNext(PropsChainHead, @PortabilityProps);
+    if GplFeatures.graphicsPipelineLibrary = VK_TRUE then
+      PrependVkStructToPNext(PropsChainHead, @GplProps);
+    if (FDeviceApiVersion >= VK_API_VERSION_1_2) or IsDeviceExtensionSupported(VK_EXT_descriptor_indexing) then
+      PrependVkStructToPNext(PropsChainHead, @DescIdxProps);
+    if (FDeviceApiVersion >= VK_API_VERSION_1_1) or IsDeviceExtensionSupported(VK_KHR_maintenance3) then
+      PrependVkStructToPNext(PropsChainHead, @Maint3Props);
+    if RayTracingPipeFeatures.rayTracingPipeline = VK_TRUE then
+      PrependVkStructToPNext(PropsChainHead, @RayTracingPipeProps);
+
+    if PropsChainHead <> nil then
     begin
       FillChar(Props2, SizeOf(Props2), 0);
       Props2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
-      Props2.pNext := @PortabilityProps;
+      Props2.pNext := PropsChainHead;
       vkGetPhysicalDeviceProperties2(FPhysicalDevice, @Props2);
     end;
   end;
+
+  FDriverId := DriverProps.driverID;
+  FDriverName := Trim(String(PAnsiChar(@DriverProps.driverName[0])));
+  FDriverInfo := Trim(String(PAnsiChar(@DriverProps.driverInfo[0])));
+  FVendorKind := ClassifyVulkanVendor(
+    ChosenProps.vendorID, FDriverId, String(PAnsiChar(@ChosenProps.deviceName[0])));
+
   ResolvePortabilitySubsetConfig(
     FIsPortabilitySubsetDevice,
     FPortabilitySubsetFeatures,
@@ -485,38 +577,16 @@ begin
 
   ResolveVulkan11_12DeviceConfig(
     FDeviceApiVersion,
-    IsDeviceExtensionSupported(VK_KHR_dynamic_rendering),
+    (Vulkan13Features.dynamicRendering = VK_TRUE) or IsDeviceExtensionSupported(VK_KHR_dynamic_rendering),
     IsDeviceExtensionSupported(VK_KHR_depth_stencil_resolve),
     IsDeviceExtensionSupported(VK_KHR_create_renderpass2),
     FSupportsDynamicRendering,
     ReqDynRenderExts);
+  if (FDeviceApiVersion >= VK_API_VERSION_1_3) and Assigned(vkGetPhysicalDeviceFeatures2) then
+    FSupportsDynamicRendering := Vulkan13Features.dynamicRendering = VK_TRUE;
 
-  HasGplFeature := False;
-  FSupportsGPLFastLinking := False;
-  if IsDeviceExtensionSupported(VK_KHR_pipeline_library) and
-     IsDeviceExtensionSupported(VK_EXT_graphics_pipeline_library) and
-     Assigned(vkGetPhysicalDeviceFeatures2) then
-  begin
-    FillChar(GplFeatures, SizeOf(GplFeatures), 0);
-    GplFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_FEATURES_EXT;
-    FillChar(Features2, SizeOf(Features2), 0);
-    Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-    Features2.pNext := @GplFeatures;
-    vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-    HasGplFeature := GplFeatures.graphicsPipelineLibrary = VK_TRUE;
-
-    if HasGplFeature and Assigned(vkGetPhysicalDeviceProperties2) then
-    begin
-      FillChar(GplProps, SizeOf(GplProps), 0);
-      GplProps.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_PROPERTIES_EXT;
-      FillChar(Props2, SizeOf(Props2), 0);
-      Props2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
-      Props2.pNext := @GplProps;
-      vkGetPhysicalDeviceProperties2(FPhysicalDevice, @Props2);
-      FSupportsGPLFastLinking := GplProps.graphicsPipelineLibraryFastLinking = VK_TRUE;
-    end;
-  end;
-
+  HasGplFeature := GplFeatures.graphicsPipelineLibrary = VK_TRUE;
+  FSupportsGPLFastLinking := HasGplFeature and (GplProps.graphicsPipelineLibraryFastLinking = VK_TRUE);
   ResolveGraphicsPipelineLibraryConfig(
     FDeviceApiVersion,
     IsDeviceExtensionSupported(VK_KHR_pipeline_library),
@@ -530,30 +600,15 @@ begin
     FSupportsGPLFastLinking := False;
   end;
 
-  FillChar(DescIdxFeatures, SizeOf(DescIdxFeatures), 0);
-  DescIdxFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES;
-  FillChar(DescIdxProps, SizeOf(DescIdxProps), 0);
-  DescIdxProps.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES;
-  FillChar(Maint3Props, SizeOf(Maint3Props), 0);
-  Maint3Props.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_3_PROPERTIES_LOCAL;
-
-  if ((FDeviceApiVersion >= VK_API_VERSION_1_2) or IsDeviceExtensionSupported(VK_EXT_descriptor_indexing)) and
-     Assigned(vkGetPhysicalDeviceFeatures2) then
+  { Mirror Vulkan 1.2 promoted descriptor-indexing booleans into DescIdxFeatures so
+    ResolveDescriptorIndexingConfig evaluates identically across Vulkan 1.1 and 1.2+. }
+  if FDeviceApiVersion >= VK_API_VERSION_1_2 then
   begin
-    FillChar(Features2, SizeOf(Features2), 0);
-    Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-    Features2.pNext := @DescIdxFeatures;
-    vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-
-    if Assigned(vkGetPhysicalDeviceProperties2) then
-    begin
-      if (FDeviceApiVersion >= VK_API_VERSION_1_1) or IsDeviceExtensionSupported(VK_KHR_maintenance3) then
-        DescIdxProps.pNext := @Maint3Props;
-      FillChar(Props2, SizeOf(Props2), 0);
-      Props2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
-      Props2.pNext := @DescIdxProps;
-      vkGetPhysicalDeviceProperties2(FPhysicalDevice, @Props2);
-    end;
+    DescIdxFeatures.shaderSampledImageArrayNonUniformIndexing := Vulkan12Features.shaderSampledImageArrayNonUniformIndexing;
+    DescIdxFeatures.descriptorBindingPartiallyBound := Vulkan12Features.descriptorBindingPartiallyBound;
+    DescIdxFeatures.descriptorBindingUpdateUnusedWhilePending := Vulkan12Features.descriptorBindingUpdateUnusedWhilePending;
+    DescIdxFeatures.runtimeDescriptorArray := Vulkan12Features.runtimeDescriptorArray;
+    DescIdxFeatures.descriptorBindingSampledImageUpdateAfterBind := Vulkan12Features.descriptorBindingSampledImageUpdateAfterBind;
   end;
 
   { Per VUID-vkCreateDescriptorSetLayout-support-09582, Set 1 (Binding 0 = MaxBindlessTextures sampled
@@ -562,7 +617,7 @@ begin
   RequestedBindlessMax := 4096;
   if Maint3Props.maxPerSetDescriptors > 4 then
     RequestedBindlessMax := Min(RequestedBindlessMax, Maint3Props.maxPerSetDescriptors - 4);
-  if (DescIdxFeatures.descriptorBindingSampledImageUpdateAfterBind = VK_FALSE) then
+  if DescIdxFeatures.descriptorBindingSampledImageUpdateAfterBind = VK_FALSE then
   begin
     if ChosenProps.limits.maxPerStageDescriptorSampledImages > 0 then
       RequestedBindlessMax := Min(RequestedBindlessMax, ChosenProps.limits.maxPerStageDescriptorSampledImages);
@@ -596,153 +651,54 @@ begin
     FMaxBindlessTextures,
     ReqBindlessExts);
 
-  HasExtDynFeature := False;
-  HasSync2Feature := False;
-  HasTimelineFeature := False;
+  HasExtDynFeature := ExtDynFeatures.extendedDynamicState = VK_TRUE;
+  if FDeviceApiVersion >= VK_API_VERSION_1_3 then
+  begin
+    HasSync2Feature := Vulkan13Features.synchronization2 = VK_TRUE;
+    FSupportsPipelineCreationCacheControl := Vulkan13Features.pipelineCreationCacheControl = VK_TRUE;
+  end else
+  begin
+    HasSync2Feature := Sync2Features.synchronization2 = VK_TRUE;
+    FSupportsPipelineCreationCacheControl := False;
+  end;
+
   if Assigned(vkGetPhysicalDeviceFeatures2) then
   begin
-    if (FDeviceApiVersion >= VK_API_VERSION_1_3) or IsDeviceExtensionSupported(VK_EXT_extended_dynamic_state) then
-    begin
-      FillChar(ExtDynFeatures, SizeOf(ExtDynFeatures), 0);
-      ExtDynFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @ExtDynFeatures;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-      HasExtDynFeature := ExtDynFeatures.extendedDynamicState = VK_TRUE;
-    end;
-    if (FDeviceApiVersion >= VK_API_VERSION_1_3) or IsDeviceExtensionSupported(VK_KHR_synchronization2) then
-    begin
-      FillChar(Sync2Features, SizeOf(Sync2Features), 0);
-      Sync2Features.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @Sync2Features;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-      HasSync2Feature := Sync2Features.synchronization2 = VK_TRUE;
-    end;
-    if (FDeviceApiVersion >= VK_API_VERSION_1_2) or IsDeviceExtensionSupported(VK_KHR_timeline_semaphore) then
-    begin
-      FillChar(TimelineFeatures, SizeOf(TimelineFeatures), 0);
-      TimelineFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @TimelineFeatures;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-      HasTimelineFeature := TimelineFeatures.timelineSemaphore = VK_TRUE;
-    end;
-    if (FDeviceApiVersion >= VK_API_VERSION_1_2) or IsDeviceExtensionSupported(VK_EXT_HOST_QUERY_RESET_EXTENSION_NAME) then
-    begin
-      FillChar(HostQueryResetFeatures, SizeOf(HostQueryResetFeatures), 0);
-      HostQueryResetFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_QUERY_RESET_FEATURES;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @HostQueryResetFeatures;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-      FSupportsHostQueryReset := HostQueryResetFeatures.hostQueryReset = VK_TRUE;
-    end;
     if FDeviceApiVersion >= VK_API_VERSION_1_2 then
     begin
-      FillChar(Vulkan12Features, SizeOf(Vulkan12Features), 0);
-      Vulkan12Features.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @Vulkan12Features;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
+      HasTimelineFeature := Vulkan12Features.timelineSemaphore = VK_TRUE;
+      FSupportsHostQueryReset := Vulkan12Features.hostQueryReset = VK_TRUE;
       FSupportsDrawIndirectCountFeature := Vulkan12Features.drawIndirectCount = VK_TRUE;
       FSupportsBufferDeviceAddress := Vulkan12Features.bufferDeviceAddress = VK_TRUE;
     end else
     begin
+      HasTimelineFeature := TimelineFeatures.timelineSemaphore = VK_TRUE;
+      FSupportsHostQueryReset := HostQueryResetFeatures.hostQueryReset = VK_TRUE;
       FSupportsDrawIndirectCountFeature := IsDeviceExtensionSupported(VK_KHR_draw_indirect_count);
-      if IsDeviceExtensionSupported(VK_KHR_buffer_device_address) then
-      begin
-        FillChar(BdaFeatures, SizeOf(BdaFeatures), 0);
-        BdaFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES;
-        FillChar(Features2, SizeOf(Features2), 0);
-        Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-        Features2.pNext := @BdaFeatures;
-        vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-        FSupportsBufferDeviceAddress := BdaFeatures.bufferDeviceAddress = VK_TRUE;
-      end;
+      FSupportsBufferDeviceAddress := BdaFeatures.bufferDeviceAddress = VK_TRUE;
     end;
 
-    HasSpirv14 := (FDeviceApiVersion >= VK_API_VERSION_1_2) or
-      (IsDeviceExtensionSupported(VK_KHR_spirv_1_4) and IsDeviceExtensionSupported(VK_KHR_shader_float_controls));
-
-    if FSupportsBufferDeviceAddress and
-       IsDeviceExtensionSupported(VK_KHR_deferred_host_operations) and
-       IsDeviceExtensionSupported(VK_KHR_acceleration_structure) then
+    FSupportsAccelerationStructure := FSupportsBufferDeviceAddress and
+      (AccelStructFeatures.accelerationStructure = VK_TRUE);
+    FSupportsRayQuery := FSupportsAccelerationStructure and HasSpirv14 and
+      (RayQueryFeatures.rayQuery = VK_TRUE);
+    FSupportsRayTracingPipeline := FSupportsAccelerationStructure and HasSpirv14 and
+      (RayTracingPipeFeatures.rayTracingPipeline = VK_TRUE);
+    if FSupportsRayTracingPipeline then
     begin
-      FillChar(AccelStructFeatures, SizeOf(AccelStructFeatures), 0);
-      AccelStructFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @AccelStructFeatures;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-      FSupportsAccelerationStructure := AccelStructFeatures.accelerationStructure = VK_TRUE;
+      FRTShaderGroupHandleSize := RayTracingPipeProps.shaderGroupHandleSize;
+      FRTShaderGroupHandleAlignment := RayTracingPipeProps.shaderGroupHandleAlignment;
+      FRTShaderGroupBaseAlignment := RayTracingPipeProps.shaderGroupBaseAlignment;
     end;
-
-    if FSupportsAccelerationStructure and HasSpirv14 and
-       IsDeviceExtensionSupported(VK_KHR_ray_query) then
-    begin
-      FillChar(RayQueryFeatures, SizeOf(RayQueryFeatures), 0);
-      RayQueryFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @RayQueryFeatures;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-      FSupportsRayQuery := RayQueryFeatures.rayQuery = VK_TRUE;
-    end;
-
-    if FSupportsAccelerationStructure and HasSpirv14 and
-       IsDeviceExtensionSupported(VK_KHR_ray_tracing_pipeline) then
-    begin
-      FillChar(RayTracingPipeFeatures, SizeOf(RayTracingPipeFeatures), 0);
-      RayTracingPipeFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_FEATURES_KHR;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @RayTracingPipeFeatures;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-      FSupportsRayTracingPipeline := RayTracingPipeFeatures.rayTracingPipeline = VK_TRUE;
-      if FSupportsRayTracingPipeline and Assigned(vkGetPhysicalDeviceProperties2) then
-      begin
-        FillChar(RayTracingPipeProps, SizeOf(RayTracingPipeProps), 0);
-        RayTracingPipeProps.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_PROPERTIES_KHR;
-        FillChar(Props2, SizeOf(Props2), 0);
-        Props2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
-        Props2.pNext := @RayTracingPipeProps;
-        vkGetPhysicalDeviceProperties2(FPhysicalDevice, @Props2);
-        FRTShaderGroupHandleSize := RayTracingPipeProps.shaderGroupHandleSize;
-        FRTShaderGroupHandleAlignment := RayTracingPipeProps.shaderGroupHandleAlignment;
-        FRTShaderGroupBaseAlignment := RayTracingPipeProps.shaderGroupBaseAlignment;
-      end;
-    end;
-
-    if HasSpirv14 and IsDeviceExtensionSupported(VK_EXT_mesh_shader) then
-    begin
-      FillChar(MeshShaderFeatures, SizeOf(MeshShaderFeatures), 0);
-      MeshShaderFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MESH_SHADER_FEATURES_EXT;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @MeshShaderFeatures;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-      FSupportsMeshShaders := MeshShaderFeatures.meshShader = VK_TRUE;
-      FSupportsTaskShaders := MeshShaderFeatures.taskShader = VK_TRUE;
-    end;
-
+    FSupportsMeshShaders := HasSpirv14 and (MeshShaderFeatures.meshShader = VK_TRUE);
+    FSupportsTaskShaders := FSupportsMeshShaders and (MeshShaderFeatures.taskShader = VK_TRUE);
     if FDeviceApiVersion >= VK_API_VERSION_1_1 then
-    begin
-      FillChar(ShaderDrawParamsFeatures, SizeOf(ShaderDrawParamsFeatures), 0);
-      ShaderDrawParamsFeatures.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_DRAW_PARAMETERS_FEATURES;
-      FillChar(Features2, SizeOf(Features2), 0);
-      Features2.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-      Features2.pNext := @ShaderDrawParamsFeatures;
-      vkGetPhysicalDeviceFeatures2(FPhysicalDevice, @Features2);
-      FSupportsShaderDrawParameters := ShaderDrawParamsFeatures.shaderDrawParameters = VK_TRUE;
-    end else
+      FSupportsShaderDrawParameters := ShaderDrawParamsFeatures.shaderDrawParameters = VK_TRUE
+    else
       FSupportsShaderDrawParameters := IsDeviceExtensionSupported(VK_KHR_shader_draw_parameters);
   end else
   begin
+    HasTimelineFeature := False;
     FSupportsDrawIndirectCountFeature := IsDeviceExtensionSupported(VK_KHR_draw_indirect_count);
     FSupportsShaderDrawParameters := IsDeviceExtensionSupported(VK_KHR_shader_draw_parameters);
   end;
@@ -814,29 +770,39 @@ begin
     pfD24_UNorm_S8_UInt, [tuDepthStencil], FPhysicalDevice);
 end;
 
-function TVulkanRHIDevice.IsDeviceExtensionSupported(const AExtensionName: AnsiString): Boolean;
+procedure TVulkanRHIDevice.CacheSupportedDeviceExtensions;
 var
   ExtCount, I: Cardinal;
   Exts: array of VkExtensionProperties;
-  ExtStr: AnsiString;
 begin
-  Result := False;
+  SetLength(FSupportedDeviceExtensions, 0);
+  FSupportedDeviceExtensionsForDev := FPhysicalDevice;
   if (FInstance = nil) or (FPhysicalDevice = nil) or not Assigned(vkEnumerateDeviceExtensionProperties) then
     Exit;
   ExtCount := 0;
-  if vkEnumerateDeviceExtensionProperties(FPhysicalDevice, nil, @ExtCount, nil) <> VK_SUCCESS then
-    Exit;
-  if ExtCount = 0 then
+  if (vkEnumerateDeviceExtensionProperties(FPhysicalDevice, nil, @ExtCount, nil) <> VK_SUCCESS) or
+     (ExtCount = 0) then
     Exit;
   SetLength(Exts, ExtCount);
   if vkEnumerateDeviceExtensionProperties(FPhysicalDevice, nil, @ExtCount, @Exts[0]) <> VK_SUCCESS then
     Exit;
+  SetLength(FSupportedDeviceExtensions, ExtCount);
   for I := 0 to ExtCount - 1 do
-  begin
-    ExtStr := PAnsiChar(@Exts[I].extensionName[0]);
-    if ExtStr = AExtensionName then
+    FSupportedDeviceExtensions[I] := PAnsiChar(@Exts[I].extensionName[0]);
+end;
+
+function TVulkanRHIDevice.IsDeviceExtensionSupported(const AExtensionName: AnsiString): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  if (FInstance = nil) or (FPhysicalDevice = nil) or not Assigned(vkEnumerateDeviceExtensionProperties) then
+    Exit;
+  if FSupportedDeviceExtensionsForDev <> FPhysicalDevice then
+    CacheSupportedDeviceExtensions;
+  for I := 0 to High(FSupportedDeviceExtensions) do
+    if FSupportedDeviceExtensions[I] = AExtensionName then
       Exit(True);
-  end;
 end;
 
 procedure TVulkanRHIDevice.CreateLogicalDevice;
@@ -857,6 +823,7 @@ var
   TimelineFeatures: VkPhysicalDeviceTimelineSemaphoreFeatures;
   HostQueryResetFeatures: VkPhysicalDeviceHostQueryResetFeatures;
   Vulkan12Features: VkPhysicalDeviceVulkan12Features;
+  Vulkan13Features: VkPhysicalDeviceVulkan13Features;
   BdaFeatures: VkPhysicalDeviceBufferDeviceAddressFeatures;
   AccelStructFeatures: VkPhysicalDeviceAccelerationStructureFeaturesKHR;
   RayQueryFeatures: VkPhysicalDeviceRayQueryFeaturesKHR;
@@ -1175,19 +1142,36 @@ begin
     ShaderDrawParamsFeatures.shaderDrawParameters := VK_TRUE;
     PrependVkStructToPNext(NextChainHead, @ShaderDrawParamsFeatures);
   end;
-  if FSupportsSynchronization2 then
-    PrependVkStructToPNext(NextChainHead, @Sync2Features);
   if FSupportsExtendedDynamicState then
     PrependVkStructToPNext(NextChainHead, @ExtDynFeatures);
   if FSupportsGraphicsPipelineLibrary then
     PrependVkStructToPNext(NextChainHead, @GplFeatures);
-  if FSupportsDynamicRendering then
-    PrependVkStructToPNext(NextChainHead, @DynRenderFeatures)
-  else
-    WritelnLog('Vulkan', Format('Device (Vulkan %d.%d) does not support VK_KHR_dynamic_rendering; using Vulkan 1.1/1.2 VkRenderPass / VkFramebuffer fallback.', [
-      VK_VERSION_MAJOR(FDeviceApiVersion),
-      VK_VERSION_MINOR(FDeviceApiVersion)
-    ]));
+  if FDeviceApiVersion >= VK_API_VERSION_1_3 then
+  begin
+    { Per VUID-VkDeviceCreateInfo-pNext-06532, consolidate Vulkan 1.3 promoted features
+      (synchronization2, dynamicRendering, pipelineCreationCacheControl) into
+      VkPhysicalDeviceVulkan13Features without chaining separate 1.3 feature structs. }
+    FillChar(Vulkan13Features, SizeOf(Vulkan13Features), 0);
+    Vulkan13Features.sType := VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+    if FSupportsSynchronization2 then
+      Vulkan13Features.synchronization2 := VK_TRUE;
+    if FSupportsDynamicRendering then
+      Vulkan13Features.dynamicRendering := VK_TRUE;
+    if FSupportsPipelineCreationCacheControl then
+      Vulkan13Features.pipelineCreationCacheControl := VK_TRUE;
+    PrependVkStructToPNext(NextChainHead, @Vulkan13Features);
+  end else
+  begin
+    if FSupportsSynchronization2 then
+      PrependVkStructToPNext(NextChainHead, @Sync2Features);
+    if FSupportsDynamicRendering then
+      PrependVkStructToPNext(NextChainHead, @DynRenderFeatures)
+    else
+      WritelnLog('Vulkan', Format('Device (Vulkan %d.%d) does not support VK_KHR_dynamic_rendering; using Vulkan 1.1/1.2 VkRenderPass / VkFramebuffer fallback.', [
+        VK_VERSION_MAJOR(FDeviceApiVersion),
+        VK_VERSION_MINOR(FDeviceApiVersion)
+      ]));
+  end;
 
   FillChar(CreateInfo, SizeOf(CreateInfo), 0);
   CreateInfo.sType := VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
@@ -1259,15 +1243,14 @@ function TVulkanRHIDevice.GetOrCreateVertexInputLibrary(
 var
   ADesc: TRHIGraphicsPipelineDesc;
   KeyHash: UInt64;
-  VertexBindings: array of VkVertexInputBindingDescription;
-  VertexAttrs: array of VkVertexInputAttributeDescription;
+  VertexBindings: TVkVertexBindingDescArray;
+  VertexAttrs: TVkVertexAttrDescArray;
   VertexInputInfo: VkPipelineVertexInputStateCreateInfo;
   InputAssembly: VkPipelineInputAssemblyStateCreateInfo;
   DynamicStates: array[0..0] of VkDynamicState;
   DynamicStateInfo: VkPipelineDynamicStateCreateInfo;
   GplInfo: VkGraphicsPipelineLibraryCreateInfoEXT;
   PipelineInfo: VkGraphicsPipelineCreateInfo;
-  I: Integer;
 begin
   if FPortabilitySubsetCaps.Active then
     ADesc := AdaptPipelineDescForPortabilitySubset(AInputDesc, FPortabilitySubsetCaps)
@@ -1281,34 +1264,7 @@ begin
   end;
   Inc(FGPLLibraryCacheMisses);
 
-  SetLength(VertexBindings, Length(ADesc.VertexInput.Bindings));
-  for I := 0 to High(ADesc.VertexInput.Bindings) do
-  begin
-    VertexBindings[I].binding := ADesc.VertexInput.Bindings[I].Binding;
-    VertexBindings[I].stride := ADesc.VertexInput.Bindings[I].Stride;
-    if ADesc.VertexInput.Bindings[I].PerInstance then
-      VertexBindings[I].inputRate := VK_VERTEX_INPUT_RATE_INSTANCE
-    else
-      VertexBindings[I].inputRate := VK_VERTEX_INPUT_RATE_VERTEX;
-  end;
-
-  SetLength(VertexAttrs, Length(ADesc.VertexInput.Attributes));
-  for I := 0 to High(ADesc.VertexInput.Attributes) do
-  begin
-    VertexAttrs[I].location := ADesc.VertexInput.Attributes[I].Location;
-    VertexAttrs[I].binding := ADesc.VertexInput.Attributes[I].Binding;
-    VertexAttrs[I].format := RHIToVkVertexFormat(ADesc.VertexInput.Attributes[I].Format);
-    VertexAttrs[I].offset := ADesc.VertexInput.Attributes[I].Offset;
-  end;
-
-  FillChar(VertexInputInfo, SizeOf(VertexInputInfo), 0);
-  VertexInputInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-  VertexInputInfo.vertexBindingDescriptionCount := Length(VertexBindings);
-  if Length(VertexBindings) > 0 then
-    VertexInputInfo.pVertexBindingDescriptions := @VertexBindings[0];
-  VertexInputInfo.vertexAttributeDescriptionCount := Length(VertexAttrs);
-  if Length(VertexAttrs) > 0 then
-    VertexInputInfo.pVertexAttributeDescriptions := @VertexAttrs[0];
+  BuildVkVertexInputDescriptions(ADesc.VertexInput, VertexBindings, VertexAttrs, VertexInputInfo);
 
   FillChar(InputAssembly, SizeOf(InputAssembly), 0);
   InputAssembly.sType := VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
@@ -1380,51 +1336,25 @@ begin
 
   StageCount := 0;
   FillChar(Stages, SizeOf(Stages), 0);
-  if (ADesc.VertexShader <> nil) and ((ADesc.VertexShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE) then
-  begin
-    Stages[StageCount].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    Stages[StageCount].stage := VK_SHADER_STAGE_VERTEX_BIT;
-    Stages[StageCount].module := (ADesc.VertexShader as TVulkanRHIShaderModule).Handle;
-    Stages[StageCount].pName := 'main';
-    Inc(StageCount);
-  end;
-  if (ADesc.GeometryShader <> nil) and ((ADesc.GeometryShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE) then
-  begin
-    Stages[StageCount].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    Stages[StageCount].stage := VK_SHADER_STAGE_GEOMETRY_BIT;
-    Stages[StageCount].module := (ADesc.GeometryShader as TVulkanRHIShaderModule).Handle;
-    Stages[StageCount].pName := 'main';
-    Inc(StageCount);
-  end;
+  AppendVkShaderStage(Stages, StageCount, ADesc.VertexShader, VK_SHADER_STAGE_VERTEX_BIT);
+  AppendVkShaderStage(Stages, StageCount, ADesc.GeometryShader, VK_SHADER_STAGE_GEOMETRY_BIT);
 
   FillChar(ViewportState, SizeOf(ViewportState), 0);
   ViewportState.sType := VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
   ViewportState.viewportCount := 1;
   ViewportState.scissorCount := 1;
 
-  FillChar(Rasterizer, SizeOf(Rasterizer), 0);
-  Rasterizer.sType := VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
-  Rasterizer.depthClampEnable := Ord(ADesc.Rasterizer.DepthClampEnable);
-  Rasterizer.rasterizerDiscardEnable := VK_FALSE;
-  Rasterizer.polygonMode := RHIToVkPolygonMode(ADesc.Rasterizer.PolygonMode);
-  Rasterizer.cullMode := RHIToVkCullMode(ADesc.Rasterizer.CullMode);
-  Rasterizer.frontFace := RHIToVkFrontFace(ADesc.Rasterizer.FrontFace);
-  Rasterizer.depthBiasEnable := Ord(ADesc.Rasterizer.DepthBiasEnable);
-  Rasterizer.lineWidth := 1.0;
+  InitVkRasterizationState(ADesc.Rasterizer, Rasterizer);
 
-  DynamicStates[0] := VK_DYNAMIC_STATE_VIEWPORT;
-  DynamicStates[1] := VK_DYNAMIC_STATE_SCISSOR;
-  DynamicStateCount := 2;
+  DynamicStateCount := 0;
+  AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_VIEWPORT);
+  AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_SCISSOR);
   if ADesc.Rasterizer.DepthBiasEnable then
-  begin
-    DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_DEPTH_BIAS;
-    Inc(DynamicStateCount);
-  end;
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_DEPTH_BIAS);
   if FSupportsExtendedDynamicState then
   begin
-    DynamicStates[DynamicStateCount] := VK_DYNAMIC_STATE_CULL_MODE;
-    DynamicStates[DynamicStateCount + 1] := VK_DYNAMIC_STATE_FRONT_FACE;
-    Inc(DynamicStateCount, 2);
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_CULL_MODE);
+    AppendVkDynamicState(DynamicStates, DynamicStateCount, VK_DYNAMIC_STATE_FRONT_FACE);
   end;
   FillChar(DynamicStateInfo, SizeOf(DynamicStateInfo), 0);
   DynamicStateInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
@@ -1474,12 +1404,13 @@ function TVulkanRHIDevice.GetOrCreateFragmentShaderLibrary(
 var
   ADesc: TRHIGraphicsPipelineDesc;
   KeyHash: UInt64;
-  Stage: VkPipelineShaderStageCreateInfo;
+  Stages: array[0..0] of VkPipelineShaderStageCreateInfo;
   StageCount: Cardinal;
   DepthStencil: VkPipelineDepthStencilStateCreateInfo;
   Multisampling: VkPipelineMultisampleStateCreateInfo;
   DynamicStates: array[0..2] of VkDynamicState;
   DynamicStateInfo: VkPipelineDynamicStateCreateInfo;
+  UnusedColorFormats: TVkFormatArray;
   RenderingInfo: VkPipelineRenderingCreateInfoKHR;
   GplInfo: VkGraphicsPipelineLibraryCreateInfoEXT;
   PipelineInfo: VkGraphicsPipelineCreateInfo;
@@ -1498,41 +1429,16 @@ begin
   Inc(FGPLLibraryCacheMisses);
 
   StageCount := 0;
-  FillChar(Stage, SizeOf(Stage), 0);
-  if (ADesc.FragmentShader <> nil) and ((ADesc.FragmentShader as TVulkanRHIShaderModule).Handle <> VK_NULL_HANDLE) then
-  begin
-    Stage.sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    Stage.stage := VK_SHADER_STAGE_FRAGMENT_BIT;
-    Stage.module := (ADesc.FragmentShader as TVulkanRHIShaderModule).Handle;
-    Stage.pName := 'main';
-    StageCount := 1;
-  end;
+  FillChar(Stages, SizeOf(Stages), 0);
+  AppendVkShaderStage(Stages, StageCount, ADesc.FragmentShader, VK_SHADER_STAGE_FRAGMENT_BIT);
 
-  FillChar(DepthStencil, SizeOf(DepthStencil), 0);
-  DepthStencil.sType := VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
-  if ADesc.DepthAttachmentFormat <> pfUndefined then
-  begin
-    DepthStencil.depthTestEnable := Ord(ADesc.DepthStencil.DepthTestEnable);
-    DepthStencil.depthWriteEnable := Ord(ADesc.DepthStencil.DepthWriteEnable);
-    DepthStencil.depthCompareOp := RHIToVkCompareOp(ADesc.DepthStencil.DepthCompareOp);
-    if ADesc.DepthAttachmentFormat in [pfD24_UNorm_S8_UInt, pfD32_Float_S8_UInt] then
-      DepthStencil.stencilTestEnable := Ord(ADesc.DepthStencil.StencilTestEnable);
-  end;
-  DepthStencil.front := RHIToVkStencilOpState(ADesc.DepthStencil.FrontStencil);
-  DepthStencil.back := RHIToVkStencilOpState(ADesc.DepthStencil.BackStencil);
+  InitVkDepthStencilState(ADesc.DepthStencil, ADesc.DepthAttachmentFormat, DepthStencil);
 
   FillChar(Multisampling, SizeOf(Multisampling), 0);
   Multisampling.sType := VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
-  if ADesc.SampleCount > 1 then
-    Multisampling.rasterizationSamples := ADesc.SampleCount
-  else
-    Multisampling.rasterizationSamples := VK_SAMPLE_COUNT_1_BIT;
+  Multisampling.rasterizationSamples := RHIToVkSampleCountFlags(ADesc.SampleCount);
 
-  FillChar(RenderingInfo, SizeOf(RenderingInfo), 0);
-  RenderingInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR;
-  RenderingInfo.depthAttachmentFormat := RHIToVkFormat(ADesc.DepthAttachmentFormat);
-  if ADesc.DepthAttachmentFormat in [pfD24_UNorm_S8_UInt, pfD32_Float_S8_UInt] then
-    RenderingInfo.stencilAttachmentFormat := RenderingInfo.depthAttachmentFormat;
+  BuildVkPipelineRenderingInfo([], ADesc.DepthAttachmentFormat, UnusedColorFormats, RenderingInfo);
 
   FillChar(GplInfo, SizeOf(GplInfo), 0);
   GplInfo.sType := VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT;
@@ -1547,7 +1453,7 @@ begin
     VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT;
   PipelineInfo.stageCount := StageCount;
   if StageCount > 0 then
-    PipelineInfo.pStages := @Stage;
+    PipelineInfo.pStages := @Stages[0];
   PipelineInfo.pDepthStencilState := @DepthStencil;
   PipelineInfo.pMultisampleState := @Multisampling;
   if FSupportsExtendedDynamicState then
@@ -1584,16 +1490,15 @@ function TVulkanRHIDevice.GetOrCreateFragmentOutputLibrary(
 var
   ADesc: TRHIGraphicsPipelineDesc;
   KeyHash: UInt64;
-  BlendAttachments: array of VkPipelineColorBlendAttachmentState;
+  BlendAttachments: TVkColorBlendAttachmentArray;
   ColorBlending: VkPipelineColorBlendStateCreateInfo;
   DynamicStates: array[0..0] of VkDynamicState;
   DynamicStateInfo: VkPipelineDynamicStateCreateInfo;
   Multisampling: VkPipelineMultisampleStateCreateInfo;
-  ColorFormats: array of VkFormat;
+  ColorFormats: TVkFormatArray;
   RenderingInfo: VkPipelineRenderingCreateInfoKHR;
   GplInfo: VkGraphicsPipelineLibraryCreateInfoEXT;
   PipelineInfo: VkGraphicsPipelineCreateInfo;
-  I: Integer;
 begin
   if FPortabilitySubsetCaps.Active then
     ADesc := AdaptPipelineDescForPortabilitySubset(AInputDesc, FPortabilitySubsetCaps)
@@ -1611,34 +1516,7 @@ begin
   end;
   Inc(FGPLLibraryCacheMisses);
 
-  SetLength(BlendAttachments, Length(ADesc.ColorAttachmentFormats));
-  for I := 0 to High(BlendAttachments) do
-  begin
-    FillChar(BlendAttachments[I], SizeOf(VkPipelineColorBlendAttachmentState), 0);
-    BlendAttachments[I].blendEnable := Ord(ADesc.BlendState.BlendEnable);
-    BlendAttachments[I].srcColorBlendFactor := RHIToVkBlendFactor(ADesc.BlendState.SrcColorBlendFactor);
-    BlendAttachments[I].dstColorBlendFactor := RHIToVkBlendFactor(ADesc.BlendState.DstColorBlendFactor);
-    BlendAttachments[I].colorBlendOp := RHIToVkBlendOp(ADesc.BlendState.ColorBlendOp);
-    BlendAttachments[I].srcAlphaBlendFactor := RHIToVkBlendFactor(ADesc.BlendState.SrcAlphaBlendFactor);
-    BlendAttachments[I].dstAlphaBlendFactor := RHIToVkBlendFactor(ADesc.BlendState.DstAlphaBlendFactor);
-    BlendAttachments[I].alphaBlendOp := RHIToVkBlendOp(ADesc.BlendState.AlphaBlendOp);
-    if ADesc.BlendState.DisableColorWrites then
-      BlendAttachments[I].colorWriteMask := 0
-    else if ADesc.BlendState.ColorWriteMask <> 0 then
-      BlendAttachments[I].colorWriteMask := ADesc.BlendState.ColorWriteMask
-    else
-      BlendAttachments[I].colorWriteMask := $0F;
-  end;
-
-  FillChar(ColorBlending, SizeOf(ColorBlending), 0);
-  ColorBlending.sType := VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
-  ColorBlending.attachmentCount := Length(BlendAttachments);
-  if Length(BlendAttachments) > 0 then
-    ColorBlending.pAttachments := @BlendAttachments[0];
-  ColorBlending.blendConstants[0] := 1.0;
-  ColorBlending.blendConstants[1] := 1.0;
-  ColorBlending.blendConstants[2] := 1.0;
-  ColorBlending.blendConstants[3] := 1.0;
+  BuildVkColorBlendState(ADesc.BlendState, Length(ADesc.ColorAttachmentFormats), BlendAttachments, ColorBlending);
 
   DynamicStates[0] := VK_DYNAMIC_STATE_BLEND_CONSTANTS;
   FillChar(DynamicStateInfo, SizeOf(DynamicStateInfo), 0);
@@ -1651,23 +1529,10 @@ begin
 
   FillChar(Multisampling, SizeOf(Multisampling), 0);
   Multisampling.sType := VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
-  if ADesc.SampleCount > 1 then
-    Multisampling.rasterizationSamples := ADesc.SampleCount
-  else
-    Multisampling.rasterizationSamples := VK_SAMPLE_COUNT_1_BIT;
+  Multisampling.rasterizationSamples := RHIToVkSampleCountFlags(ADesc.SampleCount);
 
-  SetLength(ColorFormats, Length(ADesc.ColorAttachmentFormats));
-  for I := 0 to High(ADesc.ColorAttachmentFormats) do
-    ColorFormats[I] := RHIToVkFormat(ADesc.ColorAttachmentFormats[I]);
-
-  FillChar(RenderingInfo, SizeOf(RenderingInfo), 0);
-  RenderingInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR;
-  RenderingInfo.colorAttachmentCount := Length(ColorFormats);
-  if Length(ColorFormats) > 0 then
-    RenderingInfo.pColorAttachmentFormats := @ColorFormats[0];
-  RenderingInfo.depthAttachmentFormat := RHIToVkFormat(ADesc.DepthAttachmentFormat);
-  if ADesc.DepthAttachmentFormat in [pfD24_UNorm_S8_UInt, pfD32_Float_S8_UInt] then
-    RenderingInfo.stencilAttachmentFormat := RenderingInfo.depthAttachmentFormat;
+  BuildVkPipelineRenderingInfo(ADesc.ColorAttachmentFormats, ADesc.DepthAttachmentFormat,
+    ColorFormats, RenderingInfo);
 
   FillChar(GplInfo, SizeOf(GplInfo), 0);
   GplInfo.sType := VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT;
@@ -1934,13 +1799,8 @@ begin
 end;
 
 procedure TVulkanRHIDevice.SetSampleCount(const AValue: Cardinal);
-var
-  MaxSamples: Cardinal;
 begin
-  MaxSamples := FCapabilities.MaxFramebufferSampleCount;
-  if MaxSamples = 0 then
-    MaxSamples := 8;
-  FSampleCount := ClampSampleCountToMask(AValue, (MaxSamples shl 1) - 1);
+  FSampleCount := ClampSwapchainSampleCount(Self, AValue);
   if FSampleCount <= 1 then
   begin
     FreeAndNil(FSwapchainMSAAColorTexture);
@@ -2043,68 +1903,28 @@ procedure TVulkanRHIDevice.SimulateSwapchainForTesting(const AWidth, AHeight: Ca
   const AImageCount: Cardinal;
   const AColorFormat: TRHIPixelFormat;
   const ADepthFormat: TRHIPixelFormat);
-var
-  ImgCount, I: Cardinal;
-  ColorDesc, DepthDesc: TRHITextureDesc;
 begin
   DestroySwapchain;
   FSwapchainFormat := AColorFormat;
-  if FDevice <> nil then
-    FSwapchainDepthFormat := NegotiateOptimalPixelFormat(ADepthFormat, [tuDepthStencil], FPhysicalDevice)
-  else
-    FSwapchainDepthFormat := ADepthFormat;
-  FSwapchainExtent.width := Max(Cardinal(1), AWidth);
-  FSwapchainExtent.height := Max(Cardinal(1), AHeight);
-  FRequestedSwapchainWidth := FSwapchainExtent.width;
-  FRequestedSwapchainHeight := FSwapchainExtent.height;
   FSwapchainMinimized := False;
   FSwapchainSuboptimal := False;
   FCurrentSwapchainImageIndex := 0;
 
-  ImgCount := Max(Cardinal(1), AImageCount);
-  ColorDesc := TRHITextureDesc.Create2D(FSwapchainExtent.width, FSwapchainExtent.height,
-    FSwapchainFormat, [tuColorAttachment, tuTransferSrc, tuTransferDst], 1);
-  ColorDesc.DebugName := 'SimulatedSwapchainColor';
-  SetLength(FSwapchainColorTextures, ImgCount);
-  for I := 0 to ImgCount - 1 do
-    FSwapchainColorTextures[I] := TVulkanRHITexture.Create(Self, ColorDesc);
-
-  if FSwapchainDepthFormat <> pfUndefined then
-  begin
-    DepthDesc := TRHITextureDesc.Create2D(FSwapchainExtent.width, FSwapchainExtent.height,
-      FSwapchainDepthFormat, [tuDepthStencil], 1);
-    DepthDesc.DebugName := 'SimulatedSwapchainDepth';
-    FSwapchainDepthTexture := TVulkanRHITexture.Create(Self, DepthDesc);
-  end;
+  InitSimulatedSwapchainTextures(Self, AWidth, AHeight, AImageCount,
+    AColorFormat, ADepthFormat, 'SimulatedSwapchainColor', 'SimulatedSwapchainDepth',
+    FSwapchainDepthFormat, FSwapchainExtent, FSwapchainColorTextures, FSwapchainDepthTexture);
+  FRequestedSwapchainWidth := FSwapchainExtent.width;
+  FRequestedSwapchainHeight := FSwapchainExtent.height;
 
   if FSampleCount > 1 then
     EnsureMSAATargets(FSwapchainExtent.width, FSwapchainExtent.height, FSwapchainFormat, FSwapchainDepthFormat);
 end;
 
 procedure TVulkanRHIDevice.DestroySwapchainResources(const ADestroySwapchainHandle: Boolean);
-var
-  I: Integer;
 begin
-  ClearFallbackFramebuffers;
-  FreeAndNil(FSwapchainMSAAColorTexture);
-  FreeAndNil(FSwapchainMSAADepthTexture);
-  FreeAndNil(FSwapchainDepthTexture);
-  for I := 0 to High(FSwapchainColorTextures) do
-    FreeAndNil(FSwapchainColorTextures[I]);
-  SetLength(FSwapchainColorTextures, 0);
-
-  for I := 0 to High(FSwapchainRenderFinishedSemaphores) do
-    if (FDevice <> nil) and (FSwapchainRenderFinishedSemaphores[I] <> VK_NULL_HANDLE) and
-       Assigned(vkDestroySemaphore) then
-      vkDestroySemaphore(FDevice, FSwapchainRenderFinishedSemaphores[I], nil);
-  SetLength(FSwapchainRenderFinishedSemaphores, 0);
-
-  if ADestroySwapchainHandle and (FSwapchain <> VK_NULL_HANDLE) then
-  begin
-    if (FDevice <> nil) and Assigned(vkDestroySwapchainKHR) then
-      vkDestroySwapchainKHR(FDevice, FSwapchain, nil);
-    FSwapchain := VK_NULL_HANDLE;
-  end;
+  ReleaseVulkanSwapchainState(Self, ADestroySwapchainHandle,
+    FSwapchainMSAAColorTexture, FSwapchainMSAADepthTexture, FSwapchainDepthTexture,
+    FSwapchainColorTextures, FSwapchainRenderFinishedSemaphores, FSwapchain);
 end;
 
 procedure TVulkanRHIDevice.DestroySwapchain;

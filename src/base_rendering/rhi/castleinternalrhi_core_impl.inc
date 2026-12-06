@@ -797,6 +797,16 @@ begin
   FActiveRenderingSampleCount := 1;
 end;
 
+procedure TRHICommandList.TransitionTexturesBatch(const Textures: array of TRHITexture;
+  const NewStates: array of TRHIResourceState);
+var
+  I, N: Integer;
+begin
+  N := Min(Length(Textures), Length(NewStates));
+  for I := 0 to N - 1 do
+    TransitionTexture(Textures[I], NewStates[I]);
+end;
+
 procedure TRHICommandList.EmitAliasingBarrier(const OldTexture, NewTexture: TRHITexture);
 begin
   if (OldTexture = nil) and (NewTexture = nil) then ;
