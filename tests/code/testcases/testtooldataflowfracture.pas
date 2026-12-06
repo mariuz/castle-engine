@@ -114,7 +114,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(158, TStudioHubManager.StudioCount);
+  AssertEquals(159, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('dataflow_fracture_graph', Entry));
   AssertEquals(421, Entry.PhaseNumber);
 
@@ -131,7 +131,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(81, ToolsArr.Count);
+      AssertEquals(82, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -147,7 +147,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(40, PayloadObj.Integers['level2LeafShardCount']);
         AssertTrue(PayloadObj.Integers['brokenShardCount'] > 0);
-        AssertEquals(158, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(159, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

@@ -266,6 +266,7 @@ uses
   TestToolNiagaraFluidsGrid3d,
   TestToolMassAvoidanceLod,
   TestToolMotionWarpingWindows,
+  TestToolWidgetReflectorSlate,
   TestCastleVulkanRHI;
 
 implementation

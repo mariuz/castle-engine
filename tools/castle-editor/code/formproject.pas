@@ -752,6 +752,7 @@ type
       MenuItemNiagaraFluidsGrid3d: TMenuItem;
       MenuItemMassAvoidanceLod: TMenuItem;
       MenuItemMotionWarpingWindows: TMenuItem;
+      MenuItemWidgetReflectorSlate: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -924,6 +925,7 @@ type
     procedure MenuItemNiagaraFluidsGrid3dClick(Sender: TObject);
     procedure MenuItemMassAvoidanceLodClick(Sender: TObject);
     procedure MenuItemMotionWarpingWindowsClick(Sender: TObject);
+    procedure MenuItemWidgetReflectorSlateClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3345,6 +3347,11 @@ begin
   MenuItemMotionWarpingWindows.Caption := 'Motion Warping Multi-Window SkewWarp Sync-Point Studio (UMotionWarpingComponent)...';
   MenuItemMotionWarpingWindows.OnClick := @MenuItemMotionWarpingWindowsClick;
   MenuItemDesign.Add(MenuItemMotionWarpingWindows);
+
+  MenuItemWidgetReflectorSlate := TMenuItem.Create(MenuItemDesign);
+  MenuItemWidgetReflectorSlate.Caption := 'Widget Reflector Hit-Test Picker & Slate Insights Paint Studio (SWidgetReflector)...';
+  MenuItemWidgetReflectorSlate.OnClick := @MenuItemWidgetReflectorSlateClick;
+  MenuItemDesign.Add(MenuItemWidgetReflectorSlate);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7342,6 +7349,12 @@ procedure TProjectForm.MenuItemMotionWarpingWindowsClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMotionWarpingWindowsDialog;
+end;
+
+procedure TProjectForm.MenuItemWidgetReflectorSlateClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowWidgetReflectorSlateDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

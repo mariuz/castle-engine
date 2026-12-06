@@ -728,6 +728,9 @@ begin
   Reg('retargeted_root_motion_warping', 'Motion Warping Multi-Window SkewWarp Sync-Point Studio (UMotionWarpingComponent)', 'MotWarp',
     shcCharactersAiGas, 438, 'motion warping umotionwarpingcomponent uanimnotifystate_motionwarping urootmotionmodifier_skewwarp sync point mantle vault landing zero error root motion mcp',
     '3-window AnimNotifyState_MotionWarping SkewWarp transforming root-motion onto dynamic ledges with 0.0mm error (81st MCP).');
+  Reg('widget_reflector_slate_insights', 'Widget Reflector Hit-Test Picker & Slate Insights Paint Studio (SWidgetReflector)', 'SlateRef',
+    shcPerformanceQaDeploy, 439, 'widget reflector swidgetreflector slate insights sinvalidationpanel uinvalidationbox uretainerbox hit test picker selfhittestinvisible volatile dpi scale mcp',
+    'SWidgetReflector hit-test ray picker, SInvalidationPanel static green vs volatile red cache & DPI profiler (82nd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

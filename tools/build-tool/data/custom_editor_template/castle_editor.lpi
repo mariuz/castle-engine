@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="350">
+    <Units Count="352">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1832,6 +1832,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMotionWarpingWindows"/>
       </Unit349>
+      <Unit350>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolwidgetreflectorslate.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolWidgetReflectorSlate"/>
+      </Unit350>
+      <Unit351>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formwidgetreflectorslate.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormWidgetReflectorSlate"/>
+      </Unit351>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
