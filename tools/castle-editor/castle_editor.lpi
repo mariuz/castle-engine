@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="400">
+    <Units Count="402">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2082,6 +2082,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormTextureGraphBaker"/>
       </Unit399>
+      <Unit400>
+        <Filename Value="../common-code/toolrewinddebuggertrace.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolRewindDebuggerTrace"/>
+      </Unit400>
+      <Unit401>
+        <Filename Value="code/formrewinddebuggertrace.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormRewindDebuggerTrace"/>
+      </Unit401>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

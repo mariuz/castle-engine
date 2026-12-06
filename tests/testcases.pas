@@ -291,6 +291,7 @@ uses
   TestToolDaySequenceVault,
   TestToolMetaHumanAnimatorSolve,
   TestToolTextureGraphBaker,
+  TestToolRewindDebuggerTrace,
   TestCastleVulkanRHI;
 
 implementation

@@ -206,7 +206,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
   CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
-  ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker;
+  ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1774,6 +1774,12 @@ begin
   AddToolDef('cge_execute_texture_graph_pipeline',
     'Execute UE 5.5 UTextureGraph 6-stage procedural GPU synthesis & BC7/BC5 ORM channel packer.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('bookmark', MakePropSchema('string', 'Rewind Debugger bookmark: inertial_smooth, pop_anomaly, or posesearch_pivot (default inertial_smooth).'));
+  AddToolDef('cge_scrub_rewind_debugger_trace',
+    'Scrub UE 5.5 SRewindDebugger synchronized TraceServices animation, Inertialization & PoseSearch tracks.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2242,6 +2248,9 @@ var
   TexBkr: TTextureGraphProceduralBaker;
   TexPreStr: String;
   TexRep: TTextureGraphBakeReport;
+  RewTrc: TRewindDebuggerAnimTrace;
+  RewBkStr: String;
+  RewRep: TRewindDebuggerTraceReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8404,6 +8413,52 @@ begin
       end;
     finally
       FreeAndNil(TexBkr);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_scrub_rewind_debugger_trace' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    RewBkStr := 'inertial_smooth';
+    if ArgsObj <> nil then
+      RewBkStr := LowerCase(ArgsObj.Get('bookmark', 'inertial_smooth'));
+
+    RewTrc := TRewindDebuggerAnimTrace.Create;
+    try
+      if RewBkStr = 'pop_anomaly' then
+        RewTrc.Bookmark := rsbRawSnapPopAnomalyFrame142
+      else if RewBkStr = 'posesearch_pivot' then
+        RewTrc.Bookmark := rsbPoseSearchPivotMatchFrame210
+      else
+        RewTrc.Bookmark := rsbInertializationSmoothBlend;
+
+      RewRep := RewTrc.ScrubTraceFrame;
+      RewTrc.SpawnScrubbedPoseInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Scrub Rewind Debugger Trace');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', RewRep.ScrubFrameIndex > 0);
+        OutPayload.Add('scrubFrameIndex', RewRep.ScrubFrameIndex);
+        OutPayload.Add('maxBoneAngularVelDegFrame', RewRep.MaxBoneAngularVelDegFrame);
+        OutPayload.Add('detectedPopAnomalies', RewRep.DetectedPopAnomalies);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(RewTrc);
     end;
     Exit;
   end;

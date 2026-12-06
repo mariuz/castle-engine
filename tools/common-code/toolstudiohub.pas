@@ -809,6 +809,9 @@ begin
   Reg('texture_graph_procedural_baker', 'Texture Graph Procedural Synthesis & ORM Packer Studio (UTextureGraph)', 'TexGrph',
     shcMaterialsVfxLighting, 463, 'texture graph utexturegraph procedural texture synthesis worley cellular sobel normal curvature mask bc7 bc5 orm channel packer toroidal seamless mcp',
     'UTextureGraph 6-stage GPU procedural noise, Sobel normal & BC7 ORM channel packer (106th MCP).');
+  Reg('rewind_debugger_anim_trace', 'Rewind Debugger Multi-Track Animation & PoseSearch Studio (SRewindDebugger)', 'RewindD',
+    shcCharactersAiGas, 464, 'rewind debugger srewinddebugger irewinddebugger traceservices animinstance montage inertialization posesearch cost foot placement notify scrub pop anomaly mcp',
+    'Frame-accurate SRewindDebugger AnimInstance, Inertialization & PoseSearch trace scrubber (107th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

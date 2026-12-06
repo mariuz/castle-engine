@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **463+ Completed Phases** (Horizons 1–19 Complete; Horizon 20 Active), **183 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **106-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **464+ Completed Phases** (Horizons 1–19 Complete; Horizon 20 Active), **184 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **107-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -193,6 +193,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — MetaHuman Animator Depth & Audio Speech2Face Studio (UE 5.5 UMetaHumanPerformance)](docs/images/metahuman_animator_depth_solve_editor.png)
 
 ![Castle Game Engine — Texture Graph Procedural Synthesis & ORM Channel-Packer Studio (UE 5.5 UTextureGraph)](docs/images/texture_graph_procedural_baker_editor.png)
+
+![Castle Game Engine — Rewind Debugger Multi-Track Animation & PoseSearch Studio (UE 5.5 SRewindDebugger)](docs/images/rewind_debugger_anim_trace_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

@@ -777,6 +777,7 @@ type
       MenuItemDaySequenceVault: TMenuItem;
       MenuItemMetaHumanAnimatorSolve: TMenuItem;
       MenuItemTextureGraphBaker: TMenuItem;
+      MenuItemRewindDebuggerTrace: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -974,6 +975,7 @@ type
     procedure MenuItemDaySequenceVaultClick(Sender: TObject);
     procedure MenuItemMetaHumanAnimatorSolveClick(Sender: TObject);
     procedure MenuItemTextureGraphBakerClick(Sender: TObject);
+    procedure MenuItemRewindDebuggerTraceClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3520,6 +3522,11 @@ begin
   MenuItemTextureGraphBaker.Caption := 'Texture Graph Procedural Synthesis & ORM Packer Studio (UTextureGraph)...';
   MenuItemTextureGraphBaker.OnClick := @MenuItemTextureGraphBakerClick;
   MenuItemDesign.Add(MenuItemTextureGraphBaker);
+
+  MenuItemRewindDebuggerTrace := TMenuItem.Create(MenuItemDesign);
+  MenuItemRewindDebuggerTrace.Caption := 'Rewind Debugger Multi-Track Animation & PoseSearch Studio (SRewindDebugger)...';
+  MenuItemRewindDebuggerTrace.OnClick := @MenuItemRewindDebuggerTraceClick;
+  MenuItemDesign.Add(MenuItemRewindDebuggerTrace);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7667,6 +7674,12 @@ procedure TProjectForm.MenuItemTextureGraphBakerClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowTextureGraphBakerDialog;
+end;
+
+procedure TProjectForm.MenuItemRewindDebuggerTraceClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowRewindDebuggerTraceDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
