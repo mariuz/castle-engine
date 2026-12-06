@@ -15,35 +15,191 @@
 }
 
 {$ifdef read_implementation}
+
+function WaitAndReclaimFrameSlot(const ADevice: TVulkanRHIDevice;
+  const AWaitLabel: String; const AClearSurfaceImageFences: Boolean): TVulkanFrameContext;
+var
+  SurfIdx, ImgIdx: Integer;
+  Surf: TCastleVulkanSwapchainSurface;
+begin
+  Inc(ADevice.FTotalFramesStarted);
+  if ADevice.FFrames[ADevice.FFrameIndex].CommandList = nil then
+    ADevice.FFrames[ADevice.FFrameIndex].CommandList := TVulkanRHICommandList.Create(
+      ADevice, ADevice.FGraphicsQueueFamily);
+  if ADevice.FFrames[ADevice.FFrameIndex].TransientDescriptorAllocator = nil then
+    ADevice.FFrames[ADevice.FFrameIndex].TransientDescriptorAllocator :=
+      TVulkanDescriptorPoolAllocator.Create(
+        ADevice.FDevice, 512, False, 4096,
+        ADevice.NeedsUpdateAfterBindSamplerLayouts, ADevice.FSupportsAccelerationStructure);
+
+  Result := ADevice.FFrames[ADevice.FFrameIndex];
+
+  if (ADevice.FDevice <> nil) and (Result.InFlightFence <> VK_NULL_HANDLE) and Assigned(vkWaitForFences) then
+  begin
+    CheckVk(vkWaitForFences(ADevice.FDevice, 1, @Result.InFlightFence, VK_TRUE, High(UInt64)), AWaitLabel);
+    if AClearSurfaceImageFences and (ADevice.FSwapchainSurfaces <> nil) then
+      for SurfIdx := 0 to ADevice.FSwapchainSurfaces.Count - 1 do
+      begin
+        Surf := ADevice.FSwapchainSurfaces[SurfIdx];
+        for ImgIdx := 0 to High(Surf.FImageInFlightFences) do
+          if Surf.FImageInFlightFences[ImgIdx] = Result.InFlightFence then
+            Surf.FImageInFlightFences[ImgIdx] := VK_NULL_HANDLE;
+      end;
+  end;
+
+  ADevice.FlushDeferredDeletions(ADevice.FFrameIndex);
+  if ADevice.FMemoryAllocator <> nil then
+    ADevice.FMemoryAllocator.GetFrameRingBuffer(ADevice.FFrameIndex).Reset;
+  if ADevice.FStagingUploader <> nil then
+    ADevice.FStagingUploader.ReclaimFrameSlot(ADevice.FFrameIndex);
+  if ADevice.FWorkerCommandPoolManager <> nil then
+    ADevice.FWorkerCommandPoolManager.ResetFrameSlot(ADevice.FFrameIndex);
+  if Result.TransientDescriptorAllocator <> nil then
+    Result.TransientDescriptorAllocator.ResetPools;
+  ADevice.FDeferResourceDestruction := True;
+end;
+
+function ResetFenceAndStartFrameRecording(const ADevice: TVulkanRHIDevice;
+  const AFrame: TVulkanFrameContext; const AResetLabel: String): TRHICommandList;
+begin
+  if (ADevice.FDevice <> nil) and (AFrame.InFlightFence <> VK_NULL_HANDLE) and Assigned(vkResetFences) then
+    CheckVk(vkResetFences(ADevice.FDevice, 1, @AFrame.InFlightFence), AResetLabel);
+
+  AFrame.CommandList.BeginRecording;
+  if ADevice.FTimestampProfiler <> nil then
+    ADevice.FTimestampProfiler.BeginFrame(AFrame.CommandList, ADevice.FFrameIndex);
+  if ADevice.FStagingUploader <> nil then
+    ADevice.FStagingUploader.FlushPendingUploads(AFrame.CommandList);
+  if ADevice.FBindlessTextureManager <> nil then
+    ADevice.FBindlessTextureManager.FlushPendingUpdates;
+  Result := AFrame.CommandList;
+  SetActiveCommandList(Result);
+end;
+
+function FinalizeFrameCommandListBeforeSubmit(const ADevice: TVulkanRHIDevice;
+  out AFrame: TVulkanFrameContext): Boolean;
+begin
+  AFrame := ADevice.FFrames[ADevice.FFrameIndex];
+  if (AFrame.CommandList <> nil) and AFrame.CommandList.IsRendering then
+    AFrame.CommandList.EndRendering;
+
+  SetActiveCommandList(nil);
+  if AFrame.CommandList = nil then
+    Exit(False);
+
+  if ADevice.FStagingUploader <> nil then
+    ADevice.FStagingUploader.FlushPendingUploads(AFrame.CommandList);
+  if ADevice.FBindlessTextureManager <> nil then
+    ADevice.FBindlessTextureManager.FlushPendingUpdates;
+  Result := True;
+end;
+
+procedure SubmitFrameCommandListToGraphicsQueue(const ADevice: TVulkanRHIDevice;
+  const ACmdHandle: VkCommandBuffer; const AInFlightFence: VkFence;
+  const AAcquireSemaphore, ASignalSemaphore: VkSemaphore;
+  const ASubmitLabel: String);
+const
+  { Include COMPUTE_SHADER_BIT & DRAW_INDIRECT_BIT alongside vertex/fragment/transfer so
+    compute culling / skinning / particle passes never race async SDMA / Copy Engine uploads. }
+  AsyncUploadDstStages =
+    VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT or
+    VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
+    VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
+    VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
+    VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT or
+    VK_PIPELINE_STAGE_TRANSFER_BIT;
+var
+  SubmitInfo: VkSubmitInfo;
+  TimelineSubmit: VkTimelineSemaphoreSubmitInfo;
+  WaitSems: array[0..1] of VkSemaphore;
+  WaitStages: array[0..1] of VkPipelineStageFlags;
+  WaitValues: array[0..1] of UInt64;
+  SignalValueZero: UInt64;
+  WaitCount: Cardinal;
+  HasAsyncWait, HasTimelineWait: Boolean;
+  AsyncTimelineSem, AsyncBinarySem, LocalSignalSem: VkSemaphore;
+  AsyncWaitValue: UInt64;
+  LocalCmd: VkCommandBuffer;
+begin
+  HasAsyncWait := (ADevice.FStagingUploader <> nil) and
+    ADevice.FStagingUploader.ConsumePendingGraphicsWait(AsyncTimelineSem, AsyncWaitValue, AsyncBinarySem);
+  if (ADevice.FDevice = nil) or not Assigned(vkQueueSubmit) then
+    Exit;
+
+  WaitCount := 0;
+  HasTimelineWait := False;
+  SignalValueZero := 0;
+  FillChar(WaitValues, SizeOf(WaitValues), 0);
+
+  if AAcquireSemaphore <> VK_NULL_HANDLE then
+  begin
+    WaitSems[WaitCount] := AAcquireSemaphore;
+    WaitStages[WaitCount] := VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT or VK_PIPELINE_STAGE_TRANSFER_BIT;
+    WaitValues[WaitCount] := 0;
+    Inc(WaitCount);
+  end;
+
+  if HasAsyncWait then
+  begin
+    if (AsyncTimelineSem <> VK_NULL_HANDLE) and ADevice.FSupportsTimelineSemaphores then
+    begin
+      WaitSems[WaitCount] := AsyncTimelineSem;
+      WaitStages[WaitCount] := AsyncUploadDstStages;
+      WaitValues[WaitCount] := AsyncWaitValue;
+      Inc(WaitCount);
+      HasTimelineWait := True;
+    end else if AsyncBinarySem <> VK_NULL_HANDLE then
+    begin
+      WaitSems[WaitCount] := AsyncBinarySem;
+      WaitStages[WaitCount] := AsyncUploadDstStages;
+      Inc(WaitCount);
+    end;
+  end;
+
+  LocalCmd := ACmdHandle;
+  LocalSignalSem := ASignalSemaphore;
+
+  FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
+  SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
+  SubmitInfo.commandBufferCount := 1;
+  SubmitInfo.pCommandBuffers := @LocalCmd;
+
+  if WaitCount > 0 then
+  begin
+    SubmitInfo.waitSemaphoreCount := WaitCount;
+    SubmitInfo.pWaitSemaphores := @WaitSems[0];
+    SubmitInfo.pWaitDstStageMask := @WaitStages[0];
+  end;
+
+  if LocalSignalSem <> VK_NULL_HANDLE then
+  begin
+    SubmitInfo.signalSemaphoreCount := 1;
+    SubmitInfo.pSignalSemaphores := @LocalSignalSem;
+  end;
+
+  if HasTimelineWait then
+  begin
+    FillChar(TimelineSubmit, SizeOf(TimelineSubmit), 0);
+    TimelineSubmit.sType := VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
+    TimelineSubmit.waitSemaphoreValueCount := WaitCount;
+    TimelineSubmit.pWaitSemaphoreValues := @WaitValues[0];
+    if LocalSignalSem <> VK_NULL_HANDLE then
+    begin
+      TimelineSubmit.signalSemaphoreValueCount := 1;
+      TimelineSubmit.pSignalSemaphoreValues := @SignalValueZero;
+    end;
+    SubmitInfo.pNext := @TimelineSubmit;
+  end;
+
+  CheckVk(vkQueueSubmit(ADevice.FGraphicsQueue, 1, @SubmitInfo, AInFlightFence), ASubmitLabel);
+end;
+
 function TVulkanRHIDevice.BeginFrame: TRHICommandList;
 var
   Frame: TVulkanFrameContext;
   AcquireRes: VkResult;
 begin
-  Inc(FTotalFramesStarted);
-  if FFrames[FFrameIndex].CommandList = nil then
-    FFrames[FFrameIndex].CommandList := TVulkanRHICommandList.Create(Self, FGraphicsQueueFamily);
-  if FFrames[FFrameIndex].TransientDescriptorAllocator = nil then
-    FFrames[FFrameIndex].TransientDescriptorAllocator := TVulkanDescriptorPoolAllocator.Create(
-      FDevice, 512, False, 4096, NeedsUpdateAfterBindSamplerLayouts, FSupportsAccelerationStructure);
-
-  Frame := FFrames[FFrameIndex];
-
-  { 1. Wait for the GPU to finish executing the previous frame occupying this slot }
-  if (FDevice <> nil) and (Frame.InFlightFence <> VK_NULL_HANDLE) and Assigned(vkWaitForFences) then
-    CheckVk(vkWaitForFences(FDevice, 1, @Frame.InFlightFence, VK_TRUE, High(UInt64)), 'vkWaitForFences');
-
-  { Retire any VkBuffers/VkImages/VkDescriptorSets/TVulkanMemoryAllocations destroyed while this slot was in flight }
-  FlushDeferredDeletions(FFrameIndex);
-  if FMemoryAllocator <> nil then
-    FMemoryAllocator.GetFrameRingBuffer(FFrameIndex).Reset;
-  if FStagingUploader <> nil then
-    FStagingUploader.ReclaimFrameSlot(FFrameIndex);
-  if FWorkerCommandPoolManager <> nil then
-    FWorkerCommandPoolManager.ResetFrameSlot(FFrameIndex);
-  if Frame.TransientDescriptorAllocator <> nil then
-    Frame.TransientDescriptorAllocator.ResetPools;
-  FDeferResourceDestruction := True;
+  Frame := WaitAndReclaimFrameSlot(Self, 'vkWaitForFences', False);
 
   if FSwapchainMinimized then
   begin
@@ -62,7 +218,7 @@ begin
     FActiveDepthTarget := nil;
   end;
 
-  { 2. Acquire next swapchain image when bound to a native swapchain (or cycle simulated swapchain) }
+  { Acquire next swapchain image when bound to a native swapchain (or cycle simulated swapchain) }
   if (FDevice <> nil) and (FSwapchain <> VK_NULL_HANDLE) and Assigned(vkAcquireNextImageKHR) then
   begin
     AcquireRes := vkAcquireNextImageKHR(FDevice, FSwapchain, High(UInt64),
@@ -96,51 +252,18 @@ begin
   if Length(FSwapchainColorTextures) > 0 then
     FCurrentSwapchainImageIndex := FTotalFramesPresented mod Cardinal(Length(FSwapchainColorTextures));
 
-  if (FDevice <> nil) and (Frame.InFlightFence <> VK_NULL_HANDLE) and Assigned(vkResetFences) then
-    CheckVk(vkResetFences(FDevice, 1, @Frame.InFlightFence), 'vkResetFences');
-
-  { 3. Begin command list recording }
-  Frame.CommandList.BeginRecording;
-  if FTimestampProfiler <> nil then
-    FTimestampProfiler.BeginFrame(Frame.CommandList, FFrameIndex);
-  if FStagingUploader <> nil then
-    FStagingUploader.FlushPendingUploads(Frame.CommandList);
-  if FBindlessTextureManager <> nil then
-    FBindlessTextureManager.FlushPendingUpdates;
-  Result := Frame.CommandList;
-  SetActiveCommandList(Result);
+  Result := ResetFenceAndStartFrameRecording(Self, Frame, 'vkResetFences');
 end;
 
 procedure TVulkanRHIDevice.EndFrameAndPresent;
 var
   Frame: TVulkanFrameContext;
-  SubmitInfo: VkSubmitInfo;
-  TimelineSubmit: VkTimelineSemaphoreSubmitInfo;
-  WaitSems: array[0..1] of VkSemaphore;
-  WaitStages: array[0..1] of VkPipelineStageFlags;
-  WaitValues: array[0..1] of UInt64;
-  SignalValueZero: UInt64;
-  WaitCount: Cardinal;
-  HasAsyncWait: Boolean;
-  AsyncTimelineSem, AsyncBinarySem: VkSemaphore;
-  AsyncWaitValue: UInt64;
   PresentInfo: VkPresentInfoKHR;
   PresentRes: VkResult;
-  CmdHandle: VkCommandBuffer;
   SignalSem: VkSemaphore;
 begin
-  Frame := FFrames[FFrameIndex];
-  if (Frame.CommandList <> nil) and Frame.CommandList.IsRendering then
-    Frame.CommandList.EndRendering;
-
-  SetActiveCommandList(nil);
-  if Frame.CommandList = nil then
+  if not FinalizeFrameCommandListBeforeSubmit(Self, Frame) then
     Exit;
-
-  if FStagingUploader <> nil then
-    FStagingUploader.FlushPendingUploads(Frame.CommandList);
-  if FBindlessTextureManager <> nil then
-    FBindlessTextureManager.FlushPendingUpdates;
 
   { Ensure active swapchain backbuffer is transitioned to VK_IMAGE_LAYOUT_PRESENT_SRC_KHR }
   if (FCurrentSwapchainImageIndex < Cardinal(Length(FSwapchainColorTextures))) and
@@ -153,49 +276,8 @@ begin
   end;
   Frame.CommandList.EndRecording;
 
-  HasAsyncWait := (FStagingUploader <> nil) and
-    FStagingUploader.ConsumePendingGraphicsWait(AsyncTimelineSem, AsyncWaitValue, AsyncBinarySem);
-
-  if (FDevice <> nil) and (FSwapchain <> VK_NULL_HANDLE) and Assigned(vkQueueSubmit) then
+  if FSwapchain <> VK_NULL_HANDLE then
   begin
-    WaitSems[0] := Frame.ImageAvailableSemaphore;
-    WaitStages[0] := VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT or VK_PIPELINE_STAGE_TRANSFER_BIT;
-    WaitValues[0] := 0;
-    WaitCount := 1;
-    SignalValueZero := 0;
-
-    FillChar(TimelineSubmit, SizeOf(TimelineSubmit), 0);
-    TimelineSubmit.sType := VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
-
-    if HasAsyncWait then
-    begin
-      if (AsyncTimelineSem <> VK_NULL_HANDLE) and FSupportsTimelineSemaphores then
-      begin
-        WaitSems[1] := AsyncTimelineSem;
-        WaitStages[1] :=
-          VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
-          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
-          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
-          VK_PIPELINE_STAGE_TRANSFER_BIT;
-        WaitValues[1] := AsyncWaitValue;
-        WaitCount := 2;
-        TimelineSubmit.waitSemaphoreValueCount := 2;
-        TimelineSubmit.pWaitSemaphoreValues := @WaitValues[0];
-        TimelineSubmit.signalSemaphoreValueCount := 1;
-        TimelineSubmit.pSignalSemaphoreValues := @SignalValueZero;
-      end else if AsyncBinarySem <> VK_NULL_HANDLE then
-      begin
-        WaitSems[1] := AsyncBinarySem;
-        WaitStages[1] :=
-          VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
-          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
-          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
-          VK_PIPELINE_STAGE_TRANSFER_BIT;
-        WaitCount := 2;
-      end;
-    end;
-
-    CmdHandle := Frame.CommandList.Handle;
     { Index RenderFinishedSemaphore by acquired swapchain image index (not frame-in-flight slot)
       per VUID-vkQueueSubmit-pSignalSemaphores-00067 when SwapchainImageCount > MaxFramesInFlight. }
     if (FCurrentSwapchainImageIndex < Cardinal(Length(FSwapchainRenderFinishedSemaphores))) and
@@ -204,21 +286,10 @@ begin
     else
       SignalSem := Frame.RenderFinishedSemaphore;
 
-    FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
-    SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    if TimelineSubmit.waitSemaphoreValueCount > 0 then
-      SubmitInfo.pNext := @TimelineSubmit;
-    SubmitInfo.waitSemaphoreCount := WaitCount;
-    SubmitInfo.pWaitSemaphores := @WaitSems[0];
-    SubmitInfo.pWaitDstStageMask := @WaitStages[0];
-    SubmitInfo.commandBufferCount := 1;
-    SubmitInfo.pCommandBuffers := @CmdHandle;
-    SubmitInfo.signalSemaphoreCount := 1;
-    SubmitInfo.pSignalSemaphores := @SignalSem;
+    SubmitFrameCommandListToGraphicsQueue(Self, Frame.CommandList.Handle,
+      Frame.InFlightFence, Frame.ImageAvailableSemaphore, SignalSem, 'vkQueueSubmit');
 
-    CheckVk(vkQueueSubmit(FGraphicsQueue, 1, @SubmitInfo, Frame.InFlightFence), 'vkQueueSubmit');
-
-    if Assigned(vkQueuePresentKHR) then
+    if (FDevice <> nil) and Assigned(vkQueuePresentKHR) then
     begin
       FillChar(PresentInfo, SizeOf(PresentInfo), 0);
       PresentInfo.sType := VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -241,42 +312,8 @@ begin
         CheckVk(PresentRes, 'vkQueuePresentKHR');
     end;
   end else
-  if (FDevice <> nil) and (FSwapchain = VK_NULL_HANDLE) and Assigned(vkQueueSubmit) then
-  begin
-    CmdHandle := Frame.CommandList.Handle;
-    FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
-    SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    FillChar(TimelineSubmit, SizeOf(TimelineSubmit), 0);
-    TimelineSubmit.sType := VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
-    if HasAsyncWait then
-    begin
-      WaitStages[0] :=
-        VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
-        VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
-        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
-        VK_PIPELINE_STAGE_TRANSFER_BIT;
-      if (AsyncTimelineSem <> VK_NULL_HANDLE) and FSupportsTimelineSemaphores then
-      begin
-        WaitSems[0] := AsyncTimelineSem;
-        WaitValues[0] := AsyncWaitValue;
-        TimelineSubmit.waitSemaphoreValueCount := 1;
-        TimelineSubmit.pWaitSemaphoreValues := @WaitValues[0];
-        SubmitInfo.pNext := @TimelineSubmit;
-        SubmitInfo.waitSemaphoreCount := 1;
-        SubmitInfo.pWaitSemaphores := @WaitSems[0];
-        SubmitInfo.pWaitDstStageMask := @WaitStages[0];
-      end else if AsyncBinarySem <> VK_NULL_HANDLE then
-      begin
-        WaitSems[0] := AsyncBinarySem;
-        SubmitInfo.waitSemaphoreCount := 1;
-        SubmitInfo.pWaitSemaphores := @WaitSems[0];
-        SubmitInfo.pWaitDstStageMask := @WaitStages[0];
-      end;
-    end;
-    SubmitInfo.commandBufferCount := 1;
-    SubmitInfo.pCommandBuffers := @CmdHandle;
-    CheckVk(vkQueueSubmit(FGraphicsQueue, 1, @SubmitInfo, Frame.InFlightFence), 'vkQueueSubmit(Offscreen)');
-  end;
+    SubmitFrameCommandListToGraphicsQueue(Self, Frame.CommandList.Handle,
+      Frame.InFlightFence, VK_NULL_HANDLE, VK_NULL_HANDLE, 'vkQueueSubmit(Offscreen)');
 
   FFrameIndex := (FFrameIndex + 1) mod MaxFramesInFlight;
   Inc(FTotalFramesPresented);
@@ -286,109 +323,19 @@ function TVulkanRHIDevice.BeginOffscreenFrame: TRHICommandList;
 var
   Frame: TVulkanFrameContext;
 begin
-  Inc(FTotalFramesStarted);
-  if FFrames[FFrameIndex].CommandList = nil then
-    FFrames[FFrameIndex].CommandList := TVulkanRHICommandList.Create(Self, FGraphicsQueueFamily);
-  if FFrames[FFrameIndex].TransientDescriptorAllocator = nil then
-    FFrames[FFrameIndex].TransientDescriptorAllocator := TVulkanDescriptorPoolAllocator.Create(
-      FDevice, 512, False, 4096, NeedsUpdateAfterBindSamplerLayouts, FSupportsAccelerationStructure);
-
-  Frame := FFrames[FFrameIndex];
-
-  if (FDevice <> nil) and (Frame.InFlightFence <> VK_NULL_HANDLE) and Assigned(vkWaitForFences) then
-    CheckVk(vkWaitForFences(FDevice, 1, @Frame.InFlightFence, VK_TRUE, High(UInt64)), 'vkWaitForFences(Offscreen)');
-
-  FlushDeferredDeletions(FFrameIndex);
-  if FMemoryAllocator <> nil then
-    FMemoryAllocator.GetFrameRingBuffer(FFrameIndex).Reset;
-  if FStagingUploader <> nil then
-    FStagingUploader.ReclaimFrameSlot(FFrameIndex);
-  if FWorkerCommandPoolManager <> nil then
-    FWorkerCommandPoolManager.ResetFrameSlot(FFrameIndex);
-  if Frame.TransientDescriptorAllocator <> nil then
-    Frame.TransientDescriptorAllocator.ResetPools;
-  FDeferResourceDestruction := True;
-
-  if (FDevice <> nil) and (Frame.InFlightFence <> VK_NULL_HANDLE) and Assigned(vkResetFences) then
-    CheckVk(vkResetFences(FDevice, 1, @Frame.InFlightFence), 'vkResetFences(Offscreen)');
-
-  Frame.CommandList.BeginRecording;
-  if FTimestampProfiler <> nil then
-    FTimestampProfiler.BeginFrame(Frame.CommandList, FFrameIndex);
-  if FStagingUploader <> nil then
-    FStagingUploader.FlushPendingUploads(Frame.CommandList);
-  if FBindlessTextureManager <> nil then
-    FBindlessTextureManager.FlushPendingUpdates;
-  Result := Frame.CommandList;
-  SetActiveCommandList(Result);
+  Frame := WaitAndReclaimFrameSlot(Self, 'vkWaitForFences(Offscreen)', False);
+  Result := ResetFenceAndStartFrameRecording(Self, Frame, 'vkResetFences(Offscreen)');
 end;
 
 procedure TVulkanRHIDevice.EndOffscreenFrame;
 var
   Frame: TVulkanFrameContext;
-  SubmitInfo: VkSubmitInfo;
-  TimelineSubmit: VkTimelineSemaphoreSubmitInfo;
-  WaitSem: VkSemaphore;
-  WaitStage: VkPipelineStageFlags;
-  HasAsyncWait: Boolean;
-  AsyncTimelineSem, AsyncBinarySem: VkSemaphore;
-  AsyncWaitValue: UInt64;
-  CmdHandle: VkCommandBuffer;
 begin
-  Frame := FFrames[FFrameIndex];
-  if (Frame.CommandList <> nil) and Frame.CommandList.IsRendering then
-    Frame.CommandList.EndRendering;
-
-  SetActiveCommandList(nil);
-  if Frame.CommandList = nil then
+  if not FinalizeFrameCommandListBeforeSubmit(Self, Frame) then
     Exit;
-
-  if FStagingUploader <> nil then
-    FStagingUploader.FlushPendingUploads(Frame.CommandList);
-  if FBindlessTextureManager <> nil then
-    FBindlessTextureManager.FlushPendingUpdates;
-
   Frame.CommandList.EndRecording;
-
-  HasAsyncWait := (FStagingUploader <> nil) and
-    FStagingUploader.ConsumePendingGraphicsWait(AsyncTimelineSem, AsyncWaitValue, AsyncBinarySem);
-
-  if (FDevice <> nil) and Assigned(vkQueueSubmit) then
-  begin
-    CmdHandle := Frame.CommandList.Handle;
-    FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
-    SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    FillChar(TimelineSubmit, SizeOf(TimelineSubmit), 0);
-    TimelineSubmit.sType := VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
-    if HasAsyncWait then
-    begin
-      WaitStage :=
-        VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
-        VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
-        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
-        VK_PIPELINE_STAGE_TRANSFER_BIT;
-      if (AsyncTimelineSem <> VK_NULL_HANDLE) and FSupportsTimelineSemaphores then
-      begin
-        WaitSem := AsyncTimelineSem;
-        TimelineSubmit.waitSemaphoreValueCount := 1;
-        TimelineSubmit.pWaitSemaphoreValues := @AsyncWaitValue;
-        SubmitInfo.pNext := @TimelineSubmit;
-        SubmitInfo.waitSemaphoreCount := 1;
-        SubmitInfo.pWaitSemaphores := @WaitSem;
-        SubmitInfo.pWaitDstStageMask := @WaitStage;
-      end else if AsyncBinarySem <> VK_NULL_HANDLE then
-      begin
-        WaitSem := AsyncBinarySem;
-        SubmitInfo.waitSemaphoreCount := 1;
-        SubmitInfo.pWaitSemaphores := @WaitSem;
-        SubmitInfo.pWaitDstStageMask := @WaitStage;
-      end;
-    end;
-    SubmitInfo.commandBufferCount := 1;
-    SubmitInfo.pCommandBuffers := @CmdHandle;
-    CheckVk(vkQueueSubmit(FGraphicsQueue, 1, @SubmitInfo, Frame.InFlightFence), 'vkQueueSubmit(OffscreenFrame)');
-  end;
-
+  SubmitFrameCommandListToGraphicsQueue(Self, Frame.CommandList.Handle,
+    Frame.InFlightFence, VK_NULL_HANDLE, VK_NULL_HANDLE, 'vkQueueSubmit(OffscreenFrame)');
   FFrameIndex := (FFrameIndex + 1) mod MaxFramesInFlight;
 end;
 
@@ -451,17 +398,24 @@ begin
     Result := nil;
 end;
 
+function RegisterDeviceSwapchainSurface(const ADevice: TVulkanRHIDevice;
+  const ASurface: TCastleVulkanSwapchainSurface): TCastleVulkanSwapchainSurface;
+begin
+  if ADevice.FSwapchainSurfaces = nil then
+    ADevice.FSwapchainSurfaces := TVulkanSwapchainSurfaceList.Create(True);
+  ADevice.FSwapchainSurfaces.Add(ASurface);
+  ADevice.FActiveSwapchainSurface := ASurface;
+  Result := ASurface;
+end;
+
 function TVulkanRHIDevice.CreateSwapchainSurface(
   const ACreateSurfaceCallback: TVulkanCreateSurfaceEvent;
   const InitialWidth, InitialHeight: Cardinal;
   const ADebugName: String): TCastleVulkanSwapchainSurface;
 begin
-  if FSwapchainSurfaces = nil then
-    FSwapchainSurfaces := TVulkanSwapchainSurfaceList.Create(True);
-  Result := TCastleVulkanSwapchainSurface.Create(
-    Self, ACreateSurfaceCallback, InitialWidth, InitialHeight, ADebugName);
-  FSwapchainSurfaces.Add(Result);
-  FActiveSwapchainSurface := Result;
+  Result := RegisterDeviceSwapchainSurface(Self,
+    TCastleVulkanSwapchainSurface.Create(
+      Self, ACreateSurfaceCallback, InitialWidth, InitialHeight, ADebugName));
 end;
 
 function TVulkanRHIDevice.CreateSwapchainSurface(
@@ -469,12 +423,9 @@ function TVulkanRHIDevice.CreateSwapchainSurface(
   const InitialWidth, InitialHeight: Cardinal;
   const ADebugName: String): TCastleVulkanSwapchainSurface;
 begin
-  if FSwapchainSurfaces = nil then
-    FSwapchainSurfaces := TVulkanSwapchainSurfaceList.Create(True);
-  Result := TCastleVulkanSwapchainSurface.Create(
-    Self, ANativeDesc, InitialWidth, InitialHeight, ADebugName);
-  FSwapchainSurfaces.Add(Result);
-  FActiveSwapchainSurface := Result;
+  Result := RegisterDeviceSwapchainSurface(Self,
+    TCastleVulkanSwapchainSurface.Create(
+      Self, ANativeDesc, InitialWidth, InitialHeight, ADebugName));
 end;
 
 function TVulkanRHIDevice.CreateSimulatedSwapchainSurface(
@@ -483,12 +434,9 @@ function TVulkanRHIDevice.CreateSimulatedSwapchainSurface(
   const AColorFormat, ADepthFormat: TRHIPixelFormat;
   const ADebugName: String): TCastleVulkanSwapchainSurface;
 begin
-  if FSwapchainSurfaces = nil then
-    FSwapchainSurfaces := TVulkanSwapchainSurfaceList.Create(True);
-  Result := TCastleVulkanSwapchainSurface.CreateSimulatedForTesting(
-    Self, AWidth, AHeight, AImageCount, AColorFormat, ADepthFormat, ADebugName);
-  FSwapchainSurfaces.Add(Result);
-  FActiveSwapchainSurface := Result;
+  Result := RegisterDeviceSwapchainSurface(Self,
+    TCastleVulkanSwapchainSurface.CreateSimulatedForTesting(
+      Self, AWidth, AHeight, AImageCount, AColorFormat, ADepthFormat, ADebugName));
 end;
 
 procedure TVulkanRHIDevice.DestroySwapchainSurface(var ASurface: TCastleVulkanSwapchainSurface);
@@ -516,47 +464,13 @@ var
   Frame: TVulkanFrameContext;
   AcquireSem: VkSemaphore;
   AcquireRes: VkResult;
-  SurfIdx, ImgIdx: Integer;
-  Surf: TCastleVulkanSwapchainSurface;
   PriorFence: VkFence;
 begin
   if ASurface = nil then
     Exit(nil);
 
   FActiveSwapchainSurface := ASurface;
-  Inc(FTotalFramesStarted);
-  if FFrames[FFrameIndex].CommandList = nil then
-    FFrames[FFrameIndex].CommandList := TVulkanRHICommandList.Create(Self, FGraphicsQueueFamily);
-  if FFrames[FFrameIndex].TransientDescriptorAllocator = nil then
-    FFrames[FFrameIndex].TransientDescriptorAllocator := TVulkanDescriptorPoolAllocator.Create(
-      FDevice, 512, False, 4096, NeedsUpdateAfterBindSamplerLayouts, FSupportsAccelerationStructure);
-
-  Frame := FFrames[FFrameIndex];
-
-  if (FDevice <> nil) and (Frame.InFlightFence <> VK_NULL_HANDLE) and Assigned(vkWaitForFences) then
-  begin
-    CheckVk(vkWaitForFences(FDevice, 1, @Frame.InFlightFence, VK_TRUE, High(UInt64)),
-      'vkWaitForFences(SurfaceFrame)');
-    if FSwapchainSurfaces <> nil then
-      for SurfIdx := 0 to FSwapchainSurfaces.Count - 1 do
-      begin
-        Surf := FSwapchainSurfaces[SurfIdx];
-        for ImgIdx := 0 to High(Surf.FImageInFlightFences) do
-          if Surf.FImageInFlightFences[ImgIdx] = Frame.InFlightFence then
-            Surf.FImageInFlightFences[ImgIdx] := VK_NULL_HANDLE;
-      end;
-  end;
-
-  FlushDeferredDeletions(FFrameIndex);
-  if FMemoryAllocator <> nil then
-    FMemoryAllocator.GetFrameRingBuffer(FFrameIndex).Reset;
-  if FStagingUploader <> nil then
-    FStagingUploader.ReclaimFrameSlot(FFrameIndex);
-  if FWorkerCommandPoolManager <> nil then
-    FWorkerCommandPoolManager.ResetFrameSlot(FFrameIndex);
-  if Frame.TransientDescriptorAllocator <> nil then
-    Frame.TransientDescriptorAllocator.ResetPools;
-  FDeferResourceDestruction := True;
+  Frame := WaitAndReclaimFrameSlot(Self, 'vkWaitForFences(SurfaceFrame)', True);
 
   if ASurface.FSwapchainMinimized then
   begin
@@ -621,37 +535,15 @@ begin
   if Length(ASurface.FColorTextures) > 0 then
     ASurface.FCurrentImageIndex := ASurface.FFramesPresentedCount mod Cardinal(Length(ASurface.FColorTextures));
 
-  if (FDevice <> nil) and (Frame.InFlightFence <> VK_NULL_HANDLE) and Assigned(vkResetFences) then
-    CheckVk(vkResetFences(FDevice, 1, @Frame.InFlightFence), 'vkResetFences(SurfaceFrame)');
-
-  Frame.CommandList.BeginRecording;
-  if FTimestampProfiler <> nil then
-    FTimestampProfiler.BeginFrame(Frame.CommandList, FFrameIndex);
-  if FStagingUploader <> nil then
-    FStagingUploader.FlushPendingUploads(Frame.CommandList);
-  if FBindlessTextureManager <> nil then
-    FBindlessTextureManager.FlushPendingUpdates;
-  Result := Frame.CommandList;
-  SetActiveCommandList(Result);
+  Result := ResetFenceAndStartFrameRecording(Self, Frame, 'vkResetFences(SurfaceFrame)');
 end;
 
 procedure TVulkanRHIDevice.EndSurfaceFrameAndPresent(
   const ASurface: TCastleVulkanSwapchainSurface);
 var
   Frame: TVulkanFrameContext;
-  SubmitInfo: VkSubmitInfo;
-  TimelineSubmit: VkTimelineSemaphoreSubmitInfo;
-  WaitSems: array[0..1] of VkSemaphore;
-  WaitStages: array[0..1] of VkPipelineStageFlags;
-  WaitValues: array[0..1] of UInt64;
-  SignalValueZero: UInt64;
-  WaitCount: Cardinal;
-  HasAsyncWait: Boolean;
-  AsyncTimelineSem, AsyncBinarySem: VkSemaphore;
-  AsyncWaitValue: UInt64;
   PresentInfo: VkPresentInfoKHR;
   PresentRes: VkResult;
-  CmdHandle: VkCommandBuffer;
   AcquireSem, SignalSem: VkSemaphore;
   CurColorTex: TVulkanRHITexture;
 begin
@@ -659,18 +551,8 @@ begin
     Exit;
 
   FActiveSwapchainSurface := ASurface;
-  Frame := FFrames[FFrameIndex];
-  if (Frame.CommandList <> nil) and Frame.CommandList.IsRendering then
-    Frame.CommandList.EndRendering;
-
-  SetActiveCommandList(nil);
-  if Frame.CommandList = nil then
+  if not FinalizeFrameCommandListBeforeSubmit(Self, Frame) then
     Exit;
-
-  if FStagingUploader <> nil then
-    FStagingUploader.FlushPendingUploads(Frame.CommandList);
-  if FBindlessTextureManager <> nil then
-    FBindlessTextureManager.FlushPendingUpdates;
 
   CurColorTex := ASurface.GetCurrentColorTexture;
   if (CurColorTex <> nil) and ((ASurface.FSwapchain <> VK_NULL_HANDLE) or (FDevice = nil)) then
@@ -680,74 +562,21 @@ begin
   end;
   Frame.CommandList.EndRecording;
 
-  HasAsyncWait := (FStagingUploader <> nil) and
-    FStagingUploader.ConsumePendingGraphicsWait(AsyncTimelineSem, AsyncWaitValue, AsyncBinarySem);
-
-  if (FDevice <> nil) and (ASurface.FSwapchain <> VK_NULL_HANDLE) and Assigned(vkQueueSubmit) then
+  if ASurface.FSwapchain <> VK_NULL_HANDLE then
   begin
     AcquireSem := ASurface.FImageAvailableSemaphores[FFrameIndex];
     if AcquireSem = VK_NULL_HANDLE then
       AcquireSem := Frame.ImageAvailableSemaphore;
-    WaitSems[0] := AcquireSem;
-    WaitStages[0] := VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT or VK_PIPELINE_STAGE_TRANSFER_BIT;
-    WaitValues[0] := 0;
-    WaitCount := 1;
-    SignalValueZero := 0;
-
-    FillChar(TimelineSubmit, SizeOf(TimelineSubmit), 0);
-    TimelineSubmit.sType := VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
-
-    if HasAsyncWait then
-    begin
-      if (AsyncTimelineSem <> VK_NULL_HANDLE) and FSupportsTimelineSemaphores then
-      begin
-        WaitSems[1] := AsyncTimelineSem;
-        WaitStages[1] :=
-          VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
-          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
-          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
-          VK_PIPELINE_STAGE_TRANSFER_BIT;
-        WaitValues[1] := AsyncWaitValue;
-        WaitCount := 2;
-        TimelineSubmit.waitSemaphoreValueCount := 2;
-        TimelineSubmit.pWaitSemaphoreValues := @WaitValues[0];
-        TimelineSubmit.signalSemaphoreValueCount := 1;
-        TimelineSubmit.pSignalSemaphoreValues := @SignalValueZero;
-      end else if AsyncBinarySem <> VK_NULL_HANDLE then
-      begin
-        WaitSems[1] := AsyncBinarySem;
-        WaitStages[1] :=
-          VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
-          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
-          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
-          VK_PIPELINE_STAGE_TRANSFER_BIT;
-        WaitCount := 2;
-      end;
-    end;
-
-    CmdHandle := Frame.CommandList.Handle;
     if (ASurface.FCurrentImageIndex < Cardinal(Length(ASurface.FRenderFinishedSemaphores))) and
        (ASurface.FRenderFinishedSemaphores[ASurface.FCurrentImageIndex] <> VK_NULL_HANDLE) then
       SignalSem := ASurface.FRenderFinishedSemaphores[ASurface.FCurrentImageIndex]
     else
       SignalSem := Frame.RenderFinishedSemaphore;
 
-    FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
-    SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    if TimelineSubmit.waitSemaphoreValueCount > 0 then
-      SubmitInfo.pNext := @TimelineSubmit;
-    SubmitInfo.waitSemaphoreCount := WaitCount;
-    SubmitInfo.pWaitSemaphores := @WaitSems[0];
-    SubmitInfo.pWaitDstStageMask := @WaitStages[0];
-    SubmitInfo.commandBufferCount := 1;
-    SubmitInfo.pCommandBuffers := @CmdHandle;
-    SubmitInfo.signalSemaphoreCount := 1;
-    SubmitInfo.pSignalSemaphores := @SignalSem;
+    SubmitFrameCommandListToGraphicsQueue(Self, Frame.CommandList.Handle,
+      Frame.InFlightFence, AcquireSem, SignalSem, 'vkQueueSubmit(SurfaceFrame)');
 
-    CheckVk(vkQueueSubmit(FGraphicsQueue, 1, @SubmitInfo, Frame.InFlightFence),
-      'vkQueueSubmit(SurfaceFrame)');
-
-    if Assigned(vkQueuePresentKHR) then
+    if (FDevice <> nil) and Assigned(vkQueuePresentKHR) then
     begin
       FillChar(PresentInfo, SizeOf(PresentInfo), 0);
       PresentInfo.sType := VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -769,16 +598,8 @@ begin
         CheckVk(PresentRes, 'vkQueuePresentKHR(SurfaceFrame)');
     end;
   end else
-  if (FDevice <> nil) and (ASurface.FSwapchain = VK_NULL_HANDLE) and Assigned(vkQueueSubmit) then
-  begin
-    CmdHandle := Frame.CommandList.Handle;
-    FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
-    SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    SubmitInfo.commandBufferCount := 1;
-    SubmitInfo.pCommandBuffers := @CmdHandle;
-    CheckVk(vkQueueSubmit(FGraphicsQueue, 1, @SubmitInfo, Frame.InFlightFence),
-      'vkQueueSubmit(SimulatedSurfaceFrame)');
-  end;
+    SubmitFrameCommandListToGraphicsQueue(Self, Frame.CommandList.Handle,
+      Frame.InFlightFence, VK_NULL_HANDLE, VK_NULL_HANDLE, 'vkQueueSubmit(SimulatedSurfaceFrame)');
 
   FFrameIndex := (FFrameIndex + 1) mod MaxFramesInFlight;
   Inc(ASurface.FFramesPresentedCount);
@@ -1151,19 +972,15 @@ begin
   MissesBefore := FPipelineCacheMisses;
 
   { 1. Standard 3D Forward Opaque PSO (CullBack, DepthTestWrite, Opaque) }
-  Desc3D := Default(TRHIGraphicsPipelineDesc);
+  InitGraphicsPipelineDescDefaults(Desc3D);
   Desc3D.VertexShader := FPrewarm3DVertexShader;
   Desc3D.FragmentShader := FPrewarm3DFragmentShader;
-  Desc3D.Topology := ptTriangleList;
-  Desc3D.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
   Desc3D.DepthStencil := TRHIDepthStencilStateDesc.DefaultDepthTestWrite;
-  Desc3D.BlendState := TRHIBlendStateDesc.DefaultOpaque;
   Desc3D.PushConstantSize := 128;
   Desc3D.PushConstantStages := [ssVertex, ssFragment];
   SetLength(Desc3D.ColorAttachmentFormats, 1);
   Desc3D.ColorAttachmentFormats[0] := ColorFormat;
   Desc3D.DepthAttachmentFormat := pfD32_Float;
-  Desc3D.SampleCount := 1;
   SetLength(Desc3D.VertexInput.Bindings, 1);
   Desc3D.VertexInput.Bindings[0].Binding := 0;
   Desc3D.VertexInput.Bindings[0].Stride := 32;
@@ -1204,39 +1021,29 @@ begin
   { 4. Shadow Map Depth-Only 3D PSO }
   if AIncludeShadowDepth then
   begin
-    DescShadow := Default(TRHIGraphicsPipelineDesc);
+    InitGraphicsPipelineDescDefaults(DescShadow);
     DescShadow.VertexShader := FPrewarm3DVertexShader;
-    DescShadow.FragmentShader := nil;
-    DescShadow.Topology := ptTriangleList;
-    DescShadow.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
     DescShadow.Rasterizer.DepthBiasEnable := True;
     DescShadow.DepthStencil := TRHIDepthStencilStateDesc.DefaultShadowMap;
-    DescShadow.BlendState := TRHIBlendStateDesc.DefaultOpaque;
     DescShadow.PushConstantSize := 128;
     DescShadow.PushConstantStages := [ssVertex];
-    SetLength(DescShadow.ColorAttachmentFormats, 0);
     DescShadow.DepthAttachmentFormat := pfD32_Float;
-    DescShadow.SampleCount := 1;
     DescShadow.VertexInput := Desc3D.VertexInput;
     DescShadow.DebugName := 'Prewarm3DShadowDepthOnly';
     GetOrCreatePipeline(DescShadow);
   end;
 
   { 5. 2D UI / Sprite Batch PSO (CullNone, DepthDisabled, AlphaBlend) }
-  Desc2D := Default(TRHIGraphicsPipelineDesc);
+  InitGraphicsPipelineDescDefaults(Desc2D);
   Desc2D.VertexShader := FPrewarm2DVertexShader;
   Desc2D.FragmentShader := FPrewarm2DFragmentShader;
-  Desc2D.Topology := ptTriangleList;
-  Desc2D.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
   Desc2D.Rasterizer.CullMode := cmNone;
-  Desc2D.DepthStencil := TRHIDepthStencilStateDesc.DefaultDisabled;
   Desc2D.BlendState := TRHIBlendStateDesc.DefaultAlphaBlend;
   Desc2D.PushConstantSize := 64;
   Desc2D.PushConstantStages := [ssVertex, ssFragment];
   SetLength(Desc2D.ColorAttachmentFormats, 1);
   Desc2D.ColorAttachmentFormats[0] := ColorFormat;
   Desc2D.DepthAttachmentFormat := pfD32_Float;
-  Desc2D.SampleCount := 1;
   SetLength(Desc2D.VertexInput.Bindings, 1);
   Desc2D.VertexInput.Bindings[0].Binding := 0;
   Desc2D.VertexInput.Bindings[0].Stride := 20;
@@ -2166,7 +1973,9 @@ begin
   begin
     FillChar(PoolInfo, SizeOf(PoolInfo), 0);
     PoolInfo.sType := VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-    PoolInfo.flags := VK_COMMAND_POOL_CREATE_TRANSIENT_BIT or VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+    { NVIDIA & AMD Command Pool Guideline: one-shot transient command buffers freed
+      via vkFreeCommandBuffers only need TRANSIENT_BIT (no RESET_COMMAND_BUFFER_BIT). }
+    PoolInfo.flags := VK_COMMAND_POOL_CREATE_TRANSIENT_BIT;
     PoolInfo.queueFamilyIndex := FGraphicsQueueFamily;
     CheckVk(vkCreateCommandPool(FDevice, @PoolInfo, nil, @FSingleTimeCommandPool),
       'vkCreateCommandPool(SingleTime)');
