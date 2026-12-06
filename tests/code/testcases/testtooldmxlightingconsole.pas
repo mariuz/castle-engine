@@ -95,7 +95,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(157, TStudioHubManager.StudioCount);
+  AssertEquals(158, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('dmx_lighting_console', Entry));
   AssertEquals(427, Entry.PhaseNumber);
 
@@ -112,7 +112,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(80, ToolsArr.Count);
+      AssertEquals(81, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -128,7 +128,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(512, PayloadObj.Integers['occupiedDmxChannels']);
         AssertEquals(0, PayloadObj.Integers['addressConflictCount']);
-        AssertEquals(157, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(158, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

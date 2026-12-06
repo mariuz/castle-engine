@@ -123,7 +123,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(157, TStudioHubManager.StudioCount);
+  AssertEquals(158, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('movie_render_queue', Entry));
   AssertEquals(411, Entry.PhaseNumber);
 
@@ -141,7 +141,7 @@ begin
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(80, ToolsArr.Count);
+      AssertEquals(81, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -159,7 +159,7 @@ begin
         AssertTrue(PayloadObj.Get('ok', false));
         AssertEquals(3840, PayloadObj.Integers['effectiveOutputWidth']);
         AssertEquals(5, PayloadObj.Integers['activeAovPassCount']);
-        AssertEquals(157, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(158, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

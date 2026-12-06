@@ -103,7 +103,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(157, TStudioHubManager.StudioCount);
+  AssertEquals(158, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('ndisplay_icvfx_stage', Entry));
   AssertEquals(426, Entry.PhaseNumber);
 
@@ -120,7 +120,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(80, ToolsArr.Count);
+      AssertEquals(81, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -135,7 +135,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Booleans['chromakeyModeEnabled']);
-        AssertEquals(157, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(158, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

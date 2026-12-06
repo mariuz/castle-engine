@@ -725,6 +725,9 @@ begin
   Reg('mass_avoidance_navmesh_lanes', 'MassAvoidance Predictive TTC Steering & 4-Bucket MassLOD Studio', 'MassAvd',
     shcCharactersAiGas, 437, 'massavoidance umassmovingavoidanceprocessor umassstandingavoidanceprocessor umasssimulationlodprocessor predictive ttc steering force standing obstacle high medium low off lod mcp',
     'Predictive TTC capsule steering + standing obstacle deflection & 60/20/5/0Hz MassLOD buckets (80th MCP).');
+  Reg('retargeted_root_motion_warping', 'Motion Warping Multi-Window SkewWarp Sync-Point Studio (UMotionWarpingComponent)', 'MotWarp',
+    shcCharactersAiGas, 438, 'motion warping umotionwarpingcomponent uanimnotifystate_motionwarping urootmotionmodifier_skewwarp sync point mantle vault landing zero error root motion mcp',
+    '3-window AnimNotifyState_MotionWarping SkewWarp transforming root-motion onto dynamic ledges with 0.0mm error (81st MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

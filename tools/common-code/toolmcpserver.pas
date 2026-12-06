@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1603,6 +1603,13 @@ begin
   AddToolDef('cge_evaluate_mass_avoidance_forces',
     'Evaluate UE 5.5 MassAvoidance predictive TTC steering forces, standing obstacles & 4-bucket MassSimulationLOD tick savings.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('target', MakePropSchema('string', 'Dynamic obstacle target: mantle, vault, or rooftop (default mantle).'));
+  P.Add('skewWarp', MakePropSchema('boolean', 'Whether URootMotionModifier_SkewWarp is enabled (default true).'));
+  AddToolDef('cge_warp_root_motion_sync_points',
+    'Evaluate UE 5.5 Motion Warping (UMotionWarpingComponent) multi-window SkewWarp sync points for zero-error ledge arrival.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1981,6 +1988,10 @@ var
   MassAvdEval: TMassAvoidanceLodEvaluator;
   MassAvdScenStr: String;
   MassAvdRep: TMassAvoidanceLodReport;
+  MotWarpSol: TMotionWarpingWindowSolver;
+  MotWarpTgtStr: String;
+  MotWarpSkew: Boolean;
+  MotWarpRep: TMotionWarpReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6859,6 +6870,62 @@ begin
       end;
     finally
       FreeAndNil(MassAvdEval);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_warp_root_motion_sync_points' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MotWarpTgtStr := 'mantle';
+    MotWarpSkew := True;
+    if ArgsObj <> nil then
+    begin
+      MotWarpTgtStr := LowerCase(ArgsObj.Get('target', 'mantle'));
+      MotWarpSkew := ArgsObj.Get('skewWarp', True);
+    end;
+
+    MotWarpSol := TMotionWarpingWindowSolver.Create;
+    try
+      if MotWarpTgtStr = 'vault' then
+        MotWarpSol.TargetPreset := mwtpShortBarricadeVault125m
+      else if MotWarpTgtStr = 'rooftop' then
+        MotWarpSol.TargetPreset := mwtpHighRooftopLeap360m
+      else
+        MotWarpSol.TargetPreset := mwtpAngledWallMantle285m;
+
+      if MotWarpSkew then
+        MotWarpSol.ModifierKind := mwmkSkewWarpZeroError
+      else
+        MotWarpSol.ModifierKind := mwmkUnwarpedAuthoredClip;
+
+      MotWarpRep := MotWarpSol.EvaluateMotionWarping;
+      MotWarpSol.SpawnMotionWarpArcInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Warp Root-Motion Sync Points');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MotWarpRep.WarpWindowCount = 3);
+        OutPayload.Add('warpWindowCount', MotWarpRep.WarpWindowCount);
+        OutPayload.Add('apexSyncErrorMm', MotWarpRep.ApexSyncErrorMm);
+        OutPayload.Add('landingSyncErrorMm', MotWarpRep.LandingSyncErrorMm);
+        OutPayload.Add('warpedArcLengthM', MotWarpRep.WarpedArcLengthM);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MotWarpSol);
     end;
     Exit;
   end;

@@ -189,7 +189,7 @@ var
   PayloadObj: TJSONObject;
 begin
   { 1. Verify 103 UE Studios in Studio Hub (Phase 383 anim_blueprint) }
-  AssertEquals(157, TStudioHubManager.StudioCount);
+  AssertEquals(158, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('anim_blueprint', Entry));
   AssertEquals(383, Entry.PhaseNumber);
 
@@ -209,7 +209,7 @@ begin
     try
       ToolsArr := OuterJson.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(80, ToolsArr.Count);
+      AssertEquals(81, ToolsArr.Count);
     finally
       FreeAndNil(OuterJson);
     end;
@@ -225,7 +225,7 @@ begin
         AssertEquals(1, PayloadObj.Integers['animBpCount']);
         AssertEquals(1, PayloadObj.Integers['validCount']);
         AssertEquals(7, PayloadObj.Integers['totalPoseNodeCount']);
-        AssertEquals(157, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(158, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(InnerJson);
       end;

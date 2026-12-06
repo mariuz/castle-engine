@@ -751,6 +751,7 @@ type
       MenuItemWaterBuoyancyPontoons: TMenuItem;
       MenuItemNiagaraFluidsGrid3d: TMenuItem;
       MenuItemMassAvoidanceLod: TMenuItem;
+      MenuItemMotionWarpingWindows: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -922,6 +923,7 @@ type
     procedure MenuItemWaterBuoyancyPontoonsClick(Sender: TObject);
     procedure MenuItemNiagaraFluidsGrid3dClick(Sender: TObject);
     procedure MenuItemMassAvoidanceLodClick(Sender: TObject);
+    procedure MenuItemMotionWarpingWindowsClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3338,6 +3340,11 @@ begin
   MenuItemMassAvoidanceLod.Caption := 'MassAvoidance Predictive TTC Steering & 4-Bucket MassLOD Studio...';
   MenuItemMassAvoidanceLod.OnClick := @MenuItemMassAvoidanceLodClick;
   MenuItemDesign.Add(MenuItemMassAvoidanceLod);
+
+  MenuItemMotionWarpingWindows := TMenuItem.Create(MenuItemDesign);
+  MenuItemMotionWarpingWindows.Caption := 'Motion Warping Multi-Window SkewWarp Sync-Point Studio (UMotionWarpingComponent)...';
+  MenuItemMotionWarpingWindows.OnClick := @MenuItemMotionWarpingWindowsClick;
+  MenuItemDesign.Add(MenuItemMotionWarpingWindows);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7329,6 +7336,12 @@ procedure TProjectForm.MenuItemMassAvoidanceLodClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMassAvoidanceLodDialog;
+end;
+
+procedure TProjectForm.MenuItemMotionWarpingWindowsClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMotionWarpingWindowsDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

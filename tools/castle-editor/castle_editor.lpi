@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="348">
+    <Units Count="350">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1822,6 +1822,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMassAvoidanceLod"/>
       </Unit347>
+      <Unit348>
+        <Filename Value="../common-code/toolmotionwarpingwindows.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolMotionWarpingWindows"/>
+      </Unit348>
+      <Unit349>
+        <Filename Value="code/formmotionwarpingwindows.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormMotionWarpingWindows"/>
+      </Unit349>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
