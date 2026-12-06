@@ -281,6 +281,7 @@ uses
   TestToolSvtVirtualTexturePool,
   TestToolChaosCachePlayer,
   TestToolNaniteSkeletalSkinning,
+  TestToolPsoPrecacheBundling,
   TestCastleVulkanRHI;
 
 implementation

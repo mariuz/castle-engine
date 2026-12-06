@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **453+ Completed Phases** (Horizons 1–18 Complete; Horizon 19 Active), **173 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **96-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **454+ Completed Phases** (Horizons 1–18 Complete; Horizon 19 Active), **174 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **97-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -173,6 +173,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Chaos Caching Deterministic Destruction Scrub & Kinematic Playback Studio (UE 5.5 AChaosCacheManager)](docs/images/chaos_destruction_cache_player_editor.png)
 
 ![Castle Game Engine — Nanite Skeletal Mesh Bone-Cluster Culling & 12-Weight Skinning Studio (UE 5.5 FNaniteSkinningSceneExtension)](docs/images/nanite_skeletal_mesh_skinning_editor.png)
+
+![Castle Game Engine — Automated PSO Precaching & .upipelinecache Hitch Eliminator Studio (UE 5.5 FPSOPrecacheManager)](docs/images/pso_precache_shader_bundling_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

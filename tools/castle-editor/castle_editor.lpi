@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="380">
+    <Units Count="382">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1982,6 +1982,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormNaniteSkeletalSkinning"/>
       </Unit379>
+      <Unit380>
+        <Filename Value="../common-code/toolpsoprecachebundling.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolPsoPrecacheBundling"/>
+      </Unit380>
+      <Unit381>
+        <Filename Value="code/formpsoprecachebundling.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormPsoPrecacheBundling"/>
+      </Unit381>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

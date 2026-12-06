@@ -777,6 +777,9 @@ begin
   Reg('nanite_skeletal_mesh_skinning', 'Nanite Skeletal Mesh & Bone-Cluster Skinning Studio (FNaniteSkinningSceneExtension)', 'NanSkel',
     shcCharactersAiGas, 453, 'nanite skeletal mesh fnaniteskinningsceneextension fskeletalmeshnanitesettings bone hierarchy cluster culling unlimited 12 weight skinning rigid 1bone fastpath animbank instancing mcp',
     'UE 5.5 Nanite Skeletal Mesh bone-cluster culling, 12-weight micro-skinning & 64x AnimBank instancing (96th MCP).');
+  Reg('pso_precache_shader_bundling', 'Automated PSO Precaching & .upipelinecache Hitch Eliminator Studio (FPSOPrecacheManager)', 'PSOPrec',
+    shcPerformanceQaDeploy, 454, 'pso precache fpsoprecachemanager upipelinefilecachemanager upipelinecache r.psoprecache vertexfactory materialshadermap first draw shader compilation stutter hitch proxy fallback mcp',
+    'FPSOPrecacheManager async VertexFactory x ShaderMap PSO warmup, proxy fallback & .upipelinecache zero-hitch bundler (97th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
