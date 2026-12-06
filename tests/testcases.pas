@@ -269,6 +269,7 @@ uses
   TestToolWidgetReflectorSlate,
   TestToolZenCookOnTheFly,
   TestToolPathTracerReference,
+  TestToolLandscapeGrassWpo,
   TestCastleVulkanRHI;
 
 implementation

@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="356">
+    <Units Count="358">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1862,6 +1862,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormPathTracerReference"/>
       </Unit355>
+      <Unit356>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toollandscapegrasswpo.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolLandscapeGrassWpo"/>
+      </Unit356>
+      <Unit357>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formlandscapegrasswpo.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormLandscapeGrassWpo"/>
+      </Unit357>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

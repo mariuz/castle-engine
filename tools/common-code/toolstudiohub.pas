@@ -739,6 +739,9 @@ begin
   Reg('path_tracer_reference_aov', 'Reference Path Tracer Progressive MIS & OIDN Denoiser Studio (FPathTracingRenderer)', 'PathTrc',
     shcMaterialsVfxLighting, 441, 'reference path tracer fpathtracingrenderer progressive monte carlo mis russian roulette maxpathintensity firefly clamp openimagedenoise oidn albedo normal aov mcp',
     'Unbiased Reference Path Tracer progressive MIS integrator, MaxPathIntensity firefly clamp & OIDN AOV denoiser (84th MCP).');
+  Reg('landscape_grass_nanite_wpo', 'ULandscapeGrassType Sub-Tiles & Nanite WPO Cutoff Studio (FLandscapeGrassMapsBuilder)', 'GrassWPO',
+    shcWorldEnvironment, 442, 'ulandscapegrasstype fgrassvariety flandscapegrassmapsbuilder nanite foliage worldpositionoffsetdisabledistance wpo cutoff vsm page invalidation guard async weightmap subtile mcp',
+    'Async 8x8 ULandscapeGrassType weightmap sub-tiles & Nanite WPO distance auto-disable VSM cache guard (85th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

@@ -755,6 +755,7 @@ type
       MenuItemWidgetReflectorSlate: TMenuItem;
       MenuItemZenCookOnTheFly: TMenuItem;
       MenuItemPathTracerReference: TMenuItem;
+      MenuItemLandscapeGrassWpo: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -930,6 +931,7 @@ type
     procedure MenuItemWidgetReflectorSlateClick(Sender: TObject);
     procedure MenuItemZenCookOnTheFlyClick(Sender: TObject);
     procedure MenuItemPathTracerReferenceClick(Sender: TObject);
+    procedure MenuItemLandscapeGrassWpoClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3366,6 +3368,11 @@ begin
   MenuItemPathTracerReference.Caption := 'Reference Path Tracer Progressive MIS & OIDN Denoiser Studio (FPathTracingRenderer)...';
   MenuItemPathTracerReference.OnClick := @MenuItemPathTracerReferenceClick;
   MenuItemDesign.Add(MenuItemPathTracerReference);
+
+  MenuItemLandscapeGrassWpo := TMenuItem.Create(MenuItemDesign);
+  MenuItemLandscapeGrassWpo.Caption := 'ULandscapeGrassType Sub-Tiles & Nanite WPO Cutoff Studio (FLandscapeGrassMapsBuilder)...';
+  MenuItemLandscapeGrassWpo.OnClick := @MenuItemLandscapeGrassWpoClick;
+  MenuItemDesign.Add(MenuItemLandscapeGrassWpo);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7381,6 +7388,12 @@ procedure TProjectForm.MenuItemPathTracerReferenceClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowPathTracerReferenceDialog;
+end;
+
+procedure TProjectForm.MenuItemLandscapeGrassWpoClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowLandscapeGrassWpoDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
