@@ -748,6 +748,7 @@ type
       MenuItemComposurePlate: TMenuItem;
       MenuItemMotionDesignCloner: TMenuItem;
       MenuItemChaosModularVehicle: TMenuItem;
+      MenuItemWaterBuoyancyPontoons: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -916,6 +917,7 @@ type
     procedure MenuItemComposurePlateClick(Sender: TObject);
     procedure MenuItemMotionDesignClonerClick(Sender: TObject);
     procedure MenuItemChaosModularVehicleClick(Sender: TObject);
+    procedure MenuItemWaterBuoyancyPontoonsClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3317,6 +3319,11 @@ begin
   MenuItemChaosModularVehicle.Caption := 'Chaos Modular Vehicle & UClusterUnionComponent Mass-Inertia Studio...';
   MenuItemChaosModularVehicle.OnClick := @MenuItemChaosModularVehicleClick;
   MenuItemDesign.Add(MenuItemChaosModularVehicle);
+
+  MenuItemWaterBuoyancyPontoons := TMenuItem.Create(MenuItemDesign);
+  MenuItemWaterBuoyancyPontoons.Caption := 'Water Gerstner Ocean Spectrum & 4-Pontoon UBuoyancyComponent Studio...';
+  MenuItemWaterBuoyancyPontoons.OnClick := @MenuItemWaterBuoyancyPontoonsClick;
+  MenuItemDesign.Add(MenuItemWaterBuoyancyPontoons);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7290,6 +7297,12 @@ procedure TProjectForm.MenuItemChaosModularVehicleClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowChaosModularVehicleDialog;
+end;
+
+procedure TProjectForm.MenuItemWaterBuoyancyPontoonsClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowWaterBuoyancyPontoonsDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

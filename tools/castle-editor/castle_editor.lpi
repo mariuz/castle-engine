@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="342">
+    <Units Count="344">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1792,6 +1792,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormChaosModularVehicle"/>
       </Unit341>
+      <Unit342>
+        <Filename Value="../common-code/toolwaterbuoyancypontoons.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolWaterBuoyancyPontoons"/>
+      </Unit342>
+      <Unit343>
+        <Filename Value="code/formwaterbuoyancypontoons.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormWaterBuoyancyPontoons"/>
+      </Unit343>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

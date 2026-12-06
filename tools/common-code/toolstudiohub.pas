@@ -716,6 +716,9 @@ begin
   Reg('chaos_modular_vehicle_sim', 'Chaos Modular Vehicle & UClusterUnionComponent Mass-Inertia Studio', 'ModVeh',
     shcCharactersAiGas, 434, 'chaos modular vehicle uchaosmodularvehiclecomponent uclusterunioncomponent constructible weld detach breakoff parallel axis steiner inertia tensor center of mass thruster yaw mcp',
     '8-module UClusterUnionComponent constructible chassis, Steiner inertia tensor & breakoff yaw torque (77th MCP).');
+  Reg('water_zone_jonswap_swell', 'WaterZone RG16F WaterInfoTexture & JONSWAP Capillary Swell Studio (AWaterZone)', 'WaterZn',
+    shcWorldEnvironment, 435, 'waterzone awaterzone waterinfotexture rg16f jonswap beaufort dispersion swell pontoon hydrostatics heave pitch roll mcp',
+    'AWaterZone RG16F WaterInfoTexture baker + 6-band JONSWAP dispersion swell & 4-pontoon hydrostatics (78th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

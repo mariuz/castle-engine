@@ -106,7 +106,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(154, TStudioHubManager.StudioCount);
+  AssertEquals(155, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('unreal_horde_uba_ci', Entry));
   AssertEquals(430, Entry.PhaseNumber);
 
@@ -123,7 +123,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(77, ToolsArr.Count);
+      AssertEquals(78, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -140,7 +140,7 @@ begin
         AssertEquals(0, PayloadObj.Integers['cyclicDependencyCount']);
         AssertEquals(256, PayloadObj.Integers['totalLogicalCores']);
         AssertTrue(PayloadObj.Floats['speedupFactorX'] > 7.0);
-        AssertEquals(154, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(155, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

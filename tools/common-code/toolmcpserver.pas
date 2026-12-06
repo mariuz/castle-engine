@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1583,6 +1583,13 @@ begin
   AddToolDef('cge_simulate_chaos_modular_cluster',
     'Simulate UE 5.5 Chaos Modular Vehicle & UClusterUnionComponent live module weld/detach, Steiner inertia tensor & thruster yaw torque.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('seaState', MakePropSchema('string', 'Ocean sea state: gale, calm, or cargo (default gale).'));
+  P.Add('simTimeSec', MakePropSchema('number', 'Wave simulation timestamp in seconds >= 0 (default 3.4).'));
+  AddToolDef('cge_simulate_water_buoyancy_pontoons',
+    'Simulate UE 5.5 Water 6-wave Gerstner dispersion ocean & UBuoyancyComponent 4-pontoon Archimedes displacement.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1950,6 +1957,10 @@ var
   ModVehSim: TChaosModularVehicleSimulator;
   ModVehPresetStr: String;
   ModVehRep: TChaosModularClusterReport;
+  WaterSim: TWaterBuoyancyPontoonSimulator;
+  WaterStateStr: String;
+  WaterTimeS: Single;
+  WaterRep: TWaterBuoyancyReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6675,6 +6686,58 @@ begin
       end;
     finally
       FreeAndNil(ModVehSim);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_simulate_water_buoyancy_pontoons' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    WaterStateStr := 'gale';
+    WaterTimeS := 3.4;
+    if ArgsObj <> nil then
+    begin
+      WaterStateStr := LowerCase(ArgsObj.Get('seaState', 'gale'));
+      WaterTimeS := Max(0.0, JsonGetFloat(ArgsObj, 'simTimeSec', 3.4));
+    end;
+
+    WaterSim := TWaterBuoyancyPontoonSimulator.Create;
+    try
+      if WaterStateStr = 'calm' then
+        WaterSim.SeaState := wsspCalmHarborSwell
+      else if WaterStateStr = 'cargo' then
+        WaterSim.SeaState := wsspHeavyCargoBallastTrim
+      else
+        WaterSim.SeaState := wsspBeaufort7GaleCrossSea;
+      WaterSim.SimTimeSec := WaterTimeS;
+
+      WaterRep := WaterSim.EvaluatePontoonBuoyancy;
+      WaterSim.SpawnGerstnerHullInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Simulate Water Gerstner Buoyancy');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', WaterRep.SubmergedPontoonCount >= 2);
+        OutPayload.Add('submergedPontoonCount', WaterRep.SubmergedPontoonCount);
+        OutPayload.Add('totalBuoyancyForceKn', WaterRep.TotalBuoyancyForceKn);
+        OutPayload.Add('hullPitchDeg', WaterRep.HullPitchDeg);
+        OutPayload.Add('hullRollDeg', WaterRep.HullRollDeg);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(WaterSim);
     end;
     Exit;
   end;

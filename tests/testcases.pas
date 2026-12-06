@@ -262,6 +262,7 @@ uses
   TestToolComposurePlate,
   TestToolMotionDesignCloner,
   TestToolChaosModularVehicle,
+  TestToolWaterBuoyancyPontoons,
   TestCastleVulkanRHI;
 
 implementation
