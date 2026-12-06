@@ -274,6 +274,7 @@ uses
   TestToolAudioInsightsModulation,
   TestToolNavMeshInvokerPool,
   TestToolDataValidationGate,
+  TestToolPcgSubdivisionGrammar,
   TestCastleVulkanRHI;
 
 implementation

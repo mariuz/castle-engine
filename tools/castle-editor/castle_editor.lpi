@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="366">
+    <Units Count="368">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1912,6 +1912,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormDataValidationGate"/>
       </Unit365>
+      <Unit366>
+        <Filename Value="../common-code/toolpcgsubdivisiongrammar.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolPcgSubdivisionGrammar"/>
+      </Unit366>
+      <Unit367>
+        <Filename Value="code/formpcgsubdivisiongrammar.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormPcgSubdivisionGrammar"/>
+      </Unit367>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

@@ -754,6 +754,9 @@ begin
   Reg('data_validation_changelist_gate', 'Data Validation (UEditorValidatorBase) & Changelist Gate Studio', 'DataVal',
     shcPerformanceQaDeploy, 446, 'data validation udatavalidationsubsystem ueditorvalidatorbase pre submit changelist gate naming prefix sm_ mi_ power of two mip auto fix mcp',
     'UEditorValidatorBase naming/power-of-two/shader rules, 1-click Auto-Fixer & Pre-Submit Changelist Gate (89th MCP).');
+  Reg('pcg_surface_grammar_subdivision', 'PCG Subdivision Grammar Shape-Grammar Facade & Viaduct Studio (PCGGrammar)', 'PCGGram',
+    shcArchitecturePcg, 447, 'pcg subdivision grammar upcgsubdivisionsubmodule pcggrammar shape grammar facade viaduct quoin baywindow portal elastic stretch zero seam gap mcp',
+    'UE 5.5 PCG Subdivision Grammar ([Corner] [Bay]* [Portal] [Bay]* [Corner]) zero-gap facade & viaduct builder (90th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

@@ -760,6 +760,7 @@ type
       MenuItemAudioInsightsModulation: TMenuItem;
       MenuItemNavMeshInvokerPool: TMenuItem;
       MenuItemDataValidationGate: TMenuItem;
+      MenuItemPcgSubdivisionGrammar: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -940,6 +941,7 @@ type
     procedure MenuItemAudioInsightsModulationClick(Sender: TObject);
     procedure MenuItemNavMeshInvokerPoolClick(Sender: TObject);
     procedure MenuItemDataValidationGateClick(Sender: TObject);
+    procedure MenuItemPcgSubdivisionGrammarClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3401,6 +3403,11 @@ begin
   MenuItemDataValidationGate.Caption := 'Data Validation (UEditorValidatorBase) & Changelist Gate Studio...';
   MenuItemDataValidationGate.OnClick := @MenuItemDataValidationGateClick;
   MenuItemDesign.Add(MenuItemDataValidationGate);
+
+  MenuItemPcgSubdivisionGrammar := TMenuItem.Create(MenuItemDesign);
+  MenuItemPcgSubdivisionGrammar.Caption := 'PCG Subdivision Grammar Shape-Grammar Facade & Viaduct Studio (PCGGrammar)...';
+  MenuItemPcgSubdivisionGrammar.OnClick := @MenuItemPcgSubdivisionGrammarClick;
+  MenuItemDesign.Add(MenuItemPcgSubdivisionGrammar);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7446,6 +7453,12 @@ procedure TProjectForm.MenuItemDataValidationGateClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowDataValidationGateDialog;
+end;
+
+procedure TProjectForm.MenuItemPcgSubdivisionGrammarClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowPcgSubdivisionGrammarDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
