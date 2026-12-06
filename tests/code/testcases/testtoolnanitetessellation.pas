@@ -106,7 +106,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(186, TStudioHubManager.StudioCount);
+  AssertEquals(187, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('nanite_tessellation_displacement', Entry));
   AssertEquals(423, Entry.PhaseNumber);
 
@@ -123,7 +123,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(109, ToolsArr.Count);
+      AssertEquals(110, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -138,7 +138,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(0, PayloadObj.Integers['sharedEdgeCrackCount']);
-        AssertEquals(186, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(187, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

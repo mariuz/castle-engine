@@ -294,6 +294,7 @@ uses
   TestToolRewindDebuggerTrace,
   TestToolSwitchboardConcert,
   TestToolNetworkInsightsPushModel,
+  TestToolPixelInspectorRdg,
   TestCastleVulkanRHI;
 
 implementation

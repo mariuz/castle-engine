@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="406">
+    <Units Count="408">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2112,6 +2112,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormNetworkInsightsPushModel"/>
       </Unit405>
+      <Unit406>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolpixelinspectorrdg.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolPixelInspectorRdg"/>
+      </Unit406>
+      <Unit407>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formpixelinspectorrdg.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormPixelInspectorRdg"/>
+      </Unit407>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

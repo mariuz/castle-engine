@@ -106,7 +106,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(186, TStudioHubManager.StudioCount);
+  AssertEquals(187, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('usd_stage_layer_composer', Entry));
   AssertEquals(431, Entry.PhaseNumber);
 
@@ -123,7 +123,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(109, ToolsArr.Count);
+      AssertEquals(110, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -139,7 +139,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(2, PayloadObj.Integers['unloadedPayloadPrimCount']);
         AssertTrue(PayloadObj.Floats['payloadSavingsPercent'] > 75.0);
-        AssertEquals(186, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(187, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

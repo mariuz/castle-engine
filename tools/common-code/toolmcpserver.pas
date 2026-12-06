@@ -207,7 +207,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
   CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
-  ToolNetworkInsightsPushModel;
+  ToolNetworkInsightsPushModel, ToolPixelInspectorRdg;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1793,6 +1793,12 @@ begin
   AddToolDef('cge_profile_network_insights_trace',
     'Profile UE 5.5 Network Insights (UNetTrace) bit-packed bunches & PushModel server CPU savings.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('probe', MakePropSchema('string', 'Pixel Inspector probe target: default_lit, subsurface_profile, or clear_coat (default default_lit).'));
+  AddToolDef('cge_inspect_gbuffer_rdg_resources',
+    'Decode UE 5.5 Pixel Inspector GBufferA..E channels & Render Resource Viewer FRDGBuilder TransientRDGHeap aliasing.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2270,6 +2276,9 @@ var
   NetPrf: TNetworkInsightsPushModelProfiler;
   NetProStr: String;
   NetRep: TNetworkInsightsTraceReport;
+  PixIns: TPixelInspectorGbufferRdg;
+  PixPrbStr: String;
+  PxInspRep: TPixelInspectorRdgReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8570,6 +8579,52 @@ begin
       end;
     finally
       FreeAndNil(NetPrf);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_inspect_gbuffer_rdg_resources' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    PixPrbStr := 'default_lit';
+    if ArgsObj <> nil then
+      PixPrbStr := LowerCase(ArgsObj.Get('probe', 'default_lit'));
+
+    PixIns := TPixelInspectorGbufferRdg.Create;
+    try
+      if PixPrbStr = 'subsurface_profile' then
+        PixIns.Probe := pipSubsurfaceJadeSkin
+      else if PixPrbStr = 'clear_coat' then
+        PixIns.Probe := pipClearCoatCarPaint
+      else
+        PixIns.Probe := pipDefaultLitBrushedMetal;
+
+      PxInspRep := PixIns.InspectPixelAndRdg;
+      PixIns.SpawnGbufferProbesInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Inspect GBuffer & RDG Resources');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', PxInspRep.PhysicalTransientHeapMB > 0.0);
+        OutPayload.Add('shadingModelName', PxInspRep.ShadingModelName);
+        OutPayload.Add('sceneColorHdrLuminanceNit', PxInspRep.SceneColorHdrLuminanceNit);
+        OutPayload.Add('rdgAliasingSavedPct', PxInspRep.RdgAliasingSavedPct);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(PixIns);
     end;
     Exit;
   end;

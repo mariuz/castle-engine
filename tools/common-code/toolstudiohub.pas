@@ -818,6 +818,9 @@ begin
   Reg('network_insights_pushmodel_trace', 'Network Insights & PushModel Bitstream Studio (FNetworkingInsightsModule)', 'NetInsg',
     shcPerformanceQaDeploy, 466, 'network insights fnetworkinginsightsmodule unettrace packet content view bit bunch pushmodel mark_property_dirty fastarrayserializer rpc mtu split mcp',
     'UNetTrace bit-level packet bunch analyzer & PushModel dirty-property server CPU profiler (109th MCP).');
+  Reg('pixel_inspector_gbuffer_rdg', 'Pixel Inspector & Render Resource Viewer RDG Studio (FPixelInspectorModule)', 'PixInsp',
+    shcMaterialsVfxLighting, 467, 'pixel inspector fpixelinspectormodule spixelinspector render resource viewer srenderresourceviewer gbuffera gbufferb gbufferc shadingmodelid preexposure frdgbuilder transientrdgheap aliasing mcp',
+    'GBufferA..E per-pixel ShadingModelID decoder & FRDGBuilder TransientRDGHeap memory aliasing studio (110th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

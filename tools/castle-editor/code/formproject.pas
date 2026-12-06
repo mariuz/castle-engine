@@ -780,6 +780,7 @@ type
       MenuItemRewindDebuggerTrace: TMenuItem;
       MenuItemSwitchboardConcert: TMenuItem;
       MenuItemNetworkInsightsPushModel: TMenuItem;
+      MenuItemPixelInspectorRdg: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -980,6 +981,7 @@ type
     procedure MenuItemRewindDebuggerTraceClick(Sender: TObject);
     procedure MenuItemSwitchboardConcertClick(Sender: TObject);
     procedure MenuItemNetworkInsightsPushModelClick(Sender: TObject);
+    procedure MenuItemPixelInspectorRdgClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3541,6 +3543,11 @@ begin
   MenuItemNetworkInsightsPushModel.Caption := 'Network Insights & PushModel Bitstream Studio (FNetworkingInsightsModule)...';
   MenuItemNetworkInsightsPushModel.OnClick := @MenuItemNetworkInsightsPushModelClick;
   MenuItemDesign.Add(MenuItemNetworkInsightsPushModel);
+
+  MenuItemPixelInspectorRdg := TMenuItem.Create(MenuItemDesign);
+  MenuItemPixelInspectorRdg.Caption := 'Pixel Inspector & Render Resource Viewer RDG Studio (FPixelInspectorModule)...';
+  MenuItemPixelInspectorRdg.OnClick := @MenuItemPixelInspectorRdgClick;
+  MenuItemDesign.Add(MenuItemPixelInspectorRdg);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7706,6 +7713,12 @@ procedure TProjectForm.MenuItemNetworkInsightsPushModelClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowNetworkInsightsPushModelDialog;
+end;
+
+procedure TProjectForm.MenuItemPixelInspectorRdgClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowPixelInspectorRdgDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
