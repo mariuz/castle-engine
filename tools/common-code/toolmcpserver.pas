@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1694,6 +1694,13 @@ begin
   AddToolDef('cge_query_memory_insights_llm',
     'Run UE 5.5 Memory Insights A..B unfreed callstack leak diff & FLowLevelMemTracker (ELLMTag) subsystem budget audit.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('scenario', MakePropSchema('string', 'SVT feedback scenario: closeup_hero, wide_shot, or pool_thrash (default closeup_hero).'));
+  P.Add('poolScale', MakePropSchema('number', 'r.VT.PoolSizeScale multiplier 0.5..4.0 (default 1.0).'));
+  AddToolDef('cge_audit_svt_virtual_texture_pool',
+    'Audit UE 5.5 Streaming Virtual Texturing (UVirtualTexture2D) UDIM 1001..1034 GPU feedback mips & physical BC7/BC5/BC4 tile pools.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2122,6 +2129,10 @@ var
   MemTrk: TMemoryInsightsLlmTracker;
   MemQueryStr: String;
   MemRep: TMemoryInsightsLlmReport;
+  SvtAud: TSvtVirtualTexturePoolAuditor;
+  SvtScenStr: String;
+  SvtScale: Double;
+  SvtRep: TSvtVirtualTexturePoolReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -7676,6 +7687,58 @@ begin
       end;
     finally
       FreeAndNil(MemTrk);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_audit_svt_virtual_texture_pool' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    SvtScenStr := 'closeup_hero';
+    SvtScale := 1.0;
+    if ArgsObj <> nil then
+    begin
+      SvtScenStr := LowerCase(ArgsObj.Get('scenario', 'closeup_hero'));
+      SvtScale := ArgsObj.Get('poolScale', 1.0);
+    end;
+
+    SvtAud := TSvtVirtualTexturePoolAuditor.Create;
+    try
+      if SvtScenStr = 'wide_shot' then
+        SvtAud.Scenario := sfsWideEstablishingMip3to5
+      else if SvtScenStr = 'pool_thrash' then
+        SvtAud.Scenario := sfsPoolOverflowEvictionThrash
+      else
+        SvtAud.Scenario := sfsCloseUpHero1001to1004Mip0;
+      SvtAud.PoolSizeScale := SvtScale;
+
+      SvtRep := SvtAud.AuditSvtPool;
+      SvtAud.SpawnSvtUdimMatrixInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Audit SVT Virtual Texture Pool');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', SvtRep.UdimCount = 16);
+        OutPayload.Add('activePoolRamMB', SvtRep.ActivePoolRamMB);
+        OutPayload.Add('vramSavedPct', SvtRep.VramSavedPct);
+        OutPayload.Add('totalResidentTiles', SvtRep.TotalResidentPhysicalTiles);
+        OutPayload.Add('mipDropThrashCount', SvtRep.MipDropThrashCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(SvtAud);
     end;
     Exit;
   end;

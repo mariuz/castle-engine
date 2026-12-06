@@ -766,6 +766,11 @@ begin
   Reg('memory_insights_llm_alloc_tracker', 'Memory Insights A..B Leak Hunter & LLM Tag Budget Studio (FLowLevelMemTracker)', 'MemLLM',
     shcPerformanceQaDeploy, 450, 'memory insights fmemoryinsightsmodule flowlevelmemtracker ellmtag llm tag budget time range a b c unfreed leak hunter callstack diff 170 milestone mcp',
     'Memory Insights A..B unfreed callstack leak diff & 8-tag FLowLevelMemTracker budget profiler (93rd MCP — 170th Studio).');
+
+  { Horizon 19 (Phases 451-460 — Streaming Virtual Texturing, Chaos Caching, Nanite Skeletal Skinning, PSO Precaching, InstancedStruct PropertyBag, Modeling Cage Baker, AnimNext Parallel Schedule, Color Correct Regions, Electra ImgMedia EXR & Asset Audit Pakchunk -> 180 UE Studios & 103 MCP Tools) }
+  Reg('virtual_texture_streaming_mip_pool', 'Streaming Virtual Texturing (SVT) & UDIM Tile Pool Studio (UVirtualTexture2D)', 'SVTPool',
+    shcMaterialsVfxLighting, 451, 'streaming virtual texture svt uvirtualtexture2d fvirtualtexturesystem udim 1001 1034 gpu feedback buffer 136x136 4px border bc7 bc5 bc4 poolsizescale mip drop mcp',
+    'UVirtualTexture2D 4x4 UDIM GPU feedback mips, 136x136 border physical BC7/BC5/BC4 pools & VRAM savings (94th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

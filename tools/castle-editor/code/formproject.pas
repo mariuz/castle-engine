@@ -764,6 +764,7 @@ type
       MenuItemSequencerTimeWarpLayers: TMenuItem;
       MenuItemLumenCardAtlas: TMenuItem;
       MenuItemMemoryInsightsLlm: TMenuItem;
+      MenuItemSvtVirtualTexturePool: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -948,6 +949,7 @@ type
     procedure MenuItemSequencerTimeWarpLayersClick(Sender: TObject);
     procedure MenuItemLumenCardAtlasClick(Sender: TObject);
     procedure MenuItemMemoryInsightsLlmClick(Sender: TObject);
+    procedure MenuItemSvtVirtualTexturePoolClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3429,6 +3431,11 @@ begin
   MenuItemMemoryInsightsLlm.Caption := 'Memory Insights A..B Leak Hunter & LLM Tag Budget Studio (FLowLevelMemTracker)...';
   MenuItemMemoryInsightsLlm.OnClick := @MenuItemMemoryInsightsLlmClick;
   MenuItemDesign.Add(MenuItemMemoryInsightsLlm);
+
+  MenuItemSvtVirtualTexturePool := TMenuItem.Create(MenuItemDesign);
+  MenuItemSvtVirtualTexturePool.Caption := 'Streaming Virtual Texturing (SVT) & UDIM Tile Pool Studio (UVirtualTexture2D)...';
+  MenuItemSvtVirtualTexturePool.OnClick := @MenuItemSvtVirtualTexturePoolClick;
+  MenuItemDesign.Add(MenuItemSvtVirtualTexturePool);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7498,6 +7505,12 @@ procedure TProjectForm.MenuItemMemoryInsightsLlmClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMemoryInsightsLlmDialog;
+end;
+
+procedure TProjectForm.MenuItemSvtVirtualTexturePoolClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowSvtVirtualTexturePoolDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

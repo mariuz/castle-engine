@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="374">
+    <Units Count="376">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1952,6 +1952,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMemoryInsightsLlm"/>
       </Unit373>
+      <Unit374>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolsvtvirtualtexturepool.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolSvtVirtualTexturePool"/>
+      </Unit374>
+      <Unit375>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formsvtvirtualtexturepool.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormSvtVirtualTexturePool"/>
+      </Unit375>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

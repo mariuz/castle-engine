@@ -278,6 +278,7 @@ uses
   TestToolSequencerTimeWarpLayers,
   TestToolLumenCardAtlas,
   TestToolMemoryInsightsLlm,
+  TestToolSvtVirtualTexturePool,
   TestCastleVulkanRHI;
 
 implementation
