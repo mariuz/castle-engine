@@ -1,4 +1,4 @@
-# Castle Game Engine — Editor Modernization Roadmap (Horizons 1–17 Complete: Phases 1–440 — 160 UE Studios & 83 MCP Tools)
+# Castle Game Engine — Editor Modernization Roadmap (Horizons 1–17 Complete; Horizon 18 Active: Phases 1–450 — Target: 170 UE Studios & 93 MCP Tools)
 
 This document compares the **Castle Game Engine (CGE 7.0-alpha.3)** editor (`tools/castle-editor`) and runtime scene/UI manipulation architecture against **Unreal Engine 5.5** (Horizon 1: Phases 1–276), **Unreal Engine 5.8, 5.9 & 6.0 Core Workflows** (Horizon 2: Phases 277–286), **Unreal Engine 5.9 & 6.0 Deep Production Studios** (Horizon 3: Phases 287–296), **Unreal Engine 6.0 World-Building, Gameplay Systems & Scalability Studios** (Horizon 4: Phases 297–306), **Unreal Engine 6.0+ Material Graph, Simulation, Gameplay Framework & Studio Hub** (Horizon 5: Phases 307–316), and **Unreal Engine 6.0+ Chaos Vehicles, 2D BlendSpaces, EQS Tactical AI, Inventory/Crafting, Iris Netcode, MetaSounds, Auto-Tilemaps, Volumetrics, Geometry Script & Gauntlet Automation** (Horizon 6: Phases 317–326), and **Unreal Engine 6.0+ Motion Matching Pose Search, MassEntity ECS Crowds, Voxel Caves, Shallow-Water Fluids, Physical Hit-Reaction Ragdolls, CommonUI/MVVM, HLOD, Ribbon VFX, PCG Settlements & Telemetry Insights** (Horizon 7: Phases 327–336), identifies the highest-impact next-generation workflow opportunities, and tracks the phased engineering roadmap.
 
@@ -4242,3 +4242,20 @@ Alongside Horizons 1–11 (`Phases 1–380`), **Horizon 12 (`Phases 381–390`)*
 
 > 🏆 **Horizon 17 Milestone Complete (`10 / 10` Phases — `440 / 440` Phases Complete, `160` Pure Unreal Engine 5.5 Studios & `83` MCP Tools)**
 > Every Horizon 1–17 phase (`Phases 1–440`) — spanning OpenUSD `LIVRPS` Stage Composition, `Composure` CG Plate Keying, `Motion Design` (`Project Avalanche`) Cloners & Effectors, `Chaos Modular Vehicle` Cluster Unions, `Water` Gerstner Buoyancy Pontoons, `Niagara Fluids` `Grid3D` Smoke/FLIP, `MassAvoidance` + `MassLOD`, `Motion Warping` SkewWarp Sync Points, `Widget Reflector` + `Slate Insights`, and `Zen` Cook-On-The-Fly Live Target Streaming — is implemented, verified with `384 / 384` `*TestTool*` automated `CastleTester` unit tests (`0 unfreed memory blocks`), and documented with live UE 5.5 Starship Dark Slate editor screenshots.
+
+---
+
+## 19. Horizon 18: Unreal Engine 5.5 Reference Path Tracer, Landscape Grass WPO, RBF Pose Driver, Audio Insights & Modulation, NavMesh Invokers, Data Validation, PCG Subdivision Grammar, Sequencer TimeWarp Layers, Lumen Mesh Cards & Memory Insights (`Phases 441–450` — Target: `170` UE Studios & `93` MCP Tools)
+
+**Horizon 18 (`Phases 441–450`)** advances `castle-editor` toward **170 specialized Unreal Engine 5.5 studios** and **93 MCP tools**:
+
+- [x] **Phase 441 (`path_tracer_reference_aov`)**: **Reference `Path Tracer` Progressive MIS Integrator, Firefly Clamp & `OIDN` Denoiser Studio (`FPathTracingRenderer` Parity)** (`toolpathtracerreference.pas`, `formpathtracerreference.pas`, `testtoolpathtracerreference.pas`, [Screenshot](docs/images/path_tracer_reference_aov_editor.png)) — Unbiased progressive `1/sqrt(N)` Monte-Carlo Multiple Importance Sampling (`BSDF + Next-Event Light`), `MaxPathIntensity` firefly clamping, Intel `OpenImageDenoise` (`OIDN`) Albedo+Normal AOV denoiser (`78.0%` RMSE reduction), **161-Studio Hub**, and **84th MCP tool** (`cge_render_path_tracer_reference`).
+- [ ] **Phase 442 (`landscape_grass_nanite_wpo`)**: `ULandscapeGrassType` Async Weightmap Sub-Tiles & Nanite `WPO` Distance Auto-Disable Studio (`FLandscapeGrassMapsBuilder`).
+- [ ] **Phase 443 (`skeleton_curve_morph_pose_driver`)**: `UPoseAsset` & Radial Basis Function (`RBF`) `AnimNode_PoseDriver` Corrective Morph Studio (`FRBFParams`).
+- [ ] **Phase 444 (`audio_insights_modulation_matrix`)**: `Audio Insights` Voice Profiler & `Audio Modulation` (`USoundControlBusMix`) Matrix Studio (`FAudioInsightsModule`).
+- [ ] **Phase 445 (`smart_navmesh_invoker_octree`)**: Dynamic `UNavigationInvokerComponent` Active Tile Pool & `FNavigationOctree` Dirty Rebuild Studio (`UNavigationInvokerComponent`).
+- [ ] **Phase 446 (`data_validation_changelist_gate`)**: `Data Validation` (`UEditorValidatorBase`) Asset Rule Auditor & Pre-Submit Changelist Gate Studio (`UDataValidationSubsystem`).
+- [ ] **Phase 447 (`pcg_surface_grammar_subdivision`)**: `PCG Subdivision Grammar` (`UPCGSubdivisionSubmodule`) Shape-Grammar Facade & Viaduct Studio (`PCGGrammar`).
+- [ ] **Phase 448 (`sequencer_anim_layer_timewarp`)**: Sequencer Additive `Animation Layers`, `Time Warp` Play-Rate Curve & 3D `Motion Trail` Studio (`UMovieSceneTimeWarpGetter`).
+- [ ] **Phase 449 (`lumen_card_capture_radiosity_inspector`)**: `Lumen` OBB Mesh Card Generator, `Surface Cache` Atlas & Pink Missing-Card Coverage Studio (`FLumenCardBuildData`).
+- [ ] **Phase 450 (`memory_insights_llm_alloc_tracker`)**: `Memory Insights` `A..B` Leak Callstack Diff & `LLM` (`FLowLevelMemTracker`) Tag Budget Studio (Horizon 18 Finale — `170` Studios / `93` MCP).

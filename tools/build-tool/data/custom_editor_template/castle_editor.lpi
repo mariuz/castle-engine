@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="354">
+    <Units Count="356">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1852,6 +1852,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormZenCookOnTheFly"/>
       </Unit353>
+      <Unit354>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolpathtracerreference.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolPathTracerReference"/>
+      </Unit354>
+      <Unit355>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formpathtracerreference.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormPathTracerReference"/>
+      </Unit355>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

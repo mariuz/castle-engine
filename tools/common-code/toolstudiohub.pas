@@ -734,6 +734,11 @@ begin
   Reg('zen_cook_on_the_fly_streaming', 'Zen Cook-On-The-Fly Live Target-Device Streamer Studio (ICookOnTheFlyNetworkServer)', 'ZenCOTF',
     shcPerformanceQaDeploy, 440, 'zen cook on the fly cotf icookontheflynetworkserver live target device shader astc spirv metal hot reload network streamer 160 milestone mcp',
     'ICookOnTheFlyNetworkServer 4-target on-demand shader/texture network streaming & sub-50ms hot-reload (83rd MCP — 160th Studio).');
+
+  { Horizon 18 (Phases 441-450 — Reference Path Tracer, Landscape Grass WPO, RBF Pose Driver, Audio Insights & Modulation, NavMesh Invokers, Data Validation, PCG Subdivision Grammar, Sequencer TimeWarp Layers, Lumen Mesh Cards & Memory Insights -> 170 UE Studios & 93 MCP Tools) }
+  Reg('path_tracer_reference_aov', 'Reference Path Tracer Progressive MIS & OIDN Denoiser Studio (FPathTracingRenderer)', 'PathTrc',
+    shcMaterialsVfxLighting, 441, 'reference path tracer fpathtracingrenderer progressive monte carlo mis russian roulette maxpathintensity firefly clamp openimagedenoise oidn albedo normal aov mcp',
+    'Unbiased Reference Path Tracer progressive MIS integrator, MaxPathIntensity firefly clamp & OIDN AOV denoiser (84th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

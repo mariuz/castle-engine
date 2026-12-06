@@ -754,6 +754,7 @@ type
       MenuItemMotionWarpingWindows: TMenuItem;
       MenuItemWidgetReflectorSlate: TMenuItem;
       MenuItemZenCookOnTheFly: TMenuItem;
+      MenuItemPathTracerReference: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -928,6 +929,7 @@ type
     procedure MenuItemMotionWarpingWindowsClick(Sender: TObject);
     procedure MenuItemWidgetReflectorSlateClick(Sender: TObject);
     procedure MenuItemZenCookOnTheFlyClick(Sender: TObject);
+    procedure MenuItemPathTracerReferenceClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3359,6 +3361,11 @@ begin
   MenuItemZenCookOnTheFly.Caption := 'Zen Cook-On-The-Fly Live Target-Device Streamer Studio (ICookOnTheFlyNetworkServer)...';
   MenuItemZenCookOnTheFly.OnClick := @MenuItemZenCookOnTheFlyClick;
   MenuItemDesign.Add(MenuItemZenCookOnTheFly);
+
+  MenuItemPathTracerReference := TMenuItem.Create(MenuItemDesign);
+  MenuItemPathTracerReference.Caption := 'Reference Path Tracer Progressive MIS & OIDN Denoiser Studio (FPathTracingRenderer)...';
+  MenuItemPathTracerReference.OnClick := @MenuItemPathTracerReferenceClick;
+  MenuItemDesign.Add(MenuItemPathTracerReference);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7368,6 +7375,12 @@ procedure TProjectForm.MenuItemZenCookOnTheFlyClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowZenCookOnTheFlyDialog;
+end;
+
+procedure TProjectForm.MenuItemPathTracerReferenceClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowPathTracerReferenceDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

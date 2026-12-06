@@ -268,6 +268,7 @@ uses
   TestToolMotionWarpingWindows,
   TestToolWidgetReflectorSlate,
   TestToolZenCookOnTheFly,
+  TestToolPathTracerReference,
   TestCastleVulkanRHI;
 
 implementation
