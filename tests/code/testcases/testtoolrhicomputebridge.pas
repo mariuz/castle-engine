@@ -127,7 +127,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(155, TStudioHubManager.StudioCount);
+  AssertEquals(156, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('rhi_compute_bridge', Entry));
   AssertEquals(410, Entry.PhaseNumber);
 
@@ -145,7 +145,7 @@ begin
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(78, ToolsArr.Count);
+      AssertEquals(79, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -163,7 +163,7 @@ begin
         AssertTrue(PayloadObj.Get('ok', false));
         AssertEquals(4096, PayloadObj.Integers['totalThreadInvocations']);
         AssertEquals(7, PayloadObj.Integers['bvhNodeCount']);
-        AssertEquals(155, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(156, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

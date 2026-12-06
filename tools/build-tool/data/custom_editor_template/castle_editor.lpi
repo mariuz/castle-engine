@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="344">
+    <Units Count="346">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1802,6 +1802,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormWaterBuoyancyPontoons"/>
       </Unit343>
+      <Unit344>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolniagarafluidsgrid3d.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolNiagaraFluidsGrid3d"/>
+      </Unit344>
+      <Unit345>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formniagarafluidsgrid3d.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormNiagaraFluidsGrid3d"/>
+      </Unit345>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

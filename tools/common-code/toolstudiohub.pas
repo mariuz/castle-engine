@@ -719,6 +719,9 @@ begin
   Reg('water_zone_jonswap_swell', 'WaterZone RG16F WaterInfoTexture & JONSWAP Capillary Swell Studio (AWaterZone)', 'WaterZn',
     shcWorldEnvironment, 435, 'waterzone awaterzone waterinfotexture rg16f jonswap beaufort dispersion swell pontoon hydrostatics heave pitch roll mcp',
     'AWaterZone RG16F WaterInfoTexture baker + 6-band JONSWAP dispersion swell & 4-pontoon hydrostatics (78th MCP).');
+  Reg('niagara_fluids_flip_grid3d', 'Niagara Fluids Grid3D Pressure-Jacobi Plume & FLIP Splash Tank Studio', 'Fluid3D',
+    shcMaterialsVfxLighting, 436, 'niagara fluids grid3d uniagaradatainterfacegrid3dcollection mac staggered pressure jacobi divergence free gas pyro plume flip pic splash tank vorticity mcp',
+    '8x12x8 Niagara Fluids MAC Pressure-Jacobi gas plume + 95% FLIP / 5% PIC splash tank solver (79th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

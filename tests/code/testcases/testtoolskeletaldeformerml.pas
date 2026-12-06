@@ -106,7 +106,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(155, TStudioHubManager.StudioCount);
+  AssertEquals(156, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('skeletal_deformer_ml_nni', Entry));
   AssertEquals(425, Entry.PhaseNumber);
 
@@ -123,7 +123,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(78, ToolsArr.Count);
+      AssertEquals(79, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -138,7 +138,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['groundTruthFemRmseMm'] < 1.5);
-        AssertEquals(155, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(156, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

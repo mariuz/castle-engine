@@ -749,6 +749,7 @@ type
       MenuItemMotionDesignCloner: TMenuItem;
       MenuItemChaosModularVehicle: TMenuItem;
       MenuItemWaterBuoyancyPontoons: TMenuItem;
+      MenuItemNiagaraFluidsGrid3d: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -918,6 +919,7 @@ type
     procedure MenuItemMotionDesignClonerClick(Sender: TObject);
     procedure MenuItemChaosModularVehicleClick(Sender: TObject);
     procedure MenuItemWaterBuoyancyPontoonsClick(Sender: TObject);
+    procedure MenuItemNiagaraFluidsGrid3dClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3324,6 +3326,11 @@ begin
   MenuItemWaterBuoyancyPontoons.Caption := 'Water Gerstner Ocean Spectrum & 4-Pontoon UBuoyancyComponent Studio...';
   MenuItemWaterBuoyancyPontoons.OnClick := @MenuItemWaterBuoyancyPontoonsClick;
   MenuItemDesign.Add(MenuItemWaterBuoyancyPontoons);
+
+  MenuItemNiagaraFluidsGrid3d := TMenuItem.Create(MenuItemDesign);
+  MenuItemNiagaraFluidsGrid3d.Caption := 'Niagara Fluids Grid3D Pressure-Jacobi Plume & FLIP Splash Tank Studio...';
+  MenuItemNiagaraFluidsGrid3d.OnClick := @MenuItemNiagaraFluidsGrid3dClick;
+  MenuItemDesign.Add(MenuItemNiagaraFluidsGrid3d);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7303,6 +7310,12 @@ procedure TProjectForm.MenuItemWaterBuoyancyPontoonsClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowWaterBuoyancyPontoonsDialog;
+end;
+
+procedure TProjectForm.MenuItemNiagaraFluidsGrid3dClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowNiagaraFluidsGrid3dDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

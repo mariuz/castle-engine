@@ -263,6 +263,7 @@ uses
   TestToolMotionDesignCloner,
   TestToolChaosModularVehicle,
   TestToolWaterBuoyancyPontoons,
+  TestToolNiagaraFluidsGrid3d,
   TestCastleVulkanRHI;
 
 implementation

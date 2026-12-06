@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1590,6 +1590,13 @@ begin
   AddToolDef('cge_simulate_water_buoyancy_pontoons',
     'Simulate UE 5.5 Water 6-wave Gerstner dispersion ocean & UBuoyancyComponent 4-pontoon Archimedes displacement.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('template', MakePropSchema('string', 'NiagaraFluids 3D template: pyro_gas, flip_tank, or vortex_jet (default pyro_gas).'));
+  P.Add('jacobiIterations', MakePropSchema('integer', 'Pressure-Jacobi projection iterations 2..64 (default 24).'));
+  AddToolDef('cge_solve_niagara_grid3d_fluids',
+    'Solve UE 5.5 Niagara Fluids Grid3D MAC Pressure-Jacobi gas plume & FLIP/PIC splash tank.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -1961,6 +1968,10 @@ var
   WaterStateStr: String;
   WaterTimeS: Single;
   WaterRep: TWaterBuoyancyReport;
+  Fluid3dSol: TNiagaraFluidsGrid3dSolver;
+  Fluid3dTempStr: String;
+  Fluid3dIters: Integer;
+  Fluid3dRep: TNiagaraFluid3dReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -6738,6 +6749,58 @@ begin
       end;
     finally
       FreeAndNil(WaterSim);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_solve_niagara_grid3d_fluids' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    Fluid3dTempStr := 'pyro_gas';
+    Fluid3dIters := 24;
+    if ArgsObj <> nil then
+    begin
+      Fluid3dTempStr := LowerCase(ArgsObj.Get('template', 'pyro_gas'));
+      Fluid3dIters := EnsureRange(ArgsObj.Get('jacobiIterations', 24), 2, 64);
+    end;
+
+    Fluid3dSol := TNiagaraFluidsGrid3dSolver.Create;
+    try
+      Fluid3dSol.JacobiIterations := Fluid3dIters;
+      if Fluid3dTempStr = 'flip_tank' then
+        Fluid3dSol.ActiveTemplate := nf3tFlipLiquidSplashTank
+      else if Fluid3dTempStr = 'vortex_jet' then
+        Fluid3dSol.ActiveTemplate := nf3tVorticityConfinementJet
+      else
+        Fluid3dSol.ActiveTemplate := nf3tGasBuoyantPyroPlume;
+
+      Fluid3dRep := Fluid3dSol.SolveFluid3dStep;
+      Fluid3dSol.SpawnNiagaraFluid3dInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Solve Niagara Grid3D Fluids');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', Fluid3dRep.ActiveFluidCellCount > 50);
+        OutPayload.Add('activeFluidCellCount', Fluid3dRep.ActiveFluidCellCount);
+        OutPayload.Add('postProjectDivergenceL2', Fluid3dRep.PostProjectDivergenceL2);
+        OutPayload.Add('flipParticleCount', Fluid3dRep.FlipParticleCount);
+        OutPayload.Add('flipToPicBlendRatio', Fluid3dRep.FlipToPicBlendRatio);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(Fluid3dSol);
     end;
     Exit;
   end;
