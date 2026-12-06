@@ -432,6 +432,23 @@ begin
   Result := GetRequiredVulkanInstanceExtensionsForPlatform(vwsiAuto);
 end;
 
+var
+  GCachedExtEnumProc: Pointer = nil;
+  GCachedInstanceExtensions: TAnsiStringArray;
+  GCachedLayerEnumProc: Pointer = nil;
+  GCachedInstanceLayers: TAnsiStringArray;
+
+function ContainsAnsiString(const AItems: array of AnsiString;
+  const ATarget: AnsiString): Boolean;
+var
+  I: Integer;
+begin
+  for I := Low(AItems) to High(AItems) do
+    if AItems[I] = ATarget then
+      Exit(True);
+  Result := False;
+end;
+
 function QuerySupportedVulkanInstanceExtensions: TAnsiStringArray;
 var
   ExtCount, I: Cardinal;
@@ -445,29 +462,28 @@ begin
   end;
   if not Assigned(vkEnumerateInstanceExtensionProperties) then
     Exit;
+  if GCachedExtEnumProc = Pointer(vkEnumerateInstanceExtensionProperties) then
+    Exit(Copy(GCachedInstanceExtensions));
+
   ExtCount := 0;
   if vkEnumerateInstanceExtensionProperties(nil, @ExtCount, nil) <> VK_SUCCESS then
     Exit;
-  if ExtCount = 0 then
-    Exit;
-  SetLength(Exts, ExtCount);
-  if vkEnumerateInstanceExtensionProperties(nil, @ExtCount, @Exts[0]) <> VK_SUCCESS then
-    Exit;
-  SetLength(Result, ExtCount);
-  for I := 0 to ExtCount - 1 do
-    Result[I] := PAnsiChar(@Exts[I].extensionName[0]);
+  if ExtCount > 0 then
+  begin
+    SetLength(Exts, ExtCount);
+    if vkEnumerateInstanceExtensionProperties(nil, @ExtCount, @Exts[0]) <> VK_SUCCESS then
+      Exit;
+    SetLength(Result, ExtCount);
+    for I := 0 to ExtCount - 1 do
+      Result[I] := PAnsiChar(@Exts[I].extensionName[0]);
+  end;
+  GCachedInstanceExtensions := Copy(Result);
+  GCachedExtEnumProc := Pointer(vkEnumerateInstanceExtensionProperties);
 end;
 
 function IsVulkanInstanceExtensionSupported(const AExtensionName: AnsiString): Boolean;
-var
-  Supported: TAnsiStringArray;
-  I: Integer;
 begin
-  Supported := QuerySupportedVulkanInstanceExtensions;
-  for I := 0 to High(Supported) do
-    if Supported[I] = AExtensionName then
-      Exit(True);
-  Result := False;
+  Result := ContainsAnsiString(QuerySupportedVulkanInstanceExtensions, AExtensionName);
 end;
 
 function QuerySupportedVulkanInstanceLayers: TAnsiStringArray;
@@ -484,29 +500,28 @@ begin
   end;
   if not Assigned(vkEnumerateInstanceLayerProperties) then
     Exit;
+  if GCachedLayerEnumProc = Pointer(vkEnumerateInstanceLayerProperties) then
+    Exit(Copy(GCachedInstanceLayers));
+
   LayerCount := 0;
   if vkEnumerateInstanceLayerProperties(@LayerCount, nil) <> VK_SUCCESS then
     Exit;
-  if LayerCount = 0 then
-    Exit;
-  SetLength(Layers, LayerCount);
-  if vkEnumerateInstanceLayerProperties(@LayerCount, @Layers[0]) <> VK_SUCCESS then
-    Exit;
-  SetLength(Result, LayerCount);
-  for I := 0 to LayerCount - 1 do
-    Result[I] := PAnsiChar(@Layers[I].layerName[0]);
+  if LayerCount > 0 then
+  begin
+    SetLength(Layers, LayerCount);
+    if vkEnumerateInstanceLayerProperties(@LayerCount, @Layers[0]) <> VK_SUCCESS then
+      Exit;
+    SetLength(Result, LayerCount);
+    for I := 0 to LayerCount - 1 do
+      Result[I] := PAnsiChar(@Layers[I].layerName[0]);
+  end;
+  GCachedInstanceLayers := Copy(Result);
+  GCachedLayerEnumProc := Pointer(vkEnumerateInstanceLayerProperties);
 end;
 
 function IsVulkanInstanceLayerSupported(const ALayerName: AnsiString): Boolean;
-var
-  Supported: TAnsiStringArray;
-  I: Integer;
 begin
-  Supported := QuerySupportedVulkanInstanceLayers;
-  for I := 0 to High(Supported) do
-    if Supported[I] = ALayerName then
-      Exit(True);
-  Result := False;
+  Result := ContainsAnsiString(QuerySupportedVulkanInstanceLayers, ALayerName);
 end;
 
 function IsVulkanValidationLayerSupported: Boolean;
@@ -529,17 +544,6 @@ const
     VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME,
     VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME
   );
-
-  function HasAvailable(const AExt: AnsiString): Boolean;
-  var
-    J: Integer;
-  begin
-    for J := Low(AAvailableExtensions) to High(AAvailableExtensions) do
-      if AAvailableExtensions[J] = AExt then
-        Exit(True);
-    Result := False;
-  end;
-
 var
   I, OutCount: Integer;
 begin
@@ -548,16 +552,14 @@ begin
   if Length(AAvailableExtensions) = 0 then
   begin
     Result := GetRequiredVulkanInstanceExtensions;
-    for I := 0 to High(Result) do
-      if Result[I] = VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME then
-        AEnablePortabilityBit := True;
+    AEnablePortabilityBit := ContainsAnsiString(Result, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
     Exit;
   end;
 
   OutCount := 0;
   SetLength(Result, Length(CandidateExts));
   for I := Low(CandidateExts) to High(CandidateExts) do
-    if HasAvailable(CandidateExts[I]) then
+    if ContainsAnsiString(AAvailableExtensions, CandidateExts[I]) then
     begin
       Result[OutCount] := CandidateExts[I];
       if CandidateExts[I] = VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME then

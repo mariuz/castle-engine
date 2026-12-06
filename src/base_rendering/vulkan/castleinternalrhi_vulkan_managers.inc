@@ -794,24 +794,7 @@ end;
 
 procedure InitGraphicsPipelineDescDefaults(out ADesc: TRHIGraphicsPipelineDesc);
 begin
-  ADesc.VertexShader := nil;
-  ADesc.FragmentShader := nil;
-  ADesc.GeometryShader := nil;
-  ADesc.TaskShader := nil;
-  ADesc.MeshShader := nil;
-  SetLength(ADesc.VertexInput.Bindings, 0);
-  SetLength(ADesc.VertexInput.Attributes, 0);
-  ADesc.Topology := ptTriangleList;
-  ADesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
-  ADesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDisabled;
-  ADesc.BlendState := TRHIBlendStateDesc.DefaultOpaque;
-  SetLength(ADesc.DescriptorSetLayouts, 0);
-  ADesc.PushConstantSize := 0;
-  ADesc.PushConstantStages := [];
-  SetLength(ADesc.ColorAttachmentFormats, 0);
-  ADesc.DepthAttachmentFormat := pfUndefined;
-  ADesc.SampleCount := 1;
-  ADesc.DebugName := '';
+  ADesc.InitDefaults;
 end;
 
 { ---------------------------------------------------------------------------- }
@@ -1023,34 +1006,34 @@ begin
 end;
 
 procedure TVulkanDescriptorPoolAllocator.ResetPools;
+
+  procedure ResetAndRecyclePage(var APage: TVulkanDescriptorPoolPage);
+  var
+    Idx: Integer;
+  begin
+    if (FDevice <> nil) and Assigned(vkResetDescriptorPool) and
+       (APage.Handle <> VK_NULL_HANDLE) then
+      CheckVk(vkResetDescriptorPool(FDevice, APage.Handle, 0), 'vkResetDescriptorPool');
+    APage.AllocatedSets := 0;
+    Idx := Length(FReadyPools);
+    SetLength(FReadyPools, Idx + 1);
+    FReadyPools[Idx] := APage;
+  end;
+
 var
-  I, Idx: Integer;
+  I: Integer;
 begin
   for I := 0 to High(FReadyPools) do
     FReadyPools[I].AllocatedSets := 0;
 
   if FHasCurrentPage then
   begin
-    if (FDevice <> nil) and Assigned(vkResetDescriptorPool) and
-       (FCurrentPage.Handle <> VK_NULL_HANDLE) then
-      CheckVk(vkResetDescriptorPool(FDevice, FCurrentPage.Handle, 0), 'vkResetDescriptorPool');
-    FCurrentPage.AllocatedSets := 0;
-    Idx := Length(FReadyPools);
-    SetLength(FReadyPools, Idx + 1);
-    FReadyPools[Idx] := FCurrentPage;
+    ResetAndRecyclePage(FCurrentPage);
     FHasCurrentPage := False;
   end;
 
   for I := 0 to High(FFullPools) do
-  begin
-    if (FDevice <> nil) and Assigned(vkResetDescriptorPool) and
-       (FFullPools[I].Handle <> VK_NULL_HANDLE) then
-      CheckVk(vkResetDescriptorPool(FDevice, FFullPools[I].Handle, 0), 'vkResetDescriptorPool');
-    FFullPools[I].AllocatedSets := 0;
-    Idx := Length(FReadyPools);
-    SetLength(FReadyPools, Idx + 1);
-    FReadyPools[Idx] := FFullPools[I];
-  end;
+    ResetAndRecyclePage(FFullPools[I]);
   SetLength(FFullPools, 0);
 
   FTotalAllocatedSetCount := 0;
@@ -3437,9 +3420,8 @@ begin
         ACmd.PushConstants([ssCompute], 0, SizeOf(PushConsts), PushConsts);
         ACmd.Dispatch((DstW + 7) div 8, (DstH + 7) div 8, 1);
         { Synchronize storage-image write of mip M before mip (M + 1) samples it }
-        if (M + 1 < MipCount) and (ACmd is TVulkanRHICommandList) and
-           (FCullingUniformBuffer <> nil) then
-          TVulkanRHICommandList(ACmd).TransitionBuffer(FCullingUniformBuffer, rsUnorderedAccess, rsUnorderedAccess);
+        if (M + 1 < MipCount) and (ACmd is TVulkanRHICommandList) then
+          TVulkanRHICommandList(ACmd).EmitComputeUAVBarrier;
         Inc(FHiZDownsampleDispatches);
       end;
     end;
@@ -3761,19 +3743,12 @@ begin
     if (not ExecuteOnRealGpu) and (MappedVis <> nil) then
       MappedVis^ := VisibleCount;
 
-    if (FDevice <> nil) and (FDevice.MemoryAllocator <> nil) then
-    begin
-      if (FIndirectOutputBuffer is TVulkanRHIBuffer) and
-         TVulkanRHIBuffer(FIndirectOutputBuffer).Allocation.IsValid then
-        FDevice.MemoryAllocator.FlushAllocation(
-          TVulkanRHIBuffer(FIndirectOutputBuffer).Allocation, 0,
-          PtrUInt(EffectiveCount) * SizeOf(TRHIDrawIndexedIndirectCommand));
-      if (FVisibilityOutputBuffer is TVulkanRHIBuffer) and
-         TVulkanRHIBuffer(FVisibilityOutputBuffer).Allocation.IsValid then
-        FDevice.MemoryAllocator.FlushAllocation(
-          TVulkanRHIBuffer(FVisibilityOutputBuffer).Allocation, 0,
-          PtrUInt(EffectiveCount + 1) * SizeOf(Cardinal));
-    end;
+    if FIndirectOutputBuffer <> nil then
+      FIndirectOutputBuffer.FlushMappedRange(
+        0, PtrUInt(EffectiveCount) * SizeOf(TRHIDrawIndexedIndirectCommand));
+    if FVisibilityOutputBuffer <> nil then
+      FVisibilityOutputBuffer.FlushMappedRange(
+        0, PtrUInt(EffectiveCount + 1) * SizeOf(Cardinal));
   finally
     if FVisibilityOutputBuffer <> nil then
       FVisibilityOutputBuffer.Unmap;
@@ -3792,10 +3767,10 @@ begin
     ACmd.BindComputeDescriptorSet(0, FDescriptorSet, []);
     ACmd.Dispatch(GroupCountX, 1, 1);
     if ACmd is TVulkanRHICommandList then
-    begin
-      TVulkanRHICommandList(ACmd).TransitionBuffer(FIndirectOutputBuffer, rsUnorderedAccess, rsIndirectRead);
-      TVulkanRHICommandList(ACmd).TransitionBuffer(FVisibilityOutputBuffer, rsUnorderedAccess, rsIndirectRead);
-    end;
+      TVulkanRHICommandList(ACmd).TransitionBuffersBatch(
+        [FIndirectOutputBuffer, FVisibilityOutputBuffer],
+        [rsUnorderedAccess, rsUnorderedAccess],
+        [rsIndirectRead, rsIndirectRead]);
   end;
 
   Inc(FTotalDispatches);

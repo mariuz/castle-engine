@@ -499,6 +499,7 @@ type
     DepthAttachmentFormat: TRHIPixelFormat;
     SampleCount: Cardinal;
     DebugName: String;
+    procedure InitDefaults;
   end;
 
   { Compute Pipeline State Object (PSO) Description }
@@ -626,6 +627,9 @@ type
     { Maps CPU-visible memory (muCpuToGpu or muGpuToCpu). }
     function Map: Pointer; virtual; abstract;
     procedure Unmap; virtual; abstract;
+    { Flushes a modified byte range of mapped host-visible memory on non-coherent heaps
+      (e.g. Intel, ARM Mali, or MoltenVK explicit host flush) prior to GPU submission. }
+    procedure FlushMappedRange(const Offset, Size: PtrUInt); virtual;
     { Convenience helper to upload data. Uses staging buffer if muGpuOnly. }
     procedure UploadData(const Data; const Size: PtrUInt; const Offset: PtrUInt = 0); virtual; abstract;
     property Desc: TRHIBufferDesc read FDesc;
