@@ -757,6 +757,9 @@ begin
   Reg('pcg_surface_grammar_subdivision', 'PCG Subdivision Grammar Shape-Grammar Facade & Viaduct Studio (PCGGrammar)', 'PCGGram',
     shcArchitecturePcg, 447, 'pcg subdivision grammar upcgsubdivisionsubmodule pcggrammar shape grammar facade viaduct quoin baywindow portal elastic stretch zero seam gap mcp',
     'UE 5.5 PCG Subdivision Grammar ([Corner] [Bay]* [Portal] [Bay]* [Corner]) zero-gap facade & viaduct builder (90th MCP).');
+  Reg('sequencer_anim_layer_timewarp', 'Sequencer Time Warp, Additive Anim Layers & 3D Motion Trail Studio', 'TimeWrp',
+    shcCinematicsAudioInput, 448, 'sequencer time warp umoviescenetimewarpgetter non destructive additive override animation edit layers 3d motion trail arc bullet time slow mo mcp',
+    'UMovieSceneTimeWarpGetter play-rate curve, Additive/Override Anim Layers & 3D Motion Trail arcs (91st MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

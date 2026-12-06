@@ -170,7 +170,7 @@ var
   PayloadObj: TJSONObject;
 begin
   { 1. Verify 112 UE Studios in Studio Hub (Phase 392 static_skeletal_mesh_editor) }
-  AssertEquals(167, TStudioHubManager.StudioCount);
+  AssertEquals(168, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('static_skeletal_mesh_editor', Entry));
   AssertEquals(392, Entry.PhaseNumber);
 
@@ -190,7 +190,7 @@ begin
     try
       ToolsArr := OuterJson.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(90, ToolsArr.Count);
+      AssertEquals(91, ToolsArr.Count);
     finally
       FreeAndNil(OuterJson);
     end;
@@ -208,7 +208,7 @@ begin
         AssertEquals(3, PayloadObj.Integers['socketCount']);
         AssertTrue(PayloadObj.Booleans['centerOpeningClear']);
         AssertEquals(0, PayloadObj.Integers['nonOrthogonalTangents']);
-        AssertEquals(167, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(168, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(InnerJson);
       end;

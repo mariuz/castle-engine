@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="368">
+    <Units Count="370">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1922,6 +1922,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormPcgSubdivisionGrammar"/>
       </Unit367>
+      <Unit368>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolsequencertimewarplayers.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolSequencerTimeWarpLayers"/>
+      </Unit368>
+      <Unit369>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formsequencertimewarplayers.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormSequencerTimeWarpLayers"/>
+      </Unit369>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

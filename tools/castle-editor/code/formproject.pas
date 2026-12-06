@@ -761,6 +761,7 @@ type
       MenuItemNavMeshInvokerPool: TMenuItem;
       MenuItemDataValidationGate: TMenuItem;
       MenuItemPcgSubdivisionGrammar: TMenuItem;
+      MenuItemSequencerTimeWarpLayers: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -942,6 +943,7 @@ type
     procedure MenuItemNavMeshInvokerPoolClick(Sender: TObject);
     procedure MenuItemDataValidationGateClick(Sender: TObject);
     procedure MenuItemPcgSubdivisionGrammarClick(Sender: TObject);
+    procedure MenuItemSequencerTimeWarpLayersClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3408,6 +3410,11 @@ begin
   MenuItemPcgSubdivisionGrammar.Caption := 'PCG Subdivision Grammar Shape-Grammar Facade & Viaduct Studio (PCGGrammar)...';
   MenuItemPcgSubdivisionGrammar.OnClick := @MenuItemPcgSubdivisionGrammarClick;
   MenuItemDesign.Add(MenuItemPcgSubdivisionGrammar);
+
+  MenuItemSequencerTimeWarpLayers := TMenuItem.Create(MenuItemDesign);
+  MenuItemSequencerTimeWarpLayers.Caption := 'Sequencer Time Warp, Additive Anim Layers & 3D Motion Trail Studio...';
+  MenuItemSequencerTimeWarpLayers.OnClick := @MenuItemSequencerTimeWarpLayersClick;
+  MenuItemDesign.Add(MenuItemSequencerTimeWarpLayers);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7459,6 +7466,12 @@ procedure TProjectForm.MenuItemPcgSubdivisionGrammarClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowPcgSubdivisionGrammarDialog;
+end;
+
+procedure TProjectForm.MenuItemSequencerTimeWarpLayersClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowSequencerTimeWarpLayersDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

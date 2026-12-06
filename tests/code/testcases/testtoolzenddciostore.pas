@@ -105,7 +105,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(167, TStudioHubManager.StudioCount);
+  AssertEquals(168, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('zen_ddc_iostore', Entry));
   AssertEquals(418, Entry.PhaseNumber);
 
@@ -122,7 +122,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(90, ToolsArr.Count);
+      AssertEquals(91, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -138,7 +138,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['overallDdcHitRatePercent'] > 90.0);
         AssertTrue(PayloadObj.Integers['deduplicatedDuplicateChunks'] >= 4);
-        AssertEquals(167, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(168, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

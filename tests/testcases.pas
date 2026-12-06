@@ -275,6 +275,7 @@ uses
   TestToolNavMeshInvokerPool,
   TestToolDataValidationGate,
   TestToolPcgSubdivisionGrammar,
+  TestToolSequencerTimeWarpLayers,
   TestCastleVulkanRHI;
 
 implementation

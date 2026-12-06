@@ -153,7 +153,7 @@ var
   FoundTool: Boolean;
   I: Integer;
 begin
-  AssertEquals(167, TStudioHubManager.StudioCount);
+  AssertEquals(168, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('take_recorder_livelink', Entry));
   AssertEquals(397, Entry.PhaseNumber);
 
@@ -175,7 +175,7 @@ begin
     try
       ToolsArr := ParsedResp.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(90, ToolsArr.Count);
+      AssertEquals(91, ToolsArr.Count);
       FoundTool := False;
       for I := 0 to ToolsArr.Count - 1 do
         if TJSONObject(ToolsArr.Items[I]).Get('name', '') = 'cge_record_take_livelink' then
@@ -194,7 +194,7 @@ begin
       try
         AssertEquals(1, TJSONObject(InnerData).Get('recorderCount', 0));
         AssertEquals(1, TJSONObject(InnerData).Get('takeNumber', 0));
-        AssertEquals(167, TJSONObject(InnerData).Get('studioCatalogCount', 0));
+        AssertEquals(168, TJSONObject(InnerData).Get('studioCatalogCount', 0));
       finally
         FreeAndNil(InnerData);
       end;
@@ -219,7 +219,7 @@ begin
     end;
 
     MdReport := TStudioHubManager.BuildExecutiveMarkdownReport(RootUi, OwnerComp);
-    AssertTrue(Pos('`167` across `6` domains', MdReport) > 0);
+    AssertTrue(Pos('`168` across `6` domains', MdReport) > 0);
   finally
     FreeAndNil(Mcp);
     FreeAndNil(OwnerComp);
