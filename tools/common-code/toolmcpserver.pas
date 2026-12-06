@@ -205,7 +205,7 @@ implementation
 uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
-  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker;
+  CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1731,6 +1731,12 @@ begin
   AddToolDef('cge_bake_high_to_low_cage_maps',
     'Run UE 5.5 Modeling Mode UBakeMeshAttributeMapsTool high-to-low cage raycast Normal, Curvature, SSS Thickness & BentNormal baker.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('preset', MakePropSchema('string', 'AnimNext schedule preset: worker_8core, lod2_subset, or legacy_mainthread (default worker_8core).'));
+  AddToolDef('cge_execute_animnext_schedule',
+    'Execute UE 5.5 AnimNext (UAnimNextModule & FAnimNextSchedule) 8-worker composable FDecorator pose graph (100th MCP Tool).',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2178,6 +2184,9 @@ var
   CageBkr: TModelingCageAttributeBaker;
   CagePreStr: String;
   CageRep: TModelingCageBakeReport;
+  AnxExec: TAnimNextScheduleExecutor;
+  AnxPreStr: String;
+  AnxRep: TAnimNextScheduleReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8017,6 +8026,52 @@ begin
       end;
     finally
       FreeAndNil(CageBkr);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_execute_animnext_schedule' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    AnxPreStr := 'worker_8core';
+    if ArgsObj <> nil then
+      AnxPreStr := LowerCase(ArgsObj.Get('preset', 'worker_8core'));
+
+    AnxExec := TAnimNextScheduleExecutor.Create;
+    try
+      if AnxPreStr = 'lod2_subset' then
+        AnxExec.Preset := anspLodBoneSubsetHalfRate
+      else if AnxPreStr = 'legacy_mainthread' then
+        AnxExec.Preset := anspLegacyMainThreadBottleneck
+      else
+        AnxExec.Preset := anspWorkerThread8CoreParallel;
+
+      AnxRep := AnxExec.ExecuteAnimNextSchedule;
+      AnxExec.SpawnAnimNextWorkerStageInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Execute AnimNext Schedule');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', AnxRep.EvaluatedRigCount = 48);
+        OutPayload.Add('gameThreadOverheadMs', AnxRep.GameThreadOverheadMs);
+        OutPayload.Add('parallelWallClockMs', AnxRep.ParallelWallClockMs);
+        OutPayload.Add('gameThreadSavedPct', AnxRep.GameThreadSavedPct);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(AnxExec);
     end;
     Exit;
   end;

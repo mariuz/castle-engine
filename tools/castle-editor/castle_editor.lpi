@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="386">
+    <Units Count="388">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2012,6 +2012,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormModelingCageBaker"/>
       </Unit385>
+      <Unit386>
+        <Filename Value="../common-code/toolanimnextschedule.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolAnimNextSchedule"/>
+      </Unit386>
+      <Unit387>
+        <Filename Value="code/formanimnextschedule.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormAnimNextSchedule"/>
+      </Unit387>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

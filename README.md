@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **456+ Completed Phases** (Horizons 1–18 Complete; Horizon 19 Active), **176 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **99-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **457+ Completed Phases** (Horizons 1–18 Complete; Horizon 19 Active), **177 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **100-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -179,6 +179,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — CoreUObject FInstancedStruct & FInstancedPropertyBag Studio (UE 5.5 UPropertyBag)](docs/images/instanced_struct_property_bag_editor.png)
 
 ![Castle Game Engine — Modeling Mode High-to-Low Cage Map Baker Studio (UE 5.5 UBakeMeshAttributeMapsTool)](docs/images/modeling_cage_attribute_baker_editor.png)
+
+![Castle Game Engine — AnimNext Worker-Thread FDecorator Pose Schedule Studio (UE 5.5 UAnimNextModule — 100 MCP Tools Milestone)](docs/images/animnext_parallel_pose_schedule_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

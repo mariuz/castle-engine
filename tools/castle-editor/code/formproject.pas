@@ -770,6 +770,7 @@ type
       MenuItemPsoPrecacheBundling: TMenuItem;
       MenuItemInstancedStructBag: TMenuItem;
       MenuItemModelingCageBaker: TMenuItem;
+      MenuItemAnimNextSchedule: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -960,6 +961,7 @@ type
     procedure MenuItemPsoPrecacheBundlingClick(Sender: TObject);
     procedure MenuItemInstancedStructBagClick(Sender: TObject);
     procedure MenuItemModelingCageBakerClick(Sender: TObject);
+    procedure MenuItemAnimNextScheduleClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3471,6 +3473,11 @@ begin
   MenuItemModelingCageBaker.Caption := 'Modeling Mode High-to-Low Cage Map Baker Studio (UBakeMeshAttributeMapsTool)...';
   MenuItemModelingCageBaker.OnClick := @MenuItemModelingCageBakerClick;
   MenuItemDesign.Add(MenuItemModelingCageBaker);
+
+  MenuItemAnimNextSchedule := TMenuItem.Create(MenuItemDesign);
+  MenuItemAnimNextSchedule.Caption := 'AnimNext Worker-Thread FDecorator Pose Schedule Studio (UAnimNextModule)...';
+  MenuItemAnimNextSchedule.OnClick := @MenuItemAnimNextScheduleClick;
+  MenuItemDesign.Add(MenuItemAnimNextSchedule);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7576,6 +7583,12 @@ procedure TProjectForm.MenuItemModelingCageBakerClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowModelingCageBakerDialog;
+end;
+
+procedure TProjectForm.MenuItemAnimNextScheduleClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowAnimNextScheduleDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

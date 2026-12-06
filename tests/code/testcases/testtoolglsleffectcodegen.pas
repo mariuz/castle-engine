@@ -165,7 +165,7 @@ var
   JsonData: TJSONData;
   ToolsArr: TJSONArray;
 begin
-  AssertEquals(176, TStudioHubManager.StudioCount);
+  AssertEquals(177, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('glsl_effect_codegen', Entry));
   AssertEquals(405, Entry.PhaseNumber);
 
@@ -182,7 +182,7 @@ begin
     JsonData := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(JsonData).Objects['result'].Arrays['tools'];
-      AssertEquals(99, ToolsArr.Count);
+      AssertEquals(100, ToolsArr.Count);
     finally
       FreeAndNil(JsonData);
     end;

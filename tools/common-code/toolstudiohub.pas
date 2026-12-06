@@ -786,6 +786,9 @@ begin
   Reg('modeling_cage_attribute_baker', 'Modeling Mode High-to-Low Cage Map Baker Studio (UBakeMeshAttributeMapsTool)', 'CageBake',
     shcArchitecturePcg, 456, 'modeling mode ubakemeshattributemapstool fmeshmapbaker high to low poly cage raycast baker mikktspace normal curvature subsurface thickness bent normal gutter dilation mcp',
     '2.4M-to-4.8K cage raycast Normal, Curvature, SSS Thickness & 64-ray BentNormal baker (99th MCP).');
+  Reg('animnext_parallel_pose_schedule', 'AnimNext Worker-Thread FDecorator Pose Schedule Studio (UAnimNextModule)', 'AnimNxt',
+    shcCharactersAiGas, 457, 'animnext uanimnextmodule uanimnextworkspace fanimnextschedule fdecorator trait stack flodposestack worker thread taskgraph zero copy parallel animation 100 mcp milestone',
+    'UE 5.5 AnimNext 8-worker FDecorator pose DAG offloading 98.6% GameThread cost (100th MCP Tool!).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

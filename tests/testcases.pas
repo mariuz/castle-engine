@@ -284,6 +284,7 @@ uses
   TestToolPsoPrecacheBundling,
   TestToolInstancedStructBag,
   TestToolModelingCageBaker,
+  TestToolAnimNextSchedule,
   TestCastleVulkanRHI;
 
 implementation

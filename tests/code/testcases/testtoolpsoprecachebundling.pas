@@ -104,7 +104,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(176, TStudioHubManager.StudioCount);
+  AssertEquals(177, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('pso_precache_shader_bundling', Entry));
   AssertEquals(454, Entry.PhaseNumber);
 
@@ -121,7 +121,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(99, ToolsArr.Count);
+      AssertEquals(100, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -136,7 +136,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(0, PayloadObj.Integers['coldDriverMissCount']);
-        AssertEquals(176, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(177, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;
