@@ -440,7 +440,7 @@ begin
   FTextureSetLayout := FDevice.CreateDescriptorSetLayout([BindingDesc]);
 
   { 3. Build PSOs for each 2D Blend Mode }
-  PipeDesc := Default(TRHIGraphicsPipelineDesc);
+  PipeDesc.InitDefaults;
   PipeDesc.VertexShader := FVertShader;
   PipeDesc.FragmentShader := FFragShader;
   PipeDesc.Topology := ptTriangleList;
@@ -535,11 +535,11 @@ begin
     Indices[IBase + 5] := VBase + 0;
   end;
 
-  BufDesc := Default(TRHIBufferDesc);
-  BufDesc.Size := Length(Indices) * SizeOf(UInt16);
-  BufDesc.Usage := [buIndex, buTransferDst];
-  BufDesc.MemoryUsage := muGpuOnly;
-  BufDesc.DebugName := 'CastleBatch2D_StaticIBO';
+  BufDesc := TRHIBufferDesc.Create(
+    Length(Indices) * SizeOf(UInt16),
+    [buIndex, buTransferDst],
+    muGpuOnly,
+    'CastleBatch2D_StaticIBO');
 
   FStaticQuadIBO := FDevice.CreateBuffer(BufDesc, @Indices[0]);
 end;
@@ -549,10 +549,10 @@ var
   I: Integer;
   BufDesc: TRHIBufferDesc;
 begin
-  BufDesc := Default(TRHIBufferDesc);
-  BufDesc.Size := MaxQuadsPerFrame * 4 * SizeOf(TCastle2DVertex);
-  BufDesc.Usage := [buVertex];
-  BufDesc.MemoryUsage := muCpuToGpu; // Persistently mapped host-visible memory in Vulkan
+  BufDesc := TRHIBufferDesc.Create(
+    MaxQuadsPerFrame * 4 * SizeOf(TCastle2DVertex),
+    [buVertex],
+    muCpuToGpu); // Persistently mapped host-visible memory in Vulkan
 
   for I := 0 to MaxFramesInFlight - 1 do
   begin
@@ -709,15 +709,22 @@ begin
   { 3. Bind Sprite Texture Descriptor Set }
   FCurrentCmd.BindDescriptorSet(0, FCurrentDescriptorSet, []);
 
-  { 4. Bind Streaming VBO at the current batch offset & Static Quad IBO }
+  { 4. Flush written range on non-coherent heaps, then bind Streaming VBO & Static Quad IBO }
   VertexByteOffset := PtrUInt(FFramePassBaseQuad + FBatchStartQuad) * 4 * SizeOf(TCastle2DVertex);
-  if (FDevice <> nil) and
-     (FDevice.Capabilities.Backend in [rbOpenGL, rbOpenGLES]) and
-     (FMappedVertices <> nil) and (ActiveVBO <> nil) then
-    ActiveVBO.UploadData(
-      (PByte(FMappedVertices) + VertexByteOffset)^,
-      PtrUInt(QueuedQuads) * 4 * SizeOf(TCastle2DVertex),
-      VertexByteOffset);
+  if ActiveVBO <> nil then
+  begin
+    if (FDevice <> nil) and (FDevice.Capabilities.Backend in [rbOpenGL, rbOpenGLES]) then
+    begin
+      if FMappedVertices <> nil then
+        ActiveVBO.UploadData(
+          (PByte(FMappedVertices) + VertexByteOffset)^,
+          PtrUInt(QueuedQuads) * 4 * SizeOf(TCastle2DVertex),
+          VertexByteOffset);
+    end else
+      ActiveVBO.FlushMappedRange(
+        VertexByteOffset,
+        PtrUInt(QueuedQuads) * 4 * SizeOf(TCastle2DVertex));
+  end;
   FCurrentCmd.BindVertexBuffers(0, [ActiveVBO], [VertexByteOffset]);
   FCurrentCmd.BindIndexBuffer(FStaticQuadIBO, 0, itUInt16);
 

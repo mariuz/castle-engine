@@ -42,6 +42,7 @@
 
     function Map: Pointer; override;
     procedure Unmap; override;
+    procedure FlushMappedRange(const Offset, Size: PtrUInt); override;
     procedure UploadData(const Data; const Size: PtrUInt; const Offset: PtrUInt = 0); override;
 
     property Handle: VkBuffer read FHandle;
@@ -376,6 +377,7 @@
     FInFallbackRenderPass: Boolean;
     FBarrierCount: Cardinal;
     FSync2BarrierCount: Cardinal;
+    FSync2TimestampCount: Cardinal;
     FAliasingBarrierCount: Cardinal;
     FComputeDispatchCount: Cardinal;
     FDynamicStateChangeCount: Cardinal;
@@ -423,7 +425,14 @@
     FLastNativeGraphicsPipeline: VkPipeline;
     FLastNativeComputePipeline: VkPipeline;
     FLastNativeGraphicsLayout: VkPipelineLayout;
+    FLastNativeComputeLayout: VkPipelineLayout;
     FLastNativeDescSets: array[0..3] of VkDescriptorSet;
+    FLastNativeComputeDescSets: array[0..3] of VkDescriptorSet;
+    FLastNativeVB0: VkBuffer;
+    FLastNativeVB0Offset: VkDeviceSize;
+    FLastNativeIndexBuffer: VkBuffer;
+    FLastNativeIndexOffset: VkDeviceSize;
+    FLastNativeIndexType: VkIndexType;
     FHasNativeCullMode: Boolean;
     FLastNativeCullMode: TRHICullMode;
     FHasNativeFrontFace: Boolean;
@@ -464,6 +473,9 @@
     procedure EmitAliasingBarrier(const OldTexture, NewTexture: TRHITexture); override;
     procedure TransitionBuffer(const Buffer: TRHIBuffer;
       const OldState, NewState: TRHIResourceState);
+    procedure TransitionBuffersBatch(const Buffers: array of TRHIBuffer;
+      const OldStates, NewStates: array of TRHIResourceState);
+    procedure EmitComputeUAVBarrier;
     procedure GenerateMipmaps(const Texture: TRHITexture); override;
 
     procedure BeginRendering(const Info: TRHIRenderingInfo); override;
@@ -556,6 +568,7 @@
     property InFallbackRenderPass: Boolean read FInFallbackRenderPass;
     property BarrierCount: Cardinal read FBarrierCount;
     property Sync2BarrierCount: Cardinal read FSync2BarrierCount;
+    property Sync2TimestampCount: Cardinal read FSync2TimestampCount;
     property AliasingBarrierCount: Cardinal read FAliasingBarrierCount;
     property ComputeDispatchCount: Cardinal read FComputeDispatchCount;
     property DynamicStateChangeCount: Cardinal read FDynamicStateChangeCount;
@@ -839,6 +852,13 @@ begin
   end;
 end;
 
+procedure TVulkanRHIBuffer.FlushMappedRange(const Offset, Size: PtrUInt);
+begin
+  if (Size > 0) and FAllocation.IsValid and
+     (VulkanDevice <> nil) and (VulkanDevice.MemoryAllocator <> nil) then
+    VulkanDevice.MemoryAllocator.FlushAllocation(FAllocation, Offset, Size);
+end;
+
 procedure TVulkanRHIBuffer.UploadData(const Data; const Size: PtrUInt; const Offset: PtrUInt);
 var
   StagingDesc: TRHIBufferDesc;
@@ -861,9 +881,7 @@ begin
       Inc(DestPtr, Offset);
       Move(Data, DestPtr^, Size);
     end;
-    { Explicitly flush if sub-allocated from a non-coherent host-visible heap }
-    if FAllocation.IsValid and (VulkanDevice <> nil) and (VulkanDevice.MemoryAllocator <> nil) then
-      VulkanDevice.MemoryAllocator.FlushAllocation(FAllocation, Offset, Size);
+    FlushMappedRange(Offset, Size);
     Unmap;
   end else
   if (VulkanDevice <> nil) and (VulkanDevice.StagingUploader <> nil) and

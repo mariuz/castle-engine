@@ -92,7 +92,14 @@ begin
   FLastNativeGraphicsPipeline := VK_NULL_HANDLE;
   FLastNativeComputePipeline := VK_NULL_HANDLE;
   FLastNativeGraphicsLayout := VK_NULL_HANDLE;
+  FLastNativeComputeLayout := VK_NULL_HANDLE;
   FillChar(FLastNativeDescSets, SizeOf(FLastNativeDescSets), 0);
+  FillChar(FLastNativeComputeDescSets, SizeOf(FLastNativeComputeDescSets), 0);
+  FLastNativeVB0 := VK_NULL_HANDLE;
+  FLastNativeVB0Offset := 0;
+  FLastNativeIndexBuffer := VK_NULL_HANDLE;
+  FLastNativeIndexOffset := 0;
+  FLastNativeIndexType := VK_INDEX_TYPE_UINT16;
   FHasNativeCullMode := False;
   FHasNativeFrontFace := False;
   FHasNativeDepthTest := False;
@@ -112,6 +119,7 @@ begin
   FCurrentComputePipeline := nil;
   FBarrierCount := 0;
   FSync2BarrierCount := 0;
+  FSync2TimestampCount := 0;
   FAliasingBarrierCount := 0;
   FComputeDispatchCount := 0;
   FDynamicStateChangeCount := 0;
@@ -592,6 +600,101 @@ begin
   if (FHandle <> nil) and Assigned(vkCmdPipelineBarrier) then
     vkCmdPipelineBarrier(FHandle, SrcStage, DstStage, 0, 0, nil, 1, @BufBarrier, 0, nil);
   Inc(FBarrierCount);
+end;
+
+procedure TVulkanRHICommandList.TransitionBuffersBatch(const Buffers: array of TRHIBuffer;
+  const OldStates, NewStates: array of TRHIResourceState);
+var
+  N, I, OutCount: Integer;
+  VkBuf: TVulkanRHIBuffer;
+  Barriers2: array of VkBufferMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
+begin
+  N := Min(Length(Buffers), Min(Length(OldStates), Length(NewStates)));
+  if N <= 0 then
+    Exit;
+  if (N = 1) or (FDevice = nil) or (not FDevice.SupportsSynchronization2) then
+  begin
+    for I := 0 to N - 1 do
+      TransitionBuffer(Buffers[I], OldStates[I], NewStates[I]);
+    Exit;
+  end;
+
+  SetLength(Barriers2, N);
+  OutCount := 0;
+  for I := 0 to N - 1 do
+    if (Buffers[I] <> nil) and
+       ((OldStates[I] <> NewStates[I]) or (OldStates[I] = rsUnorderedAccess)) then
+    begin
+      VkBuf := Buffers[I] as TVulkanRHIBuffer;
+      FillChar(Barriers2[OutCount], SizeOf(VkBufferMemoryBarrier2), 0);
+      Barriers2[OutCount].sType := VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2;
+      RHIStateToVkBufferAccessAndStage2(
+        OldStates[I], Barriers2[OutCount].srcAccessMask, Barriers2[OutCount].srcStageMask);
+      RHIStateToVkBufferAccessAndStage2(
+        NewStates[I], Barriers2[OutCount].dstAccessMask, Barriers2[OutCount].dstStageMask);
+      Barriers2[OutCount].srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+      Barriers2[OutCount].dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+      Barriers2[OutCount].buffer := VkBuf.Handle;
+      Barriers2[OutCount].offset := 0;
+      Barriers2[OutCount].size := VK_WHOLE_SIZE;
+      Inc(FBarrierCount);
+      Inc(OutCount);
+    end;
+
+  if OutCount > 0 then
+  begin
+    FillChar(DepInfo, SizeOf(DepInfo), 0);
+    DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    DepInfo.bufferMemoryBarrierCount := Cardinal(OutCount);
+    DepInfo.pBufferMemoryBarriers := @Barriers2[0];
+    if (FHandle <> nil) and Assigned(vkCmdPipelineBarrier2) then
+      vkCmdPipelineBarrier2(FHandle, @DepInfo);
+    Inc(FSync2BarrierCount);
+    Inc(FDevice.FSync2BarrierCount);
+  end;
+end;
+
+procedure TVulkanRHICommandList.EmitComputeUAVBarrier;
+var
+  MemBar2: VkMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
+  MemBar: VkMemoryBarrier;
+begin
+  Inc(FBarrierCount);
+  if (FDevice <> nil) and FDevice.SupportsSynchronization2 then
+  begin
+    FillChar(MemBar2, SizeOf(MemBar2), 0);
+    MemBar2.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+    MemBar2.srcStageMask := VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+    MemBar2.srcAccessMask := VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
+    MemBar2.dstStageMask := VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+    MemBar2.dstAccessMask :=
+      VK_ACCESS_2_SHADER_READ_BIT or
+      VK_ACCESS_2_SHADER_STORAGE_READ_BIT or
+      VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
+
+    FillChar(DepInfo, SizeOf(DepInfo), 0);
+    DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    DepInfo.memoryBarrierCount := 1;
+    DepInfo.pMemoryBarriers := @MemBar2;
+
+    if (FHandle <> nil) and Assigned(vkCmdPipelineBarrier2) then
+      vkCmdPipelineBarrier2(FHandle, @DepInfo);
+    Inc(FSync2BarrierCount);
+    Inc(FDevice.FSync2BarrierCount);
+    Exit;
+  end;
+
+  FillChar(MemBar, SizeOf(MemBar), 0);
+  MemBar.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+  MemBar.srcAccessMask := VK_ACCESS_SHADER_WRITE_BIT;
+  MemBar.dstAccessMask := VK_ACCESS_SHADER_READ_BIT or VK_ACCESS_SHADER_WRITE_BIT;
+  if (FHandle <> nil) and Assigned(vkCmdPipelineBarrier) then
+    vkCmdPipelineBarrier(FHandle,
+      VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+      VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+      0, 1, @MemBar, 0, nil, 0, nil);
 end;
 
 procedure TVulkanRHICommandList.GenerateMipmaps(const Texture: TRHITexture);
@@ -1655,11 +1758,13 @@ end;
 procedure TVulkanRHICommandList.BindComputeDescriptorSet(const SetIndex: Cardinal;
   const DescriptorSet: TRHIDescriptorSet; const DynamicOffsets: array of Cardinal);
 var
+  VkSet: TVulkanRHIDescriptorSet;
   SetHandle: VkDescriptorSet;
   OffsetPtr: PUInt32;
 begin
   if DescriptorSet = nil then Exit;
-  SetHandle := (DescriptorSet as TVulkanRHIDescriptorSet).Handle;
+  VkSet := DescriptorSet as TVulkanRHIDescriptorSet;
+  SetHandle := VkSet.Handle;
   if Length(DynamicOffsets) > 0 then
     OffsetPtr := @DynamicOffsets[0]
   else
@@ -1667,10 +1772,23 @@ begin
 
   if (FHandle <> nil) and (FCurrentComputePipeline <> nil) and Assigned(vkCmdBindDescriptorSets) then
   begin
-    (DescriptorSet as TVulkanRHIDescriptorSet).MarkBoundToLiveCommandBuffer;
+    VkSet.MarkBoundToLiveCommandBuffer;
+    if (Length(DynamicOffsets) = 0) and (SetIndex <= High(FLastNativeComputeDescSets)) and
+       (SetHandle <> VK_NULL_HANDLE) and
+       (FLastNativeComputeLayout = FCurrentComputePipeline.PipelineLayout) and
+       (FLastNativeComputeDescSets[SetIndex] = SetHandle) then
+      Exit;
     vkCmdBindDescriptorSets(FHandle, VK_PIPELINE_BIND_POINT_COMPUTE,
       FCurrentComputePipeline.PipelineLayout, SetIndex, 1, @SetHandle,
       Length(DynamicOffsets), OffsetPtr);
+    if SetIndex <= High(FLastNativeComputeDescSets) then
+    begin
+      FLastNativeComputeLayout := FCurrentComputePipeline.PipelineLayout;
+      if Length(DynamicOffsets) = 0 then
+        FLastNativeComputeDescSets[SetIndex] := SetHandle
+      else
+        FLastNativeComputeDescSets[SetIndex] := VK_NULL_HANDLE;
+    end;
   end;
 end;
 
@@ -1828,6 +1946,7 @@ procedure TVulkanRHICommandList.WriteTimestamp(const QueryPool: TRHIQueryPool;
   const QueryIndex: Cardinal; const Stage: TRHIShaderStage);
 var
   VkPool: TVulkanRHIQueryPool;
+  VkStage2: VkPipelineStageFlags2;
   VkStage: VkPipelineStageFlags;
 begin
   if QueryPool = nil then Exit;
@@ -1839,12 +1958,31 @@ begin
     if VkPool.FSimulatedResults[QueryIndex] = 0 then
       VkPool.FSimulatedResults[QueryIndex] := UInt64(QueryIndex + 1) * UInt64(1000000);
   end;
+  { Vulkan 1.3 Synchronization2 Best Practice: prefer vkCmdWriteTimestamp2 with
+    VkPipelineStageFlags2 over legacy vkCmdWriteTimestamp (avoids deprecated BOTTOM_OF_PIPE_BIT). }
+  if (FDevice <> nil) and FDevice.SupportsSynchronization2 and
+     ((FHandle = nil) or Assigned(vkCmdWriteTimestamp2)) then
+  begin
+    case Stage of
+      ssVertex:   VkStage2 := VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT;
+      ssFragment: VkStage2 := VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
+      ssGeometry: VkStage2 := VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT;
+      ssCompute:  VkStage2 := VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+    else
+      VkStage2 := VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+    end;
+    if (FHandle <> nil) and Assigned(vkCmdWriteTimestamp2) then
+      vkCmdWriteTimestamp2(FHandle, VkStage2, VkPool.Handle, QueryIndex);
+    Inc(FSync2TimestampCount);
+    Exit;
+  end;
   case Stage of
     ssVertex:   VkStage := VK_PIPELINE_STAGE_VERTEX_SHADER_BIT;
     ssFragment: VkStage := VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
     ssGeometry: VkStage := VK_PIPELINE_STAGE_VERTEX_SHADER_BIT;
     ssCompute:  VkStage := VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
-    else        VkStage := VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
+  else
+    VkStage := VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
   end;
   if (FHandle <> nil) and Assigned(vkCmdWriteTimestamp) then
     vkCmdWriteTimestamp(FHandle, VkStage, VkPool.Handle, QueryIndex);
@@ -1853,34 +1991,94 @@ end;
 procedure TVulkanRHICommandList.BindVertexBuffers(const FirstBinding: Cardinal;
   const Buffers: array of TRHIBuffer; const Offsets: array of PtrUInt);
 var
-  VkBuffers: array of VkBuffer;
-  VkOffsets: array of VkDeviceSize;
-  I: Integer;
+  StackBuffers: array[0..7] of VkBuffer;
+  StackOffsets: array[0..7] of VkDeviceSize;
+  HeapBuffers: array of VkBuffer;
+  HeapOffsets: array of VkDeviceSize;
+  Count, I: Integer;
+  SingleBuf: VkBuffer;
+  SingleOfs: VkDeviceSize;
 begin
-  if Length(Buffers) = 0 then Exit;
-  SetLength(VkBuffers, Length(Buffers));
-  SetLength(VkOffsets, Length(Offsets));
-  for I := 0 to High(Buffers) do
+  Count := Length(Buffers);
+  if (Count = 0) or (FHandle = nil) or (not Assigned(vkCmdBindVertexBuffers)) then
+    Exit;
+
+  { Fast-path single-stream VBO bind (99%+ of draw calls): zero heap allocation and
+    redundant vkCmdBindVertexBuffers suppression per AMD RDNA / NVIDIA IA guidelines. }
+  if Count = 1 then
   begin
-    VkBuffers[I] := (Buffers[I] as TVulkanRHIBuffer).Handle;
-    VkOffsets[I] := Offsets[I];
+    SingleBuf := (Buffers[0] as TVulkanRHIBuffer).Handle;
+    if Length(Offsets) > 0 then
+      SingleOfs := Offsets[0]
+    else
+      SingleOfs := 0;
+    if (FirstBinding = 0) and (SingleBuf <> VK_NULL_HANDLE) and
+       (FLastNativeVB0 = SingleBuf) and (FLastNativeVB0Offset = SingleOfs) then
+      Exit;
+    vkCmdBindVertexBuffers(FHandle, FirstBinding, 1, @SingleBuf, @SingleOfs);
+    if FirstBinding = 0 then
+    begin
+      FLastNativeVB0 := SingleBuf;
+      FLastNativeVB0Offset := SingleOfs;
+    end;
+    Exit;
   end;
-  if (FHandle <> nil) and Assigned(vkCmdBindVertexBuffers) then
-    vkCmdBindVertexBuffers(FHandle, FirstBinding, Length(VkBuffers), @VkBuffers[0], @VkOffsets[0]);
+
+  if FirstBinding = 0 then
+    FLastNativeVB0 := VK_NULL_HANDLE;
+
+  if Count <= Length(StackBuffers) then
+  begin
+    for I := 0 to Count - 1 do
+    begin
+      StackBuffers[I] := (Buffers[I] as TVulkanRHIBuffer).Handle;
+      if I <= High(Offsets) then
+        StackOffsets[I] := Offsets[I]
+      else
+        StackOffsets[I] := 0;
+    end;
+    vkCmdBindVertexBuffers(FHandle, FirstBinding, Cardinal(Count), @StackBuffers[0], @StackOffsets[0]);
+  end else
+  begin
+    SetLength(HeapBuffers, Count);
+    SetLength(HeapOffsets, Count);
+    for I := 0 to Count - 1 do
+    begin
+      HeapBuffers[I] := (Buffers[I] as TVulkanRHIBuffer).Handle;
+      if I <= High(Offsets) then
+        HeapOffsets[I] := Offsets[I]
+      else
+        HeapOffsets[I] := 0;
+    end;
+    vkCmdBindVertexBuffers(FHandle, FirstBinding, Cardinal(Count), @HeapBuffers[0], @HeapOffsets[0]);
+  end;
 end;
 
 procedure TVulkanRHICommandList.BindIndexBuffer(const Buffer: TRHIBuffer;
   const Offset: PtrUInt; const IndexType: TRHIIndexType);
 var
   VkIdxType: VkIndexType;
+  BufHandle: VkBuffer;
+  VkOfs: VkDeviceSize;
 begin
+  if (Buffer = nil) or (FHandle = nil) or (not Assigned(vkCmdBindIndexBuffer)) then
+    Exit;
+
   if IndexType = itUInt16 then
     VkIdxType := VK_INDEX_TYPE_UINT16
   else
     VkIdxType := VK_INDEX_TYPE_UINT32;
 
-  if (FHandle <> nil) and Assigned(vkCmdBindIndexBuffer) and Assigned(Buffer) then
-    vkCmdBindIndexBuffer(FHandle, (Buffer as TVulkanRHIBuffer).Handle, Offset, VkIdxType);
+  BufHandle := (Buffer as TVulkanRHIBuffer).Handle;
+  VkOfs := Offset;
+  if (BufHandle <> VK_NULL_HANDLE) and (FLastNativeIndexBuffer = BufHandle) and
+     (FLastNativeIndexOffset = VkOfs) and (FLastNativeIndexType = VkIdxType) then
+    Exit;
+
+  vkCmdBindIndexBuffer(FHandle, BufHandle, VkOfs, VkIdxType);
+  FLastNativeIndexBuffer := BufHandle;
+  FLastNativeIndexOffset := VkOfs;
+  FLastNativeIndexType := VkIdxType;
 end;
 
 procedure TVulkanRHICommandList.Draw(const VertexCount, InstanceCount,

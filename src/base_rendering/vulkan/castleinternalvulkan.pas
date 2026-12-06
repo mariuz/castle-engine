@@ -426,6 +426,8 @@ const
   VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT = $00000002;
   VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT = $00000004;
   VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT = $00000008;
+  VK_PIPELINE_STAGE_GEOMETRY_SHADER_BIT = $00000020;
+  VK_PIPELINE_STAGE_2_GEOMETRY_SHADER_BIT = $00000020;
   VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT = $00000080;
   VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT = $00000100;
   VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT = $00000200;
@@ -456,6 +458,9 @@ const
   VK_ACCESS_2_HOST_WRITE_BIT = $00004000;
   VK_ACCESS_2_MEMORY_READ_BIT = $00008000;
   VK_ACCESS_2_MEMORY_WRITE_BIT = $00010000;
+  VK_ACCESS_2_SHADER_SAMPLED_READ_BIT = UInt64($0000000100000000);
+  VK_ACCESS_2_SHADER_STORAGE_READ_BIT = UInt64($0000000200000000);
+  VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT = UInt64($0000000400000000);
   VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES = 1000207000;
   VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO = 1000207002;
   VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO = 1000207003;
@@ -2878,6 +2883,7 @@ type
   PFN_vkCmdBeginQuery = procedure(commandBuffer: VkCommandBuffer; queryPool: VkQueryPool; query: Cardinal; flags: VkQueryControlFlags); VKAPI_CALL;
   PFN_vkCmdEndQuery = procedure(commandBuffer: VkCommandBuffer; queryPool: VkQueryPool; query: Cardinal); VKAPI_CALL;
   PFN_vkCmdWriteTimestamp = procedure(commandBuffer: VkCommandBuffer; pipelineStage: Integer; queryPool: VkQueryPool; query: Cardinal); VKAPI_CALL;
+  PFN_vkCmdWriteTimestamp2 = procedure(commandBuffer: VkCommandBuffer; stage: VkPipelineStageFlags2; queryPool: VkQueryPool; query: Cardinal); VKAPI_CALL;
   PFN_vkCmdSetBlendConstants = procedure(commandBuffer: VkCommandBuffer; const blendConstants: PSingle); VKAPI_CALL;
   PFN_vkResetQueryPool = procedure(device: VkDevice; queryPool: VkQueryPool; firstQuery: Cardinal; queryCount: Cardinal); VKAPI_CALL;
   PFN_vkCmdClearAttachments = procedure(commandBuffer: VkCommandBuffer; attachmentCount: Cardinal; const pAttachments: PVkClearAttachment; rectCount: Cardinal; const pRects: PVkClearRect); VKAPI_CALL;
@@ -3041,6 +3047,7 @@ var
   vkCmdBeginQuery: PFN_vkCmdBeginQuery;
   vkCmdEndQuery: PFN_vkCmdEndQuery;
   vkCmdWriteTimestamp: PFN_vkCmdWriteTimestamp;
+  vkCmdWriteTimestamp2: PFN_vkCmdWriteTimestamp2;
   vkCmdSetBlendConstants: PFN_vkCmdSetBlendConstants;
   vkResetQueryPool: PFN_vkResetQueryPool;
   vkCmdClearAttachments: PFN_vkCmdClearAttachments;
@@ -3447,6 +3454,9 @@ begin
   Pointer(vkCmdBeginQuery) := GetDevProc('vkCmdBeginQuery');
   Pointer(vkCmdEndQuery) := GetDevProc('vkCmdEndQuery');
   Pointer(vkCmdWriteTimestamp) := GetDevProc('vkCmdWriteTimestamp');
+  Pointer(vkCmdWriteTimestamp2) := GetDevProc('vkCmdWriteTimestamp2');
+  if not Assigned(vkCmdWriteTimestamp2) then
+    Pointer(vkCmdWriteTimestamp2) := GetDevProc('vkCmdWriteTimestamp2KHR');
   Pointer(vkCmdSetBlendConstants) := GetDevProc('vkCmdSetBlendConstants');
   Pointer(vkResetQueryPool) := GetDevProc('vkResetQueryPool');
   if not Assigned(vkResetQueryPool) then
@@ -3613,6 +3623,7 @@ begin
   vkCmdBeginQuery := nil;
   vkCmdEndQuery := nil;
   vkCmdWriteTimestamp := nil;
+  vkCmdWriteTimestamp2 := nil;
   vkCmdSetBlendConstants := nil;
   vkResetQueryPool := nil;
   vkCmdClearAttachments := nil;

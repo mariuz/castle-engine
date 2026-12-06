@@ -235,6 +235,7 @@ type
     FSupportsMemoryBudgetExt: Boolean;
     FSupportsBufferDeviceAddress: Boolean;
     FForceExplicitHostFlush: Boolean;
+    FFlushCallCount: Cardinal;
 
     function SelectMemoryType(const ATypeBits: UInt32;
       const AUsage: TRHIMemoryUsage; out AIsHostVisible, AIsHostCoherent: Boolean;
@@ -360,6 +361,7 @@ type
     property SupportsMemoryBudgetExt: Boolean read FSupportsMemoryBudgetExt write FSupportsMemoryBudgetExt;
     property SupportsBufferDeviceAddress: Boolean read FSupportsBufferDeviceAddress write FSupportsBufferDeviceAddress;
     property ForceExplicitHostFlush: Boolean read FForceExplicitHostFlush write FForceExplicitHostFlush;
+    property FlushCallCount: Cardinal read FFlushCallCount;
   end;
 
 { Rounds AOffset down and ASize up to multiples of ANonCoherentAtomSize within
@@ -1452,6 +1454,7 @@ var
   BlockSize, AlignedOffset, AlignedSize: VkDeviceSize;
 begin
   if (not AAlloc.IsValid) or (AAlloc.IsHostCoherent and (not FForceExplicitHostFlush)) then Exit;
+  Inc(FFlushCallCount);
   if (FDevice = nil) or (not Assigned(vkFlushMappedMemoryRanges)) then Exit;
 
   if AAlloc.Block <> nil then

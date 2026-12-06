@@ -382,6 +382,28 @@ end;
 
 { TRHIQueryPoolDesc }
 
+procedure TRHIGraphicsPipelineDesc.InitDefaults;
+begin
+  VertexShader := nil;
+  FragmentShader := nil;
+  GeometryShader := nil;
+  TaskShader := nil;
+  MeshShader := nil;
+  SetLength(VertexInput.Bindings, 0);
+  SetLength(VertexInput.Attributes, 0);
+  Topology := ptTriangleList;
+  Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
+  DepthStencil := TRHIDepthStencilStateDesc.DefaultDisabled;
+  BlendState := TRHIBlendStateDesc.DefaultOpaque;
+  SetLength(DescriptorSetLayouts, 0);
+  PushConstantSize := 0;
+  PushConstantStages := [];
+  SetLength(ColorAttachmentFormats, 0);
+  DepthAttachmentFormat := pfUndefined;
+  SampleCount := 1;
+  DebugName := '';
+end;
+
 class function TRHIQueryPoolDesc.Create(const AQueryType: TRHIQueryType;
   const AQueryCount: Cardinal; const ADebugName: String): TRHIQueryPoolDesc;
 begin
@@ -654,6 +676,11 @@ end;
 function TRHIBuffer.GetDeviceAddress: UInt64;
 begin
   Result := 0;
+end;
+
+procedure TRHIBuffer.FlushMappedRange(const Offset, Size: PtrUInt);
+begin
+  { Coherent/OpenGL backends require no explicit range flush; Vulkan overrides this. }
 end;
 
 { TRHITexture }

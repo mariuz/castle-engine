@@ -200,6 +200,8 @@ var
   HeadlessDev: TVulkanRHIDevice;
   BatchCmd: TVulkanRHICommandList;
   TexA, TexB, TexC: TRHITexture;
+  BufA, BufB: TRHIBuffer;
+  TsPool: TRHIQueryPool;
 begin
   { 1. Hardware Vendor ID & Driver ID classification across desktop, Apple & mobile GPUs }
   AssertEquals('0x10DE must classify as vvNVIDIA',
@@ -352,6 +354,9 @@ begin
   TexA := nil;
   TexB := nil;
   TexC := nil;
+  BufA := nil;
+  BufB := nil;
+  TsPool := nil;
   try
     HeadlessDev.HDRPostProcessor.EnsureHDRTargets(1280, 720);
     HeadlessDev.GTAO.EnsureGTAOTargets(1280, 720, False);
@@ -368,17 +373,37 @@ begin
     TexA := HeadlessDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm, [tuSampled, tuStorage]));
     TexB := HeadlessDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm, [tuSampled, tuStorage]));
     TexC := HeadlessDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm, [tuSampled, tuStorage]));
+    BufA := HeadlessDev.CreateBuffer(TRHIBufferDesc.Create(256, [buStorage, buIndirect], muCpuToGpu, 'TestBufA'), nil);
+    BufB := HeadlessDev.CreateBuffer(TRHIBufferDesc.Create(256, [buStorage, buIndirect], muCpuToGpu, 'TestBufB'), nil);
+    TsPool := HeadlessDev.CreateQueryPool(TRHIQueryPoolDesc.Create(qtTimestamp, 4, 'TestSync2Ts'));
+
+    HeadlessDev.MemoryAllocator.ForceExplicitHostFlush := True;
+    BufA.FlushMappedRange(16, 64);
+    AssertEquals('TRHIBuffer.FlushMappedRange must flush non-coherent host writes via MemoryAllocator',
+      Cardinal(1), HeadlessDev.MemoryAllocator.FlushCallCount);
+
     BatchCmd := TVulkanRHICommandList.Create(HeadlessDev, 0);
     BatchCmd.BeginRecording;
     BatchCmd.TransitionTexturesBatch([TexA, TexB, TexC],
       [rsUnorderedAccess, rsUnorderedAccess, rsShaderRead]);
+    BatchCmd.TransitionBuffersBatch([BufA, BufB],
+      [rsUnorderedAccess, rsUnorderedAccess],
+      [rsIndirectRead, rsIndirectRead]);
+    BatchCmd.EmitComputeUAVBarrier;
+    BatchCmd.WriteTimestamp(TsPool, 0, ssVertex);
+    BatchCmd.WriteTimestamp(TsPool, 1, ssFragment);
     BatchCmd.EndRecording;
-    AssertEquals('TransitionTexturesBatch across 3 textures must record 3 logical transitions',
-      Cardinal(3), BatchCmd.BarrierCount);
-    AssertEquals('TransitionTexturesBatch across 3 textures must coalesce into 1 Sync2 barrier packet',
-      Cardinal(1), BatchCmd.Sync2BarrierCount);
+    AssertEquals('3 textures + 2 buffers + 1 compute UAV barrier must record 6 logical barriers',
+      Cardinal(6), BatchCmd.BarrierCount);
+    AssertEquals('Batched texture + buffer + UAV barriers must coalesce into 3 Sync2 packets',
+      Cardinal(3), BatchCmd.Sync2BarrierCount);
+    AssertEquals('Vulkan 1.3 WriteTimestamp must route through vkCmdWriteTimestamp2 (Sync2)',
+      Cardinal(2), BatchCmd.Sync2TimestampCount);
   finally
     FreeAndNil(BatchCmd);
+    FreeAndNil(TsPool);
+    FreeAndNil(BufB);
+    FreeAndNil(BufA);
     FreeAndNil(TexC);
     FreeAndNil(TexB);
     FreeAndNil(TexA);
