@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="378">
+    <Units Count="380">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1972,6 +1972,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormChaosCachePlayer"/>
       </Unit377>
+      <Unit378>
+        <Filename Value="../common-code/toolnaniteskeletalskinning.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolNaniteSkeletalSkinning"/>
+      </Unit378>
+      <Unit379>
+        <Filename Value="code/formnaniteskeletalskinning.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormNaniteSkeletalSkinning"/>
+      </Unit379>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

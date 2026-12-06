@@ -280,6 +280,7 @@ uses
   TestToolMemoryInsightsLlm,
   TestToolSvtVirtualTexturePool,
   TestToolChaosCachePlayer,
+  TestToolNaniteSkeletalSkinning,
   TestCastleVulkanRHI;
 
 implementation

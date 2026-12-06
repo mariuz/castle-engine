@@ -766,6 +766,7 @@ type
       MenuItemMemoryInsightsLlm: TMenuItem;
       MenuItemSvtVirtualTexturePool: TMenuItem;
       MenuItemChaosCachePlayer: TMenuItem;
+      MenuItemNaniteSkeletalSkinning: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -952,6 +953,7 @@ type
     procedure MenuItemMemoryInsightsLlmClick(Sender: TObject);
     procedure MenuItemSvtVirtualTexturePoolClick(Sender: TObject);
     procedure MenuItemChaosCachePlayerClick(Sender: TObject);
+    procedure MenuItemNaniteSkeletalSkinningClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3443,6 +3445,11 @@ begin
   MenuItemChaosCachePlayer.Caption := 'Chaos Caching Record & Deterministic Scrub Studio (AChaosCacheManager)...';
   MenuItemChaosCachePlayer.OnClick := @MenuItemChaosCachePlayerClick;
   MenuItemDesign.Add(MenuItemChaosCachePlayer);
+
+  MenuItemNaniteSkeletalSkinning := TMenuItem.Create(MenuItemDesign);
+  MenuItemNaniteSkeletalSkinning.Caption := 'Nanite Skeletal Mesh & Bone-Cluster Skinning Studio (FNaniteSkinningSceneExtension)...';
+  MenuItemNaniteSkeletalSkinning.OnClick := @MenuItemNaniteSkeletalSkinningClick;
+  MenuItemDesign.Add(MenuItemNaniteSkeletalSkinning);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7524,6 +7531,12 @@ procedure TProjectForm.MenuItemChaosCachePlayerClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowChaosCachePlayerDialog;
+end;
+
+procedure TProjectForm.MenuItemNaniteSkeletalSkinningClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowNaniteSkeletalSkinningDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

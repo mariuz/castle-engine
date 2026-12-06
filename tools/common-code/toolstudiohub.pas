@@ -774,6 +774,9 @@ begin
   Reg('chaos_destruction_cache_player', 'Chaos Caching Record & Deterministic Scrub Studio (AChaosCacheManager)', 'ChaosCch',
     shcArchitecturePcg, 452, 'chaos caching achaoscachemanager uchaoscachecollection ecachemode play record fobservedcomponent hermite bone transform track fbreakingeventdata kinematic scrub mcp',
     'AChaosCacheManager Hermite-compressed UGeometryCollection bone tracks, FBreakingEventData & 0.09ms scrub (95th MCP).');
+  Reg('nanite_skeletal_mesh_skinning', 'Nanite Skeletal Mesh & Bone-Cluster Skinning Studio (FNaniteSkinningSceneExtension)', 'NanSkel',
+    shcCharactersAiGas, 453, 'nanite skeletal mesh fnaniteskinningsceneextension fskeletalmeshnanitesettings bone hierarchy cluster culling unlimited 12 weight skinning rigid 1bone fastpath animbank instancing mcp',
+    'UE 5.5 Nanite Skeletal Mesh bone-cluster culling, 12-weight micro-skinning & 64x AnimBank instancing (96th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
