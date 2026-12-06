@@ -295,6 +295,7 @@ uses
   TestToolSwitchboardConcert,
   TestToolNetworkInsightsPushModel,
   TestToolPixelInspectorRdg,
+  TestToolPcgGpuComputeHlsl,
   TestCastleVulkanRHI;
 
 implementation

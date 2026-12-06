@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="408">
+    <Units Count="410">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2122,6 +2122,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormPixelInspectorRdg"/>
       </Unit407>
+      <Unit408>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolpcggpucomputehlsl.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolPcgGpuComputeHlsl"/>
+      </Unit408>
+      <Unit409>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formpcggpucomputehlsl.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormPcgGpuComputeHlsl"/>
+      </Unit409>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

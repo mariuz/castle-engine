@@ -781,6 +781,7 @@ type
       MenuItemSwitchboardConcert: TMenuItem;
       MenuItemNetworkInsightsPushModel: TMenuItem;
       MenuItemPixelInspectorRdg: TMenuItem;
+      MenuItemPcgGpuComputeHlsl: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -982,6 +983,7 @@ type
     procedure MenuItemSwitchboardConcertClick(Sender: TObject);
     procedure MenuItemNetworkInsightsPushModelClick(Sender: TObject);
     procedure MenuItemPixelInspectorRdgClick(Sender: TObject);
+    procedure MenuItemPcgGpuComputeHlslClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3548,6 +3550,11 @@ begin
   MenuItemPixelInspectorRdg.Caption := 'Pixel Inspector & Render Resource Viewer RDG Studio (FPixelInspectorModule)...';
   MenuItemPixelInspectorRdg.OnClick := @MenuItemPixelInspectorRdgClick;
   MenuItemDesign.Add(MenuItemPixelInspectorRdg);
+
+  MenuItemPcgGpuComputeHlsl := TMenuItem.Create(MenuItemDesign);
+  MenuItemPcgGpuComputeHlsl.Caption := 'PCG GPU Compute & Custom HLSL Spawner Studio (UPCGCustomHLSLSettings)...';
+  MenuItemPcgGpuComputeHlsl.OnClick := @MenuItemPcgGpuComputeHlslClick;
+  MenuItemDesign.Add(MenuItemPcgGpuComputeHlsl);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7719,6 +7726,12 @@ procedure TProjectForm.MenuItemPixelInspectorRdgClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowPixelInspectorRdgDialog;
+end;
+
+procedure TProjectForm.MenuItemPcgGpuComputeHlslClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowPcgGpuComputeHlslDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

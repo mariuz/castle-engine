@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **467+ Completed Phases** (Horizons 1–19 Complete; Horizon 20 Active), **187 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **110-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **468+ Completed Phases** (Horizons 1–19 Complete; Horizon 20 Active), **188 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **111-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -201,6 +201,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Network Insights & PushModel Bitstream Studio (UE 5.5 FNetworkingInsightsModule)](docs/images/network_insights_pushmodel_trace_editor.png)
 
 ![Castle Game Engine — Pixel Inspector & Render Resource Viewer RDG Studio (UE 5.5 FPixelInspectorModule)](docs/images/pixel_inspector_gbuffer_rdg_editor.png)
+
+![Castle Game Engine — PCG GPU Compute & Custom HLSL Spawner Studio (UE 5.5 UPCGCustomHLSLSettings)](docs/images/pcg_gpu_compute_hlsl_spawner_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

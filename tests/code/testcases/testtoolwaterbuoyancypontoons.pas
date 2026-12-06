@@ -98,7 +98,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(187, TStudioHubManager.StudioCount);
+  AssertEquals(188, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('water_zone_jonswap_swell', Entry));
   AssertEquals(435, Entry.PhaseNumber);
 
@@ -115,7 +115,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(110, ToolsArr.Count);
+      AssertEquals(111, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -130,7 +130,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['totalBuoyancyForceKn'] > 5.0);
-        AssertEquals(187, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(188, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

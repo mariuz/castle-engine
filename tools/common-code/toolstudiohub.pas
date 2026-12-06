@@ -821,6 +821,9 @@ begin
   Reg('pixel_inspector_gbuffer_rdg', 'Pixel Inspector & Render Resource Viewer RDG Studio (FPixelInspectorModule)', 'PixInsp',
     shcMaterialsVfxLighting, 467, 'pixel inspector fpixelinspectormodule spixelinspector render resource viewer srenderresourceviewer gbuffera gbufferb gbufferc shadingmodelid preexposure frdgbuilder transientrdgheap aliasing mcp',
     'GBufferA..E per-pixel ShadingModelID decoder & FRDGBuilder TransientRDGHeap memory aliasing studio (110th MCP).');
+  Reg('pcg_gpu_compute_hlsl_spawner', 'PCG GPU Compute & Custom HLSL Spawner Studio (UPCGCustomHLSLSettings)', 'PCGGPU',
+    shcWorldEnvironment, 468, 'pcg gpu compute upcgcustomhlslsettings bexecuteongpu hlsl compute kernel indirect ism drawindexedindirect zero cpu pcie readback spatial hash self prune mcp',
+    'UPCGCustomHLSLSettings bExecuteOnGPU 5-stage HLSL compute spawner with 0.0 MB PCIe readback (111th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
