@@ -783,6 +783,7 @@ type
       MenuItemPixelInspectorRdg: TMenuItem;
       MenuItemPcgGpuComputeHlsl: TMenuItem;
       MenuItemMaterialAnalyzerVgpr: TMenuItem;
+      MenuItemProjectLauncherDlc: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -986,6 +987,7 @@ type
     procedure MenuItemPixelInspectorRdgClick(Sender: TObject);
     procedure MenuItemPcgGpuComputeHlslClick(Sender: TObject);
     procedure MenuItemMaterialAnalyzerVgprClick(Sender: TObject);
+    procedure MenuItemProjectLauncherDlcClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3562,6 +3564,11 @@ begin
   MenuItemMaterialAnalyzerVgpr.Caption := 'Material Analyzer & Shader VGPR Wave Occupancy Studio (SMaterialAnalyzer)...';
   MenuItemMaterialAnalyzerVgpr.OnClick := @MenuItemMaterialAnalyzerVgprClick;
   MenuItemDesign.Add(MenuItemMaterialAnalyzerVgpr);
+
+  MenuItemProjectLauncherDlc := TMenuItem.Create(MenuItemDesign);
+  MenuItemProjectLauncherDlc.Caption := 'Project Launcher & DLC Release Matrix Studio (SProjectLauncher)...';
+  MenuItemProjectLauncherDlc.OnClick := @MenuItemProjectLauncherDlcClick;
+  MenuItemDesign.Add(MenuItemProjectLauncherDlc);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7745,6 +7752,12 @@ procedure TProjectForm.MenuItemMaterialAnalyzerVgprClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMaterialAnalyzerVgprDialog;
+end;
+
+procedure TProjectForm.MenuItemProjectLauncherDlcClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowProjectLauncherDlcDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

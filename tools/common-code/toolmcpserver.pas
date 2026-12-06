@@ -207,7 +207,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
   CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
-  ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr;
+  ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1811,6 +1811,12 @@ begin
   AddToolDef('cge_analyze_material_vgpr_permutations',
     'Analyze UE 5.5 SMaterialAnalyzer StaticSwitch permutations & VGPR SIMD wavefront occupancy.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('profile', MakePropSchema('string', 'Project Launcher profile: patch_v101, dlc_expansion, or base_v10 (default patch_v101).'));
+  AddToolDef('cge_launch_project_dlc_profile',
+    'Execute UE 5.5 SProjectLauncher custom Release Version, DLC & Patch delta cook/stage/deploy profile.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2297,6 +2303,9 @@ var
   MatOpt: TMaterialAnalyzerVgprOptimizer;
   MatModeStr: String;
   MatRep: TMaterialAnalyzerVgprReport;
+  PrjMtx: TProjectLauncherDlcMatrix;
+  PrjProStr: String;
+  PrjRep: TProjectLauncherDlcReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8735,6 +8744,52 @@ begin
       end;
     finally
       FreeAndNil(MatOpt);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_launch_project_dlc_profile' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    PrjProStr := 'patch_v101';
+    if ArgsObj <> nil then
+      PrjProStr := LowerCase(ArgsObj.Get('profile', 'patch_v101'));
+
+    PrjMtx := TProjectLauncherDlcMatrix.Create;
+    try
+      if PrjProStr = 'dlc_expansion' then
+        PrjMtx.Profile := plpDlcExpansionMountPak
+      else if PrjProStr = 'base_v10' then
+        PrjMtx.Profile := plpReleaseBaseV10FullCook
+      else
+        PrjMtx.Profile := plpPatchV101AssetRegistryDelta;
+
+      PrjRep := PrjMtx.ExecuteLaunchProfile;
+      PrjMtx.SpawnDeployFarmInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Launch Project DLC Profile');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', PrjRep.AllDevicesDeployedOk);
+        OutPayload.Add('totalOutputArchiveMB', PrjRep.TotalOutputArchiveMB);
+        OutPayload.Add('patchSizeReductionPct', PrjRep.PatchSizeReductionPct);
+        OutPayload.Add('excludedUnchangedPkgs', PrjRep.ExcludedUnchangedPkgs);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(PrjMtx);
     end;
     Exit;
   end;

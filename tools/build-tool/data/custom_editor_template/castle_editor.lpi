@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="412">
+    <Units Count="414">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2142,6 +2142,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMaterialAnalyzerVgpr"/>
       </Unit411>
+      <Unit412>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolprojectlauncherdlc.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolProjectLauncherDlc"/>
+      </Unit412>
+      <Unit413>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formprojectlauncherdlc.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormProjectLauncherDlc"/>
+      </Unit413>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

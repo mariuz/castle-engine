@@ -827,6 +827,9 @@ begin
   Reg('material_analyzer_vgpr_occupancy', 'Material Analyzer & Shader VGPR Wave Occupancy Studio (SMaterialAnalyzer)', 'MatAnlz',
     shcMaterialsVfxLighting, 469, 'material analyzer smaterialanalyzer shader statistics sshaderstatistics static switch permutation consolidation min16float vgpr sgpr simd wave occupancy rdna3 ada mcp',
     'SMaterialAnalyzer StaticSwitch permutation consolidation & VGPR SIMD wave occupancy optimizer (112th MCP).');
+  Reg('project_launcher_dlc_cook_matrix', 'Project Launcher & DLC Release Matrix Studio (SProjectLauncher)', 'PrjLnch',
+    shcPerformanceQaDeploy, 470, 'project launcher sprojectlauncher unrealfrontend custom launch profile release version assetregistry patch delta dlc plugin cook stage deploy device manager 190 milestone mcp',
+    'SProjectLauncher Release Version AssetRegistry subtraction, 94.4% smaller patch .utoc & 4-platform deploy (113th MCP — 190th Studio).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

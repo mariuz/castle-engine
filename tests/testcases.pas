@@ -297,6 +297,7 @@ uses
   TestToolPixelInspectorRdg,
   TestToolPcgGpuComputeHlsl,
   TestToolMaterialAnalyzerVgpr,
+  TestToolProjectLauncherDlc,
   TestCastleVulkanRHI;
 
 implementation
