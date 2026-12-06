@@ -751,6 +751,9 @@ begin
   Reg('smart_navmesh_invoker_octree', 'UNavigationInvokerComponent Tile Pool & FNavigationOctree Studio', 'NavInvk',
     shcCharactersAiGas, 445, 'unavigationinvokercomponent fnavigationoctree dynamic navmesh tile pool generation radius removal radius hysteresis dirty bounds rebuild open world mcp',
     'Dynamic UNavigationInvokerComponent generation/removal radii, FixedTilePoolSize & FNavigationOctree dirty rebuild (88th MCP).');
+  Reg('data_validation_changelist_gate', 'Data Validation (UEditorValidatorBase) & Changelist Gate Studio', 'DataVal',
+    shcPerformanceQaDeploy, 446, 'data validation udatavalidationsubsystem ueditorvalidatorbase pre submit changelist gate naming prefix sm_ mi_ power of two mip auto fix mcp',
+    'UEditorValidatorBase naming/power-of-two/shader rules, 1-click Auto-Fixer & Pre-Submit Changelist Gate (89th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

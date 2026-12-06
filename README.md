@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **445+ Completed Phases** (Horizons 1–17 Complete; Horizon 18 Active), **165 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **88-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **446+ Completed Phases** (Horizons 1–17 Complete; Horizon 18 Active), **166 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **89-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -157,6 +157,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Audio Insights & Audio Modulation ControlBus Matrix Studio (UE 5.5 USoundControlBusMix & Voice Virtualization)](docs/images/audio_insights_modulation_matrix_editor.png)
 
 ![Castle Game Engine — UNavigationInvokerComponent Tile Pool & FNavigationOctree Studio (UE 5.5 Dynamic Open-World NavMesh Invokers)](docs/images/smart_navmesh_invoker_octree_editor.png)
+
+![Castle Game Engine — Data Validation (UEditorValidatorBase) & Changelist Gate Studio (UE 5.5 UDataValidationSubsystem & Auto-Fixers)](docs/images/data_validation_changelist_gate_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

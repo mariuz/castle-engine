@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(165, TStudioHubManager.StudioCount);
+  AssertEquals(166, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('world_partition_2d_grid', Entry));
   AssertEquals(429, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(88, ToolsArr.Count);
+      AssertEquals(89, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['memorySavedPercent'] > 55.0);
-        AssertEquals(165, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(166, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

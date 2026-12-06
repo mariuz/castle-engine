@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="364">
+    <Units Count="366">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1902,6 +1902,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormNavMeshInvokerPool"/>
       </Unit363>
+      <Unit364>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/tooldatavalidationgate.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolDataValidationGate"/>
+      </Unit364>
+      <Unit365>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formdatavalidationgate.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormDataValidationGate"/>
+      </Unit365>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

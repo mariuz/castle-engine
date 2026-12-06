@@ -273,6 +273,7 @@ uses
   TestToolRbfPoseDriver,
   TestToolAudioInsightsModulation,
   TestToolNavMeshInvokerPool,
+  TestToolDataValidationGate,
   TestCastleVulkanRHI;
 
 implementation

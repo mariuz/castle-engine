@@ -759,6 +759,7 @@ type
       MenuItemRbfPoseDriver: TMenuItem;
       MenuItemAudioInsightsModulation: TMenuItem;
       MenuItemNavMeshInvokerPool: TMenuItem;
+      MenuItemDataValidationGate: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -938,6 +939,7 @@ type
     procedure MenuItemRbfPoseDriverClick(Sender: TObject);
     procedure MenuItemAudioInsightsModulationClick(Sender: TObject);
     procedure MenuItemNavMeshInvokerPoolClick(Sender: TObject);
+    procedure MenuItemDataValidationGateClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3394,6 +3396,11 @@ begin
   MenuItemNavMeshInvokerPool.Caption := 'UNavigationInvokerComponent Tile Pool & FNavigationOctree Studio...';
   MenuItemNavMeshInvokerPool.OnClick := @MenuItemNavMeshInvokerPoolClick;
   MenuItemDesign.Add(MenuItemNavMeshInvokerPool);
+
+  MenuItemDataValidationGate := TMenuItem.Create(MenuItemDesign);
+  MenuItemDataValidationGate.Caption := 'Data Validation (UEditorValidatorBase) & Changelist Gate Studio...';
+  MenuItemDataValidationGate.OnClick := @MenuItemDataValidationGateClick;
+  MenuItemDesign.Add(MenuItemDataValidationGate);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7433,6 +7440,12 @@ procedure TProjectForm.MenuItemNavMeshInvokerPoolClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowNavMeshInvokerPoolDialog;
+end;
+
+procedure TProjectForm.MenuItemDataValidationGateClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowDataValidationGateDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
