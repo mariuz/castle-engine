@@ -815,6 +815,9 @@ begin
   Reg('switchboard_multiuser_concert', 'Switchboard & Multi-User ConcertSync Cluster Studio (SwitchboardListener)', 'SwBoard',
     shcCinematicsAudioInput, 465, 'switchboard switchboardlistener multi user editing concertsyncserver ptp ieee 1588 quadro sync genlock transaction ledger persist session slate take mcp',
     'SwitchboardListener 5-node IEEE 1588 PTP house-sync lock & ConcertSync transaction ledger (108th MCP).');
+  Reg('network_insights_pushmodel_trace', 'Network Insights & PushModel Bitstream Studio (FNetworkingInsightsModule)', 'NetInsg',
+    shcPerformanceQaDeploy, 466, 'network insights fnetworkinginsightsmodule unettrace packet content view bit bunch pushmodel mark_property_dirty fastarrayserializer rpc mtu split mcp',
+    'UNetTrace bit-level packet bunch analyzer & PushModel dirty-property server CPU profiler (109th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

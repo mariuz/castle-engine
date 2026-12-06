@@ -293,6 +293,7 @@ uses
   TestToolTextureGraphBaker,
   TestToolRewindDebuggerTrace,
   TestToolSwitchboardConcert,
+  TestToolNetworkInsightsPushModel,
   TestCastleVulkanRHI;
 
 implementation

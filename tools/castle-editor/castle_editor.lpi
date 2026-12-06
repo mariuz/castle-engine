@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="404">
+    <Units Count="406">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2102,6 +2102,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormSwitchboardConcert"/>
       </Unit403>
+      <Unit404>
+        <Filename Value="../common-code/toolnetworkinsightspushmodel.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolNetworkInsightsPushModel"/>
+      </Unit404>
+      <Unit405>
+        <Filename Value="code/formnetworkinsightspushmodel.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormNetworkInsightsPushModel"/>
+      </Unit405>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

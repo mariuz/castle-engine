@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **465+ Completed Phases** (Horizons 1–19 Complete; Horizon 20 Active), **185 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **108-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **466+ Completed Phases** (Horizons 1–19 Complete; Horizon 20 Active), **186 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **109-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -197,6 +197,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Rewind Debugger Multi-Track Animation & PoseSearch Studio (UE 5.5 SRewindDebugger)](docs/images/rewind_debugger_anim_trace_editor.png)
 
 ![Castle Game Engine — Switchboard & Multi-User ConcertSync Cluster Studio (UE 5.5 SwitchboardListener)](docs/images/switchboard_multiuser_concert_editor.png)
+
+![Castle Game Engine — Network Insights & PushModel Bitstream Studio (UE 5.5 FNetworkingInsightsModule)](docs/images/network_insights_pushmodel_trace_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

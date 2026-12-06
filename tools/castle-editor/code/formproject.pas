@@ -779,6 +779,7 @@ type
       MenuItemTextureGraphBaker: TMenuItem;
       MenuItemRewindDebuggerTrace: TMenuItem;
       MenuItemSwitchboardConcert: TMenuItem;
+      MenuItemNetworkInsightsPushModel: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -978,6 +979,7 @@ type
     procedure MenuItemTextureGraphBakerClick(Sender: TObject);
     procedure MenuItemRewindDebuggerTraceClick(Sender: TObject);
     procedure MenuItemSwitchboardConcertClick(Sender: TObject);
+    procedure MenuItemNetworkInsightsPushModelClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3534,6 +3536,11 @@ begin
   MenuItemSwitchboardConcert.Caption := 'Switchboard & Multi-User ConcertSync Cluster Studio (SwitchboardListener)...';
   MenuItemSwitchboardConcert.OnClick := @MenuItemSwitchboardConcertClick;
   MenuItemDesign.Add(MenuItemSwitchboardConcert);
+
+  MenuItemNetworkInsightsPushModel := TMenuItem.Create(MenuItemDesign);
+  MenuItemNetworkInsightsPushModel.Caption := 'Network Insights & PushModel Bitstream Studio (FNetworkingInsightsModule)...';
+  MenuItemNetworkInsightsPushModel.OnClick := @MenuItemNetworkInsightsPushModelClick;
+  MenuItemDesign.Add(MenuItemNetworkInsightsPushModel);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7693,6 +7700,12 @@ procedure TProjectForm.MenuItemSwitchboardConcertClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowSwitchboardConcertDialog;
+end;
+
+procedure TProjectForm.MenuItemNetworkInsightsPushModelClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowNetworkInsightsPushModelDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
