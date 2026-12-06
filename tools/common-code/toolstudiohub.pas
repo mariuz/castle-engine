@@ -760,6 +760,9 @@ begin
   Reg('sequencer_anim_layer_timewarp', 'Sequencer Time Warp, Additive Anim Layers & 3D Motion Trail Studio', 'TimeWrp',
     shcCinematicsAudioInput, 448, 'sequencer time warp umoviescenetimewarpgetter non destructive additive override animation edit layers 3d motion trail arc bullet time slow mo mcp',
     'UMovieSceneTimeWarpGetter play-rate curve, Additive/Override Anim Layers & 3D Motion Trail arcs (91st MCP).');
+  Reg('lumen_card_capture_radiosity_inspector', 'Lumen OBB Mesh Cards & Surface Cache Coverage Studio (FLumenCardBuildData)', 'LumCard',
+    shcMaterialsVfxLighting, 449, 'lumen mesh cards flumencardbuilddata maxlumenmeshcards 4096 surface cache atlas orthographic obb projection pink magenta missing card coverage kitbash audit mcp',
+    'FLumenCardBuildData 6..12 OBB Mesh Cards, 4096x4096 Surface Cache atlas & pink missing-card coverage audit (92nd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

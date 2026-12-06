@@ -276,6 +276,7 @@ uses
   TestToolDataValidationGate,
   TestToolPcgSubdivisionGrammar,
   TestToolSequencerTimeWarpLayers,
+  TestToolLumenCardAtlas,
   TestCastleVulkanRHI;
 
 implementation

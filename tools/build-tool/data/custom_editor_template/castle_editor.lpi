@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="370">
+    <Units Count="372">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1932,6 +1932,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormSequencerTimeWarpLayers"/>
       </Unit369>
+      <Unit370>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toollumencardatlas.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolLumenCardAtlas"/>
+      </Unit370>
+      <Unit371>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formlumencardatlas.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormLumenCardAtlas"/>
+      </Unit371>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

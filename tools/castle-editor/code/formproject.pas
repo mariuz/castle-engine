@@ -762,6 +762,7 @@ type
       MenuItemDataValidationGate: TMenuItem;
       MenuItemPcgSubdivisionGrammar: TMenuItem;
       MenuItemSequencerTimeWarpLayers: TMenuItem;
+      MenuItemLumenCardAtlas: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -944,6 +945,7 @@ type
     procedure MenuItemDataValidationGateClick(Sender: TObject);
     procedure MenuItemPcgSubdivisionGrammarClick(Sender: TObject);
     procedure MenuItemSequencerTimeWarpLayersClick(Sender: TObject);
+    procedure MenuItemLumenCardAtlasClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3415,6 +3417,11 @@ begin
   MenuItemSequencerTimeWarpLayers.Caption := 'Sequencer Time Warp, Additive Anim Layers & 3D Motion Trail Studio...';
   MenuItemSequencerTimeWarpLayers.OnClick := @MenuItemSequencerTimeWarpLayersClick;
   MenuItemDesign.Add(MenuItemSequencerTimeWarpLayers);
+
+  MenuItemLumenCardAtlas := TMenuItem.Create(MenuItemDesign);
+  MenuItemLumenCardAtlas.Caption := 'Lumen OBB Mesh Cards & Surface Cache Coverage Studio (FLumenCardBuildData)...';
+  MenuItemLumenCardAtlas.OnClick := @MenuItemLumenCardAtlasClick;
+  MenuItemDesign.Add(MenuItemLumenCardAtlas);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7472,6 +7479,12 @@ procedure TProjectForm.MenuItemSequencerTimeWarpLayersClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowSequencerTimeWarpLayersDialog;
+end;
+
+procedure TProjectForm.MenuItemLumenCardAtlasClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowLumenCardAtlasDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
