@@ -776,6 +776,7 @@ type
       MenuItemAssetAuditPakchunk: TMenuItem;
       MenuItemDaySequenceVault: TMenuItem;
       MenuItemMetaHumanAnimatorSolve: TMenuItem;
+      MenuItemTextureGraphBaker: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -972,6 +973,7 @@ type
     procedure MenuItemAssetAuditPakchunkClick(Sender: TObject);
     procedure MenuItemDaySequenceVaultClick(Sender: TObject);
     procedure MenuItemMetaHumanAnimatorSolveClick(Sender: TObject);
+    procedure MenuItemTextureGraphBakerClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3513,6 +3515,11 @@ begin
   MenuItemMetaHumanAnimatorSolve.Caption := 'MetaHuman Animator Depth & Audio Speech2Face Studio (UMetaHumanPerformance)...';
   MenuItemMetaHumanAnimatorSolve.OnClick := @MenuItemMetaHumanAnimatorSolveClick;
   MenuItemDesign.Add(MenuItemMetaHumanAnimatorSolve);
+
+  MenuItemTextureGraphBaker := TMenuItem.Create(MenuItemDesign);
+  MenuItemTextureGraphBaker.Caption := 'Texture Graph Procedural Synthesis & ORM Packer Studio (UTextureGraph)...';
+  MenuItemTextureGraphBaker.OnClick := @MenuItemTextureGraphBakerClick;
+  MenuItemDesign.Add(MenuItemTextureGraphBaker);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7654,6 +7661,12 @@ procedure TProjectForm.MenuItemMetaHumanAnimatorSolveClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMetaHumanAnimatorSolveDialog;
+end;
+
+procedure TProjectForm.MenuItemTextureGraphBakerClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowTextureGraphBakerDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -141,7 +141,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(182, TStudioHubManager.StudioCount);
+  AssertEquals(183, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('pie_live_graph_debugger', Entry));
   AssertEquals(406, Entry.PhaseNumber);
 
@@ -159,7 +159,7 @@ begin
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(105, ToolsArr.Count);
+      AssertEquals(106, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -176,7 +176,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Get('ok', false));
         AssertTrue(PayloadObj.Get('pausedAtBreakpoint', false));
-        AssertEquals(182, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(183, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

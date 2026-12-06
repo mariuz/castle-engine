@@ -806,6 +806,9 @@ begin
   Reg('metahuman_animator_depth_solve', 'MetaHuman Animator Depth & Audio Speech2Face Studio (UMetaHumanPerformance)', 'MHAAnim',
     shcCharactersAiGas, 462, 'metahuman animator umetahumanperformance umetahumanidentity stereo hmc rgbd depth conformal fit speech2face audio facial tongue solver riglogic dna mcp',
     'Stereo HMC RGB-D conformal landmark solver & UE 5.5 Audio-Driven Speech2Face + tongue tracker (105th MCP).');
+  Reg('texture_graph_procedural_baker', 'Texture Graph Procedural Synthesis & ORM Packer Studio (UTextureGraph)', 'TexGrph',
+    shcMaterialsVfxLighting, 463, 'texture graph utexturegraph procedural texture synthesis worley cellular sobel normal curvature mask bc7 bc5 orm channel packer toroidal seamless mcp',
+    'UTextureGraph 6-stage GPU procedural noise, Sobel normal & BC7 ORM channel packer (106th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

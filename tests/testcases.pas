@@ -290,6 +290,7 @@ uses
   TestToolAssetAuditPakchunk,
   TestToolDaySequenceVault,
   TestToolMetaHumanAnimatorSolve,
+  TestToolTextureGraphBaker,
   TestCastleVulkanRHI;
 
 implementation

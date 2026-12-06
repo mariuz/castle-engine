@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="398">
+    <Units Count="400">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2072,6 +2072,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMetaHumanAnimatorSolve"/>
       </Unit397>
+      <Unit398>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/tooltexturegraphbaker.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolTextureGraphBaker"/>
+      </Unit398>
+      <Unit399>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formtexturegraphbaker.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormTextureGraphBaker"/>
+      </Unit399>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
