@@ -778,6 +778,7 @@ type
       MenuItemMetaHumanAnimatorSolve: TMenuItem;
       MenuItemTextureGraphBaker: TMenuItem;
       MenuItemRewindDebuggerTrace: TMenuItem;
+      MenuItemSwitchboardConcert: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -976,6 +977,7 @@ type
     procedure MenuItemMetaHumanAnimatorSolveClick(Sender: TObject);
     procedure MenuItemTextureGraphBakerClick(Sender: TObject);
     procedure MenuItemRewindDebuggerTraceClick(Sender: TObject);
+    procedure MenuItemSwitchboardConcertClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3527,6 +3529,11 @@ begin
   MenuItemRewindDebuggerTrace.Caption := 'Rewind Debugger Multi-Track Animation & PoseSearch Studio (SRewindDebugger)...';
   MenuItemRewindDebuggerTrace.OnClick := @MenuItemRewindDebuggerTraceClick;
   MenuItemDesign.Add(MenuItemRewindDebuggerTrace);
+
+  MenuItemSwitchboardConcert := TMenuItem.Create(MenuItemDesign);
+  MenuItemSwitchboardConcert.Caption := 'Switchboard & Multi-User ConcertSync Cluster Studio (SwitchboardListener)...';
+  MenuItemSwitchboardConcert.OnClick := @MenuItemSwitchboardConcertClick;
+  MenuItemDesign.Add(MenuItemSwitchboardConcert);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7680,6 +7687,12 @@ procedure TProjectForm.MenuItemRewindDebuggerTraceClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowRewindDebuggerTraceDialog;
+end;
+
+procedure TProjectForm.MenuItemSwitchboardConcertClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowSwitchboardConcertDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -812,6 +812,9 @@ begin
   Reg('rewind_debugger_anim_trace', 'Rewind Debugger Multi-Track Animation & PoseSearch Studio (SRewindDebugger)', 'RewindD',
     shcCharactersAiGas, 464, 'rewind debugger srewinddebugger irewinddebugger traceservices animinstance montage inertialization posesearch cost foot placement notify scrub pop anomaly mcp',
     'Frame-accurate SRewindDebugger AnimInstance, Inertialization & PoseSearch trace scrubber (107th MCP).');
+  Reg('switchboard_multiuser_concert', 'Switchboard & Multi-User ConcertSync Cluster Studio (SwitchboardListener)', 'SwBoard',
+    shcCinematicsAudioInput, 465, 'switchboard switchboardlistener multi user editing concertsyncserver ptp ieee 1588 quadro sync genlock transaction ledger persist session slate take mcp',
+    'SwitchboardListener 5-node IEEE 1588 PTP house-sync lock & ConcertSync transaction ledger (108th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

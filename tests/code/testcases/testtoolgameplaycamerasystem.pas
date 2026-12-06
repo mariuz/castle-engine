@@ -115,7 +115,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(184, TStudioHubManager.StudioCount);
+  AssertEquals(185, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('gameplay_camera_system', Entry));
   AssertEquals(417, Entry.PhaseNumber);
 
@@ -132,7 +132,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(107, ToolsArr.Count);
+      AssertEquals(108, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -147,7 +147,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['blendedFieldOfViewDeg'] < 55.0);
-        AssertEquals(184, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(185, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

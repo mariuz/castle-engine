@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(184, TStudioHubManager.StudioCount);
+  AssertEquals(185, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('motion_design_cloner_effectors', Entry));
   AssertEquals(433, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(107, ToolsArr.Count);
+      AssertEquals(108, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(64, PayloadObj.Integers['totalCloneCount']);
-        AssertEquals(184, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(185, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="402">
+    <Units Count="404">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2092,6 +2092,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormRewindDebuggerTrace"/>
       </Unit401>
+      <Unit402>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolswitchboardconcert.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolSwitchboardConcert"/>
+      </Unit402>
+      <Unit403>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formswitchboardconcert.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormSwitchboardConcert"/>
+      </Unit403>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

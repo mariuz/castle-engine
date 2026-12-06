@@ -292,6 +292,7 @@ uses
   TestToolMetaHumanAnimatorSolve,
   TestToolTextureGraphBaker,
   TestToolRewindDebuggerTrace,
+  TestToolSwitchboardConcert,
   TestCastleVulkanRHI;
 
 implementation
