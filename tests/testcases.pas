@@ -270,6 +270,7 @@ uses
   TestToolZenCookOnTheFly,
   TestToolPathTracerReference,
   TestToolLandscapeGrassWpo,
+  TestToolRbfPoseDriver,
   TestCastleVulkanRHI;
 
 implementation

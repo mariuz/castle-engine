@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **442+ Completed Phases** (Horizons 1–17 Complete; Horizon 18 Active), **162 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **85-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **443+ Completed Phases** (Horizons 1–17 Complete; Horizon 18 Active), **163 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **86-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -151,6 +151,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Reference Path Tracer Progressive MIS & OIDN Denoiser Studio (UE 5.5 FPathTracingRenderer & OpenImageDenoise)](docs/images/path_tracer_reference_aov_editor.png)
 
 ![Castle Game Engine — ULandscapeGrassType Sub-Tiles & Nanite WPO Cutoff Studio (UE 5.5 FLandscapeGrassMapsBuilder & VSM Cache Guard)](docs/images/landscape_grass_nanite_wpo_editor.png)
+
+![Castle Game Engine — UPoseAsset & RBF AnimNode_PoseDriver Corrective Morph Studio (UE 5.5 FRBFParams & Partition-of-Unity Morphs)](docs/images/skeleton_curve_morph_pose_driver_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

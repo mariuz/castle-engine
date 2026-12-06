@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="358">
+    <Units Count="360">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1872,6 +1872,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormLandscapeGrassWpo"/>
       </Unit357>
+      <Unit358>
+        <Filename Value="../common-code/toolrbfposedriver.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolRbfPoseDriver"/>
+      </Unit358>
+      <Unit359>
+        <Filename Value="code/formrbfposedriver.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormRbfPoseDriver"/>
+      </Unit359>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

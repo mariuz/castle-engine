@@ -168,7 +168,7 @@ var
   FoundTool: Boolean;
   I: Integer;
 begin
-  AssertEquals(162, TStudioHubManager.StudioCount);
+  AssertEquals(163, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('lightmass_baker', Entry));
   AssertEquals(399, Entry.PhaseNumber);
 
@@ -190,7 +190,7 @@ begin
     try
       ToolsArr := ParsedResp.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(85, ToolsArr.Count);
+      AssertEquals(86, ToolsArr.Count);
       FoundTool := False;
       for I := 0 to ToolsArr.Count - 1 do
         if TJSONObject(ToolsArr.Items[I]).Get('name', '') = 'cge_bake_static_lightmaps' then
@@ -209,7 +209,7 @@ begin
       try
         AssertEquals(1, TJSONObject(InnerData).Get('bakerCount', 0));
         AssertEquals(6, TJSONObject(InnerData).Get('chartCount', 0));
-        AssertEquals(162, TJSONObject(InnerData).Get('studioCatalogCount', 0));
+        AssertEquals(163, TJSONObject(InnerData).Get('studioCatalogCount', 0));
       finally
         FreeAndNil(InnerData);
       end;
@@ -237,7 +237,7 @@ begin
     end;
 
     MdReport := TStudioHubManager.BuildExecutiveMarkdownReport(RootUi, OwnerComp);
-    AssertTrue(Pos('`162` across `6` domains', MdReport) > 0);
+    AssertTrue(Pos('`163` across `6` domains', MdReport) > 0);
   finally
     FreeAndNil(Mcp);
     FreeAndNil(OwnerComp);

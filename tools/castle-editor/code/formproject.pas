@@ -756,6 +756,7 @@ type
       MenuItemZenCookOnTheFly: TMenuItem;
       MenuItemPathTracerReference: TMenuItem;
       MenuItemLandscapeGrassWpo: TMenuItem;
+      MenuItemRbfPoseDriver: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -932,6 +933,7 @@ type
     procedure MenuItemZenCookOnTheFlyClick(Sender: TObject);
     procedure MenuItemPathTracerReferenceClick(Sender: TObject);
     procedure MenuItemLandscapeGrassWpoClick(Sender: TObject);
+    procedure MenuItemRbfPoseDriverClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3373,6 +3375,11 @@ begin
   MenuItemLandscapeGrassWpo.Caption := 'ULandscapeGrassType Sub-Tiles & Nanite WPO Cutoff Studio (FLandscapeGrassMapsBuilder)...';
   MenuItemLandscapeGrassWpo.OnClick := @MenuItemLandscapeGrassWpoClick;
   MenuItemDesign.Add(MenuItemLandscapeGrassWpo);
+
+  MenuItemRbfPoseDriver := TMenuItem.Create(MenuItemDesign);
+  MenuItemRbfPoseDriver.Caption := 'UPoseAsset & RBF AnimNode_PoseDriver Corrective Morph Studio (FRBFParams)...';
+  MenuItemRbfPoseDriver.OnClick := @MenuItemRbfPoseDriverClick;
+  MenuItemDesign.Add(MenuItemRbfPoseDriver);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7394,6 +7401,12 @@ procedure TProjectForm.MenuItemLandscapeGrassWpoClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowLandscapeGrassWpoDialog;
+end;
+
+procedure TProjectForm.MenuItemRbfPoseDriverClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowRbfPoseDriverDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -742,6 +742,9 @@ begin
   Reg('landscape_grass_nanite_wpo', 'ULandscapeGrassType Sub-Tiles & Nanite WPO Cutoff Studio (FLandscapeGrassMapsBuilder)', 'GrassWPO',
     shcWorldEnvironment, 442, 'ulandscapegrasstype fgrassvariety flandscapegrassmapsbuilder nanite foliage worldpositionoffsetdisabledistance wpo cutoff vsm page invalidation guard async weightmap subtile mcp',
     'Async 8x8 ULandscapeGrassType weightmap sub-tiles & Nanite WPO distance auto-disable VSM cache guard (85th MCP).');
+  Reg('skeleton_curve_morph_pose_driver', 'UPoseAsset & RBF AnimNode_PoseDriver Corrective Morph Studio (FRBFParams)', 'RBFMorph',
+    shcCharactersAiGas, 443, 'uposeasset fanimnode_posedriver frbfparams radial basis function gaussian exponential cubic swing cone clavicle deltoid corrective umorphtarget partition of unity mcp',
+    'Swing-space RBF PoseDriver (Gaussian/Exp/Cubic) driving 5 corrective shoulder morph curves with Sum(w)=1.0 (86th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
