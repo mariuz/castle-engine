@@ -307,50 +307,18 @@ procedure TCastleVulkanMaterialBinner.ReadBackBinRanges(const ABinCount: Cardina
   out AOutBinCounts, AOutBinOffsets: TCardinalDynamicArray);
 var
   SafeBins: Cardinal;
-  MappedPtr: Pointer;
+  ByteSize: PtrUInt;
 begin
   EnsureBinningBuffers;
   SafeBins := Max(Cardinal(1), Min(FMaxMaterialBins, ABinCount));
+  ByteSize := PtrUInt(SafeBins) * SizeOf(Cardinal);
   SetLength(AOutBinCounts, SafeBins);
   SetLength(AOutBinOffsets, SafeBins);
-  FillChar(AOutBinCounts[0], PtrUInt(SafeBins) * SizeOf(Cardinal), 0);
-  FillChar(AOutBinOffsets[0], PtrUInt(SafeBins) * SizeOf(Cardinal), 0);
+  FillChar(AOutBinCounts[0], ByteSize, 0);
+  FillChar(AOutBinOffsets[0], ByteSize, 0);
 
-  if (FDevice <> nil) and (FDevice.Handle <> nil) then
-  begin
-    FDevice.WaitIdle;
-    if FDevice.MemoryAllocator <> nil then
-    begin
-      if FBinCountsBuffer <> nil then
-        FDevice.MemoryAllocator.InvalidateAllocation(FBinCountsBuffer.Allocation, 0,
-          PtrUInt(SafeBins) * SizeOf(Cardinal));
-      if FBinOffsetsBuffer <> nil then
-        FDevice.MemoryAllocator.InvalidateAllocation(FBinOffsetsBuffer.Allocation, 0,
-          PtrUInt(SafeBins) * SizeOf(Cardinal));
-    end;
-  end;
-
-  if FBinCountsBuffer <> nil then
-  begin
-    MappedPtr := FBinCountsBuffer.Map;
-    try
-      if MappedPtr <> nil then
-        Move(MappedPtr^, AOutBinCounts[0], PtrUInt(SafeBins) * SizeOf(Cardinal));
-    finally
-      FBinCountsBuffer.Unmap;
-    end;
-  end;
-
-  if FBinOffsetsBuffer <> nil then
-  begin
-    MappedPtr := FBinOffsetsBuffer.Map;
-    try
-      if MappedPtr <> nil then
-        Move(MappedPtr^, AOutBinOffsets[0], PtrUInt(SafeBins) * SizeOf(Cardinal));
-    finally
-      FBinOffsetsBuffer.Unmap;
-    end;
-  end;
+  ReadBackMappedGpuBufferRange(FDevice, FBinCountsBuffer, 0, ByteSize, AOutBinCounts[0]);
+  ReadBackMappedGpuBufferRange(FDevice, FBinOffsetsBuffer, 0, ByteSize, AOutBinOffsets[0]);
 end;
 
 { ---------------------------------------------------------------------------- }
@@ -998,7 +966,6 @@ procedure TCastleVulkanFramePacer.RecordFramePresentTiming(
   const AElapsedFrameMilliseconds: Single;
   const ASafetyMarginMicroseconds: Single);
 begin
-  if FDevice = nil then;
   FLastFrameDurationMilliseconds := Max(0.0, AElapsedFrameMilliseconds);
   if FPacedFrameCount = 0 then
     FSmoothedFrameMilliseconds := FLastFrameDurationMilliseconds
@@ -1467,9 +1434,10 @@ begin
 
       IndirectCmd := MakeParticleIndirectDrawCmd(0);
       CopyToBufferViaFrameRing(VkCmd, RingBuf, FIndirectDrawBuffer, 0, @IndirectCmd, SizeOf(IndirectCmd));
-      VkCmd.TransitionBuffer(FParticleBuffer, rsTransferDst, rsUnorderedAccess);
-      VkCmd.TransitionBuffer(FIndirectDrawBuffer, rsTransferDst, rsUnorderedAccess);
-      VkCmd.TransitionBuffer(FAliveIndexBuffer, rsUndefined, rsUnorderedAccess);
+      VkCmd.TransitionBuffersBatch(
+        [FParticleBuffer, FIndirectDrawBuffer, FAliveIndexBuffer],
+        [rsTransferDst, rsTransferDst, rsUndefined],
+        [rsUnorderedAccess, rsUnorderedAccess, rsUnorderedAccess]);
     end else
     begin
       { Headless / simulated CPU execution mirror }
@@ -1516,11 +1484,10 @@ begin
     VkCmd.Dispatch(GroupsX, 1, 1);
 
     if VkCmd.Handle <> nil then
-    begin
-      VkCmd.TransitionBuffer(FParticleBuffer, rsUnorderedAccess, rsShaderRead);
-      VkCmd.TransitionBuffer(FAliveIndexBuffer, rsUnorderedAccess, rsShaderRead);
-      VkCmd.TransitionBuffer(FIndirectDrawBuffer, rsUnorderedAccess, rsIndirectRead);
-    end;
+      VkCmd.TransitionBuffersBatch(
+        [FParticleBuffer, FAliveIndexBuffer, FIndirectDrawBuffer],
+        [rsUnorderedAccess, rsUnorderedAccess, rsUnorderedAccess],
+        [rsShaderRead, rsShaderRead, rsIndirectRead]);
 
     FSimulationDispatchedOnce := True;
     Inc(FTotalSimulationDispatches);
@@ -1615,26 +1582,12 @@ end;
 
 function TCastleVulkanComputeParticles.ReadbackAliveCount: Cardinal;
 var
-  MappedPtr: Pointer;
   Cmd: TRHIDrawIndirectCommand;
 begin
   Result := 0;
-  if (FDevice = nil) or (FIndirectDrawBuffer = nil) then
-    Exit;
-  if FDevice.Handle <> nil then
-  begin
-    FDevice.WaitIdle;
-    if FIndirectDrawBuffer.Allocation.IsValid and (FDevice.MemoryAllocator <> nil) then
-      FDevice.MemoryAllocator.InvalidateAllocation(
-        FIndirectDrawBuffer.Allocation, 0, SizeOf(TRHIDrawIndirectCommand));
-  end;
-  MappedPtr := FIndirectDrawBuffer.Map;
-  if MappedPtr <> nil then
-  begin
-    Move(MappedPtr^, Cmd, SizeOf(Cmd));
-    FIndirectDrawBuffer.Unmap;
+  FillChar(Cmd, SizeOf(Cmd), 0);
+  if ReadBackMappedGpuBufferRange(FDevice, FIndirectDrawBuffer, 0, SizeOf(Cmd), Cmd) then
     Result := Cmd.InstanceCount;
-  end;
 end;
 
 class function TCastleVulkanComputeParticles.SimulateParticleStep(

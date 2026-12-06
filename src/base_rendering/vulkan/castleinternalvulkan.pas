@@ -421,6 +421,9 @@ const
   VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2 = 1000314001;
   VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 = 1000314002;
   VK_STRUCTURE_TYPE_DEPENDENCY_INFO = 1000314003;
+  VK_STRUCTURE_TYPE_SUBMIT_INFO_2 = 1000314004;
+  VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO = 1000314005;
+  VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO = 1000314006;
   VK_PIPELINE_STAGE_2_NONE = 0;
   VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT = $00000001;
   VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT = $00000002;
@@ -2183,6 +2186,37 @@ type
   end;
   PVkDependencyInfo = ^VkDependencyInfo;
 
+  VkSemaphoreSubmitInfo = record
+    sType: VkStructureType;
+    pNext: Pointer;
+    semaphore: VkSemaphore;
+    value: UInt64;
+    stageMask: VkPipelineStageFlags2;
+    deviceIndex: Cardinal;
+  end;
+  PVkSemaphoreSubmitInfo = ^VkSemaphoreSubmitInfo;
+
+  VkCommandBufferSubmitInfo = record
+    sType: VkStructureType;
+    pNext: Pointer;
+    commandBuffer: VkCommandBuffer;
+    deviceMask: Cardinal;
+  end;
+  PVkCommandBufferSubmitInfo = ^VkCommandBufferSubmitInfo;
+
+  VkSubmitInfo2 = record
+    sType: VkStructureType;
+    pNext: Pointer;
+    flags: VkFlags;
+    waitSemaphoreInfoCount: Cardinal;
+    pWaitSemaphoreInfos: PVkSemaphoreSubmitInfo;
+    commandBufferInfoCount: Cardinal;
+    pCommandBufferInfos: PVkCommandBufferSubmitInfo;
+    signalSemaphoreInfoCount: Cardinal;
+    pSignalSemaphoreInfos: PVkSemaphoreSubmitInfo;
+  end;
+  PVkSubmitInfo2 = ^VkSubmitInfo2;
+
   VkPhysicalDeviceTimelineSemaphoreFeatures = record
     sType: VkStructureType;
     pNext: Pointer;
@@ -2762,6 +2796,7 @@ type
   PFN_vkGetPhysicalDeviceSurfacePresentModesKHR = function(physicalDevice: VkPhysicalDevice; surface: VkSurfaceKHR; pPresentModeCount: PCardinal; pPresentModes: PVkPresentModeKHR): VkResult; VKAPI_CALL;
   PFN_vkGetDeviceQueue = procedure(device: VkDevice; queueFamilyIndex: Cardinal; queueIndex: Cardinal; pQueue: PVkQueue); VKAPI_CALL;
   PFN_vkQueueSubmit = function(queue: VkQueue; submitCount: Cardinal; const pSubmits: PVkSubmitInfo; fence: VkFence): VkResult; VKAPI_CALL;
+  PFN_vkQueueSubmit2 = function(queue: VkQueue; submitCount: Cardinal; const pSubmits: PVkSubmitInfo2; fence: VkFence): VkResult; VKAPI_CALL;
   PFN_vkQueueWaitIdle = function(queue: VkQueue): VkResult; VKAPI_CALL;
   PFN_vkDeviceWaitIdle = function(device: VkDevice): VkResult; VKAPI_CALL;
   PFN_vkCreateFence = function(device: VkDevice; const pCreateInfo: PVkFenceCreateInfo; const pAllocator: PVkAllocationCallbacks; pFence: PVkFence): VkResult; VKAPI_CALL;
@@ -2926,6 +2961,7 @@ var
   vkGetPhysicalDeviceSurfacePresentModesKHR: PFN_vkGetPhysicalDeviceSurfacePresentModesKHR;
   vkGetDeviceQueue: PFN_vkGetDeviceQueue;
   vkQueueSubmit: PFN_vkQueueSubmit;
+  vkQueueSubmit2: PFN_vkQueueSubmit2;
   vkQueueWaitIdle: PFN_vkQueueWaitIdle;
   vkDeviceWaitIdle: PFN_vkDeviceWaitIdle;
   vkCreateFence: PFN_vkCreateFence;
@@ -3303,6 +3339,9 @@ begin
 
   Pointer(vkGetDeviceQueue) := GetDevProc('vkGetDeviceQueue');
   Pointer(vkQueueSubmit) := GetDevProc('vkQueueSubmit');
+  Pointer(vkQueueSubmit2) := GetDevProc('vkQueueSubmit2');
+  if not Assigned(vkQueueSubmit2) then
+    Pointer(vkQueueSubmit2) := GetDevProc('vkQueueSubmit2KHR');
   Pointer(vkQueueWaitIdle) := GetDevProc('vkQueueWaitIdle');
   Pointer(vkDeviceWaitIdle) := GetDevProc('vkDeviceWaitIdle');
   Pointer(vkCreateFence) := GetDevProc('vkCreateFence');
@@ -3504,6 +3543,7 @@ begin
   vkGetPhysicalDeviceSurfacePresentModesKHR := nil;
   vkGetDeviceQueue := nil;
   vkQueueSubmit := nil;
+  vkQueueSubmit2 := nil;
   vkQueueWaitIdle := nil;
   vkDeviceWaitIdle := nil;
   vkCreateFence := nil;

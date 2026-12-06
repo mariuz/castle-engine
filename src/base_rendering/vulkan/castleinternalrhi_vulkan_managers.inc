@@ -2305,6 +2305,9 @@ var
   NextVal: UInt64;
   TimelineSem: TCastleVulkanTimelineSemaphore;
   SignalSemHandle: VkSemaphore;
+  CmdSubmitInfo: VkCommandBufferSubmitInfo;
+  SignalSemInfo: VkSemaphoreSubmitInfo;
+  SubmitInfo2: VkSubmitInfo2;
   TimelineSubmit: VkTimelineSemaphoreSubmitInfo;
   SubmitInfo: VkSubmitInfo;
 begin
@@ -2401,38 +2404,76 @@ begin
   NextVal := FLastSubmittedTimelineValue + 1;
   TimelineSem := GetTransferTimelineSemaphore;
 
-  if (FDevice <> nil) and (FDevice.Handle <> nil) and
-     (FDevice.TransferQueue <> nil) and Assigned(vkQueueSubmit) then
+  if (FDevice <> nil) and (FDevice.Handle <> nil) and (FDevice.TransferQueue <> nil) then
   begin
-    FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
-    SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    SubmitInfo.commandBufferCount := 1;
-    SubmitInfo.pCommandBuffers := @TransferCmd;
-
-    if FDevice.SupportsTimelineSemaphores then
+    if FDevice.SupportsSynchronization2 and Assigned(vkQueueSubmit2) then
     begin
-      SignalSemHandle := TimelineSem.Handle;
-      FillChar(TimelineSubmit, SizeOf(TimelineSubmit), 0);
-      TimelineSubmit.sType := VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
-      TimelineSubmit.signalSemaphoreValueCount := 1;
-      TimelineSubmit.pSignalSemaphoreValues := @NextVal;
-      SubmitInfo.pNext := @TimelineSubmit;
-      SubmitInfo.signalSemaphoreCount := 1;
-      SubmitInfo.pSignalSemaphores := @SignalSemHandle;
-      FPendingBinaryWaitSemaphore := VK_NULL_HANDLE;
+      FillChar(CmdSubmitInfo, SizeOf(CmdSubmitInfo), 0);
+      CmdSubmitInfo.sType := VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+      CmdSubmitInfo.commandBuffer := TransferCmd;
+
+      FillChar(SignalSemInfo, SizeOf(SignalSemInfo), 0);
+      SignalSemInfo.sType := VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+      SignalSemInfo.stageMask := VK_PIPELINE_STAGE_2_COPY_BIT;
+      if FDevice.SupportsTimelineSemaphores then
+      begin
+        SignalSemInfo.semaphore := TimelineSem.Handle;
+        SignalSemInfo.value := NextVal;
+        FPendingBinaryWaitSemaphore := VK_NULL_HANDLE;
+      end else
+      begin
+        SignalSemHandle := EnsureTransferBinarySemaphore(Slot);
+        SignalSemInfo.semaphore := SignalSemHandle;
+        SignalSemInfo.value := 0;
+        FPendingBinaryWaitSemaphore := SignalSemHandle;
+      end;
+
+      FillChar(SubmitInfo2, SizeOf(SubmitInfo2), 0);
+      SubmitInfo2.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+      SubmitInfo2.commandBufferInfoCount := 1;
+      SubmitInfo2.pCommandBufferInfos := @CmdSubmitInfo;
+      SubmitInfo2.signalSemaphoreInfoCount := 1;
+      SubmitInfo2.pSignalSemaphoreInfos := @SignalSemInfo;
+
+      CheckVk(vkQueueSubmit2(FDevice.TransferQueue, 1, @SubmitInfo2, VK_NULL_HANDLE),
+        'vkQueueSubmit2(AsyncTransfer)');
+      Inc(FDevice.FSync2SubmitCount);
+      TimelineSem.FCounterValue := NextVal;
     end else
+    if Assigned(vkQueueSubmit) then
     begin
-      SignalSemHandle := EnsureTransferBinarySemaphore(Slot);
-      SubmitInfo.signalSemaphoreCount := 1;
-      SubmitInfo.pSignalSemaphores := @SignalSemHandle;
-      FPendingBinaryWaitSemaphore := SignalSemHandle;
-    end;
+      FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
+      SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
+      SubmitInfo.commandBufferCount := 1;
+      SubmitInfo.pCommandBuffers := @TransferCmd;
 
-    CheckVk(vkQueueSubmit(FDevice.TransferQueue, 1, @SubmitInfo, VK_NULL_HANDLE),
-      'vkQueueSubmit(AsyncTransfer)');
-    TimelineSem.FCounterValue := NextVal;
+      if FDevice.SupportsTimelineSemaphores then
+      begin
+        SignalSemHandle := TimelineSem.Handle;
+        FillChar(TimelineSubmit, SizeOf(TimelineSubmit), 0);
+        TimelineSubmit.sType := VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
+        TimelineSubmit.signalSemaphoreValueCount := 1;
+        TimelineSubmit.pSignalSemaphoreValues := @NextVal;
+        SubmitInfo.pNext := @TimelineSubmit;
+        SubmitInfo.signalSemaphoreCount := 1;
+        SubmitInfo.pSignalSemaphores := @SignalSemHandle;
+        FPendingBinaryWaitSemaphore := VK_NULL_HANDLE;
+      end else
+      begin
+        SignalSemHandle := EnsureTransferBinarySemaphore(Slot);
+        SubmitInfo.signalSemaphoreCount := 1;
+        SubmitInfo.pSignalSemaphores := @SignalSemHandle;
+        FPendingBinaryWaitSemaphore := SignalSemHandle;
+      end;
+
+      CheckVk(vkQueueSubmit(FDevice.TransferQueue, 1, @SubmitInfo, VK_NULL_HANDLE),
+        'vkQueueSubmit(AsyncTransfer)');
+      TimelineSem.FCounterValue := NextVal;
+    end;
   end else
   begin
+    if (FDevice <> nil) and FDevice.SupportsSynchronization2 then
+      Inc(FDevice.FSync2SubmitCount);
     TimelineSem.Signal(NextVal);
     FPendingBinaryWaitSemaphore := VK_NULL_HANDLE;
   end;

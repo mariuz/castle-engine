@@ -399,6 +399,17 @@ begin
       Cardinal(3), BatchCmd.Sync2BarrierCount);
     AssertEquals('Vulkan 1.3 WriteTimestamp must route through vkCmdWriteTimestamp2 (Sync2)',
       Cardinal(2), BatchCmd.Sync2TimestampCount);
+
+    AssertEquals('VK_STRUCTURE_TYPE_SUBMIT_INFO_2 (ext 315, offset 4)',
+      1000314004, VK_STRUCTURE_TYPE_SUBMIT_INFO_2);
+    AssertEquals('VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO (ext 315, offset 5)',
+      1000314005, VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO);
+    AssertEquals('VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO (ext 315, offset 6)',
+      1000314006, VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO);
+    HeadlessDev.BeginOffscreenFrame;
+    HeadlessDev.EndOffscreenFrame;
+    AssertEquals('Vulkan 1.3 EndOffscreenFrame must route through vkQueueSubmit2 (Sync2)',
+      Cardinal(1), HeadlessDev.Sync2SubmitCount);
   finally
     FreeAndNil(BatchCmd);
     FreeAndNil(TsPool);
