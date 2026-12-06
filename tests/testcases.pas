@@ -289,6 +289,7 @@ uses
   TestToolElectraImgMediaExr,
   TestToolAssetAuditPakchunk,
   TestToolDaySequenceVault,
+  TestToolMetaHumanAnimatorSolve,
   TestCastleVulkanRHI;
 
 implementation

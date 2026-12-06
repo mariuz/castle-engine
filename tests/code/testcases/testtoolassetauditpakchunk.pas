@@ -103,7 +103,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(181, TStudioHubManager.StudioCount);
+  AssertEquals(182, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('asset_audit_pakchunk_partitioner', Entry));
   AssertEquals(460, Entry.PhaseNumber);
 
@@ -120,7 +120,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(104, ToolsArr.Count);
+      AssertEquals(105, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -136,7 +136,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(0, PayloadObj.Integers['crossChunkLeakCount']);
         AssertTrue(PayloadObj.Floats['playGoReductionPct'] > 58.0);
-        AssertEquals(181, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(182, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

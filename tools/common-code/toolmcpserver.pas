@@ -206,7 +206,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleUtils, CastleStringUtils, CastleClassUtils, CastleInternalRttiUtils,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
   CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
-  ToolDaySequenceVault;
+  ToolDaySequenceVault, ToolMetaHumanAnimatorSolve;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1762,6 +1762,12 @@ begin
   AddToolDef('cge_evaluate_day_sequence_vault',
     'Evaluate UE 5.5 ADaySequenceActor diurnal curves, spatial UDaySequenceModifierComponent volumes & CelestialVault HIP star dome.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('source', MakePropSchema('string', 'MetaHuman capture source: stereo_hmc, audio_speech2face, or mono_webcam (default stereo_hmc).'));
+  AddToolDef('cge_solve_metahuman_animator_capture',
+    'Solve UE 5.5 UMetaHumanPerformance Stereo HMC RGB-D depth, Audio Speech2Face + tongue, or Mono Webcam onto RigLogic DNA.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2224,6 +2230,9 @@ var
   DayVlt: TDaySequenceCelestialVault;
   DayScenStr: String;
   DayRep: TDaySequenceVaultReport;
+  MhaSlv: TMetaHumanAnimatorSolver;
+  MhaSrcStr: String;
+  MhaRep: TMetaHumanAnimatorReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8294,6 +8303,52 @@ begin
       end;
     finally
       FreeAndNil(DayVlt);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_solve_metahuman_animator_capture' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MhaSrcStr := 'stereo_hmc';
+    if ArgsObj <> nil then
+      MhaSrcStr := LowerCase(ArgsObj.Get('source', 'stereo_hmc'));
+
+    MhaSlv := TMetaHumanAnimatorSolver.Create;
+    try
+      if MhaSrcStr = 'audio_speech2face' then
+        MhaSlv.Source := mhsAudioSpeech2FaceRealtime
+      else if MhaSrcStr = 'mono_webcam' then
+        MhaSlv.Source := mhsMonoWebcamVideoTrack
+      else
+        MhaSlv.Source := mhsStereoHmcDepthCapture;
+
+      MhaRep := MhaSlv.SolvePerformance;
+      MhaSlv.SpawnCaptureRigInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Solve MetaHuman Animator Capture');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MhaRep.SolvedFrameCount > 0);
+        OutPayload.Add('overallLandmarkRmseMm', MhaRep.OverallLandmarkRmseMm);
+        OutPayload.Add('solveSpeedRealtimeX', MhaRep.SolveSpeedRealtimeX);
+        OutPayload.Add('tongueArticulationPct', MhaRep.TongueArticulationPct);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MhaSlv);
     end;
     Exit;
   end;

@@ -775,6 +775,7 @@ type
       MenuItemElectraImgMediaExr: TMenuItem;
       MenuItemAssetAuditPakchunk: TMenuItem;
       MenuItemDaySequenceVault: TMenuItem;
+      MenuItemMetaHumanAnimatorSolve: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -970,6 +971,7 @@ type
     procedure MenuItemElectraImgMediaExrClick(Sender: TObject);
     procedure MenuItemAssetAuditPakchunkClick(Sender: TObject);
     procedure MenuItemDaySequenceVaultClick(Sender: TObject);
+    procedure MenuItemMetaHumanAnimatorSolveClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3506,6 +3508,11 @@ begin
   MenuItemDaySequenceVault.Caption := 'Day Sequence & CelestialVault Ephemeris Studio (ADaySequenceActor)...';
   MenuItemDaySequenceVault.OnClick := @MenuItemDaySequenceVaultClick;
   MenuItemDesign.Add(MenuItemDaySequenceVault);
+
+  MenuItemMetaHumanAnimatorSolve := TMenuItem.Create(MenuItemDesign);
+  MenuItemMetaHumanAnimatorSolve.Caption := 'MetaHuman Animator Depth & Audio Speech2Face Studio (UMetaHumanPerformance)...';
+  MenuItemMetaHumanAnimatorSolve.OnClick := @MenuItemMetaHumanAnimatorSolveClick;
+  MenuItemDesign.Add(MenuItemMetaHumanAnimatorSolve);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7641,6 +7648,12 @@ procedure TProjectForm.MenuItemDaySequenceVaultClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowDaySequenceVaultDialog;
+end;
+
+procedure TProjectForm.MenuItemMetaHumanAnimatorSolveClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMetaHumanAnimatorSolveDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

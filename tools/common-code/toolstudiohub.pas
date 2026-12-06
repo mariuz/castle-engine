@@ -803,6 +803,9 @@ begin
   Reg('day_sequence_celestial_vault', 'Day Sequence & CelestialVault Ephemeris Studio (ADaySequenceActor)', 'DaySeq',
     shcWorldEnvironment, 461, 'day sequence adaysequenceactor udaysequencemodifiercomponent celestialvault acelestialvaultdaysequenceactor hip star catalog lunar phase ephemeris spatial volume priority curve mcp',
     'ADaySequenceActor diurnal curves, spatial UDaySequenceModifierComponent volumes & CelestialVault HIP star dome (104th MCP).');
+  Reg('metahuman_animator_depth_solve', 'MetaHuman Animator Depth & Audio Speech2Face Studio (UMetaHumanPerformance)', 'MHAAnim',
+    shcCharactersAiGas, 462, 'metahuman animator umetahumanperformance umetahumanidentity stereo hmc rgbd depth conformal fit speech2face audio facial tongue solver riglogic dna mcp',
+    'Stereo HMC RGB-D conformal landmark solver & UE 5.5 Audio-Driven Speech2Face + tongue tracker (105th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
