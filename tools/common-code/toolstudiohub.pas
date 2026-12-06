@@ -763,6 +763,9 @@ begin
   Reg('lumen_card_capture_radiosity_inspector', 'Lumen OBB Mesh Cards & Surface Cache Coverage Studio (FLumenCardBuildData)', 'LumCard',
     shcMaterialsVfxLighting, 449, 'lumen mesh cards flumencardbuilddata maxlumenmeshcards 4096 surface cache atlas orthographic obb projection pink magenta missing card coverage kitbash audit mcp',
     'FLumenCardBuildData 6..12 OBB Mesh Cards, 4096x4096 Surface Cache atlas & pink missing-card coverage audit (92nd MCP).');
+  Reg('memory_insights_llm_alloc_tracker', 'Memory Insights A..B Leak Hunter & LLM Tag Budget Studio (FLowLevelMemTracker)', 'MemLLM',
+    shcPerformanceQaDeploy, 450, 'memory insights fmemoryinsightsmodule flowlevelmemtracker ellmtag llm tag budget time range a b c unfreed leak hunter callstack diff 170 milestone mcp',
+    'Memory Insights A..B unfreed callstack leak diff & 8-tag FLowLevelMemTracker budget profiler (93rd MCP — 170th Studio).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

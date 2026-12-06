@@ -164,7 +164,7 @@ var
   JsonData: TJSONData;
   ToolsArr: TJSONArray;
 begin
-  AssertEquals(169, TStudioHubManager.StudioCount);
+  AssertEquals(170, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('gltf_skin_binding', Entry));
   AssertEquals(403, Entry.PhaseNumber);
 
@@ -181,7 +181,7 @@ begin
     JsonData := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(JsonData).Objects['result'].Arrays['tools'];
-      AssertEquals(92, ToolsArr.Count);
+      AssertEquals(93, ToolsArr.Count);
     finally
       FreeAndNil(JsonData);
     end;

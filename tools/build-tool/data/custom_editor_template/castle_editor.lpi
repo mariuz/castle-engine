@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="372">
+    <Units Count="374">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1942,6 +1942,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormLumenCardAtlas"/>
       </Unit371>
+      <Unit372>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolmemoryinsightsllm.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolMemoryInsightsLlm"/>
+      </Unit372>
+      <Unit373>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formmemoryinsightsllm.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormMemoryInsightsLlm"/>
+      </Unit373>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

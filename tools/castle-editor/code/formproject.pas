@@ -763,6 +763,7 @@ type
       MenuItemPcgSubdivisionGrammar: TMenuItem;
       MenuItemSequencerTimeWarpLayers: TMenuItem;
       MenuItemLumenCardAtlas: TMenuItem;
+      MenuItemMemoryInsightsLlm: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -946,6 +947,7 @@ type
     procedure MenuItemPcgSubdivisionGrammarClick(Sender: TObject);
     procedure MenuItemSequencerTimeWarpLayersClick(Sender: TObject);
     procedure MenuItemLumenCardAtlasClick(Sender: TObject);
+    procedure MenuItemMemoryInsightsLlmClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3422,6 +3424,11 @@ begin
   MenuItemLumenCardAtlas.Caption := 'Lumen OBB Mesh Cards & Surface Cache Coverage Studio (FLumenCardBuildData)...';
   MenuItemLumenCardAtlas.OnClick := @MenuItemLumenCardAtlasClick;
   MenuItemDesign.Add(MenuItemLumenCardAtlas);
+
+  MenuItemMemoryInsightsLlm := TMenuItem.Create(MenuItemDesign);
+  MenuItemMemoryInsightsLlm.Caption := 'Memory Insights A..B Leak Hunter & LLM Tag Budget Studio (FLowLevelMemTracker)...';
+  MenuItemMemoryInsightsLlm.OnClick := @MenuItemMemoryInsightsLlmClick;
+  MenuItemDesign.Add(MenuItemMemoryInsightsLlm);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7485,6 +7492,12 @@ procedure TProjectForm.MenuItemLumenCardAtlasClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowLumenCardAtlasDialog;
+end;
+
+procedure TProjectForm.MenuItemMemoryInsightsLlmClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMemoryInsightsLlmDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

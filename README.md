@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **449+ Completed Phases** (Horizons 1–17 Complete; Horizon 18 Active), **169 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **92-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **450+ Completed Phases** (Horizons 1–18 Complete), **170 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **93-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -165,6 +165,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Sequencer Time Warp, Additive Anim Layers & 3D Motion Trail Studio (UE 5.5 UMovieSceneTimeWarpGetter & Motion Trails)](docs/images/sequencer_anim_layer_timewarp_editor.png)
 
 ![Castle Game Engine — Lumen OBB Mesh Cards & Surface Cache Coverage Studio (UE 5.5 FLumenCardBuildData & Pink Missing-Card Audit)](docs/images/lumen_card_capture_radiosity_inspector_editor.png)
+
+![Castle Game Engine — Memory Insights A..B Leak Hunter & LLM Tag Budget Studio (UE 5.5 FLowLevelMemTracker — 170 UE Studios Milestone)](docs/images/memory_insights_llm_alloc_tracker_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

@@ -103,7 +103,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(169, TStudioHubManager.StudioCount);
+  AssertEquals(170, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('lumen_card_capture_radiosity_inspector', Entry));
   AssertEquals(449, Entry.PhaseNumber);
 
@@ -120,7 +120,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(92, ToolsArr.Count);
+      AssertEquals(93, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -135,7 +135,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(12, PayloadObj.Integers['generatedCardCount']);
-        AssertEquals(169, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(170, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

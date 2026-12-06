@@ -277,6 +277,7 @@ uses
   TestToolPcgSubdivisionGrammar,
   TestToolSequencerTimeWarpLayers,
   TestToolLumenCardAtlas,
+  TestToolMemoryInsightsLlm,
   TestCastleVulkanRHI;
 
 implementation
