@@ -783,6 +783,9 @@ begin
   Reg('instanced_struct_property_bag', 'CoreUObject FInstancedStruct & FInstancedPropertyBag Studio (UPropertyBag)', 'InstBag',
     shcCharactersAiGas, 455, 'finstancedstruct finstancedpropertybag upropertybag coreuobject structutils 16b aligned inline polymorphic struct buffer guid schema migration coercion zero gc mcp',
     '16B-aligned FInstancedStruct contiguous polymorphic buffer & GUID lossless FInstancedPropertyBag migration (98th MCP).');
+  Reg('modeling_cage_attribute_baker', 'Modeling Mode High-to-Low Cage Map Baker Studio (UBakeMeshAttributeMapsTool)', 'CageBake',
+    shcArchitecturePcg, 456, 'modeling mode ubakemeshattributemapstool fmeshmapbaker high to low poly cage raycast baker mikktspace normal curvature subsurface thickness bent normal gutter dilation mcp',
+    '2.4M-to-4.8K cage raycast Normal, Curvature, SSS Thickness & 64-ray BentNormal baker (99th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

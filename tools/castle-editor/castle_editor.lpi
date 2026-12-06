@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="384">
+    <Units Count="386">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2002,6 +2002,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormInstancedStructBag"/>
       </Unit383>
+      <Unit384>
+        <Filename Value="../common-code/toolmodelingcagebaker.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolModelingCageBaker"/>
+      </Unit384>
+      <Unit385>
+        <Filename Value="code/formmodelingcagebaker.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormModelingCageBaker"/>
+      </Unit385>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

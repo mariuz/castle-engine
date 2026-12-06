@@ -283,6 +283,7 @@ uses
   TestToolNaniteSkeletalSkinning,
   TestToolPsoPrecacheBundling,
   TestToolInstancedStructBag,
+  TestToolModelingCageBaker,
   TestCastleVulkanRHI;
 
 implementation

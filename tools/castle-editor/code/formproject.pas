@@ -769,6 +769,7 @@ type
       MenuItemNaniteSkeletalSkinning: TMenuItem;
       MenuItemPsoPrecacheBundling: TMenuItem;
       MenuItemInstancedStructBag: TMenuItem;
+      MenuItemModelingCageBaker: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -958,6 +959,7 @@ type
     procedure MenuItemNaniteSkeletalSkinningClick(Sender: TObject);
     procedure MenuItemPsoPrecacheBundlingClick(Sender: TObject);
     procedure MenuItemInstancedStructBagClick(Sender: TObject);
+    procedure MenuItemModelingCageBakerClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3464,6 +3466,11 @@ begin
   MenuItemInstancedStructBag.Caption := 'CoreUObject FInstancedStruct & FInstancedPropertyBag Studio (UPropertyBag)...';
   MenuItemInstancedStructBag.OnClick := @MenuItemInstancedStructBagClick;
   MenuItemDesign.Add(MenuItemInstancedStructBag);
+
+  MenuItemModelingCageBaker := TMenuItem.Create(MenuItemDesign);
+  MenuItemModelingCageBaker.Caption := 'Modeling Mode High-to-Low Cage Map Baker Studio (UBakeMeshAttributeMapsTool)...';
+  MenuItemModelingCageBaker.OnClick := @MenuItemModelingCageBakerClick;
+  MenuItemDesign.Add(MenuItemModelingCageBaker);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7563,6 +7570,12 @@ procedure TProjectForm.MenuItemInstancedStructBagClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowInstancedStructBagDialog;
+end;
+
+procedure TProjectForm.MenuItemModelingCageBakerClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowModelingCageBakerDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
