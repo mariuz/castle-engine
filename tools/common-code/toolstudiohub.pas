@@ -789,6 +789,9 @@ begin
   Reg('animnext_parallel_pose_schedule', 'AnimNext Worker-Thread FDecorator Pose Schedule Studio (UAnimNextModule)', 'AnimNxt',
     shcCharactersAiGas, 457, 'animnext uanimnextmodule uanimnextworkspace fanimnextschedule fdecorator trait stack flodposestack worker thread taskgraph zero copy parallel animation 100 mcp milestone',
     'UE 5.5 AnimNext 8-worker FDecorator pose DAG offloading 98.6% GameThread cost (100th MCP Tool!).');
+  Reg('color_correct_regions_cdl', 'Color Correct Regions 3D ASC-CDL & Kelvin Studio (AColorCorrectRegion)', 'CCReg',
+    shcCinematicsAudioInput, 458, 'color correct regions acolorcorrectregion acolorcorrectwindow asc cdl slope offset power shadows midtones highlights color wheels kelvin stencil mask mcp',
+    'Priority-sorted 3D AColorCorrectRegion/Window volumes with ASC-CDL Slope/Offset/Power & Kelvin wheels (101st MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

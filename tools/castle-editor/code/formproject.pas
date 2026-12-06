@@ -771,6 +771,7 @@ type
       MenuItemInstancedStructBag: TMenuItem;
       MenuItemModelingCageBaker: TMenuItem;
       MenuItemAnimNextSchedule: TMenuItem;
+      MenuItemColorCorrectRegions: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -962,6 +963,7 @@ type
     procedure MenuItemInstancedStructBagClick(Sender: TObject);
     procedure MenuItemModelingCageBakerClick(Sender: TObject);
     procedure MenuItemAnimNextScheduleClick(Sender: TObject);
+    procedure MenuItemColorCorrectRegionsClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3478,6 +3480,11 @@ begin
   MenuItemAnimNextSchedule.Caption := 'AnimNext Worker-Thread FDecorator Pose Schedule Studio (UAnimNextModule)...';
   MenuItemAnimNextSchedule.OnClick := @MenuItemAnimNextScheduleClick;
   MenuItemDesign.Add(MenuItemAnimNextSchedule);
+
+  MenuItemColorCorrectRegions := TMenuItem.Create(MenuItemDesign);
+  MenuItemColorCorrectRegions.Caption := 'Color Correct Regions 3D ASC-CDL & Kelvin Studio (AColorCorrectRegion)...';
+  MenuItemColorCorrectRegions.OnClick := @MenuItemColorCorrectRegionsClick;
+  MenuItemDesign.Add(MenuItemColorCorrectRegions);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7589,6 +7596,12 @@ procedure TProjectForm.MenuItemAnimNextScheduleClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowAnimNextScheduleDialog;
+end;
+
+procedure TProjectForm.MenuItemColorCorrectRegionsClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowColorCorrectRegionsDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

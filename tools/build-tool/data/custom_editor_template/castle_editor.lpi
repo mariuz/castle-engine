@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="388">
+    <Units Count="390">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2022,6 +2022,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormAnimNextSchedule"/>
       </Unit387>
+      <Unit388>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolcolorcorrectregions.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolColorCorrectRegions"/>
+      </Unit388>
+      <Unit389>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formcolorcorrectregions.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormColorCorrectRegions"/>
+      </Unit389>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

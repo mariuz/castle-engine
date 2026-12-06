@@ -285,6 +285,7 @@ uses
   TestToolInstancedStructBag,
   TestToolModelingCageBaker,
   TestToolAnimNextSchedule,
+  TestToolColorCorrectRegions,
   TestCastleVulkanRHI;
 
 implementation
