@@ -282,6 +282,7 @@ uses
   TestToolChaosCachePlayer,
   TestToolNaniteSkeletalSkinning,
   TestToolPsoPrecacheBundling,
+  TestToolInstancedStructBag,
   TestCastleVulkanRHI;
 
 implementation

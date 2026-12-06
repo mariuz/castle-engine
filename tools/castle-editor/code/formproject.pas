@@ -768,6 +768,7 @@ type
       MenuItemChaosCachePlayer: TMenuItem;
       MenuItemNaniteSkeletalSkinning: TMenuItem;
       MenuItemPsoPrecacheBundling: TMenuItem;
+      MenuItemInstancedStructBag: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -956,6 +957,7 @@ type
     procedure MenuItemChaosCachePlayerClick(Sender: TObject);
     procedure MenuItemNaniteSkeletalSkinningClick(Sender: TObject);
     procedure MenuItemPsoPrecacheBundlingClick(Sender: TObject);
+    procedure MenuItemInstancedStructBagClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3457,6 +3459,11 @@ begin
   MenuItemPsoPrecacheBundling.Caption := 'Automated PSO Precaching & .upipelinecache Hitch Eliminator Studio (FPSOPrecacheManager)...';
   MenuItemPsoPrecacheBundling.OnClick := @MenuItemPsoPrecacheBundlingClick;
   MenuItemDesign.Add(MenuItemPsoPrecacheBundling);
+
+  MenuItemInstancedStructBag := TMenuItem.Create(MenuItemDesign);
+  MenuItemInstancedStructBag.Caption := 'CoreUObject FInstancedStruct & FInstancedPropertyBag Studio (UPropertyBag)...';
+  MenuItemInstancedStructBag.OnClick := @MenuItemInstancedStructBagClick;
+  MenuItemDesign.Add(MenuItemInstancedStructBag);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7550,6 +7557,12 @@ procedure TProjectForm.MenuItemPsoPrecacheBundlingClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowPsoPrecacheBundlingDialog;
+end;
+
+procedure TProjectForm.MenuItemInstancedStructBagClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowInstancedStructBagDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

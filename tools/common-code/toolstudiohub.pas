@@ -780,6 +780,9 @@ begin
   Reg('pso_precache_shader_bundling', 'Automated PSO Precaching & .upipelinecache Hitch Eliminator Studio (FPSOPrecacheManager)', 'PSOPrec',
     shcPerformanceQaDeploy, 454, 'pso precache fpsoprecachemanager upipelinefilecachemanager upipelinecache r.psoprecache vertexfactory materialshadermap first draw shader compilation stutter hitch proxy fallback mcp',
     'FPSOPrecacheManager async VertexFactory x ShaderMap PSO warmup, proxy fallback & .upipelinecache zero-hitch bundler (97th MCP).');
+  Reg('instanced_struct_property_bag', 'CoreUObject FInstancedStruct & FInstancedPropertyBag Studio (UPropertyBag)', 'InstBag',
+    shcCharactersAiGas, 455, 'finstancedstruct finstancedpropertybag upropertybag coreuobject structutils 16b aligned inline polymorphic struct buffer guid schema migration coercion zero gc mcp',
+    '16B-aligned FInstancedStruct contiguous polymorphic buffer & GUID lossless FInstancedPropertyBag migration (98th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

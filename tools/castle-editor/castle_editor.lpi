@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="382">
+    <Units Count="384">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1992,6 +1992,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormPsoPrecacheBundling"/>
       </Unit381>
+      <Unit382>
+        <Filename Value="../common-code/toolinstancedstructbag.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolInstancedStructBag"/>
+      </Unit382>
+      <Unit383>
+        <Filename Value="code/forminstancedstructbag.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormInstancedStructBag"/>
+      </Unit383>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
