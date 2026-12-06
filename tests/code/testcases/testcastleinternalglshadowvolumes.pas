@@ -156,7 +156,6 @@ const
   Lit = 0.2;
 var
   ColorLeft, ColorRight: TCastleColor;
-  LeftBlack, RightBlack: Boolean;
 begin
   if not CanCreateWindowForTest then
   begin
@@ -215,8 +214,7 @@ begin
     LightGreen.Shadows := true;
     Viewport.Items.Add(LightGreen);
 
-    { Several lights: each casts its own shadows. }
-    Viewport.ShadowVolumesMaxLights := 2;
+    { Several lights with Shadows: each casts its own shadows. }
     RenderFloorColors(ColorLeft, ColorRight);
     // in the green light's shadow, lit by red
     AssertTrue(ColorLeft.X > Lit);
@@ -225,18 +223,16 @@ begin
     AssertTrue(ColorRight.X < Dark);
     AssertTrue(ColorRight.Y > Lit);
 
-    { One light (default): only the main light casts shadows,
-      and other lights with shadowVolumes are off in its shadow,
-      so one side is black and the other lit by both lights. }
-    Viewport.ShadowVolumesMaxLights := 1;
+    { One light with Shadows: only the red light casts shadows,
+      the green one lights everything. }
+    LightGreen.Shadows := false;
     RenderFloorColors(ColorLeft, ColorRight);
-    LeftBlack := (ColorLeft.X < Dark) and (ColorLeft.Y < Dark);
-    RightBlack := (ColorRight.X < Dark) and (ColorRight.Y < Dark);
-    AssertTrue(LeftBlack <> RightBlack);
-    if LeftBlack then
-      AssertTrue((ColorRight.X > Lit) and (ColorRight.Y > Lit))
-    else
-      AssertTrue((ColorLeft.X > Lit) and (ColorLeft.Y > Lit));
+    // lit by both
+    AssertTrue((ColorLeft.X > Lit) and (ColorLeft.Y > Lit));
+    // in the red light's shadow, lit by green
+    AssertTrue(ColorRight.X < Dark);
+    AssertTrue(ColorRight.Y > Lit);
+    LightGreen.Shadows := true;
 
     { Without shadows: both sides lit by both lights. }
     Viewport.ShadowVolumes := false;
@@ -254,7 +250,7 @@ end;
 procedure TTestCastleInternalGLShadowVolumes.TestSeveralLightsHighDynamicRange;
 { Two white lights above a floor with a physical material, both casting
   shadow volumes (nothing is in shadow). Where both lights reach the floor,
-  rendering them in separate passes (ShadowVolumesMaxLights = 2)
+  rendering them in separate passes
   should look like rendering them at once (shadow volumes off),
   which is only true with HighDynamicRange: without it, the light passes
   are added after gamma correction, which is too bright. }
@@ -328,7 +324,6 @@ begin
 
     LightLeft := AddLight(-1);
     LightRight := AddLight(1);
-    Viewport.ShadowVolumesMaxLights := 2;
 
     Viewport.ShadowVolumes := false;
     OnePass := FloorBrightness;
@@ -564,7 +559,6 @@ begin
     AddLight(Vector3(0, 1.5, 20), Vector3(1, 1, 1), 3);
     { around the camera }
     AddLight(Vector3(0, 6, 8), Vector3(0, 0, 1), 9);
-    Viewport.ShadowVolumesMaxLights := 4;
 
     InternalShadowVolumesLightScissor := false;
     try
@@ -747,7 +741,6 @@ begin
     AddLight(Vector3(0, 1.5, 20), Vector3(1, 1, 1), 3);
     { around the camera }
     AddLight(Vector3(0, 6, 8), Vector3(0, 0, 1), 9);
-    Viewport.ShadowVolumesMaxLights := 4;
 
     InternalShadowVolumesLightDepthBounds := false;
     try
@@ -820,7 +813,6 @@ const
   Lit = 0.2;
 var
   ColorLeft, ColorRight: TCastleColor;
-  LeftBlack, RightBlack: Boolean;
 begin
   if not CanCreateWindowForTest then
   begin
@@ -877,8 +869,6 @@ begin
     LightGreen.Shadows := true;
     Viewport.Items.Add(LightGreen);
 
-    Viewport.ShadowVolumesMaxLights := 2;
-
     { casting for every light: each side in one light's shadow }
     Measure(ColorLeft, ColorRight);
     AssertTrue(ColorLeft.X > Lit);
@@ -904,15 +894,17 @@ begin
     AssertTrue(ColorRight.Y > Lit);
 
     { with one shadow light the light isn't known: the box casts
-      for the main light whatever CastShadowVolumesLight says }
-    Viewport.ShadowVolumesMaxLights := 1;
+      for the green light, though CastShadowVolumesLight says red }
+    Box.CastShadowVolumesLight := LightRed.InternalLightNode;
+    LightRed.Shadows := false;
     Measure(ColorLeft, ColorRight);
-    LeftBlack := (ColorLeft.X < Dark) and (ColorLeft.Y < Dark);
-    RightBlack := (ColorRight.X < Dark) and (ColorRight.Y < Dark);
-    AssertTrue(LeftBlack <> RightBlack);
+    AssertTrue(ColorLeft.X > Lit);
+    AssertTrue(ColorLeft.Y < Dark);
+    AssertTrue(ColorRight.X > Lit);
+    AssertTrue(ColorRight.Y > Lit);
 
     { back to every light }
-    Viewport.ShadowVolumesMaxLights := 2;
+    LightRed.Shadows := true;
     Box.CastShadowVolumesLight := nil;
     Measure(ColorLeft, ColorRight);
     AssertTrue(ColorLeft.Y < Dark);

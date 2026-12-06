@@ -1,6 +1,6 @@
 # Shadow Volumes With High Dynamic Range
 
-[Shadow volumes](https://castle-engine.io/shadow_volumes) cast by several lights ([TCastleViewport.ShadowVolumesMaxLights](https://castle-engine.io/api?id=TCastleViewport.ShadowVolumesMaxLights)) on physical (PBR) materials, with [TCastleViewport.HighDynamicRange](https://castle-engine.io/api?id=TCastleViewport.HighDynamicRange).
+[Shadow volumes](https://castle-engine.io/shadow_volumes) cast by several lights on physical (PBR) materials, with [TCastleViewport.HighDynamicRange](https://castle-engine.io/api?id=TCastleViewport.HighDynamicRange).
 
 ![Screenshot](screenshot.png)
 
@@ -8,9 +8,8 @@ Keys:
 
 - _H_: `HighDynamicRange` on / off. Without it, where the lights overlap the floor is too bright.
 - _T_: change the [tone mapping](https://castle-engine.io/api?id=ToneMapping).
-- _M_: switch `ShadowVolumesMaxLights` between 3 and 1.
 - _1_, _2_, _3_: turn a light on / off.
-- _S_: shadow volumes on / off. With `ShadowVolumesMaxLights` = 1 and shadow volumes off, all lights are rendered at once: compare with this how bright the floor should be.
+- _S_: shadow volumes on / off. With shadow volumes off, all lights are rendered at once: compare with this how bright the floor should be.
 - _Space_: stop / resume moving the lights.
 - Drag with the mouse to rotate the view (follows [TCastleExamineNavigation](https://castle-engine.io/api?id=TCastleExamineNavigation)).
 

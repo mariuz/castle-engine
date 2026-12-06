@@ -195,7 +195,6 @@
         ]
       },
       "Name" : "MainViewport",
-      "ShadowVolumesMaxLights" : 3,
       "$Children" : [
         {
           "$$ClassName" : "TCastleExamineNavigation",

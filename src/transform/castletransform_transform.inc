@@ -2264,13 +2264,13 @@
       for a light component like TCastlePointLight, its
       @link(TCastleAbstractLight.InternalLightNode)).
 
-      This matters when @link(TCastleViewport.ShadowVolumesMaxLights) > 1
-      renders the shadow volumes of each light in turn: this object
+      This matters when several lights cast shadow volumes and
+      TCastleViewport renders the shadow volumes of each light in turn: this object
       (and children) then casts for the given light only. It is for
       shadow geometry made for one light (like a precomputed shadow
       volume of a static light), that would wrongly shadow the other
       lights. @nil (default) casts for every light. When one light casts
-      shadow volumes (ShadowVolumesMaxLights = 1) the light is not known
+      shadow volumes the light is not known
       and this has no effect: use @link(Exists) then. }
     property CastShadowVolumesLight: TObject
       read FCastShadowVolumesLight write FCastShadowVolumesLight;

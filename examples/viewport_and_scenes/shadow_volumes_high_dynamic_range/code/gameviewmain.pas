@@ -18,12 +18,12 @@
 
   The design (data/gameviewmain.castle-user-interface) has three colored
   point lights with Shadows = true, a few objects with physical materials,
-  and a viewport with ShadowVolumesMaxLights = 3 and HighDynamicRange = true.
+  and a viewport with HighDynamicRange = true.
   Every light casting shadows is added in its own rendering pass.
   With HighDynamicRange, the passes are added in linear color space,
   and gamma correction and tone mapping are applied once, after the world
   is rendered: where the lights overlap, the result looks as if all lights
-  were rendered at once (like with ShadowVolumesMaxLights = 1 and shadows off).
+  were rendered at once (like with shadows off).
   Without HighDynamicRange, the passes are added after gamma correction,
   so where the lights overlap it is too bright. }
 unit GameViewMain;
@@ -97,8 +97,7 @@ begin
   if MainViewport.HighDynamicRange and not GLFeatures.ColorBufferFloat then
     S := S + ' (not supported by this GPU)';
   S := S + NL +
-    Format('Tone mapping: %s (press T to change)', [GetEnumName(TypeInfo(TToneMapping), Ord(ToneMapping))]) + NL +
-    Format('ShadowVolumesMaxLights: %d (press M to change)', [MainViewport.ShadowVolumesMaxLights]) + NL;
+    Format('Tone mapping: %s (press T to change)', [GetEnumName(TypeInfo(TToneMapping), Ord(ToneMapping))]) + NL;
   for I := 0 to High(Lights) do
     S := S + Format('Light %d: %s (press %d to toggle)', [I + 1,
       Iff(Lights[I].Exists, 'on', 'off'), I + 1]) + NL;
@@ -160,16 +159,6 @@ begin
       ToneMapping := Low(TToneMapping)
     else
       ToneMapping := Succ(ToneMapping);
-    UpdateInfo;
-    Exit(true);
-  end;
-
-  if Event.IsKey(keyM) then
-  begin
-    if MainViewport.ShadowVolumesMaxLights = 1 then
-      MainViewport.ShadowVolumesMaxLights := 3
-    else
-      MainViewport.ShadowVolumesMaxLights := 1;
     UpdateInfo;
     Exit(true);
   end;

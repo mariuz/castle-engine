@@ -75,8 +75,8 @@
     FCurrentLight: TObject;
   public
     { The light (a light node, TAbstractLightNode) whose shadow volumes
-      are rendered now, when TCastleViewport.ShadowVolumesMaxLights > 1
-      renders the lights one by one. @nil when rendering the single
+      are rendered now, when several lights cast shadow volumes
+      and TCastleViewport renders the lights one by one. @nil when rendering the single
       main light's shadow volumes (the light is not known then).
       See @link(TCastleTransform.CastShadowVolumesLight). }
     property CurrentLight: TObject read FCurrentLight write FCurrentLight;
