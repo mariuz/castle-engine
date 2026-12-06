@@ -302,6 +302,7 @@
     FSupportsExtendedDynamicState: Boolean;
     FSupportsSynchronization2: Boolean;
     FSupportsTimelineSemaphores: Boolean;
+    FSupportsPipelineCreationCacheControl: Boolean;
     FSupportsHostQueryReset: Boolean;
     FSupportsOcclusionQueryPrecise: Boolean;
     FSupportsDrawIndirectCountFeature: Boolean;
@@ -312,6 +313,8 @@
     FSupportsRayTracingPipeline: Boolean;
     FSupportsMeshShaders: Boolean;
     FSupportsTaskShaders: Boolean;
+    FSupportedDeviceExtensions: TAnsiStringArray;
+    FSupportedDeviceExtensionsForDev: VkPhysicalDevice;
     FRTShaderGroupHandleSize: Cardinal;
     FRTShaderGroupHandleAlignment: Cardinal;
     FRTShaderGroupBaseAlignment: Cardinal;
@@ -384,6 +387,7 @@
     procedure SetSupportsExtendedDynamicState(const AValue: Boolean);
     procedure SetSupportsSynchronization2(const AValue: Boolean);
     procedure SetSupportsTimelineSemaphores(const AValue: Boolean);
+    procedure CacheSupportedDeviceExtensions;
     function IsDeviceExtensionSupported(const AExtensionName: AnsiString): Boolean;
     function ComputePipelineHash(const ADesc: TRHIGraphicsPipelineDesc): UInt64;
     function GetPipelineCount: Cardinal;
@@ -720,6 +724,7 @@
     property SupportsExtendedDynamicState: Boolean read FSupportsExtendedDynamicState write SetSupportsExtendedDynamicState;
     property SupportsSynchronization2: Boolean read FSupportsSynchronization2 write SetSupportsSynchronization2;
     property SupportsTimelineSemaphores: Boolean read FSupportsTimelineSemaphores write SetSupportsTimelineSemaphores;
+    property SupportsPipelineCreationCacheControl: Boolean read FSupportsPipelineCreationCacheControl;
     property SupportsHostQueryReset: Boolean read FSupportsHostQueryReset write FSupportsHostQueryReset;
     property SupportsOcclusionQueryPrecise: Boolean read FSupportsOcclusionQueryPrecise write FSupportsOcclusionQueryPrecise;
     property SupportsShaderDrawParameters: Boolean read FSupportsShaderDrawParameters write FSupportsShaderDrawParameters;
@@ -1493,17 +1498,92 @@ begin
   SetSampleCount(Max(Cardinal(1), AntiAliasingToSampleCount(AValue)));
 end;
 
-procedure TCastleVulkanSwapchainSurface.SetSampleCount(const AValue: Cardinal);
+function ClampSwapchainSampleCount(const ADevice: TVulkanRHIDevice;
+  const ARequestedSampleCount: Cardinal): Cardinal;
 var
   MaxSamples: Cardinal;
 begin
-  if FDevice <> nil then
-    MaxSamples := FDevice.Capabilities.MaxFramebufferSampleCount
+  if ADevice <> nil then
+    MaxSamples := ADevice.Capabilities.MaxFramebufferSampleCount
   else
     MaxSamples := 8;
   if MaxSamples = 0 then
     MaxSamples := 8;
-  FSampleCount := ClampSampleCountToMask(AValue, (MaxSamples shl 1) - 1);
+  Result := ClampSampleCountToMask(ARequestedSampleCount, (MaxSamples shl 1) - 1);
+end;
+
+procedure ReleaseVulkanSwapchainState(const ADevice: TVulkanRHIDevice;
+  const ADestroySwapchainHandle: Boolean;
+  var AMSAAColor, AMSAADepth, ADepth: TVulkanRHITexture;
+  var AColorTextures: TVulkanRHITextureArray;
+  var ARenderFinishedSemaphores: TVulkanSemaphoreArray;
+  var ASwapchain: VkSwapchainKHR);
+var
+  I: Integer;
+begin
+  if ADevice <> nil then
+    ADevice.ClearFallbackFramebuffers;
+  FreeAndNil(AMSAAColor);
+  FreeAndNil(AMSAADepth);
+  FreeAndNil(ADepth);
+  for I := 0 to High(AColorTextures) do
+    FreeAndNil(AColorTextures[I]);
+  SetLength(AColorTextures, 0);
+
+  for I := 0 to High(ARenderFinishedSemaphores) do
+    if (ADevice <> nil) and (ADevice.Handle <> nil) and
+       (ARenderFinishedSemaphores[I] <> VK_NULL_HANDLE) and Assigned(vkDestroySemaphore) then
+      vkDestroySemaphore(ADevice.Handle, ARenderFinishedSemaphores[I], nil);
+  SetLength(ARenderFinishedSemaphores, 0);
+
+  if ADestroySwapchainHandle and (ASwapchain <> VK_NULL_HANDLE) then
+  begin
+    if (ADevice <> nil) and (ADevice.Handle <> nil) and Assigned(vkDestroySwapchainKHR) then
+      vkDestroySwapchainKHR(ADevice.Handle, ASwapchain, nil);
+    ASwapchain := VK_NULL_HANDLE;
+  end;
+end;
+
+procedure InitSimulatedSwapchainTextures(const ADevice: TVulkanRHIDevice;
+  const AWidth, AHeight, AImageCount: Cardinal;
+  const AColorFormat, ADepthFormat: TRHIPixelFormat;
+  const AColorDebugName, ADepthDebugName: String;
+  out ANegotiatedDepthFormat: TRHIPixelFormat;
+  out AExtent: VkExtent2D;
+  var AColorTextures: TVulkanRHITextureArray;
+  out ADepthTexture: TVulkanRHITexture);
+var
+  ImgCount, I: Cardinal;
+  ColorDesc, DepthDesc: TRHITextureDesc;
+begin
+  if (ADevice <> nil) and (ADevice.Handle <> nil) then
+    ANegotiatedDepthFormat := NegotiateOptimalPixelFormat(ADepthFormat, [tuDepthStencil], ADevice.PhysicalDevice)
+  else
+    ANegotiatedDepthFormat := ADepthFormat;
+  AExtent.width := Max(Cardinal(1), AWidth);
+  AExtent.height := Max(Cardinal(1), AHeight);
+  ImgCount := Max(Cardinal(1), AImageCount);
+
+  ColorDesc := TRHITextureDesc.Create2D(AExtent.width, AExtent.height,
+    AColorFormat, [tuColorAttachment, tuTransferSrc, tuTransferDst], 1);
+  ColorDesc.DebugName := AColorDebugName;
+  SetLength(AColorTextures, ImgCount);
+  for I := 0 to ImgCount - 1 do
+    AColorTextures[I] := TVulkanRHITexture.Create(ADevice, ColorDesc);
+
+  ADepthTexture := nil;
+  if ANegotiatedDepthFormat <> pfUndefined then
+  begin
+    DepthDesc := TRHITextureDesc.Create2D(AExtent.width, AExtent.height,
+      ANegotiatedDepthFormat, [tuDepthStencil], 1);
+    DepthDesc.DebugName := ADepthDebugName;
+    ADepthTexture := TVulkanRHITexture.Create(ADevice, DepthDesc);
+  end;
+end;
+
+procedure TCastleVulkanSwapchainSurface.SetSampleCount(const AValue: Cardinal);
+begin
+  FSampleCount := ClampSwapchainSampleCount(FDevice, AValue);
   if FSampleCount <= 1 then
   begin
     FreeAndNil(FMSAAColorTexture);
@@ -1568,20 +1648,11 @@ procedure TCastleVulkanSwapchainSurface.SimulateForTesting(
   const AImageCount: Cardinal;
   const AColorFormat, ADepthFormat: TRHIPixelFormat);
 var
-  ImgCount, I: Cardinal;
-  ColorDesc, DepthDesc: TRHITextureDesc;
+  I: Integer;
   NamePrefix: String;
 begin
   DestroySwapchainResources(True);
   FSwapchainFormat := AColorFormat;
-  if (FDevice <> nil) and (FDevice.Handle <> nil) then
-    FSwapchainDepthFormat := NegotiateOptimalPixelFormat(ADepthFormat, [tuDepthStencil], FDevice.PhysicalDevice)
-  else
-    FSwapchainDepthFormat := ADepthFormat;
-  FSwapchainExtent.width := Max(Cardinal(1), AWidth);
-  FSwapchainExtent.height := Max(Cardinal(1), AHeight);
-  FRequestedWidth := FSwapchainExtent.width;
-  FRequestedHeight := FSwapchainExtent.height;
   FSwapchainMinimized := False;
   FSwapchainSuboptimal := False;
   FCurrentImageIndex := 0;
@@ -1591,25 +1662,15 @@ begin
   else
     NamePrefix := 'SimControlSurface_';
 
-  ImgCount := Max(Cardinal(1), AImageCount);
-  ColorDesc := TRHITextureDesc.Create2D(FSwapchainExtent.width, FSwapchainExtent.height,
-    FSwapchainFormat, [tuColorAttachment, tuTransferSrc, tuTransferDst], 1);
-  ColorDesc.DebugName := NamePrefix + 'Color';
-  SetLength(FColorTextures, ImgCount);
-  SetLength(FImageInFlightFences, ImgCount);
-  for I := 0 to ImgCount - 1 do
-  begin
-    FColorTextures[I] := TVulkanRHITexture.Create(FDevice, ColorDesc);
-    FImageInFlightFences[I] := VK_NULL_HANDLE;
-  end;
+  InitSimulatedSwapchainTextures(FDevice, AWidth, AHeight, AImageCount,
+    AColorFormat, ADepthFormat, NamePrefix + 'Color', NamePrefix + 'Depth',
+    FSwapchainDepthFormat, FSwapchainExtent, FColorTextures, FDepthTexture);
+  FRequestedWidth := FSwapchainExtent.width;
+  FRequestedHeight := FSwapchainExtent.height;
 
-  if FSwapchainDepthFormat <> pfUndefined then
-  begin
-    DepthDesc := TRHITextureDesc.Create2D(FSwapchainExtent.width, FSwapchainExtent.height,
-      FSwapchainDepthFormat, [tuDepthStencil], 1);
-    DepthDesc.DebugName := NamePrefix + 'Depth';
-    FDepthTexture := TVulkanRHITexture.Create(FDevice, DepthDesc);
-  end;
+  SetLength(FImageInFlightFences, Length(FColorTextures));
+  for I := 0 to High(FImageInFlightFences) do
+    FImageInFlightFences[I] := VK_NULL_HANDLE;
 
   if FSampleCount > 1 then
     EnsureMSAATargets(FSwapchainExtent.width, FSwapchainExtent.height, FSwapchainFormat, FSwapchainDepthFormat);
@@ -1617,31 +1678,11 @@ end;
 
 procedure TCastleVulkanSwapchainSurface.DestroySwapchainResources(
   const ADestroySwapchainHandle: Boolean);
-var
-  I: Integer;
 begin
-  if FDevice <> nil then
-    FDevice.ClearFallbackFramebuffers;
-  FreeAndNil(FMSAAColorTexture);
-  FreeAndNil(FMSAADepthTexture);
-  FreeAndNil(FDepthTexture);
-  for I := 0 to High(FColorTextures) do
-    FreeAndNil(FColorTextures[I]);
-  SetLength(FColorTextures, 0);
   SetLength(FImageInFlightFences, 0);
-
-  for I := 0 to High(FRenderFinishedSemaphores) do
-    if (FDevice <> nil) and (FDevice.Handle <> nil) and
-       (FRenderFinishedSemaphores[I] <> VK_NULL_HANDLE) and Assigned(vkDestroySemaphore) then
-      vkDestroySemaphore(FDevice.Handle, FRenderFinishedSemaphores[I], nil);
-  SetLength(FRenderFinishedSemaphores, 0);
-
-  if ADestroySwapchainHandle and (FSwapchain <> VK_NULL_HANDLE) then
-  begin
-    if (FDevice <> nil) and (FDevice.Handle <> nil) and Assigned(vkDestroySwapchainKHR) then
-      vkDestroySwapchainKHR(FDevice.Handle, FSwapchain, nil);
-    FSwapchain := VK_NULL_HANDLE;
-  end;
+  ReleaseVulkanSwapchainState(FDevice, ADestroySwapchainHandle,
+    FMSAAColorTexture, FMSAADepthTexture, FDepthTexture,
+    FColorTextures, FRenderFinishedSemaphores, FSwapchain);
 end;
 
 function TCastleVulkanSwapchainSurface.GetSwapchainImageCount: Cardinal;
@@ -2528,22 +2569,9 @@ begin
 end;
 
 function TVulkanRHIDevice.GetDefaultBrdfLutSampler: TVulkanRHISampler;
-var
-  SampDesc: TRHISamplerDesc;
 begin
   if FDefaultBrdfLutSampler = nil then
-  begin
-    FillChar(SampDesc, SizeOf(SampDesc), 0);
-    SampDesc.MinFilter := sfLinear;
-    SampDesc.MagFilter := sfLinear;
-    SampDesc.MipFilter := sfLinear;
-    SampDesc.AddressModeU := amClampToEdge;
-    SampDesc.AddressModeV := amClampToEdge;
-    SampDesc.AddressModeW := amClampToEdge;
-    SampDesc.MaxAnisotropy := 1.0;
-    SampDesc.MaxLod := 1000.0;
-    FDefaultBrdfLutSampler := CreateSampler(SampDesc) as TVulkanRHISampler;
-  end;
+    FDefaultBrdfLutSampler := CreateLinearClampSampler(Self, 1000.0) as TVulkanRHISampler;
   Result := FDefaultBrdfLutSampler;
 end;
 

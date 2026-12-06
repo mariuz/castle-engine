@@ -343,6 +343,7 @@ begin
     Exit;
 
   VkTex := Texture as TVulkanRHITexture;
+  VkTex.FAttachmentHazardPending := False;
   if (FDevice <> nil) and FDevice.SupportsSynchronization2 then
   begin
     FillChar(Barrier2, SizeOf(Barrier2), 0);
@@ -392,6 +393,84 @@ begin
     vkCmdPipelineBarrier(FHandle, SrcStage, DstStage, 0, 0, nil, 0, nil, 1, @Barrier);
   Inc(FBarrierCount);
   Texture.CurrentState := NewState;
+end;
+
+procedure TVulkanRHICommandList.TransitionTexturesBatch(
+  const Textures: array of TRHITexture; const NewStates: array of TRHIResourceState);
+var
+  N, I, J, OutCount: Integer;
+  VkTex: TVulkanRHITexture;
+  Barriers2: array of VkImageMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
+  AlreadyAdded: Boolean;
+begin
+  N := Min(Length(Textures), Length(NewStates));
+  if N <= 0 then
+    Exit;
+  if (N = 1) or (FDevice = nil) or (not FDevice.SupportsSynchronization2) then
+  begin
+    for I := 0 to N - 1 do
+      TransitionTexture(Textures[I], NewStates[I]);
+    Exit;
+  end;
+
+  SetLength(Barriers2, N);
+  OutCount := 0;
+  for I := 0 to N - 1 do
+    if (Textures[I] <> nil) and (Textures[I].CurrentState <> NewStates[I]) then
+    begin
+      VkTex := Textures[I] as TVulkanRHITexture;
+      VkTex.FAttachmentHazardPending := False;
+      AlreadyAdded := False;
+      for J := 0 to OutCount - 1 do
+        if (Barriers2[J].image <> VK_NULL_HANDLE) and (Barriers2[J].image = VkTex.Image) then
+        begin
+          RHIStateToVkLayoutAndAccess2(
+            NewStates[I], Barriers2[J].newLayout, Barriers2[J].dstAccessMask, Barriers2[J].dstStageMask);
+          Textures[I].CurrentState := NewStates[I];
+          Inc(FBarrierCount);
+          AlreadyAdded := True;
+          Break;
+        end;
+      if AlreadyAdded then
+        Continue;
+
+      FillChar(Barriers2[OutCount], SizeOf(VkImageMemoryBarrier2), 0);
+      Barriers2[OutCount].sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+      RHIStateToVkLayoutAndAccess2(
+        Textures[I].CurrentState,
+        Barriers2[OutCount].oldLayout,
+        Barriers2[OutCount].srcAccessMask,
+        Barriers2[OutCount].srcStageMask);
+      RHIStateToVkLayoutAndAccess2(
+        NewStates[I],
+        Barriers2[OutCount].newLayout,
+        Barriers2[OutCount].dstAccessMask,
+        Barriers2[OutCount].dstStageMask);
+      Barriers2[OutCount].srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+      Barriers2[OutCount].dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+      Barriers2[OutCount].image := VkTex.Image;
+      Barriers2[OutCount].subresourceRange.aspectMask := VkTex.AspectMask;
+      Barriers2[OutCount].subresourceRange.baseMipLevel := 0;
+      Barriers2[OutCount].subresourceRange.levelCount := VkTex.Desc.MipLevels;
+      Barriers2[OutCount].subresourceRange.baseArrayLayer := 0;
+      Barriers2[OutCount].subresourceRange.layerCount := VkTex.Desc.DepthOrArrayLayers;
+      Textures[I].CurrentState := NewStates[I];
+      Inc(FBarrierCount);
+      Inc(OutCount);
+    end;
+
+  if OutCount > 0 then
+  begin
+    FillChar(DepInfo, SizeOf(DepInfo), 0);
+    DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    DepInfo.imageMemoryBarrierCount := Cardinal(OutCount);
+    DepInfo.pImageMemoryBarriers := @Barriers2[0];
+    if (FHandle <> nil) and Assigned(vkCmdPipelineBarrier2) then
+      vkCmdPipelineBarrier2(FHandle, @DepInfo);
+    Inc(FSync2BarrierCount);
+    Inc(FDevice.FSync2BarrierCount);
+  end;
 end;
 
 procedure TVulkanRHICommandList.EmitAliasingBarrier(const OldTexture, NewTexture: TRHITexture);
@@ -529,6 +608,7 @@ begin
 
   if VkTex.TryUploadPortabilityCubeMipmapsFromHost then
   begin
+    VkTex.FAttachmentHazardPending := False;
     Texture.CurrentState := rsShaderRead;
     Exit;
   end;
@@ -540,6 +620,7 @@ begin
     VkTex.RecordVkMipmapBlits(FHandle);
   end;
 
+  VkTex.FAttachmentHazardPending := False;
   Texture.CurrentState := rsShaderRead;
 end;
 
@@ -572,6 +653,8 @@ var
 
     if (FDevice <> nil) and FDevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2) then
     begin
+      if (ATex.CurrentState = ATargetState) and (not VkTex.FAttachmentHazardPending) then
+        Exit;
       for K := 0 to BarrierCount2 - 1 do
         if SeenImages[K] = VkTex.Image then
           Exit;
@@ -579,6 +662,7 @@ var
         Exit;
 
       SeenImages[BarrierCount2] := VkTex.Image;
+      VkTex.FAttachmentHazardPending := False;
       FillChar(Barriers2[BarrierCount2], SizeOf(VkImageMemoryBarrier2), 0);
       Barriers2[BarrierCount2].sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
       if ATex.CurrentState <> ATargetState then
@@ -631,8 +715,9 @@ var
 
     if ATex.CurrentState <> ATargetState then
       TransitionTexture(ATex, ATargetState)
-    else if Assigned(vkCmdPipelineBarrier) then
+    else if VkTex.FAttachmentHazardPending and Assigned(vkCmdPipelineBarrier) then
     begin
+      VkTex.FAttachmentHazardPending := False;
       FillChar(Barrier, SizeOf(Barrier), 0);
       Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
       if AIsDepth then
@@ -1131,7 +1216,26 @@ begin
 end;
 
 procedure TVulkanRHICommandList.EndRendering;
+var
+  I: Integer;
 begin
+  for I := 0 to High(FActiveRenderingInfo.ColorAttachments) do
+  begin
+    if FActiveRenderingInfo.ColorAttachments[I].Texture <> nil then
+      (FActiveRenderingInfo.ColorAttachments[I].Texture as TVulkanRHITexture).FAttachmentHazardPending := True;
+    if (FActiveRenderingInfo.ColorAttachments[I].ResolveTexture <> nil) and
+       (FActiveRenderingInfo.ColorAttachments[I].Texture <> nil) and
+       (FActiveRenderingInfo.ColorAttachments[I].Texture.Desc.SampleCount > 1) then
+      (FActiveRenderingInfo.ColorAttachments[I].ResolveTexture as TVulkanRHITexture).FAttachmentHazardPending := True;
+  end;
+  if FActiveRenderingInfo.HasDepthAttachment and (FActiveRenderingInfo.DepthAttachment.Texture <> nil) then
+  begin
+    (FActiveRenderingInfo.DepthAttachment.Texture as TVulkanRHITexture).FAttachmentHazardPending := True;
+    if (FActiveRenderingInfo.DepthAttachment.ResolveTexture <> nil) and
+       (FActiveRenderingInfo.DepthAttachment.Texture.Desc.SampleCount > 1) then
+      (FActiveRenderingInfo.DepthAttachment.ResolveTexture as TVulkanRHITexture).FAttachmentHazardPending := True;
+  end;
+
   FIsRendering := False;
   FCurrentPassHasCommands := False;
   FViewportPendingReapply := False;

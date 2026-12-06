@@ -863,9 +863,13 @@ begin
     FreeAndNil(FBloomMipTextures[I]);
   FreeAndNil(FHDRSceneTexture);
 
+  { AMD RDNA DCC & NVIDIA ROP Compression Guideline:
+    Keep VK_IMAGE_USAGE_STORAGE_BIT (tuStorage) OFF the primary HDR color render target
+    so hardware Delta Color Compression (DCC) / ROP compression stays active during 3D passes,
+    and keep tuColorAttachment OFF compute-only Bloom mip scratch images. }
   TexDesc := TRHITextureDesc.Create2D(
     FWidth, FHeight, pfRGBA16_Float,
-    [tuColorAttachment, tuSampled, tuStorage, tuTransferSrc, tuTransferDst], 1, 1);
+    [tuColorAttachment, tuSampled, tuTransferSrc, tuTransferDst], 1, 1);
   TexDesc.DebugName := 'HDRSceneColorTarget';
   FHDRSceneTexture := FDevice.CreateTexture(TexDesc) as TVulkanRHITexture;
 
@@ -876,7 +880,7 @@ begin
   begin
     TexDesc := TRHITextureDesc.Create2D(
       MipW, MipH, pfRGBA16_Float,
-      [tuColorAttachment, tuSampled, tuStorage, tuTransferSrc, tuTransferDst], 1, 1);
+      [tuSampled, tuStorage, tuTransferSrc, tuTransferDst], 1, 1);
     TexDesc.DebugName := Format('BloomPyramidMip_%d', [M]);
     FBloomMipTextures[M] := FDevice.CreateTexture(TexDesc) as TVulkanRHITexture;
     Inc(FBloomMipCount);
@@ -1028,26 +1032,16 @@ begin
   if (FCompositePipeline <> nil) and (FCompositePipelineFormat = EffFormat) then
     Exit(FCompositePipeline);
 
+  InitGraphicsPipelineDescDefaults(PipeDesc);
   PipeDesc.VertexShader := FCompositeVertShader;
   PipeDesc.FragmentShader := FCompositeFragShader;
-  PipeDesc.GeometryShader := nil;
-  PipeDesc.TaskShader := nil;
-  PipeDesc.MeshShader := nil;
-  PipeDesc.VertexInput.Bindings := nil;
-  PipeDesc.VertexInput.Attributes := nil;
-  PipeDesc.Topology := ptTriangleList;
-  PipeDesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
   PipeDesc.Rasterizer.CullMode := cmNone;
-  PipeDesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDisabled;
-  PipeDesc.BlendState := TRHIBlendStateDesc.DefaultOpaque;
   SetLength(PipeDesc.DescriptorSetLayouts, 1);
   PipeDesc.DescriptorSetLayouts[0] := FCompositeDescriptorLayout;
   PipeDesc.PushConstantSize := SizeOf(TCastleHDRCompositePushConstants);
   PipeDesc.PushConstantStages := [ssFragment];
   SetLength(PipeDesc.ColorAttachmentFormats, 1);
   PipeDesc.ColorAttachmentFormats[0] := EffFormat;
-  PipeDesc.DepthAttachmentFormat := pfUndefined;
-  PipeDesc.SampleCount := 1;
   PipeDesc.DebugName := 'HDRCompositeFullscreenPSO';
 
   FCompositePipeline := FDevice.GetOrCreatePipeline(PipeDesc);
@@ -1441,13 +1435,13 @@ begin
 
   HDRColorDesc := TRHITextureDesc.Create2D(
     FWidth, FHeight, pfRGBA16_Float,
-    [tuColorAttachment, tuSampled, tuStorage], 1, 1);
+    [tuColorAttachment, tuSampled], 1, 1);
   HDRDepthDesc := TRHITextureDesc.Create2D(
     FWidth, FHeight, pfD32_Float,
     [tuDepthStencil, tuSampled], 1, 1);
   BloomMip0Desc := TRHITextureDesc.Create2D(
     Max(Cardinal(1), FWidth div 2), Max(Cardinal(1), FHeight div 2), pfRGBA16_Float,
-    [tuColorAttachment, tuSampled, tuStorage], 1, 1);
+    [tuSampled, tuStorage], 1, 1);
 
   HSceneHDR := AGraph.DeclareTransientTexture('RG_HDRSceneColor', HDRColorDesc);
   HSceneDepth := AGraph.DeclareTransientTexture('RG_HDRSceneDepth', HDRDepthDesc);
@@ -1630,7 +1624,7 @@ begin
 
   HDRColorDesc := TRHITextureDesc.Create2D(
     FWidth, FHeight, pfRGBA16_Float,
-    [tuColorAttachment, tuSampled, tuStorage, tuTransferSrc, tuTransferDst], 1, 1);
+    [tuColorAttachment, tuSampled, tuTransferSrc, tuTransferDst], 1, 1);
   HDRLitDesc := TRHITextureDesc.Create2D(
     FWidth, FHeight, pfRGBA16_Float,
     [tuSampled, tuStorage, tuTransferSrc], 1, 1);
