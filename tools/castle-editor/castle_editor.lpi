@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="346">
+    <Units Count="348">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1812,6 +1812,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormNiagaraFluidsGrid3d"/>
       </Unit345>
+      <Unit346>
+        <Filename Value="../common-code/toolmassavoidancelod.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolMassAvoidanceLod"/>
+      </Unit346>
+      <Unit347>
+        <Filename Value="code/formmassavoidancelod.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormMassAvoidanceLod"/>
+      </Unit347>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

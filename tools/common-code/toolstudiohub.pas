@@ -722,6 +722,9 @@ begin
   Reg('niagara_fluids_flip_grid3d', 'Niagara Fluids Grid3D Pressure-Jacobi Plume & FLIP Splash Tank Studio', 'Fluid3D',
     shcMaterialsVfxLighting, 436, 'niagara fluids grid3d uniagaradatainterfacegrid3dcollection mac staggered pressure jacobi divergence free gas pyro plume flip pic splash tank vorticity mcp',
     '8x12x8 Niagara Fluids MAC Pressure-Jacobi gas plume + 95% FLIP / 5% PIC splash tank solver (79th MCP).');
+  Reg('mass_avoidance_navmesh_lanes', 'MassAvoidance Predictive TTC Steering & 4-Bucket MassLOD Studio', 'MassAvd',
+    shcCharactersAiGas, 437, 'massavoidance umassmovingavoidanceprocessor umassstandingavoidanceprocessor umasssimulationlodprocessor predictive ttc steering force standing obstacle high medium low off lod mcp',
+    'Predictive TTC capsule steering + standing obstacle deflection & 60/20/5/0Hz MassLOD buckets (80th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

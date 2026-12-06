@@ -264,6 +264,7 @@ uses
   TestToolChaosModularVehicle,
   TestToolWaterBuoyancyPontoons,
   TestToolNiagaraFluidsGrid3d,
+  TestToolMassAvoidanceLod,
   TestCastleVulkanRHI;
 
 implementation

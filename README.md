@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **436+ Completed Phases** (Horizons 1–16 Complete; Horizon 17 Active), **156 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **79-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **437+ Completed Phases** (Horizons 1–16 Complete; Horizon 17 Active), **157 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **80-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -139,6 +139,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Water Gerstner Ocean Spectrum & 4-Pontoon UBuoyancyComponent Studio (UE 5.5 Dispersion Waves & Archimedes Lift)](docs/images/water_zone_gerstner_buoyancy_editor.png)
 
 ![Castle Game Engine — Niagara Fluids Grid3D Pressure-Jacobi Plume & FLIP Splash Tank Studio (UE 5.5 MAC Projection & FLIP/PIC)](docs/images/niagara_fluids_flip_grid3d_editor.png)
+
+![Castle Game Engine — MassAvoidance Predictive TTC Steering & 4-Bucket MassLOD Studio (UE 5.5 UMassMovingAvoidanceProcessor & MassSimulationLOD)](docs/images/mass_avoidance_navmesh_lanes_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

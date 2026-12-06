@@ -750,6 +750,7 @@ type
       MenuItemChaosModularVehicle: TMenuItem;
       MenuItemWaterBuoyancyPontoons: TMenuItem;
       MenuItemNiagaraFluidsGrid3d: TMenuItem;
+      MenuItemMassAvoidanceLod: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -920,6 +921,7 @@ type
     procedure MenuItemChaosModularVehicleClick(Sender: TObject);
     procedure MenuItemWaterBuoyancyPontoonsClick(Sender: TObject);
     procedure MenuItemNiagaraFluidsGrid3dClick(Sender: TObject);
+    procedure MenuItemMassAvoidanceLodClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3331,6 +3333,11 @@ begin
   MenuItemNiagaraFluidsGrid3d.Caption := 'Niagara Fluids Grid3D Pressure-Jacobi Plume & FLIP Splash Tank Studio...';
   MenuItemNiagaraFluidsGrid3d.OnClick := @MenuItemNiagaraFluidsGrid3dClick;
   MenuItemDesign.Add(MenuItemNiagaraFluidsGrid3d);
+
+  MenuItemMassAvoidanceLod := TMenuItem.Create(MenuItemDesign);
+  MenuItemMassAvoidanceLod.Caption := 'MassAvoidance Predictive TTC Steering & 4-Bucket MassLOD Studio...';
+  MenuItemMassAvoidanceLod.OnClick := @MenuItemMassAvoidanceLodClick;
+  MenuItemDesign.Add(MenuItemMassAvoidanceLod);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7316,6 +7323,12 @@ procedure TProjectForm.MenuItemNiagaraFluidsGrid3dClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowNiagaraFluidsGrid3dDialog;
+end;
+
+procedure TProjectForm.MenuItemMassAvoidanceLodClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMassAvoidanceLodDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
