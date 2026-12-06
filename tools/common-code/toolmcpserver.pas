@@ -207,7 +207,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
   CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
-  ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl;
+  ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1805,6 +1805,12 @@ begin
   AddToolDef('cge_dispatch_pcg_gpu_hlsl_kernel',
     'Dispatch UE 5.5 PCG GPU Compute (UPCGCustomHLSLSettings bExecuteOnGPU) writing directly to RHI IndirectISM buffers.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Material Analyzer mode: consolidated_uniforms, half_float_vgpr, or raw_explosion (default consolidated_uniforms).'));
+  AddToolDef('cge_analyze_material_vgpr_permutations',
+    'Analyze UE 5.5 SMaterialAnalyzer StaticSwitch permutations & VGPR SIMD wavefront occupancy.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2288,6 +2294,9 @@ var
   PcgGpu: TPcgGpuComputeHlslSpawner;
   PcgBkStr: String;
   PcgRep: TPcgGpuComputeReport;
+  MatOpt: TMaterialAnalyzerVgprOptimizer;
+  MatModeStr: String;
+  MatRep: TMaterialAnalyzerVgprReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8680,6 +8689,52 @@ begin
       end;
     finally
       FreeAndNil(PcgGpu);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_analyze_material_vgpr_permutations' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MatModeStr := 'consolidated_uniforms';
+    if ArgsObj <> nil then
+      MatModeStr := LowerCase(ArgsObj.Get('mode', 'consolidated_uniforms'));
+
+    MatOpt := TMaterialAnalyzerVgprOptimizer.Create;
+    try
+      if MatModeStr = 'half_float_vgpr' then
+        MatOpt.Mode := mamHalfFloatVgprWaveBoost
+      else if MatModeStr = 'raw_explosion' then
+        MatOpt.Mode := mamUnoptimizedSwitchExplosion
+      else
+        MatOpt.Mode := mamConsolidatedDynamicUniforms;
+
+      MatRep := MatOpt.AnalyzePermutations;
+      MatOpt.SpawnOccupancyTowersInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Analyze Material VGPR Permutations');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MatRep.CompiledPermutations > 0);
+        OutPayload.Add('compiledPermutations', MatRep.CompiledPermutations);
+        OutPayload.Add('permutationReductionPct', MatRep.PermutationReductionPct);
+        OutPayload.Add('meanSimdOccupancyPct', MatRep.MeanSimdOccupancyPct);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MatOpt);
     end;
     Exit;
   end;

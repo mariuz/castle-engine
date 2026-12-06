@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="410">
+    <Units Count="412">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2132,6 +2132,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormPcgGpuComputeHlsl"/>
       </Unit409>
+      <Unit410>
+        <Filename Value="../common-code/toolmaterialanalyzervgpr.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolMaterialAnalyzerVgpr"/>
+      </Unit410>
+      <Unit411>
+        <Filename Value="code/formmaterialanalyzervgpr.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormMaterialAnalyzerVgpr"/>
+      </Unit411>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

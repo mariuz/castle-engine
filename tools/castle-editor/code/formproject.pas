@@ -782,6 +782,7 @@ type
       MenuItemNetworkInsightsPushModel: TMenuItem;
       MenuItemPixelInspectorRdg: TMenuItem;
       MenuItemPcgGpuComputeHlsl: TMenuItem;
+      MenuItemMaterialAnalyzerVgpr: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -984,6 +985,7 @@ type
     procedure MenuItemNetworkInsightsPushModelClick(Sender: TObject);
     procedure MenuItemPixelInspectorRdgClick(Sender: TObject);
     procedure MenuItemPcgGpuComputeHlslClick(Sender: TObject);
+    procedure MenuItemMaterialAnalyzerVgprClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3555,6 +3557,11 @@ begin
   MenuItemPcgGpuComputeHlsl.Caption := 'PCG GPU Compute & Custom HLSL Spawner Studio (UPCGCustomHLSLSettings)...';
   MenuItemPcgGpuComputeHlsl.OnClick := @MenuItemPcgGpuComputeHlslClick;
   MenuItemDesign.Add(MenuItemPcgGpuComputeHlsl);
+
+  MenuItemMaterialAnalyzerVgpr := TMenuItem.Create(MenuItemDesign);
+  MenuItemMaterialAnalyzerVgpr.Caption := 'Material Analyzer & Shader VGPR Wave Occupancy Studio (SMaterialAnalyzer)...';
+  MenuItemMaterialAnalyzerVgpr.OnClick := @MenuItemMaterialAnalyzerVgprClick;
+  MenuItemDesign.Add(MenuItemMaterialAnalyzerVgpr);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7732,6 +7739,12 @@ procedure TProjectForm.MenuItemPcgGpuComputeHlslClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowPcgGpuComputeHlslDialog;
+end;
+
+procedure TProjectForm.MenuItemMaterialAnalyzerVgprClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMaterialAnalyzerVgprDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

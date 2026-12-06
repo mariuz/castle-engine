@@ -154,7 +154,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(188, TStudioHubManager.StudioCount);
+  AssertEquals(189, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('asset_reference_viewer', Entry));
   AssertEquals(409, Entry.PhaseNumber);
 
@@ -172,7 +172,7 @@ begin
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(111, ToolsArr.Count);
+      AssertEquals(112, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -190,7 +190,7 @@ begin
         AssertTrue(PayloadObj.Get('ok', false));
         AssertEquals(3, PayloadObj.Integers['directReferencerCount']);
         AssertEquals('material_instance', PayloadObj.Get('routedStudioId', ''));
-        AssertEquals(188, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(189, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

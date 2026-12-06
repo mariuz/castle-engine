@@ -296,6 +296,7 @@ uses
   TestToolNetworkInsightsPushModel,
   TestToolPixelInspectorRdg,
   TestToolPcgGpuComputeHlsl,
+  TestToolMaterialAnalyzerVgpr,
   TestCastleVulkanRHI;
 
 implementation

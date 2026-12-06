@@ -824,6 +824,9 @@ begin
   Reg('pcg_gpu_compute_hlsl_spawner', 'PCG GPU Compute & Custom HLSL Spawner Studio (UPCGCustomHLSLSettings)', 'PCGGPU',
     shcWorldEnvironment, 468, 'pcg gpu compute upcgcustomhlslsettings bexecuteongpu hlsl compute kernel indirect ism drawindexedindirect zero cpu pcie readback spatial hash self prune mcp',
     'UPCGCustomHLSLSettings bExecuteOnGPU 5-stage HLSL compute spawner with 0.0 MB PCIe readback (111th MCP).');
+  Reg('material_analyzer_vgpr_occupancy', 'Material Analyzer & Shader VGPR Wave Occupancy Studio (SMaterialAnalyzer)', 'MatAnlz',
+    shcMaterialsVfxLighting, 469, 'material analyzer smaterialanalyzer shader statistics sshaderstatistics static switch permutation consolidation min16float vgpr sgpr simd wave occupancy rdna3 ada mcp',
+    'SMaterialAnalyzer StaticSwitch permutation consolidation & VGPR SIMD wave occupancy optimizer (112th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
