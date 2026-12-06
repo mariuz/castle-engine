@@ -795,6 +795,9 @@ begin
   Reg('electra_imgmedia_exr_streamer', 'Electra & ImgMedia Tiled OpenEXR Mip Streamer Studio (UImgMediaSource)', 'ImgEXR',
     shcCinematicsAudioInput, 459, 'electra media player imgmedia uimgmediasource umediaplatecomponent tiled openexr exr mip camera distance frustum tile culling pts lip sync ring buffer mcp',
     'Camera-distance UImgMediaSource tiled OpenEXR mip/tile culling & Electra PTS A/V sync (102nd MCP).');
+  Reg('asset_audit_pakchunk_partitioner', 'Asset Audit & UPrimaryAssetLabel Pakchunk Partitioner Studio (UAssetManager)', 'PakChnk',
+    shcPerformanceQaDeploy, 460, 'asset audit uassetmanager uprimaryassetlabel pakchunk0 pakchunk playgo progressive install chunkdownloader cdn delta hard reference leak tsoftobjectptr 180 milestone mcp',
+    'UPrimaryAssetLabel pakchunk0..5 PlayGo partitioner, hard-reference leak auditor & ChunkDownloader delta (103rd MCP — 180th Studio).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

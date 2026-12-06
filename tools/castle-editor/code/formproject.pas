@@ -773,6 +773,7 @@ type
       MenuItemAnimNextSchedule: TMenuItem;
       MenuItemColorCorrectRegions: TMenuItem;
       MenuItemElectraImgMediaExr: TMenuItem;
+      MenuItemAssetAuditPakchunk: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -966,6 +967,7 @@ type
     procedure MenuItemAnimNextScheduleClick(Sender: TObject);
     procedure MenuItemColorCorrectRegionsClick(Sender: TObject);
     procedure MenuItemElectraImgMediaExrClick(Sender: TObject);
+    procedure MenuItemAssetAuditPakchunkClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3492,6 +3494,11 @@ begin
   MenuItemElectraImgMediaExr.Caption := 'Electra & ImgMedia Tiled OpenEXR Mip Streamer Studio (UImgMediaSource)...';
   MenuItemElectraImgMediaExr.OnClick := @MenuItemElectraImgMediaExrClick;
   MenuItemDesign.Add(MenuItemElectraImgMediaExr);
+
+  MenuItemAssetAuditPakchunk := TMenuItem.Create(MenuItemDesign);
+  MenuItemAssetAuditPakchunk.Caption := 'Asset Audit & UPrimaryAssetLabel Pakchunk Partitioner Studio (UAssetManager)...';
+  MenuItemAssetAuditPakchunk.OnClick := @MenuItemAssetAuditPakchunkClick;
+  MenuItemDesign.Add(MenuItemAssetAuditPakchunk);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7615,6 +7622,12 @@ procedure TProjectForm.MenuItemElectraImgMediaExrClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowElectraImgMediaExrDialog;
+end;
+
+procedure TProjectForm.MenuItemAssetAuditPakchunkClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowAssetAuditPakchunkDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

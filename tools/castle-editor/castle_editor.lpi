@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="392">
+    <Units Count="394">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2042,6 +2042,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormElectraImgMediaExr"/>
       </Unit391>
+      <Unit392>
+        <Filename Value="../common-code/toolassetauditpakchunk.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolAssetAuditPakchunk"/>
+      </Unit392>
+      <Unit393>
+        <Filename Value="code/formassetauditpakchunk.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormAssetAuditPakchunk"/>
+      </Unit393>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

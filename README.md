@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **459+ Completed Phases** (Horizons 1–18 Complete; Horizon 19 Active), **179 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **102-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **460+ Completed Phases** (Horizons 1–19 Complete), **180 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **103-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -185,6 +185,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Color Correct Regions 3D ASC-CDL & Kelvin Grading Studio (UE 5.5 AColorCorrectRegion)](docs/images/color_correct_regions_cdl_editor.png)
 
 ![Castle Game Engine — Electra & ImgMedia Tiled OpenEXR Mip Streamer Studio (UE 5.5 UImgMediaSource)](docs/images/electra_imgmedia_exr_streamer_editor.png)
+
+![Castle Game Engine — Asset Audit & UPrimaryAssetLabel Pakchunk Partitioner Studio (UE 5.5 UAssetManager — 180 UE Studios Milestone)](docs/images/asset_audit_pakchunk_partitioner_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

@@ -287,6 +287,7 @@ uses
   TestToolAnimNextSchedule,
   TestToolColorCorrectRegions,
   TestToolElectraImgMediaExr,
+  TestToolAssetAuditPakchunk,
   TestCastleVulkanRHI;
 
 implementation

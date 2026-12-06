@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(179, TStudioHubManager.StudioCount);
+  AssertEquals(180, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('instanced_struct_property_bag', Entry));
   AssertEquals(455, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(102, ToolsArr.Count);
+      AssertEquals(103, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(0, PayloadObj.Integers['gcTrackedUObjectCount']);
-        AssertEquals(179, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(180, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;
