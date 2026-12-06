@@ -961,36 +961,13 @@ begin
 end;
 
 procedure TCastleVulkanMeshletCuller.EnsureMeshletRenderPipelines;
-var
-  MeshBinds: array[0..2] of TRHIDescriptorBindingDesc;
-  CullBinds: array[0..4] of TRHIDescriptorBindingDesc;
-  CompDesc: TRHIComputePipelineDesc;
-  I: Integer;
 begin
   if FMeshDrawLayout = nil then
-  begin
-    for I := 0 to 2 do
-    begin
-      MeshBinds[I] := Default(TRHIDescriptorBindingDesc);
-      MeshBinds[I].Binding := I;
-      MeshBinds[I].DescriptorType := dtStorageBuffer;
-      MeshBinds[I].Count := 1;
-      MeshBinds[I].StageFlags := [ssTask, ssMesh];
-    end;
-    FMeshDrawLayout := FDevice.CreateDescriptorSetLayout(MeshBinds);
-  end;
+    FMeshDrawLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssTask, ssMesh],
+      [dtStorageBuffer, dtStorageBuffer, dtStorageBuffer]);
   if FSoftwareCullLayout = nil then
-  begin
-    for I := 0 to 4 do
-    begin
-      CullBinds[I] := Default(TRHIDescriptorBindingDesc);
-      CullBinds[I].Binding := I;
-      CullBinds[I].DescriptorType := dtStorageBuffer;
-      CullBinds[I].Count := 1;
-      CullBinds[I].StageFlags := [ssCompute];
-    end;
-    FSoftwareCullLayout := FDevice.CreateDescriptorSetLayout(CullBinds);
-  end;
+    FSoftwareCullLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+      [dtStorageBuffer, dtStorageBuffer, dtStorageBuffer, dtStorageBuffer, dtStorageBuffer]);
   if (FMeshDrawSet = nil) and (FMeshletBuffer <> nil) and
      (FMeshletVertexBuffer <> nil) and (FMeshletTriangleBuffer <> nil) then
   begin
@@ -1019,16 +996,9 @@ begin
   if FSoftwareCullShader = nil then
     FSoftwareCullShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, '// MeshletCullCS', 'MeshletCullCS');
   if FSoftwareCullPipeline = nil then
-  begin
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FSoftwareCullShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FSoftwareCullLayout;
-    CompDesc.PushConstantSize := 32;
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'MeshletSoftwareCullPipeline';
-    FSoftwareCullPipeline := FDevice.CreateComputePipeline(CompDesc);
-  end;
+    FSoftwareCullPipeline := CreateSingleSetComputePSO(
+      FDevice, FSoftwareCullShader, FSoftwareCullLayout, 32,
+      'MeshletSoftwareCullPipeline', False);
   if FDevice.SupportsMeshShaders and (FMeshShader = nil) then
     FMeshShader := FDevice.CreateShaderModuleFromGLSL(ssMesh, '// MeshletMeshEXT', 'MeshletMeshEXT');
   if FDevice.SupportsMeshShaders and FDevice.SupportsTaskShaders and (FTaskShader = nil) then
@@ -1077,6 +1047,18 @@ begin
   Inc(FDispatchCount);
 end;
 
+procedure InitMeshletBaseGraphicsPipeDesc(out ADesc: TRHIGraphicsPipelineDesc;
+  const AColorFormat: TRHIPixelFormat; const AFragShader: TRHIShaderModule;
+  const ADebugName: String);
+begin
+  InitGraphicsPipelineDescDefaults(ADesc);
+  ADesc.FragmentShader := AFragShader;
+  ADesc.Rasterizer.CullMode := cmNone;
+  SetLength(ADesc.ColorAttachmentFormats, 1);
+  ADesc.ColorAttachmentFormats[0] := AColorFormat;
+  ADesc.DebugName := ADebugName;
+end;
+
 function TCastleVulkanMeshletCuller.RenderMeshlets(
   const ACommandList: TVulkanRHICommandList;
   const AColorFormat: TRHIPixelFormat;
@@ -1108,24 +1090,14 @@ begin
   if UseHwMesh then
   begin
     UseHwTask := FUseTaskShader and FDevice.SupportsTaskShaders and (FTaskShader <> nil);
-    PDesc := Default(TRHIGraphicsPipelineDesc);
-    PDesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
-    PDesc.BlendState := TRHIBlendStateDesc.DefaultOpaque;
-    PDesc.SampleCount := 1;
+    InitMeshletBaseGraphicsPipeDesc(PDesc, AColorFormat, FFragShader, 'MeshletHardwareMeshPipeline');
     if UseHwTask then
       PDesc.TaskShader := FTaskShader;
     PDesc.MeshShader := FMeshShader;
-    PDesc.FragmentShader := FFragShader;
-    PDesc.Rasterizer.CullMode := cmNone;
-    PDesc.DepthStencil.DepthTestEnable := False;
-    PDesc.DepthStencil.DepthWriteEnable := False;
-    SetLength(PDesc.ColorAttachmentFormats, 1);
-    PDesc.ColorAttachmentFormats[0] := AColorFormat;
     SetLength(PDesc.DescriptorSetLayouts, 1);
     PDesc.DescriptorSetLayouts[0] := FMeshDrawLayout;
     PDesc.PushConstantSize := SizeOf(PC);
     PDesc.PushConstantStages := [ssTask, ssMesh];
-    PDesc.DebugName := 'MeshletHardwareMeshPipeline';
     Pipe := FDevice.GetOrCreatePipeline(PDesc);
 
     FillChar(PC, SizeOf(PC), 0);
@@ -1160,16 +1132,8 @@ begin
   if (FExpandedVertexBuffer = nil) or (FSoftwareIndirectDrawBuffer = nil) then
     Exit(False);
 
-  PDesc := Default(TRHIGraphicsPipelineDesc);
-  PDesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
-  PDesc.BlendState := TRHIBlendStateDesc.DefaultOpaque;
-  PDesc.SampleCount := 1;
+  InitMeshletBaseGraphicsPipeDesc(PDesc, AColorFormat, FFragShader, 'MeshletSoftwareFallbackPipeline');
   PDesc.VertexShader := FFallbackVertShader;
-  PDesc.FragmentShader := FFragShader;
-  PDesc.Topology := ptTriangleList;
-  PDesc.Rasterizer.CullMode := cmNone;
-  PDesc.DepthStencil.DepthTestEnable := False;
-  PDesc.DepthStencil.DepthWriteEnable := False;
   SetLength(PDesc.VertexInput.Bindings, 1);
   PDesc.VertexInput.Bindings[0].Binding := 0;
   PDesc.VertexInput.Bindings[0].Stride := 32;
@@ -1179,13 +1143,12 @@ begin
   PDesc.VertexInput.Attributes[0].Binding := 0;
   PDesc.VertexInput.Attributes[0].Format := vafVector4;
   PDesc.VertexInput.Attributes[0].Offset := 0;
+  PDesc.VertexInput.Attributes[0].AttributeName := '';
   PDesc.VertexInput.Attributes[1].Location := 1;
   PDesc.VertexInput.Attributes[1].Binding := 0;
   PDesc.VertexInput.Attributes[1].Format := vafVector4;
   PDesc.VertexInput.Attributes[1].Offset := 16;
-  SetLength(PDesc.ColorAttachmentFormats, 1);
-  PDesc.ColorAttachmentFormats[0] := AColorFormat;
-  PDesc.DebugName := 'MeshletSoftwareFallbackPipeline';
+  PDesc.VertexInput.Attributes[1].AttributeName := '';
   Pipe := FDevice.GetOrCreatePipeline(PDesc);
 
   ACommandList.BindPipeline(Pipe);
@@ -1294,7 +1257,6 @@ end;
 
 procedure TCastleVulkanShaderBindingTable.EnsureHardwareRTPipelineAndSBT;
 var
-  Binds: array[0..1] of TRHIDescriptorBindingDesc;
   SetLayoutHandle: VkDescriptorSetLayout;
   PushRange: VkPushConstantRange;
   LayoutInfo: VkPipelineLayoutCreateInfo;
@@ -1314,20 +1276,8 @@ begin
   EnsureSBTBuffer(1, 1);
 
   if FRTDescriptorLayout = nil then
-  begin
-    Binds[0] := Default(TRHIDescriptorBindingDesc);
-    Binds[0].Binding := 0;
-    Binds[0].DescriptorType := dtAccelerationStructure;
-    Binds[0].Count := 1;
-    Binds[0].StageFlags := [ssRayGen, ssCompute];
-
-    Binds[1] := Default(TRHIDescriptorBindingDesc);
-    Binds[1].Binding := 1;
-    Binds[1].DescriptorType := dtStorageImage;
-    Binds[1].Count := 1;
-    Binds[1].StageFlags := [ssRayGen, ssCompute];
-    FRTDescriptorLayout := FDevice.CreateDescriptorSetLayout(Binds) as TVulkanRHIDescriptorSetLayout;
-  end;
+    FRTDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice,
+      [ssRayGen, ssCompute], [dtAccelerationStructure, dtStorageImage]) as TVulkanRHIDescriptorSetLayout;
   if FRTDescriptorSet = nil then
     FRTDescriptorSet := FDevice.CreateDescriptorSet(FRTDescriptorLayout) as TVulkanRHIDescriptorSet;
 
@@ -1575,6 +1525,121 @@ begin
   FLBVHTriangleCount := 0;
 end;
 
+procedure ResetBLASEntry(var AEntry: TCastleVulkanBLASEntry; const ABLASID, ATriangleCount: Cardinal);
+begin
+  AEntry.BLASID := ABLASID;
+  AEntry.TriangleCount := ATriangleCount;
+  AEntry.UncompactedBytes := 0;
+  AEntry.CompactedBytes := 0;
+  AEntry.IsCompacted := False;
+  AEntry.Handle := VK_NULL_HANDLE;
+  AEntry.DeviceAddress := 0;
+  AEntry.BackingBuffer := nil;
+  AEntry.VertexBuffer := nil;
+  AEntry.IndexBuffer := nil;
+  SetLength(AEntry.CPUVertices, 0);
+  SetLength(AEntry.CPUIndices, 0);
+end;
+
+procedure BuildAndSubmitVkAccelerationStructure(const ADevice: TVulkanRHIDevice;
+  var ABuildInfo: VkAccelerationStructureBuildGeometryInfoKHR;
+  const APrimitiveCount: Cardinal;
+  const ABackingBufName, AScratchBufName, ACreateLabel: String;
+  out ABackingBuffer: TVulkanRHIBuffer;
+  out AHandle: VkAccelerationStructureKHR;
+  out ABuildSizeBytes: UInt64;
+  out ADeviceAddress: UInt64);
+var
+  SizesInfo: VkAccelerationStructureBuildSizesInfoKHR;
+  CreateInfo: VkAccelerationStructureCreateInfoKHR;
+  AddrInfo: VkAccelerationStructureDeviceAddressInfoKHR;
+  ScratchBuf: TVulkanRHIBuffer;
+  RangeInfo: VkAccelerationStructureBuildRangeInfoKHR;
+  PRangeInfo: PVkAccelerationStructureBuildRangeInfoKHR;
+  Cmd: VkCommandBuffer;
+  MemBarrier2: VkMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
+  MemBarrier: VkMemoryBarrier;
+  PrimCountLocal: Cardinal;
+begin
+  PrimCountLocal := APrimitiveCount;
+  FillChar(SizesInfo, SizeOf(SizesInfo), 0);
+  SizesInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR;
+  vkGetAccelerationStructureBuildSizesKHR(ADevice.Handle,
+    VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR, @ABuildInfo, @PrimCountLocal, @SizesInfo);
+  ABuildSizeBytes := SizesInfo.accelerationStructureSize;
+
+  ABackingBuffer := ADevice.CreateBuffer(
+    TRHIBufferDesc.Create(Max(UInt64(256), ABuildSizeBytes),
+      [buAccelerationStructureStorage, buShaderDeviceAddress], muGpuOnly, ABackingBufName)) as TVulkanRHIBuffer;
+
+  FillChar(CreateInfo, SizeOf(CreateInfo), 0);
+  CreateInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
+  CreateInfo.buffer := ABackingBuffer.Handle;
+  CreateInfo.offset := 0;
+  CreateInfo.size := ABuildSizeBytes;
+  CreateInfo._type := ABuildInfo._type;
+  AHandle := VK_NULL_HANDLE;
+  CheckVk(vkCreateAccelerationStructureKHR(ADevice.Handle, @CreateInfo, nil, @AHandle), ACreateLabel);
+
+  ScratchBuf := ADevice.CreateBuffer(
+    TRHIBufferDesc.Create(Max(UInt64(256), SizesInfo.buildScratchSize),
+      [buStorage, buShaderDeviceAddress], muGpuOnly, AScratchBufName)) as TVulkanRHIBuffer;
+  try
+    ABuildInfo.dstAccelerationStructure := AHandle;
+    ABuildInfo.scratchData.deviceAddress := ScratchBuf.DeviceAddress;
+
+    FillChar(RangeInfo, SizeOf(RangeInfo), 0);
+    RangeInfo.primitiveCount := APrimitiveCount;
+    PRangeInfo := @RangeInfo;
+
+    Cmd := ADevice.BeginSingleTimeCommands;
+    vkCmdBuildAccelerationStructuresKHR(Cmd, 1, @ABuildInfo, @PRangeInfo);
+    if ADevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2) then
+    begin
+      FillChar(MemBarrier2, SizeOf(MemBarrier2), 0);
+      MemBarrier2.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+      MemBarrier2.srcStageMask := VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR;
+      MemBarrier2.srcAccessMask := VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
+      MemBarrier2.dstStageMask := VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR or
+        VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT or VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR;
+      MemBarrier2.dstAccessMask := VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR or
+        VK_ACCESS_2_SHADER_READ_BIT;
+
+      FillChar(DepInfo, SizeOf(DepInfo), 0);
+      DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+      DepInfo.memoryBarrierCount := 1;
+      DepInfo.pMemoryBarriers := @MemBarrier2;
+      vkCmdPipelineBarrier2(Cmd, @DepInfo);
+      Inc(ADevice.FSync2BarrierCount);
+    end else
+    if Assigned(vkCmdPipelineBarrier) then
+    begin
+      FillChar(MemBarrier, SizeOf(MemBarrier), 0);
+      MemBarrier.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+      MemBarrier.srcAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
+      MemBarrier.dstAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_READ_BIT_KHR or VK_ACCESS_SHADER_READ_BIT;
+      vkCmdPipelineBarrier(Cmd,
+        VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
+        VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR or
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT or VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR,
+        0, 1, @MemBarrier, 0, nil, 0, nil);
+    end;
+    ADevice.EndSingleTimeCommands(Cmd);
+  finally
+    FreeAndNil(ScratchBuf);
+  end;
+
+  ADeviceAddress := 0;
+  if Assigned(vkGetAccelerationStructureDeviceAddressKHR) then
+  begin
+    FillChar(AddrInfo, SizeOf(AddrInfo), 0);
+    AddrInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
+    AddrInfo.accelerationStructure := AHandle;
+    ADeviceAddress := vkGetAccelerationStructureDeviceAddressKHR(ADevice.Handle, @AddrInfo);
+  end;
+end;
+
 function TCastleVulkanAccelerationStructureManager.RegisterBLASBuild(
   const ATriangleCount, AUncompactedBytes: Cardinal): Cardinal;
 var
@@ -1584,12 +1649,9 @@ begin
   SafeBytes := Max(Cardinal(256), AUncompactedBytes);
   Idx := Length(FBLASEntries);
   SetLength(FBLASEntries, Idx + 1);
-  FBLASEntries[Idx] := Default(TCastleVulkanBLASEntry);
-  FBLASEntries[Idx].BLASID := Cardinal(Idx + 1);
-  FBLASEntries[Idx].TriangleCount := ATriangleCount;
+  ResetBLASEntry(FBLASEntries[Idx], Cardinal(Idx + 1), ATriangleCount);
   FBLASEntries[Idx].UncompactedBytes := SafeBytes;
   FBLASEntries[Idx].CompactedBytes := SafeBytes;
-  FBLASEntries[Idx].IsCompacted := False;
   Result := FBLASEntries[Idx].BLASID;
 end;
 
@@ -1601,16 +1663,9 @@ var
   Idx, I: Integer;
   TriCount, MaxVert: Cardinal;
   BufDesc: TRHIBufferDesc;
-  ScratchBuf: TVulkanRHIBuffer;
   Geom: VkAccelerationStructureGeometryKHR;
   BuildInfo: VkAccelerationStructureBuildGeometryInfoKHR;
-  RangeInfo: VkAccelerationStructureBuildRangeInfoKHR;
-  PRangeInfo: PVkAccelerationStructureBuildRangeInfoKHR;
-  SizesInfo: VkAccelerationStructureBuildSizesInfoKHR;
-  CreateInfo: VkAccelerationStructureCreateInfoKHR;
-  AddrInfo: VkAccelerationStructureDeviceAddressInfoKHR;
-  Cmd: VkCommandBuffer;
-  MemBarrier: VkMemoryBarrier;
+  BuildSizeBytes: UInt64;
 begin
   if (Length(AVertices) < 3) or (Length(AIndices) < 3) then
     Exit(0);
@@ -1619,9 +1674,7 @@ begin
 
   Idx := Length(FBLASEntries);
   SetLength(FBLASEntries, Idx + 1);
-  FBLASEntries[Idx] := Default(TCastleVulkanBLASEntry);
-  FBLASEntries[Idx].BLASID := Cardinal(Idx + 1);
-  FBLASEntries[Idx].TriangleCount := TriCount;
+  ResetBLASEntry(FBLASEntries[Idx], Cardinal(Idx + 1), TriCount);
   SetLength(FBLASEntries[Idx].CPUVertices, Length(AVertices));
   for I := 0 to High(AVertices) do
     FBLASEntries[Idx].CPUVertices[I] := AVertices[I];
@@ -1670,60 +1723,13 @@ begin
     BuildInfo.geometryCount := 1;
     BuildInfo.pGeometries := @Geom;
 
-    FillChar(SizesInfo, SizeOf(SizesInfo), 0);
-    SizesInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR;
-    vkGetAccelerationStructureBuildSizesKHR(FDevice.Handle,
-      VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR, @BuildInfo, @TriCount, @SizesInfo);
+    BuildAndSubmitVkAccelerationStructure(FDevice, BuildInfo, TriCount,
+      'BLASBackingBuffer', 'BLASBuildScratchBuffer', 'vkCreateAccelerationStructureKHR(BLAS)',
+      FBLASEntries[Idx].BackingBuffer, FBLASEntries[Idx].Handle,
+      BuildSizeBytes, FBLASEntries[Idx].DeviceAddress);
 
-    FBLASEntries[Idx].UncompactedBytes := Max(Cardinal(256), Cardinal(SizesInfo.accelerationStructureSize));
+    FBLASEntries[Idx].UncompactedBytes := Max(Cardinal(256), Cardinal(BuildSizeBytes));
     FBLASEntries[Idx].CompactedBytes := FBLASEntries[Idx].UncompactedBytes;
-
-    BufDesc := TRHIBufferDesc.Create(Max(UInt64(256), SizesInfo.accelerationStructureSize),
-      [buAccelerationStructureStorage, buShaderDeviceAddress], muGpuOnly, 'BLASBackingBuffer');
-    FBLASEntries[Idx].BackingBuffer := FDevice.CreateBuffer(BufDesc) as TVulkanRHIBuffer;
-
-    FillChar(CreateInfo, SizeOf(CreateInfo), 0);
-    CreateInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
-    CreateInfo.buffer := FBLASEntries[Idx].BackingBuffer.Handle;
-    CreateInfo.offset := 0;
-    CreateInfo.size := SizesInfo.accelerationStructureSize;
-    CreateInfo._type := VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR;
-    CheckVk(vkCreateAccelerationStructureKHR(FDevice.Handle, @CreateInfo, nil,
-      @FBLASEntries[Idx].Handle), 'vkCreateAccelerationStructureKHR(BLAS)');
-
-    BufDesc := TRHIBufferDesc.Create(Max(UInt64(256), SizesInfo.buildScratchSize),
-      [buStorage, buShaderDeviceAddress], muGpuOnly, 'BLASBuildScratchBuffer');
-    ScratchBuf := FDevice.CreateBuffer(BufDesc) as TVulkanRHIBuffer;
-    try
-      BuildInfo.dstAccelerationStructure := FBLASEntries[Idx].Handle;
-      BuildInfo.scratchData.deviceAddress := ScratchBuf.DeviceAddress;
-
-      FillChar(RangeInfo, SizeOf(RangeInfo), 0);
-      RangeInfo.primitiveCount := TriCount;
-      PRangeInfo := @RangeInfo;
-
-      Cmd := FDevice.BeginSingleTimeCommands;
-      vkCmdBuildAccelerationStructuresKHR(Cmd, 1, @BuildInfo, @PRangeInfo);
-      FillChar(MemBarrier, SizeOf(MemBarrier), 0);
-      MemBarrier.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER;
-      MemBarrier.srcAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
-      MemBarrier.dstAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_READ_BIT_KHR;
-      vkCmdPipelineBarrier(Cmd,
-        VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
-        VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR or VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-        0, 1, @MemBarrier, 0, nil, 0, nil);
-      FDevice.EndSingleTimeCommands(Cmd);
-    finally
-      FreeAndNil(ScratchBuf);
-    end;
-
-    if Assigned(vkGetAccelerationStructureDeviceAddressKHR) then
-    begin
-      FillChar(AddrInfo, SizeOf(AddrInfo), 0);
-      AddrInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
-      AddrInfo.accelerationStructure := FBLASEntries[Idx].Handle;
-      FBLASEntries[Idx].DeviceAddress := vkGetAccelerationStructureDeviceAddressKHR(FDevice.Handle, @AddrInfo);
-    end;
   end else
     FBLASEntries[Idx].DeviceAddress := UInt64($200000000) + UInt64(Idx + 1) * 4096;
 
@@ -2053,18 +2059,10 @@ var
   VkInstances: array of VkAccelerationStructureInstanceKHR;
   I, R, C: Integer;
   InstMask: Byte;
-  PrimCount: Cardinal;
   BufDesc: TRHIBufferDesc;
-  ScratchBuf: TVulkanRHIBuffer;
   Geom: VkAccelerationStructureGeometryKHR;
   BuildInfo: VkAccelerationStructureBuildGeometryInfoKHR;
-  RangeInfo: VkAccelerationStructureBuildRangeInfoKHR;
-  PRangeInfo: PVkAccelerationStructureBuildRangeInfoKHR;
-  SizesInfo: VkAccelerationStructureBuildSizesInfoKHR;
-  CreateInfo: VkAccelerationStructureCreateInfoKHR;
-  AddrInfo: VkAccelerationStructureDeviceAddressInfoKHR;
-  Cmd: VkCommandBuffer;
-  MemBarrier: VkMemoryBarrier;
+  BuildSizeBytes: UInt64;
 begin
   Result := False;
   DestroyTLASGPU;
@@ -2105,7 +2103,6 @@ begin
       muCpuToGpu, 'TLASInstancesBuffer');
     FTLASInstancesBuffer := FDevice.CreateBuffer(BufDesc, @VkInstances[0]) as TVulkanRHIBuffer;
 
-    PrimCount := Cardinal(Length(VkInstances));
     FillChar(Geom, SizeOf(Geom), 0);
     Geom.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR;
     Geom.geometryType := VK_GEOMETRY_TYPE_INSTANCES_KHR;
@@ -2122,57 +2119,9 @@ begin
     BuildInfo.geometryCount := 1;
     BuildInfo.pGeometries := @Geom;
 
-    FillChar(SizesInfo, SizeOf(SizesInfo), 0);
-    SizesInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR;
-    vkGetAccelerationStructureBuildSizesKHR(FDevice.Handle,
-      VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR, @BuildInfo, @PrimCount, @SizesInfo);
-
-    BufDesc := TRHIBufferDesc.Create(Max(UInt64(256), SizesInfo.accelerationStructureSize),
-      [buAccelerationStructureStorage, buShaderDeviceAddress], muGpuOnly, 'TLASBackingBuffer');
-    FTLASBuffer := FDevice.CreateBuffer(BufDesc) as TVulkanRHIBuffer;
-
-    FillChar(CreateInfo, SizeOf(CreateInfo), 0);
-    CreateInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
-    CreateInfo.buffer := FTLASBuffer.Handle;
-    CreateInfo.offset := 0;
-    CreateInfo.size := SizesInfo.accelerationStructureSize;
-    CreateInfo._type := VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
-    CheckVk(vkCreateAccelerationStructureKHR(FDevice.Handle, @CreateInfo, nil, @FTLASHandle),
-      'vkCreateAccelerationStructureKHR(TLAS)');
-
-    BufDesc := TRHIBufferDesc.Create(Max(UInt64(256), SizesInfo.buildScratchSize),
-      [buStorage, buShaderDeviceAddress], muGpuOnly, 'TLASBuildScratchBuffer');
-    ScratchBuf := FDevice.CreateBuffer(BufDesc) as TVulkanRHIBuffer;
-    try
-      BuildInfo.dstAccelerationStructure := FTLASHandle;
-      BuildInfo.scratchData.deviceAddress := ScratchBuf.DeviceAddress;
-
-      FillChar(RangeInfo, SizeOf(RangeInfo), 0);
-      RangeInfo.primitiveCount := PrimCount;
-      PRangeInfo := @RangeInfo;
-
-      Cmd := FDevice.BeginSingleTimeCommands;
-      vkCmdBuildAccelerationStructuresKHR(Cmd, 1, @BuildInfo, @PRangeInfo);
-      FillChar(MemBarrier, SizeOf(MemBarrier), 0);
-      MemBarrier.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER;
-      MemBarrier.srcAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
-      MemBarrier.dstAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_READ_BIT_KHR or VK_ACCESS_SHADER_READ_BIT;
-      vkCmdPipelineBarrier(Cmd,
-        VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
-        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT or VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR,
-        0, 1, @MemBarrier, 0, nil, 0, nil);
-      FDevice.EndSingleTimeCommands(Cmd);
-    finally
-      FreeAndNil(ScratchBuf);
-    end;
-
-    if Assigned(vkGetAccelerationStructureDeviceAddressKHR) then
-    begin
-      FillChar(AddrInfo, SizeOf(AddrInfo), 0);
-      AddrInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
-      AddrInfo.accelerationStructure := FTLASHandle;
-      FTLASDeviceAddress := vkGetAccelerationStructureDeviceAddressKHR(FDevice.Handle, @AddrInfo);
-    end;
+    BuildAndSubmitVkAccelerationStructure(FDevice, BuildInfo, Cardinal(Length(VkInstances)),
+      'TLASBackingBuffer', 'TLASBuildScratchBuffer', 'vkCreateAccelerationStructureKHR(TLAS)',
+      FTLASBuffer, FTLASHandle, BuildSizeBytes, FTLASDeviceAddress);
     Exit(True);
   end;
 
@@ -2182,74 +2131,29 @@ begin
 end;
 
 procedure TCastleVulkanAccelerationStructureManager.EnsureRayQueryAndLBVHPipelines;
-var
-  RQBinds: array[0..1] of TRHIDescriptorBindingDesc;
-  SWBinds: array[0..2] of TRHIDescriptorBindingDesc;
-  CompDesc: TRHIComputePipelineDesc;
 begin
-  if FDevice.SupportsRayQuery and (FRayQueryLayout = nil) then
+  if FDevice.SupportsRayQuery then
   begin
-    RQBinds[0] := Default(TRHIDescriptorBindingDesc);
-    RQBinds[0].Binding := 0;
-    RQBinds[0].DescriptorType := dtAccelerationStructure;
-    RQBinds[0].Count := 1;
-    RQBinds[0].StageFlags := [ssCompute, ssRayGen];
-
-    RQBinds[1] := Default(TRHIDescriptorBindingDesc);
-    RQBinds[1].Binding := 1;
-    RQBinds[1].DescriptorType := dtStorageImage;
-    RQBinds[1].Count := 1;
-    RQBinds[1].StageFlags := [ssCompute, ssRayGen];
-    FRayQueryLayout := FDevice.CreateDescriptorSetLayout(RQBinds) as TVulkanRHIDescriptorSetLayout;
-  end;
-  if FDevice.SupportsRayQuery and (FRayQueryShader = nil) then
-    FRayQueryShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, '// RayQueryCS', 'RayQueryCS');
-  if FDevice.SupportsRayQuery and (FRayQueryPipeline = nil) then
-  begin
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FRayQueryShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FRayQueryLayout;
-    CompDesc.PushConstantSize := 48;
-    CompDesc.PushConstantStages := [ssCompute, ssRayGen];
-    CompDesc.DebugName := 'HardwareRayQueryComputePipeline';
-    FRayQueryPipeline := FDevice.CreateComputePipeline(CompDesc);
+    if FRayQueryLayout = nil then
+      FRayQueryLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute, ssRayGen],
+        [dtAccelerationStructure, dtStorageImage]) as TVulkanRHIDescriptorSetLayout;
+    if FRayQueryShader = nil then
+      FRayQueryShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, '// RayQueryCS', 'RayQueryCS');
+    if FRayQueryPipeline = nil then
+      FRayQueryPipeline := CreateSingleSetComputePSO(
+        FDevice, FRayQueryShader, FRayQueryLayout, 48,
+        'HardwareRayQueryComputePipeline', False, [ssRayGen]);
   end;
 
   if FSoftwareLBVHLayout = nil then
-  begin
-    SWBinds[0] := Default(TRHIDescriptorBindingDesc);
-    SWBinds[0].Binding := 0;
-    SWBinds[0].DescriptorType := dtStorageBuffer;
-    SWBinds[0].Count := 1;
-    SWBinds[0].StageFlags := [ssCompute];
-
-    SWBinds[1] := Default(TRHIDescriptorBindingDesc);
-    SWBinds[1].Binding := 1;
-    SWBinds[1].DescriptorType := dtStorageBuffer;
-    SWBinds[1].Count := 1;
-    SWBinds[1].StageFlags := [ssCompute];
-
-    SWBinds[2] := Default(TRHIDescriptorBindingDesc);
-    SWBinds[2].Binding := 2;
-    SWBinds[2].DescriptorType := dtStorageImage;
-    SWBinds[2].Count := 1;
-    SWBinds[2].StageFlags := [ssCompute];
-    FSoftwareLBVHLayout := FDevice.CreateDescriptorSetLayout(SWBinds);
-  end;
+    FSoftwareLBVHLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+      [dtStorageBuffer, dtStorageBuffer, dtStorageImage]);
   if FSoftwareLBVHShader = nil then
     FSoftwareLBVHShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, '// SoftwareLBVHRayTraceCS', 'SoftwareLBVHRayTraceCS');
   if FSoftwareLBVHPipeline = nil then
-  begin
-    CompDesc := Default(TRHIComputePipelineDesc);
-    CompDesc.ComputeShader := FSoftwareLBVHShader;
-    SetLength(CompDesc.DescriptorSetLayouts, 1);
-    CompDesc.DescriptorSetLayouts[0] := FSoftwareLBVHLayout;
-    CompDesc.PushConstantSize := 48;
-    CompDesc.PushConstantStages := [ssCompute];
-    CompDesc.DebugName := 'SoftwareLBVHRayTracePipeline';
-    FSoftwareLBVHPipeline := FDevice.CreateComputePipeline(CompDesc);
-  end;
+    FSoftwareLBVHPipeline := CreateSingleSetComputePSO(
+      FDevice, FSoftwareLBVHShader, FSoftwareLBVHLayout, 48,
+      'SoftwareLBVHRayTracePipeline', False);
 end;
 
 function TCastleVulkanAccelerationStructureManager.DispatchRayQueryOrFallback(

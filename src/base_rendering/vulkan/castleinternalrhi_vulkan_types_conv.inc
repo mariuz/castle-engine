@@ -1562,7 +1562,8 @@ begin
       begin
         Layout := VK_IMAGE_LAYOUT_UNDEFINED;
         Access := VK_ACCESS_2_NONE;
-        Stage  := VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT;
+        { Vulkan 1.3 Synchronization2: use STAGE_2_NONE (replacing deprecated TOP_OF_PIPE_BIT) }
+        Stage  := VK_PIPELINE_STAGE_2_NONE;
       end;
     rsTransferDst:
       begin
@@ -1618,7 +1619,8 @@ begin
       begin
         Layout := VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
         Access := VK_ACCESS_2_NONE;
-        Stage  := VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT;
+        { Vulkan 1.3 Synchronization2: present visibility is synchronized by vkQueuePresentKHR waitSemaphore }
+        Stage  := VK_PIPELINE_STAGE_2_NONE;
       end;
     else
       begin
@@ -1684,7 +1686,7 @@ begin
     rsUndefined:
       begin
         Access := VK_ACCESS_2_NONE;
-        Stage  := VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT;
+        Stage  := VK_PIPELINE_STAGE_2_NONE;
       end;
     rsTransferDst:
       begin

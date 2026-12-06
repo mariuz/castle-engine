@@ -728,6 +728,92 @@
 {$endif read_interface}
 
 {$ifdef read_implementation}
+
+function CreateDescriptorLayoutFromTypes(const ADevice: TRHIDevice;
+  const AStageFlags: TRHIShaderStageFlags;
+  const ATypes: array of TRHIDescriptorType): TRHIDescriptorSetLayout;
+var
+  Bindings: array of TRHIDescriptorBindingDesc;
+  I: Integer;
+begin
+  SetLength(Bindings, Length(ATypes));
+  for I := 0 to High(ATypes) do
+  begin
+    FillChar(Bindings[I], SizeOf(TRHIDescriptorBindingDesc), 0);
+    Bindings[I].Binding := Cardinal(I);
+    Bindings[I].DescriptorType := ATypes[I];
+    Bindings[I].Count := 1;
+    Bindings[I].StageFlags := AStageFlags;
+  end;
+  Result := ADevice.CreateDescriptorSetLayout(Bindings);
+end;
+
+function CreateSingleSetComputePSO(const ADevice: TRHIDevice;
+  const AComputeShader: TRHIShaderModule;
+  const ALayout: TRHIDescriptorSetLayout;
+  const APushConstantSize: Cardinal;
+  const ADebugName: String;
+  const ACacheOnDevice: Boolean = True;
+  const AExtraPushStages: TRHIShaderStageFlags = []): TRHIComputePipeline;
+var
+  CompDesc: TRHIComputePipelineDesc;
+begin
+  CompDesc.ComputeShader := AComputeShader;
+  SetLength(CompDesc.DescriptorSetLayouts, 1);
+  CompDesc.DescriptorSetLayouts[0] := ALayout;
+  CompDesc.PushConstantSize := APushConstantSize;
+  if APushConstantSize > 0 then
+    CompDesc.PushConstantStages := [ssCompute] + AExtraPushStages
+  else
+    CompDesc.PushConstantStages := [];
+  CompDesc.DebugName := ADebugName;
+  if ACacheOnDevice then
+    Result := ADevice.GetOrCreateComputePipeline(CompDesc)
+  else
+    Result := (ADevice as TVulkanRHIDevice).CreateComputePipeline(CompDesc);
+end;
+
+function CreateLinearClampSampler(const ADevice: TRHIDevice;
+  const AMaxLod: Single = 0.0): TRHISampler;
+var
+  SamplerDesc: TRHISamplerDesc;
+begin
+  if ADevice = nil then
+    Exit(nil);
+  FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
+  SamplerDesc.MinFilter := sfLinear;
+  SamplerDesc.MagFilter := sfLinear;
+  SamplerDesc.MipFilter := sfLinear;
+  SamplerDesc.AddressModeU := amClampToEdge;
+  SamplerDesc.AddressModeV := amClampToEdge;
+  SamplerDesc.AddressModeW := amClampToEdge;
+  SamplerDesc.MaxAnisotropy := 1.0;
+  SamplerDesc.MaxLod := AMaxLod;
+  Result := ADevice.CreateSampler(SamplerDesc);
+end;
+
+procedure InitGraphicsPipelineDescDefaults(out ADesc: TRHIGraphicsPipelineDesc);
+begin
+  ADesc.VertexShader := nil;
+  ADesc.FragmentShader := nil;
+  ADesc.GeometryShader := nil;
+  ADesc.TaskShader := nil;
+  ADesc.MeshShader := nil;
+  SetLength(ADesc.VertexInput.Bindings, 0);
+  SetLength(ADesc.VertexInput.Attributes, 0);
+  ADesc.Topology := ptTriangleList;
+  ADesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
+  ADesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDisabled;
+  ADesc.BlendState := TRHIBlendStateDesc.DefaultOpaque;
+  SetLength(ADesc.DescriptorSetLayouts, 0);
+  ADesc.PushConstantSize := 0;
+  ADesc.PushConstantStages := [];
+  SetLength(ADesc.ColorAttachmentFormats, 0);
+  ADesc.DepthAttachmentFormat := pfUndefined;
+  ADesc.SampleCount := 1;
+  ADesc.DebugName := '';
+end;
+
 { ---------------------------------------------------------------------------- }
 { TVulkanDescriptorPoolAllocator                                               }
 { ---------------------------------------------------------------------------- }
@@ -1281,11 +1367,8 @@ begin
     if FOwnsMaterialSSBOBuffer then
       FreeAndNil(FMaterialSSBOBuffer);
     AllocBytes := PtrUInt(Max(UInt64(64 * SizeOf(TCastleBindlessMaterialEntry)), UInt64(RequiredBytes) * UInt64(2)));
-    BufDesc := Default(TRHIBufferDesc);
-    BufDesc.Size := AllocBytes;
-    BufDesc.Usage := [buStorage, buTransferDst];
-    BufDesc.MemoryUsage := muCpuToGpu;
-    BufDesc.DebugName := 'CastleBindlessMaterialTableSSBO';
+    BufDesc := TRHIBufferDesc.Create(
+      AllocBytes, [buStorage, buTransferDst], muCpuToGpu, 'CastleBindlessMaterialTableSSBO');
     FMaterialSSBOBuffer := FDevice.CreateBuffer(BufDesc, nil);
     FOwnsMaterialSSBOBuffer := True;
     if (FDescriptorSet <> nil) and (FMaterialSSBOBuffer <> nil) then
@@ -1425,7 +1508,7 @@ begin
   Align := Max(VkDeviceSize(16), FDevice.MemoryAllocator.OptimalBufferCopyOffsetAlignment);
   FRingAllocations[Slot] := FDevice.MemoryAllocator.AllocateBufferMemory(
     FRingBuffers[Slot], FRingCapacityPerFrame, muCpuToGpu,
-    (FDevice.Handle <> nil) and FDevice.IsPortabilitySubsetDevice, Align);
+    (FDevice.Handle <> nil) and FDevice.IsPortabilitySubsetDevice, Align, nil, True);
 
   if (FDevice.Handle <> nil) and Assigned(vkBindBufferMemory) then
     CheckVk(vkBindBufferMemory(FDevice.Handle, FRingBuffers[Slot],
@@ -1495,7 +1578,7 @@ begin
 
     FOverflowChunks[Slot][ChunkIdx].Allocation := FDevice.MemoryAllocator.AllocateBufferMemory(
       FOverflowChunks[Slot][ChunkIdx].Buffer, ASize, muCpuToGpu,
-      (FDevice.Handle <> nil) and FDevice.IsPortabilitySubsetDevice, EffAlign);
+      (FDevice.Handle <> nil) and FDevice.IsPortabilitySubsetDevice, EffAlign, nil, True);
 
     if (FDevice.Handle <> nil) and Assigned(vkBindBufferMemory) then
       CheckVk(vkBindBufferMemory(FDevice.Handle, FOverflowChunks[Slot][ChunkIdx].Buffer,
@@ -3143,11 +3226,8 @@ end;
 
 procedure TCastleVulkanComputeCuller.EnsureResourcesCreated;
 var
-  Bindings: array[0..3] of TRHIDescriptorBindingDesc;
   ShaderGen: TCastleShaderGeneratorRHI;
   ComputeGLSL: String;
-  BuiltInSPIRV: TSPIRVBytecode;
-  PipeDesc: TRHIComputePipelineDesc;
 begin
   if (FDevice = nil) or (FComputePipeline <> nil) then
     Exit;
@@ -3172,28 +3252,8 @@ begin
       [buStorage, buIndirect, buTransferSrc, buTransferDst], muCpuToGpu, 'GpuCullingVisibilityOutSSBO'),
     nil);
 
-  FillChar(Bindings, SizeOf(Bindings), 0);
-  Bindings[0].Binding := 0;
-  Bindings[0].DescriptorType := dtUniformBuffer;
-  Bindings[0].Count := 1;
-  Bindings[0].StageFlags := [ssCompute];
-
-  Bindings[1].Binding := 1;
-  Bindings[1].DescriptorType := dtStorageBuffer;
-  Bindings[1].Count := 1;
-  Bindings[1].StageFlags := [ssCompute];
-
-  Bindings[2].Binding := 2;
-  Bindings[2].DescriptorType := dtStorageBuffer;
-  Bindings[2].Count := 1;
-  Bindings[2].StageFlags := [ssCompute];
-
-  Bindings[3].Binding := 3;
-  Bindings[3].DescriptorType := dtStorageBuffer;
-  Bindings[3].Count := 1;
-  Bindings[3].StageFlags := [ssCompute];
-
-  FDescriptorLayout := FDevice.CreateDescriptorSetLayout(Bindings);
+  FDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+    [dtUniformBuffer, dtStorageBuffer, dtStorageBuffer, dtStorageBuffer]);
   FDescriptorSet := FDevice.CreateDescriptorSet(FDescriptorLayout);
   FDescriptorSet.BindUniformBuffer(0, FCullingUniformBuffer, 0, SizeOf(TCastleGpuCullingUniformBlock));
   FDescriptorSet.BindStorageBuffer(1, FInstanceInputBuffer, 0,
@@ -3211,36 +3271,16 @@ begin
     FreeAndNil(ShaderGen);
   end;
 
-  if TCastleShaderCompiler.Instance.IsRuntimeCompilationAvailable then
-    FComputeShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, ComputeGLSL, 'GpuCullingCS')
-  else
-  if TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssCompute, ComputeGLSL, 'GpuCullingCS', BuiltInSPIRV) and
-     (Length(BuiltInSPIRV) > 0) then
-    FComputeShader := FDevice.CreateShaderModuleFromSPIRV(ssCompute,
-      @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'GpuCullingCS')
-  else
-  begin
-    BuiltInSPIRV := TCastleShaderCompiler.Instance.GetMinimalValidSPIRVFallback(ssCompute);
-    FComputeShader := FDevice.CreateShaderModuleFromSPIRV(ssCompute,
-      @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'GpuCullingCS');
-  end;
-
-  PipeDesc := Default(TRHIComputePipelineDesc);
-  PipeDesc.ComputeShader := FComputeShader;
-  SetLength(PipeDesc.DescriptorSetLayouts, 1);
-  PipeDesc.DescriptorSetLayouts[0] := FDescriptorLayout;
-  PipeDesc.DebugName := 'GpuComputeCullingPSO';
-  FComputePipeline := FDevice.GetOrCreateComputePipeline(PipeDesc);
+  FComputeShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, ComputeGLSL, 'GpuCullingCS');
+  FComputePipeline := CreateSingleSetComputePSO(
+    FDevice, FComputeShader, FDescriptorLayout, 0, 'GpuComputeCullingPSO');
 end;
 
 procedure TCastleVulkanComputeCuller.EnsureHiZPipelineCreated;
 var
   SamplerDesc: TRHISamplerDesc;
-  Bindings: array[0..1] of TRHIDescriptorBindingDesc;
   ShaderGen: TCastleShaderGeneratorRHI;
   HiZGLSL: String;
-  BuiltInSPIRV: TSPIRVBytecode;
-  PipeDesc: TRHIComputePipelineDesc;
 begin
   if (FDevice = nil) or (FHiZDownsamplePipeline <> nil) then
     Exit;
@@ -3256,18 +3296,8 @@ begin
   SamplerDesc.MaxLod := 1000.0;
   FHiZSampler := FDevice.CreateSampler(SamplerDesc);
 
-  FillChar(Bindings, SizeOf(Bindings), 0);
-  Bindings[0].Binding := 0;
-  Bindings[0].DescriptorType := dtCombinedImageSampler;
-  Bindings[0].Count := 1;
-  Bindings[0].StageFlags := [ssCompute];
-
-  Bindings[1].Binding := 1;
-  Bindings[1].DescriptorType := dtStorageImage;
-  Bindings[1].Count := 1;
-  Bindings[1].StageFlags := [ssCompute];
-
-  FHiZDescriptorLayout := FDevice.CreateDescriptorSetLayout(Bindings);
+  FHiZDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+    [dtCombinedImageSampler, dtStorageImage]);
   FHiZDescriptorSet := FDevice.CreateDescriptorSet(FHiZDescriptorLayout);
 
   ShaderGen := TCastleShaderGeneratorRHI.Create(rbVulkan);
@@ -3277,28 +3307,10 @@ begin
     FreeAndNil(ShaderGen);
   end;
 
-  if TCastleShaderCompiler.Instance.IsRuntimeCompilationAvailable then
-    FHiZDownsampleShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, HiZGLSL, 'HiZDownsampleCS')
-  else
-  if TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssCompute, HiZGLSL, 'HiZDownsampleCS', BuiltInSPIRV) and
-     (Length(BuiltInSPIRV) > 0) then
-    FHiZDownsampleShader := FDevice.CreateShaderModuleFromSPIRV(ssCompute,
-      @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'HiZDownsampleCS')
-  else
-  begin
-    BuiltInSPIRV := TCastleShaderCompiler.Instance.GetMinimalValidSPIRVFallback(ssCompute);
-    FHiZDownsampleShader := FDevice.CreateShaderModuleFromSPIRV(ssCompute,
-      @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'HiZDownsampleCS');
-  end;
-
-  PipeDesc := Default(TRHIComputePipelineDesc);
-  PipeDesc.ComputeShader := FHiZDownsampleShader;
-  SetLength(PipeDesc.DescriptorSetLayouts, 1);
-  PipeDesc.DescriptorSetLayouts[0] := FHiZDescriptorLayout;
-  PipeDesc.PushConstantSize := SizeOf(TCastleHiZPushConstants);
-  PipeDesc.PushConstantStages := [ssCompute];
-  PipeDesc.DebugName := 'HiZDownsampleComputePSO';
-  FHiZDownsamplePipeline := FDevice.GetOrCreateComputePipeline(PipeDesc);
+  FHiZDownsampleShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, HiZGLSL, 'HiZDownsampleCS');
+  FHiZDownsamplePipeline := CreateSingleSetComputePSO(
+    FDevice, FHiZDownsampleShader, FHiZDescriptorLayout,
+    SizeOf(TCastleHiZPushConstants), 'HiZDownsampleComputePSO');
 end;
 
 function TCastleVulkanComputeCuller.BuildHiZPyramid(const ACmd: TRHICommandList;
@@ -3372,7 +3384,7 @@ begin
   end;
 
   if (ACmd <> nil) and (FHiZPyramidTexture <> nil) then
-    ACmd.TransitionTexture(FHiZPyramidTexture, rsTransferDst);
+    ACmd.TransitionTexture(FHiZPyramidTexture, rsUnorderedAccess);
 
   if MipCount > 1 then
   begin
@@ -3421,8 +3433,10 @@ begin
         ACmd.BindComputeDescriptorSet(0, FHiZDescriptorSet, []);
         ACmd.PushConstants([ssCompute], 0, SizeOf(PushConsts), PushConsts);
         ACmd.Dispatch((DstW + 7) div 8, (DstH + 7) div 8, 1);
-        if FHiZPyramidTexture <> nil then
-          ACmd.TransitionTexture(FHiZPyramidTexture, rsTransferDst);
+        { Synchronize storage-image write of mip M before mip (M + 1) samples it }
+        if (M + 1 < MipCount) and (ACmd is TVulkanRHICommandList) and
+           (FCullingUniformBuffer <> nil) then
+          TVulkanRHICommandList(ACmd).TransitionBuffer(FCullingUniformBuffer, rsUnorderedAccess, rsUnorderedAccess);
         Inc(FHiZDownsampleDispatches);
       end;
     end;
@@ -4031,30 +4045,12 @@ end;
 procedure TCastleVulkanIBLGenerator.EnsureBrdfLutPipelineCreated;
 var
   ShaderGen: TCastleShaderGeneratorRHI;
-  Bindings: array[0..0] of TRHIDescriptorBindingDesc;
-  CompDesc: TRHIComputePipelineDesc;
-  SamplerDesc: TRHISamplerDesc;
 begin
   if (FDevice = nil) or (FBrdfLutComputePipeline <> nil) then
     Exit;
 
-  FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-  SamplerDesc.MinFilter := sfLinear;
-  SamplerDesc.MagFilter := sfLinear;
-  SamplerDesc.MipFilter := sfLinear;
-  SamplerDesc.AddressModeU := amClampToEdge;
-  SamplerDesc.AddressModeV := amClampToEdge;
-  SamplerDesc.AddressModeW := amClampToEdge;
-  SamplerDesc.MaxAnisotropy := 1.0;
-  SamplerDesc.MaxLod := 1000.0;
-  FBrdfLutSampler := FDevice.CreateSampler(SamplerDesc);
-
-  FillChar(Bindings, SizeOf(Bindings), 0);
-  Bindings[0].Binding := 0;
-  Bindings[0].DescriptorType := dtStorageImage;
-  Bindings[0].Count := 1;
-  Bindings[0].StageFlags := [ssCompute];
-  FBrdfLutDescriptorLayout := FDevice.CreateDescriptorSetLayout(Bindings);
+  FBrdfLutSampler := CreateLinearClampSampler(FDevice, 1000.0);
+  FBrdfLutDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute], [dtStorageImage]);
   FBrdfLutDescriptorSet := FDevice.CreateDescriptorSet(FBrdfLutDescriptorLayout);
 
   ShaderGen := TCastleShaderGeneratorRHI.Create(rbVulkan);
@@ -4067,14 +4063,9 @@ begin
     FreeAndNil(ShaderGen);
   end;
 
-  CompDesc := Default(TRHIComputePipelineDesc);
-  CompDesc.ComputeShader := FBrdfLutComputeShader;
-  SetLength(CompDesc.DescriptorSetLayouts, 1);
-  CompDesc.DescriptorSetLayouts[0] := FBrdfLutDescriptorLayout;
-  CompDesc.PushConstantSize := SizeOf(TCastleIBLBrdfLutPushConstants);
-  CompDesc.PushConstantStages := [ssCompute];
-  CompDesc.DebugName := 'IBLBrdfLutComputePSO';
-  FBrdfLutComputePipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
+  FBrdfLutComputePipeline := CreateSingleSetComputePSO(
+    FDevice, FBrdfLutComputeShader, FBrdfLutDescriptorLayout,
+    SizeOf(TCastleIBLBrdfLutPushConstants), 'IBLBrdfLutComputePSO');
 end;
 
 function CalcCubemapMipCount(const ABaseSize: Cardinal): Cardinal;
@@ -4216,53 +4207,25 @@ const
     '  irradiance = irradiance / float(samples);' + LineEnding +
     '  imageStore(u_DstCubemapFace, ivec2(gid), vec4(clamp(irradiance, 0.0, 1.0), 1.0));' + LineEnding +
     '}';
-var
-  SamplerDesc: TRHISamplerDesc;
-  Bindings: array[0..1] of TRHIDescriptorBindingDesc;
-  CompDesc: TRHIComputePipelineDesc;
 begin
   if (FDevice = nil) or (FPrefilterComputePipeline <> nil) then
     Exit;
 
-  FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-  SamplerDesc.MinFilter := sfLinear;
-  SamplerDesc.MagFilter := sfLinear;
-  SamplerDesc.MipFilter := sfLinear;
-  SamplerDesc.AddressModeU := amClampToEdge;
-  SamplerDesc.AddressModeV := amClampToEdge;
-  SamplerDesc.AddressModeW := amClampToEdge;
-  SamplerDesc.MaxAnisotropy := 1.0;
-  SamplerDesc.MaxLod := 1000.0;
-  FEnvConvolveSampler := FDevice.CreateSampler(SamplerDesc);
-
-  FillChar(Bindings, SizeOf(Bindings), 0);
-  Bindings[0].Binding := 0;
-  Bindings[0].DescriptorType := dtCombinedImageSampler;
-  Bindings[0].Count := 1;
-  Bindings[0].StageFlags := [ssCompute];
-  Bindings[1].Binding := 1;
-  Bindings[1].DescriptorType := dtStorageImage;
-  Bindings[1].Count := 1;
-  Bindings[1].StageFlags := [ssCompute];
-  FEnvConvolveLayout := FDevice.CreateDescriptorSetLayout(Bindings);
+  FEnvConvolveSampler := CreateLinearClampSampler(FDevice, 1000.0);
+  FEnvConvolveLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+    [dtCombinedImageSampler, dtStorageImage]);
 
   FPrefilterComputeShader := FDevice.CreateShaderModuleFromGLSL(
     ssCompute, PrefilterComputeGLSL, 'IBLPrefilterEnvComputeCS');
   FIrradianceComputeShader := FDevice.CreateShaderModuleFromGLSL(
     ssCompute, IrradianceComputeGLSL, 'IBLIrradianceEnvComputeCS');
 
-  CompDesc := Default(TRHIComputePipelineDesc);
-  CompDesc.ComputeShader := FPrefilterComputeShader;
-  SetLength(CompDesc.DescriptorSetLayouts, 1);
-  CompDesc.DescriptorSetLayouts[0] := FEnvConvolveLayout;
-  CompDesc.PushConstantSize := SizeOf(TCastleIBLCubemapPassPushConstants);
-  CompDesc.PushConstantStages := [ssCompute];
-  CompDesc.DebugName := 'IBLPrefilterEnvComputePSO';
-  FPrefilterComputePipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
-
-  CompDesc.ComputeShader := FIrradianceComputeShader;
-  CompDesc.DebugName := 'IBLIrradianceEnvComputePSO';
-  FIrradianceComputePipeline := FDevice.GetOrCreateComputePipeline(CompDesc);
+  FPrefilterComputePipeline := CreateSingleSetComputePSO(
+    FDevice, FPrefilterComputeShader, FEnvConvolveLayout,
+    SizeOf(TCastleIBLCubemapPassPushConstants), 'IBLPrefilterEnvComputePSO');
+  FIrradianceComputePipeline := CreateSingleSetComputePSO(
+    FDevice, FIrradianceComputeShader, FEnvConvolveLayout,
+    SizeOf(TCastleIBLCubemapPassPushConstants), 'IBLIrradianceEnvComputePSO');
 end;
 
 function TCastleVulkanIBLGenerator.GenerateBRDFIntegrationLUT(

@@ -140,9 +140,6 @@ const
     '  }' + LineEnding +
     '}';
 var
-  Bindings: array[0..2] of TRHIDescriptorBindingDesc;
-  BuiltInSPIRV: TSPIRVBytecode;
-  PipeDesc: TRHIComputePipelineDesc;
   ElemCap: Cardinal;
 begin
   if FDevice = nil then
@@ -160,22 +157,8 @@ begin
   end;
 
   if FBinDescriptorLayout = nil then
-  begin
-    FillChar(Bindings, SizeOf(Bindings), 0);
-    Bindings[0].Binding := 0;
-    Bindings[0].DescriptorType := dtStorageBuffer;
-    Bindings[0].Count := 1;
-    Bindings[0].StageFlags := [ssCompute];
-    Bindings[1].Binding := 1;
-    Bindings[1].DescriptorType := dtStorageBuffer;
-    Bindings[1].Count := 1;
-    Bindings[1].StageFlags := [ssCompute];
-    Bindings[2].Binding := 2;
-    Bindings[2].DescriptorType := dtStorageBuffer;
-    Bindings[2].Count := 1;
-    Bindings[2].StageFlags := [ssCompute];
-    FBinDescriptorLayout := FDevice.CreateDescriptorSetLayout(Bindings);
-  end;
+    FBinDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
+      [dtStorageBuffer, dtStorageBuffer, dtStorageBuffer]);
 
   if FBinDescriptorSet = nil then
     FBinDescriptorSet := FDevice.CreateDescriptorSet(FBinDescriptorLayout);
@@ -187,54 +170,16 @@ begin
 
   if FHistogramPipeline = nil then
   begin
-    if TCastleShaderCompiler.Instance.IsRuntimeCompilationAvailable then
-      FHistogramShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, HistGLSL, 'MaterialBinHistogramCS')
-    else
-    if TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssCompute, HistGLSL, 'MaterialBinHistogramCS', BuiltInSPIRV) and
-       (Length(BuiltInSPIRV) > 0) then
-      FHistogramShader := FDevice.CreateShaderModuleFromSPIRV(ssCompute,
-        @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'MaterialBinHistogramCS')
-    else
-    begin
-      BuiltInSPIRV := TCastleShaderCompiler.Instance.GetMinimalValidSPIRVFallback(ssCompute);
-      FHistogramShader := FDevice.CreateShaderModuleFromSPIRV(ssCompute,
-        @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'MaterialBinHistogramCS');
-    end;
-
-    PipeDesc := Default(TRHIComputePipelineDesc);
-    PipeDesc.ComputeShader := FHistogramShader;
-    SetLength(PipeDesc.DescriptorSetLayouts, 1);
-    PipeDesc.DescriptorSetLayouts[0] := FBinDescriptorLayout;
-    PipeDesc.PushConstantSize := 8;
-    PipeDesc.PushConstantStages := [ssCompute];
-    PipeDesc.DebugName := 'MaterialBinHistogramPSO';
-    FHistogramPipeline := FDevice.GetOrCreateComputePipeline(PipeDesc) as TVulkanRHIComputePipeline;
+    FHistogramShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, HistGLSL, 'MaterialBinHistogramCS');
+    FHistogramPipeline := CreateSingleSetComputePSO(
+      FDevice, FHistogramShader, FBinDescriptorLayout, 8, 'MaterialBinHistogramPSO') as TVulkanRHIComputePipeline;
   end;
 
   if FPrefixSumPipeline = nil then
   begin
-    if TCastleShaderCompiler.Instance.IsRuntimeCompilationAvailable then
-      FPrefixSumShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, ScanGLSL, 'MaterialBinPrefixSumCS')
-    else
-    if TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssCompute, ScanGLSL, 'MaterialBinPrefixSumCS', BuiltInSPIRV) and
-       (Length(BuiltInSPIRV) > 0) then
-      FPrefixSumShader := FDevice.CreateShaderModuleFromSPIRV(ssCompute,
-        @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'MaterialBinPrefixSumCS')
-    else
-    begin
-      BuiltInSPIRV := TCastleShaderCompiler.Instance.GetMinimalValidSPIRVFallback(ssCompute);
-      FPrefixSumShader := FDevice.CreateShaderModuleFromSPIRV(ssCompute,
-        @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'MaterialBinPrefixSumCS');
-    end;
-
-    PipeDesc := Default(TRHIComputePipelineDesc);
-    PipeDesc.ComputeShader := FPrefixSumShader;
-    SetLength(PipeDesc.DescriptorSetLayouts, 1);
-    PipeDesc.DescriptorSetLayouts[0] := FBinDescriptorLayout;
-    PipeDesc.PushConstantSize := 8;
-    PipeDesc.PushConstantStages := [ssCompute];
-    PipeDesc.DebugName := 'MaterialBinPrefixSumPSO';
-    FPrefixSumPipeline := FDevice.GetOrCreateComputePipeline(PipeDesc) as TVulkanRHIComputePipeline;
+    FPrefixSumShader := FDevice.CreateShaderModuleFromGLSL(ssCompute, ScanGLSL, 'MaterialBinPrefixSumCS');
+    FPrefixSumPipeline := CreateSingleSetComputePSO(
+      FDevice, FPrefixSumShader, FBinDescriptorLayout, 8, 'MaterialBinPrefixSumPSO') as TVulkanRHIComputePipeline;
   end;
 end;
 
@@ -503,7 +448,6 @@ const
     '}';
 var
   Bindings: array[0..1] of TRHIDescriptorBindingDesc;
-  BuiltInSPIRV: TSPIRVBytecode;
   Cap: Cardinal;
   NeedRebind: Boolean;
 begin
@@ -566,38 +510,9 @@ begin
   end;
 
   if FVertShader = nil then
-  begin
-    if TCastleShaderCompiler.Instance.IsRuntimeCompilationAvailable then
-      FVertShader := FDevice.CreateShaderModuleFromGLSL(ssVertex, VertGLSL, 'CastleBindlessIndirectVS')
-    else
-    if TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssVertex, VertGLSL, 'CastleBindlessIndirectVS', BuiltInSPIRV) and
-       (Length(BuiltInSPIRV) > 0) then
-      FVertShader := FDevice.CreateShaderModuleFromSPIRV(ssVertex,
-        @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'CastleBindlessIndirectVS')
-    else
-    begin
-      BuiltInSPIRV := TCastleShaderCompiler.Instance.GetMinimalValidSPIRVFallback(ssVertex);
-      FVertShader := FDevice.CreateShaderModuleFromSPIRV(ssVertex,
-        @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'CastleBindlessIndirectVS');
-    end;
-  end;
-
+    FVertShader := FDevice.CreateShaderModuleFromGLSL(ssVertex, VertGLSL, 'CastleBindlessIndirectVS');
   if FFragShader = nil then
-  begin
-    if TCastleShaderCompiler.Instance.IsRuntimeCompilationAvailable then
-      FFragShader := FDevice.CreateShaderModuleFromGLSL(ssFragment, FragGLSL, 'CastleBindlessIndirectFS')
-    else
-    if TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssFragment, FragGLSL, 'CastleBindlessIndirectFS', BuiltInSPIRV) and
-       (Length(BuiltInSPIRV) > 0) then
-      FFragShader := FDevice.CreateShaderModuleFromSPIRV(ssFragment,
-        @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'CastleBindlessIndirectFS')
-    else
-    begin
-      BuiltInSPIRV := TCastleShaderCompiler.Instance.GetMinimalValidSPIRVFallback(ssFragment);
-      FFragShader := FDevice.CreateShaderModuleFromSPIRV(ssFragment,
-        @BuiltInSPIRV[0], Length(BuiltInSPIRV), 'CastleBindlessIndirectFS');
-    end;
-  end;
+    FFragShader := FDevice.CreateShaderModuleFromGLSL(ssFragment, FragGLSL, 'CastleBindlessIndirectFS');
 end;
 
 procedure TCastleVulkanBindlessIndirectBatch.UploadSharedMesh(
@@ -734,17 +649,12 @@ begin
     Exit;
   BindlessMgr.EnsureDescriptorSetCreated;
 
-  PipeDesc := Default(TRHIGraphicsPipelineDesc);
+  InitGraphicsPipelineDescDefaults(PipeDesc);
   PipeDesc.VertexShader := FVertShader;
   PipeDesc.FragmentShader := FFragShader;
-  PipeDesc.Topology := ptTriangleList;
-  PipeDesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
   PipeDesc.Rasterizer.CullMode := ACullMode;
   if ADepthFormat <> pfUndefined then
-    PipeDesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDepthTestWrite
-  else
-    PipeDesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDisabled;
-  PipeDesc.BlendState := TRHIBlendStateDesc.DefaultOpaque;
+    PipeDesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDepthTestWrite;
   SetLength(PipeDesc.ColorAttachmentFormats, 1);
   PipeDesc.ColorAttachmentFormats[0] := AColorFormat;
   PipeDesc.DepthAttachmentFormat := ADepthFormat;
@@ -1153,29 +1063,14 @@ end;
 
 procedure TCastleVulkanComputeParticles.EnsureDescriptorSetAndShaders;
 var
-  Bindings: array[0..2] of TRHIDescriptorBindingDesc;
   Gen: TCastleShaderGeneratorRHI;
 begin
   if FDevice = nil then
     Exit;
 
   if FParticleDescriptorLayout = nil then
-  begin
-    FillChar(Bindings, SizeOf(Bindings), 0);
-    Bindings[0].Binding := 0;
-    Bindings[0].DescriptorType := dtStorageBuffer;
-    Bindings[0].Count := 1;
-    Bindings[0].StageFlags := [ssCompute, ssVertex];
-    Bindings[1].Binding := 1;
-    Bindings[1].DescriptorType := dtStorageBuffer;
-    Bindings[1].Count := 1;
-    Bindings[1].StageFlags := [ssCompute, ssVertex];
-    Bindings[2].Binding := 2;
-    Bindings[2].DescriptorType := dtStorageBuffer;
-    Bindings[2].Count := 1;
-    Bindings[2].StageFlags := [ssCompute, ssVertex];
-    FParticleDescriptorLayout := FDevice.CreateDescriptorSetLayout(Bindings);
-  end;
+    FParticleDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice,
+      [ssCompute, ssVertex], [dtStorageBuffer, dtStorageBuffer, dtStorageBuffer]);
 
   if FParticleDescriptorSet = nil then
   begin
@@ -1492,21 +1387,14 @@ begin
 end;
 
 procedure TCastleVulkanComputeParticles.EnsureSimulationPipeline;
-var
-  PipeDesc: TRHIComputePipelineDesc;
 begin
   EnsureDescriptorSetAndShaders;
   if (FSimulationPipeline <> nil) or (FSimComputeShader = nil) then
     Exit;
 
-  PipeDesc := Default(TRHIComputePipelineDesc);
-  PipeDesc.ComputeShader := FSimComputeShader;
-  SetLength(PipeDesc.DescriptorSetLayouts, 1);
-  PipeDesc.DescriptorSetLayouts[0] := FParticleDescriptorLayout;
-  PipeDesc.PushConstantSize := SizeOf(TCastleParticleSimPushConstants);
-  PipeDesc.PushConstantStages := [ssCompute];
-  PipeDesc.DebugName := 'ParticleSimulationPipeline';
-  FSimulationPipeline := FDevice.GetOrCreateComputePipeline(PipeDesc);
+  FSimulationPipeline := CreateSingleSetComputePSO(
+    FDevice, FSimComputeShader, FParticleDescriptorLayout,
+    SizeOf(TCastleParticleSimPushConstants), 'ParticleSimulationPipeline');
 end;
 
 function TCastleVulkanComputeParticles.DispatchParticleSimulation(
@@ -1680,27 +1568,16 @@ begin
   DepthFmt := VkCmd.FActiveRenderingDepthFormat;
   Samples := Max(Cardinal(1), VkCmd.FActiveRenderingSampleCount);
 
-  PipeDesc := Default(TRHIGraphicsPipelineDesc);
+  InitGraphicsPipelineDescDefaults(PipeDesc);
   PipeDesc.VertexShader := FBillboardVertShader;
   PipeDesc.FragmentShader := FBillboardFragShader;
-  PipeDesc.Topology := ptTriangleList;
-  PipeDesc.Rasterizer.PolygonMode := pmFill;
   PipeDesc.Rasterizer.CullMode := cmNone;
-  PipeDesc.Rasterizer.FrontFace := ffCounterClockwise;
+  PipeDesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDepthReadOnly;
   PipeDesc.DepthStencil.DepthTestEnable := DepthFmt <> pfUndefined;
-  PipeDesc.DepthStencil.DepthWriteEnable := False;
   PipeDesc.DepthStencil.DepthCompareOp := coLessOrEqual;
-  PipeDesc.BlendState.BlendEnable := True;
-  PipeDesc.BlendState.SrcColorBlendFactor := bfSrcAlpha;
+  PipeDesc.BlendState := TRHIBlendStateDesc.DefaultAlphaBlend;
   if AAdditiveBlending then
-    PipeDesc.BlendState.DstColorBlendFactor := bfOne
-  else
-    PipeDesc.BlendState.DstColorBlendFactor := bfOneMinusSrcAlpha;
-  PipeDesc.BlendState.ColorBlendOp := boAdd;
-  PipeDesc.BlendState.SrcAlphaBlendFactor := bfOne;
-  PipeDesc.BlendState.DstAlphaBlendFactor := bfOneMinusSrcAlpha;
-  PipeDesc.BlendState.AlphaBlendOp := boAdd;
-  PipeDesc.BlendState.ColorWriteMask := $0F;
+    PipeDesc.BlendState.DstColorBlendFactor := bfOne;
   SetLength(PipeDesc.DescriptorSetLayouts, 1);
   PipeDesc.DescriptorSetLayouts[0] := FParticleDescriptorLayout;
   PipeDesc.PushConstantSize := SizeOf(TCastleParticleDrawPushConstants);
