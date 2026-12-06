@@ -108,7 +108,18 @@ const
     VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
     VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT or
     VK_PIPELINE_STAGE_TRANSFER_BIT;
+  AsyncUploadDstStages2 =
+    VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT or
+    VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT or
+    VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT or
+    VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT or
+    VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT or
+    VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
 var
+  SubmitInfo2: VkSubmitInfo2;
+  CmdSubmitInfo: VkCommandBufferSubmitInfo;
+  WaitSemInfos: array[0..1] of VkSemaphoreSubmitInfo;
+  SignalSemInfo: VkSemaphoreSubmitInfo;
   SubmitInfo: VkSubmitInfo;
   TimelineSubmit: VkTimelineSemaphoreSubmitInfo;
   WaitSems: array[0..1] of VkSemaphore;
@@ -123,7 +134,79 @@ var
 begin
   HasAsyncWait := (ADevice.FStagingUploader <> nil) and
     ADevice.FStagingUploader.ConsumePendingGraphicsWait(AsyncTimelineSem, AsyncWaitValue, AsyncBinarySem);
-  if (ADevice.FDevice = nil) or not Assigned(vkQueueSubmit) then
+  if ADevice.FDevice = nil then
+  begin
+    if ADevice.FSupportsSynchronization2 then
+      Inc(ADevice.FSync2SubmitCount);
+    Exit;
+  end;
+
+  { Vulkan 1.3 Synchronization2 (vkQueueSubmit2): fine-grained 64-bit wait/signal stage masks
+    without VkTimelineSemaphoreSubmitInfo pNext arrays, allowing early compute/vertex passes
+    to overlap presentation engine backbuffer release on AMD RDNA & NVIDIA GPUs. }
+  if ADevice.FSupportsSynchronization2 and Assigned(vkQueueSubmit2) then
+  begin
+    WaitCount := 0;
+    FillChar(WaitSemInfos, SizeOf(WaitSemInfos), 0);
+    if AAcquireSemaphore <> VK_NULL_HANDLE then
+    begin
+      WaitSemInfos[WaitCount].sType := VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+      WaitSemInfos[WaitCount].semaphore := AAcquireSemaphore;
+      WaitSemInfos[WaitCount].value := 0;
+      WaitSemInfos[WaitCount].stageMask :=
+        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT or
+        VK_PIPELINE_STAGE_2_COPY_BIT or
+        VK_PIPELINE_STAGE_2_BLIT_BIT;
+      Inc(WaitCount);
+    end;
+    if HasAsyncWait then
+    begin
+      if (AsyncTimelineSem <> VK_NULL_HANDLE) and ADevice.FSupportsTimelineSemaphores then
+      begin
+        WaitSemInfos[WaitCount].sType := VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+        WaitSemInfos[WaitCount].semaphore := AsyncTimelineSem;
+        WaitSemInfos[WaitCount].value := AsyncWaitValue;
+        WaitSemInfos[WaitCount].stageMask := AsyncUploadDstStages2;
+        Inc(WaitCount);
+      end else if AsyncBinarySem <> VK_NULL_HANDLE then
+      begin
+        WaitSemInfos[WaitCount].sType := VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+        WaitSemInfos[WaitCount].semaphore := AsyncBinarySem;
+        WaitSemInfos[WaitCount].value := 0;
+        WaitSemInfos[WaitCount].stageMask := AsyncUploadDstStages2;
+        Inc(WaitCount);
+      end;
+    end;
+
+    FillChar(CmdSubmitInfo, SizeOf(CmdSubmitInfo), 0);
+    CmdSubmitInfo.sType := VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+    CmdSubmitInfo.commandBuffer := ACmdHandle;
+
+    FillChar(SubmitInfo2, SizeOf(SubmitInfo2), 0);
+    SubmitInfo2.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+    SubmitInfo2.waitSemaphoreInfoCount := WaitCount;
+    if WaitCount > 0 then
+      SubmitInfo2.pWaitSemaphoreInfos := @WaitSemInfos[0];
+    SubmitInfo2.commandBufferInfoCount := 1;
+    SubmitInfo2.pCommandBufferInfos := @CmdSubmitInfo;
+
+    if ASignalSemaphore <> VK_NULL_HANDLE then
+    begin
+      FillChar(SignalSemInfo, SizeOf(SignalSemInfo), 0);
+      SignalSemInfo.sType := VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+      SignalSemInfo.semaphore := ASignalSemaphore;
+      SignalSemInfo.value := 0;
+      SignalSemInfo.stageMask := VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+      SubmitInfo2.signalSemaphoreInfoCount := 1;
+      SubmitInfo2.pSignalSemaphoreInfos := @SignalSemInfo;
+    end;
+
+    CheckVk(vkQueueSubmit2(ADevice.FGraphicsQueue, 1, @SubmitInfo2, AInFlightFence), ASubmitLabel);
+    Inc(ADevice.FSync2SubmitCount);
+    Exit;
+  end;
+
+  if not Assigned(vkQueueSubmit) then
     Exit;
 
   WaitCount := 0;
@@ -1342,27 +1425,143 @@ begin
   end;
 end;
 
+procedure ConvertVkReadbackPixelsToRgba8(const AMappedPixels: Pointer;
+  const ADstRawPixels: PByte; const ADstRowWidth, ACopyW, ACopyH: Integer;
+  const AFormat: TRHIPixelFormat; const AIsDepth, AFlipVertical: Boolean);
+var
+  RowY, ColX, SrcY: Integer;
+  SrcIndex, DstIndex, RowBytes: PtrUInt;
+  SrcBytePtr: PByte;
+  SrcU16Ptr: PWord;
+  SrcU32Ptr: PCardinal;
+  SrcFloatPtr: PSingle;
+  DByte: Byte;
+begin
+  if (AMappedPixels = nil) or (ADstRawPixels = nil) or (ACopyW <= 0) or (ACopyH <= 0) then
+    Exit;
+
+  if (not AIsDepth) and (not (AFormat in [pfRGBA32_Float, pfRGBA16_Float, pfRG16_Float,
+      pfR32_Float, pfR16_Float, pfRG8_UNorm, pfR8_UNorm, pfBGRA8_UNorm, pfBGRA8_sRGB])) then
+  begin
+    RowBytes := PtrUInt(ACopyW) * 4;
+    if (not AFlipVertical) and (ACopyW = ADstRowWidth) then
+      Move(AMappedPixels^, ADstRawPixels^, RowBytes * PtrUInt(ACopyH))
+    else
+    begin
+      SrcBytePtr := PByte(AMappedPixels);
+      for RowY := 0 to ACopyH - 1 do
+      begin
+        if AFlipVertical then SrcY := (ACopyH - 1) - RowY else SrcY := RowY;
+        Move(SrcBytePtr[PtrUInt(SrcY) * RowBytes],
+          ADstRawPixels[PtrUInt(RowY) * PtrUInt(ADstRowWidth) * 4], RowBytes);
+      end;
+    end;
+    Exit;
+  end;
+
+  SrcBytePtr := PByte(AMappedPixels);
+  SrcU16Ptr := PWord(AMappedPixels);
+  SrcU32Ptr := PCardinal(AMappedPixels);
+  SrcFloatPtr := PSingle(AMappedPixels);
+
+  for RowY := 0 to ACopyH - 1 do
+  begin
+    if AFlipVertical then SrcY := (ACopyH - 1) - RowY else SrcY := RowY;
+    for ColX := 0 to ACopyW - 1 do
+    begin
+      SrcIndex := PtrUInt(SrcY) * PtrUInt(ACopyW) + PtrUInt(ColX);
+      DstIndex := (PtrUInt(RowY) * PtrUInt(ADstRowWidth) + PtrUInt(ColX)) * 4;
+      if AIsDepth then
+      begin
+        if AFormat = pfD16_UNorm then
+          DByte := Byte(SrcU16Ptr[SrcIndex] shr 8)
+        else if AFormat = pfD24_UNorm_S8_UInt then
+          DByte := Byte((SrcU32Ptr[SrcIndex] shr 16) and $FF)
+        else
+          DByte := Float01ToReadbackByte(SrcFloatPtr[SrcIndex]);
+        ADstRawPixels[DstIndex + 0] := DByte;
+        ADstRawPixels[DstIndex + 1] := DByte;
+        ADstRawPixels[DstIndex + 2] := DByte;
+        ADstRawPixels[DstIndex + 3] := 255;
+      end else
+      begin
+        case AFormat of
+          pfRGBA32_Float:
+            begin
+              ADstRawPixels[DstIndex + 0] := Float01ToReadbackByte(SrcFloatPtr[SrcIndex * 4 + 0]);
+              ADstRawPixels[DstIndex + 1] := Float01ToReadbackByte(SrcFloatPtr[SrcIndex * 4 + 1]);
+              ADstRawPixels[DstIndex + 2] := Float01ToReadbackByte(SrcFloatPtr[SrcIndex * 4 + 2]);
+              ADstRawPixels[DstIndex + 3] := Float01ToReadbackByte(SrcFloatPtr[SrcIndex * 4 + 3]);
+            end;
+          pfRGBA16_Float:
+            begin
+              ADstRawPixels[DstIndex + 0] := Float01ToReadbackByte(HalfFloatToFloat(SrcU16Ptr[SrcIndex * 4 + 0]));
+              ADstRawPixels[DstIndex + 1] := Float01ToReadbackByte(HalfFloatToFloat(SrcU16Ptr[SrcIndex * 4 + 1]));
+              ADstRawPixels[DstIndex + 2] := Float01ToReadbackByte(HalfFloatToFloat(SrcU16Ptr[SrcIndex * 4 + 2]));
+              ADstRawPixels[DstIndex + 3] := Float01ToReadbackByte(HalfFloatToFloat(SrcU16Ptr[SrcIndex * 4 + 3]));
+            end;
+          pfRG16_Float:
+            begin
+              ADstRawPixels[DstIndex + 0] := Float01ToReadbackByte(HalfFloatToFloat(SrcU16Ptr[SrcIndex * 2 + 0]));
+              ADstRawPixels[DstIndex + 1] := Float01ToReadbackByte(HalfFloatToFloat(SrcU16Ptr[SrcIndex * 2 + 1]));
+              ADstRawPixels[DstIndex + 2] := 0;
+              ADstRawPixels[DstIndex + 3] := 255;
+            end;
+          pfR32_Float:
+            begin
+              DByte := Float01ToReadbackByte(SrcFloatPtr[SrcIndex]);
+              ADstRawPixels[DstIndex + 0] := DByte;
+              ADstRawPixels[DstIndex + 1] := DByte;
+              ADstRawPixels[DstIndex + 2] := DByte;
+              ADstRawPixels[DstIndex + 3] := 255;
+            end;
+          pfR16_Float:
+            begin
+              DByte := Float01ToReadbackByte(HalfFloatToFloat(SrcU16Ptr[SrcIndex]));
+              ADstRawPixels[DstIndex + 0] := DByte;
+              ADstRawPixels[DstIndex + 1] := DByte;
+              ADstRawPixels[DstIndex + 2] := DByte;
+              ADstRawPixels[DstIndex + 3] := 255;
+            end;
+          pfRG8_UNorm:
+            begin
+              ADstRawPixels[DstIndex + 0] := SrcBytePtr[SrcIndex * 2 + 0];
+              ADstRawPixels[DstIndex + 1] := SrcBytePtr[SrcIndex * 2 + 1];
+              ADstRawPixels[DstIndex + 2] := 0;
+              ADstRawPixels[DstIndex + 3] := 255;
+            end;
+          pfR8_UNorm:
+            begin
+              DByte := SrcBytePtr[SrcIndex];
+              ADstRawPixels[DstIndex + 0] := DByte;
+              ADstRawPixels[DstIndex + 1] := DByte;
+              ADstRawPixels[DstIndex + 2] := DByte;
+              ADstRawPixels[DstIndex + 3] := 255;
+            end;
+          pfBGRA8_UNorm, pfBGRA8_sRGB:
+            begin
+              ADstRawPixels[DstIndex + 0] := SrcBytePtr[SrcIndex * 4 + 2];
+              ADstRawPixels[DstIndex + 1] := SrcBytePtr[SrcIndex * 4 + 1];
+              ADstRawPixels[DstIndex + 2] := SrcBytePtr[SrcIndex * 4 + 0];
+              ADstRawPixels[DstIndex + 3] := SrcBytePtr[SrcIndex * 4 + 3];
+            end;
+        end;
+      end;
+    end;
+  end;
+end;
+
 function TVulkanRHIDevice.GrabTextureImage(const SourceTexture: TRHITexture;
   const ReadArea: TRectangle): TRGBAlphaImage;
 var
   VkTex: TVulkanRHITexture;
   StagingBuf: TVulkanRHIBuffer;
-  BytesPerPixel, ByteSize, RowBytes: PtrUInt;
+  BytesPerPixel, ByteSize: PtrUInt;
   MappedPixels: Pointer;
   RowY, ColX, SrcX, SrcY, SrcW, SrcH, CopyW, CopyH, OffsetX, OffsetY: Integer;
   SrcIndex, DstIndex, TotalPixels: PtrUInt;
-  SrcBytePtr, DstPtr: PByte;
-  DepthFloatPtr: PSingle;
-  DepthU16Ptr: PWord;
-  DepthU32Ptr: PCardinal;
-  DByte: Byte;
+  DstPtr: PByte;
   IsDepth, FlipVertical: Boolean;
-
-  function Float01ToByte(const AVal: Single): Byte; inline;
-  begin
-    Result := Float01ToReadbackByte(AVal);
-  end;
-
 begin
   if (SourceTexture = nil) or (ReadArea.Width <= 0) or (ReadArea.Height <= 0) then
     Exit(nil);
@@ -1414,215 +1613,8 @@ begin
   try
     MappedPixels := StagingBuf.Map;
     try
-      DstPtr := PByte(Result.RawPixels);
-      if IsDepth then
-      begin
-        if VkTex.Desc.Format = pfD16_UNorm then
-        begin
-          DepthU16Ptr := PWord(MappedPixels);
-          for RowY := 0 to CopyH - 1 do
-          begin
-            if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-            for ColX := 0 to CopyW - 1 do
-            begin
-              SrcIndex := PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX);
-              DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-              DByte := Byte(DepthU16Ptr[SrcIndex] shr 8);
-              DstPtr[DstIndex + 0] := DByte;
-              DstPtr[DstIndex + 1] := DByte;
-              DstPtr[DstIndex + 2] := DByte;
-              DstPtr[DstIndex + 3] := 255;
-            end;
-          end;
-        end else
-        if VkTex.Desc.Format = pfD24_UNorm_S8_UInt then
-        begin
-          DepthU32Ptr := PCardinal(MappedPixels);
-          for RowY := 0 to CopyH - 1 do
-          begin
-            if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-            for ColX := 0 to CopyW - 1 do
-            begin
-              SrcIndex := PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX);
-              DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-              DByte := Byte((DepthU32Ptr[SrcIndex] shr 16) and $FF);
-              DstPtr[DstIndex + 0] := DByte;
-              DstPtr[DstIndex + 1] := DByte;
-              DstPtr[DstIndex + 2] := DByte;
-              DstPtr[DstIndex + 3] := 255;
-            end;
-          end;
-        end else
-        begin
-          DepthFloatPtr := PSingle(MappedPixels);
-          for RowY := 0 to CopyH - 1 do
-          begin
-            if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-            for ColX := 0 to CopyW - 1 do
-            begin
-              SrcIndex := PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX);
-              DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-              DByte := Float01ToByte(DepthFloatPtr[SrcIndex]);
-              DstPtr[DstIndex + 0] := DByte;
-              DstPtr[DstIndex + 1] := DByte;
-              DstPtr[DstIndex + 2] := DByte;
-              DstPtr[DstIndex + 3] := 255;
-            end;
-          end;
-        end;
-      end else
-      if VkTex.Desc.Format = pfRGBA32_Float then
-      begin
-        DepthFloatPtr := PSingle(MappedPixels);
-        for RowY := 0 to CopyH - 1 do
-        begin
-          if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-          for ColX := 0 to CopyW - 1 do
-          begin
-            SrcIndex := (PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX)) * 4;
-            DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-            DstPtr[DstIndex + 0] := Float01ToByte(DepthFloatPtr[SrcIndex + 0]);
-            DstPtr[DstIndex + 1] := Float01ToByte(DepthFloatPtr[SrcIndex + 1]);
-            DstPtr[DstIndex + 2] := Float01ToByte(DepthFloatPtr[SrcIndex + 2]);
-            DstPtr[DstIndex + 3] := Float01ToByte(DepthFloatPtr[SrcIndex + 3]);
-          end;
-        end;
-      end else
-      if VkTex.Desc.Format = pfRGBA16_Float then
-      begin
-        DepthU16Ptr := PWord(MappedPixels);
-        for RowY := 0 to CopyH - 1 do
-        begin
-          if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-          for ColX := 0 to CopyW - 1 do
-          begin
-            SrcIndex := (PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX)) * 4;
-            DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-            DstPtr[DstIndex + 0] := Float01ToByte(HalfFloatToFloat(DepthU16Ptr[SrcIndex + 0]));
-            DstPtr[DstIndex + 1] := Float01ToByte(HalfFloatToFloat(DepthU16Ptr[SrcIndex + 1]));
-            DstPtr[DstIndex + 2] := Float01ToByte(HalfFloatToFloat(DepthU16Ptr[SrcIndex + 2]));
-            DstPtr[DstIndex + 3] := Float01ToByte(HalfFloatToFloat(DepthU16Ptr[SrcIndex + 3]));
-          end;
-        end;
-      end else
-      if VkTex.Desc.Format = pfRG16_Float then
-      begin
-        DepthU16Ptr := PWord(MappedPixels);
-        for RowY := 0 to CopyH - 1 do
-        begin
-          if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-          for ColX := 0 to CopyW - 1 do
-          begin
-            SrcIndex := (PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX)) * 2;
-            DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-            DstPtr[DstIndex + 0] := Float01ToByte(HalfFloatToFloat(DepthU16Ptr[SrcIndex + 0]));
-            DstPtr[DstIndex + 1] := Float01ToByte(HalfFloatToFloat(DepthU16Ptr[SrcIndex + 1]));
-            DstPtr[DstIndex + 2] := 0;
-            DstPtr[DstIndex + 3] := 255;
-          end;
-        end;
-      end else
-      if VkTex.Desc.Format = pfR32_Float then
-      begin
-        DepthFloatPtr := PSingle(MappedPixels);
-        for RowY := 0 to CopyH - 1 do
-        begin
-          if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-          for ColX := 0 to CopyW - 1 do
-          begin
-            SrcIndex := PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX);
-            DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-            DByte := Float01ToByte(DepthFloatPtr[SrcIndex]);
-            DstPtr[DstIndex + 0] := DByte;
-            DstPtr[DstIndex + 1] := DByte;
-            DstPtr[DstIndex + 2] := DByte;
-            DstPtr[DstIndex + 3] := 255;
-          end;
-        end;
-      end else
-      if VkTex.Desc.Format = pfR16_Float then
-      begin
-        DepthU16Ptr := PWord(MappedPixels);
-        for RowY := 0 to CopyH - 1 do
-        begin
-          if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-          for ColX := 0 to CopyW - 1 do
-          begin
-            SrcIndex := PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX);
-            DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-            DByte := Float01ToByte(HalfFloatToFloat(DepthU16Ptr[SrcIndex]));
-            DstPtr[DstIndex + 0] := DByte;
-            DstPtr[DstIndex + 1] := DByte;
-            DstPtr[DstIndex + 2] := DByte;
-            DstPtr[DstIndex + 3] := 255;
-          end;
-        end;
-      end else
-      if VkTex.Desc.Format = pfRG8_UNorm then
-      begin
-        SrcBytePtr := PByte(MappedPixels);
-        for RowY := 0 to CopyH - 1 do
-        begin
-          if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-          for ColX := 0 to CopyW - 1 do
-          begin
-            SrcIndex := (PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX)) * 2;
-            DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-            DstPtr[DstIndex + 0] := SrcBytePtr[SrcIndex + 0];
-            DstPtr[DstIndex + 1] := SrcBytePtr[SrcIndex + 1];
-            DstPtr[DstIndex + 2] := 0;
-            DstPtr[DstIndex + 3] := 255;
-          end;
-        end;
-      end else
-      if VkTex.Desc.Format = pfR8_UNorm then
-      begin
-        SrcBytePtr := PByte(MappedPixels);
-        for RowY := 0 to CopyH - 1 do
-        begin
-          if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-          for ColX := 0 to CopyW - 1 do
-          begin
-            SrcIndex := PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX);
-            DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-            DByte := SrcBytePtr[SrcIndex];
-            DstPtr[DstIndex + 0] := DByte;
-            DstPtr[DstIndex + 1] := DByte;
-            DstPtr[DstIndex + 2] := DByte;
-            DstPtr[DstIndex + 3] := 255;
-          end;
-        end;
-      end else
-      if VkTex.Desc.Format in [pfBGRA8_UNorm, pfBGRA8_sRGB] then
-      begin
-        SrcBytePtr := PByte(MappedPixels);
-        for RowY := 0 to CopyH - 1 do
-        begin
-          if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-          for ColX := 0 to CopyW - 1 do
-          begin
-            SrcIndex := (PtrUInt(SrcY) * PtrUInt(CopyW) + PtrUInt(ColX)) * 4;
-            DstIndex := (PtrUInt(RowY) * PtrUInt(ReadArea.Width) + PtrUInt(ColX)) * 4;
-            DstPtr[DstIndex + 0] := SrcBytePtr[SrcIndex + 2];
-            DstPtr[DstIndex + 1] := SrcBytePtr[SrcIndex + 1];
-            DstPtr[DstIndex + 2] := SrcBytePtr[SrcIndex + 0];
-            DstPtr[DstIndex + 3] := SrcBytePtr[SrcIndex + 3];
-          end;
-        end;
-      end else
-      if (not FlipVertical) and (CopyW = ReadArea.Width) and (CopyH = ReadArea.Height) then
-        Move(MappedPixels^, Result.RawPixels^, ByteSize)
-      else
-      begin
-        SrcBytePtr := PByte(MappedPixels);
-        RowBytes := PtrUInt(CopyW) * 4;
-        for RowY := 0 to CopyH - 1 do
-        begin
-          if FlipVertical then SrcY := (CopyH - 1) - RowY else SrcY := RowY;
-          Move(SrcBytePtr[PtrUInt(SrcY) * RowBytes],
-            DstPtr[PtrUInt(RowY) * PtrUInt(ReadArea.Width) * 4], RowBytes);
-        end;
-      end;
+      ConvertVkReadbackPixelsToRgba8(MappedPixels, PByte(Result.RawPixels),
+        ReadArea.Width, CopyW, CopyH, VkTex.Desc.Format, IsDepth, FlipVertical);
     finally
       StagingBuf.Unmap;
     end;
@@ -1641,15 +1633,8 @@ var
   BytesPerPixel, ByteSize, TotalPixels, SrcIndex, DstIndex: PtrUInt;
   StagingBuf: TVulkanRHIBuffer;
   MappedPixels: Pointer;
-  SrcBytePtr, DstPtr: PByte;
-  SrcHalfPtr: PWord;
-  SrcFloatPtr: PSingle;
-
-  function Float01ToByte(const AVal: Single): Byte; inline;
-  begin
-    Result := Float01ToReadbackByte(AVal);
-  end;
-
+  DstPtr: PByte;
+  IsDepth: Boolean;
 begin
   if SourceTexture = nil then
     Exit(nil);
@@ -1681,9 +1666,9 @@ begin
     Exit;
   end;
 
+  IsDepth := (VkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0;
   TotalPixels := PtrUInt(MipW) * PtrUInt(MipH);
-  BytesPerPixel := GetVkReadbackBytesPerPixel(VkTex.Desc.Format,
-    (VkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0);
+  BytesPerPixel := GetVkReadbackBytesPerPixel(VkTex.Desc.Format, IsDepth);
   ByteSize := TotalPixels * BytesPerPixel;
 
   StagingBuf := ReadbackVkTextureRegionToStaging(
@@ -1692,41 +1677,8 @@ begin
   try
     MappedPixels := StagingBuf.Map;
     try
-      DstPtr := PByte(Result.RawPixels);
-      if VkTex.Desc.Format = pfRGBA32_Float then
-      begin
-        SrcFloatPtr := PSingle(MappedPixels);
-        for DstIndex := 0 to TotalPixels - 1 do
-        begin
-          DstPtr[DstIndex * 4 + 0] := Float01ToByte(SrcFloatPtr[DstIndex * 4 + 0]);
-          DstPtr[DstIndex * 4 + 1] := Float01ToByte(SrcFloatPtr[DstIndex * 4 + 1]);
-          DstPtr[DstIndex * 4 + 2] := Float01ToByte(SrcFloatPtr[DstIndex * 4 + 2]);
-          DstPtr[DstIndex * 4 + 3] := Float01ToByte(SrcFloatPtr[DstIndex * 4 + 3]);
-        end;
-      end else
-      if VkTex.Desc.Format = pfRGBA16_Float then
-      begin
-        SrcHalfPtr := PWord(MappedPixels);
-        for DstIndex := 0 to TotalPixels - 1 do
-        begin
-          DstPtr[DstIndex * 4 + 0] := Float01ToByte(HalfFloatToFloat(SrcHalfPtr[DstIndex * 4 + 0]));
-          DstPtr[DstIndex * 4 + 1] := Float01ToByte(HalfFloatToFloat(SrcHalfPtr[DstIndex * 4 + 1]));
-          DstPtr[DstIndex * 4 + 2] := Float01ToByte(HalfFloatToFloat(SrcHalfPtr[DstIndex * 4 + 2]));
-          DstPtr[DstIndex * 4 + 3] := Float01ToByte(HalfFloatToFloat(SrcHalfPtr[DstIndex * 4 + 3]));
-        end;
-      end else
-      if VkTex.Desc.Format in [pfBGRA8_UNorm, pfBGRA8_sRGB] then
-      begin
-        SrcBytePtr := PByte(MappedPixels);
-        for DstIndex := 0 to TotalPixels - 1 do
-        begin
-          DstPtr[DstIndex * 4 + 0] := SrcBytePtr[DstIndex * 4 + 2];
-          DstPtr[DstIndex * 4 + 1] := SrcBytePtr[DstIndex * 4 + 1];
-          DstPtr[DstIndex * 4 + 2] := SrcBytePtr[DstIndex * 4 + 0];
-          DstPtr[DstIndex * 4 + 3] := SrcBytePtr[DstIndex * 4 + 3];
-        end;
-      end else
-        Move(MappedPixels^, Result.RawPixels^, TotalPixels * 4);
+      ConvertVkReadbackPixelsToRgba8(MappedPixels, PByte(Result.RawPixels),
+        MipW, MipW, MipH, VkTex.Desc.Format, IsDepth, False);
     finally
       StagingBuf.Unmap;
     end;
@@ -1835,9 +1787,9 @@ const
   function FormatVkVersion(const AVer: Cardinal): String;
   begin
     Result := Format('%d.%d.%d', [
-      (AVer shr 22) and $3FF,
-      (AVer shr 12) and $3FF,
-      AVer and $FFF
+      VK_VERSION_MAJOR(AVer),
+      VK_VERSION_MINOR(AVer),
+      VK_VERSION_PATCH(AVer)
     ]);
   end;
 
@@ -1908,18 +1860,15 @@ end;
 
 function TVulkanRHIDevice.GetInformationStringSummary: String;
 var
-  MajorVer, MinorVer: Cardinal;
   DevStr: String;
 begin
-  MajorVer := (FDeviceApiVersion shr 22) and $3FF;
-  MinorVer := (FDeviceApiVersion shr 12) and $3FF;
   if FCapabilities.DeviceName <> '' then
     DevStr := ' (' + FCapabilities.DeviceName + ')'
   else
     DevStr := '';
   Result := Format('Vulkan %d.%d%s (modern rendering: True)', [
-    MajorVer,
-    MinorVer,
+    VK_VERSION_MAJOR(FDeviceApiVersion),
+    VK_VERSION_MINOR(FDeviceApiVersion),
     DevStr
   ]);
 end;
@@ -1997,6 +1946,8 @@ end;
 
 procedure TVulkanRHIDevice.EndSingleTimeCommands(const CmdBuf: VkCommandBuffer);
 var
+  CmdSubmitInfo: VkCommandBufferSubmitInfo;
+  SubmitInfo2: VkSubmitInfo2;
   SubmitInfo: VkSubmitInfo;
   LocalCmd: VkCommandBuffer;
 begin
@@ -2004,12 +1955,25 @@ begin
   CheckVk(vkEndCommandBuffer(CmdBuf), 'vkEndCommandBuffer(SingleTime)');
 
   LocalCmd := CmdBuf;
-  FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
-  SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
-  SubmitInfo.commandBufferCount := 1;
-  SubmitInfo.pCommandBuffers := @LocalCmd;
-
-  CheckVk(vkQueueSubmit(FGraphicsQueue, 1, @SubmitInfo, VK_NULL_HANDLE), 'vkQueueSubmit(SingleTime)');
+  if FSupportsSynchronization2 and Assigned(vkQueueSubmit2) then
+  begin
+    FillChar(CmdSubmitInfo, SizeOf(CmdSubmitInfo), 0);
+    CmdSubmitInfo.sType := VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+    CmdSubmitInfo.commandBuffer := LocalCmd;
+    FillChar(SubmitInfo2, SizeOf(SubmitInfo2), 0);
+    SubmitInfo2.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+    SubmitInfo2.commandBufferInfoCount := 1;
+    SubmitInfo2.pCommandBufferInfos := @CmdSubmitInfo;
+    CheckVk(vkQueueSubmit2(FGraphicsQueue, 1, @SubmitInfo2, VK_NULL_HANDLE), 'vkQueueSubmit2(SingleTime)');
+    Inc(FSync2SubmitCount);
+  end else
+  begin
+    FillChar(SubmitInfo, SizeOf(SubmitInfo), 0);
+    SubmitInfo.sType := VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    SubmitInfo.commandBufferCount := 1;
+    SubmitInfo.pCommandBuffers := @LocalCmd;
+    CheckVk(vkQueueSubmit(FGraphicsQueue, 1, @SubmitInfo, VK_NULL_HANDLE), 'vkQueueSubmit(SingleTime)');
+  end;
   CheckVk(vkQueueWaitIdle(FGraphicsQueue), 'vkQueueWaitIdle(SingleTime)');
 
   vkFreeCommandBuffers(FDevice, FSingleTimeCommandPool, 1, @LocalCmd);

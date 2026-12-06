@@ -804,7 +804,6 @@ end;
 procedure TCastleVulkanMeshletCuller.UploadMeshlets;
 var
   BufDesc: TRHIBufferDesc;
-  MappedPtr: Pointer;
 begin
   if FMeshletBuffer = nil then
   begin
@@ -834,12 +833,7 @@ begin
     FVisibleMeshletCountBuffer := FDevice.CreateBuffer(BufDesc) as TVulkanRHIBuffer;
   end;
 
-  MappedPtr := FMeshletBuffer.Map;
-  if MappedPtr <> nil then
-  begin
-    Move(FMeshlets[0], MappedPtr^, SizeOf(FMeshlets));
-    FMeshletBuffer.Unmap;
-  end;
+  FMeshletBuffer.UploadData(FMeshlets[0], SizeOf(FMeshlets), 0);
 end;
 
 function TCastleVulkanMeshletCuller.EvaluateVisibleMeshletsCPU(
@@ -894,7 +888,7 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
   ACommandList.PushConstants([ssCompute], 0, SizeOf(PC), PC);
 
   GroupsX := (Max(Cardinal(1), FMeshletCount) + 63) div 64;
@@ -1042,8 +1036,10 @@ begin
   ACommandList.PushConstants([ssCompute], 0, SizeOf(PC), PC);
   GroupsX := (FMeshletCount + 63) div 64;
   ACommandList.Dispatch(GroupsX, 1, 1);
-  ACommandList.TransitionBuffer(FExpandedVertexBuffer, rsUnorderedAccess, rsShaderRead);
-  ACommandList.TransitionBuffer(FSoftwareIndirectDrawBuffer, rsUnorderedAccess, rsIndirectRead);
+  ACommandList.TransitionBuffersBatch(
+    [FExpandedVertexBuffer, FSoftwareIndirectDrawBuffer],
+    [rsUnorderedAccess, rsUnorderedAccess],
+    [rsShaderRead, rsIndirectRead]);
   Inc(FDispatchCount);
 end;
 
@@ -1257,10 +1253,8 @@ end;
 
 procedure TCastleVulkanShaderBindingTable.EnsureHardwareRTPipelineAndSBT;
 var
-  SetLayoutHandle: VkDescriptorSetLayout;
-  PushRange: VkPushConstantRange;
-  LayoutInfo: VkPipelineLayoutCreateInfo;
   Stages: array[0..2] of VkPipelineShaderStageCreateInfo;
+  StageCount: Cardinal;
   Groups: array[0..2] of VkRayTracingShaderGroupCreateInfoKHR;
   RTInfo: VkRayTracingPipelineCreateInfoKHR;
   RawHandles, SBTBytes: array of Byte;
@@ -1289,40 +1283,17 @@ begin
     FRayClosestHitShader := FDevice.CreateShaderModuleFromGLSL(ssClosestHit, '// RayTraceRChit', 'RayTraceRChit') as TVulkanRHIShaderModule;
 
   if FRTPipelineLayout = VK_NULL_HANDLE then
-  begin
-    SetLayoutHandle := FRTDescriptorLayout.Handle;
-    FillChar(PushRange, SizeOf(PushRange), 0);
-    PushRange.stageFlags := VK_SHADER_STAGE_RAYGEN_BIT_KHR or VK_SHADER_STAGE_COMPUTE_BIT;
-    PushRange.offset := 0;
-    PushRange.size := 48;
-
-    FillChar(LayoutInfo, SizeOf(LayoutInfo), 0);
-    LayoutInfo.sType := VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    LayoutInfo.setLayoutCount := 1;
-    LayoutInfo.pSetLayouts := @SetLayoutHandle;
-    LayoutInfo.pushConstantRangeCount := 1;
-    LayoutInfo.pPushConstantRanges := @PushRange;
-    CheckVk(vkCreatePipelineLayout(FDevice.Handle, @LayoutInfo, nil, @FRTPipelineLayout),
-      'vkCreatePipelineLayout(RayTracing)');
-  end;
+    FRTPipelineLayout := CreateVkPipelineLayoutFromRHI(
+      FDevice, [FRTDescriptorLayout], 48, [ssRayGen, ssCompute],
+      VK_SHADER_STAGE_RAYGEN_BIT_KHR or VK_SHADER_STAGE_COMPUTE_BIT, 0, 'RayTracing');
 
   if FRTPipeline = VK_NULL_HANDLE then
   begin
+    StageCount := 0;
     FillChar(Stages, SizeOf(Stages), 0);
-    Stages[0].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    Stages[0].stage := VK_SHADER_STAGE_RAYGEN_BIT_KHR;
-    Stages[0].module := FRayGenShader.Handle;
-    Stages[0].pName := 'main';
-
-    Stages[1].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    Stages[1].stage := VK_SHADER_STAGE_MISS_BIT_KHR;
-    Stages[1].module := FRayMissShader.Handle;
-    Stages[1].pName := 'main';
-
-    Stages[2].sType := VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    Stages[2].stage := VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR;
-    Stages[2].module := FRayClosestHitShader.Handle;
-    Stages[2].pName := 'main';
+    AppendVkShaderStage(Stages, StageCount, FRayGenShader, VK_SHADER_STAGE_RAYGEN_BIT_KHR);
+    AppendVkShaderStage(Stages, StageCount, FRayMissShader, VK_SHADER_STAGE_MISS_BIT_KHR);
+    AppendVkShaderStage(Stages, StageCount, FRayClosestHitShader, VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR);
 
     FillChar(Groups, SizeOf(Groups), 0);
     Groups[0].sType := VK_STRUCTURE_TYPE_RAY_TRACING_SHADER_GROUP_CREATE_INFO_KHR;
@@ -1541,6 +1512,22 @@ begin
   SetLength(AEntry.CPUIndices, 0);
 end;
 
+function QueryVkAccelerationStructureDeviceAddress(const ADevice: TVulkanRHIDevice;
+  const AHandle: VkAccelerationStructureKHR): UInt64;
+var
+  AddrInfo: VkAccelerationStructureDeviceAddressInfoKHR;
+begin
+  Result := 0;
+  if (ADevice <> nil) and (ADevice.Handle <> nil) and
+     (AHandle <> VK_NULL_HANDLE) and Assigned(vkGetAccelerationStructureDeviceAddressKHR) then
+  begin
+    FillChar(AddrInfo, SizeOf(AddrInfo), 0);
+    AddrInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
+    AddrInfo.accelerationStructure := AHandle;
+    Result := vkGetAccelerationStructureDeviceAddressKHR(ADevice.Handle, @AddrInfo);
+  end;
+end;
+
 procedure BuildAndSubmitVkAccelerationStructure(const ADevice: TVulkanRHIDevice;
   var ABuildInfo: VkAccelerationStructureBuildGeometryInfoKHR;
   const APrimitiveCount: Cardinal;
@@ -1552,7 +1539,6 @@ procedure BuildAndSubmitVkAccelerationStructure(const ADevice: TVulkanRHIDevice;
 var
   SizesInfo: VkAccelerationStructureBuildSizesInfoKHR;
   CreateInfo: VkAccelerationStructureCreateInfoKHR;
-  AddrInfo: VkAccelerationStructureDeviceAddressInfoKHR;
   ScratchBuf: TVulkanRHIBuffer;
   RangeInfo: VkAccelerationStructureBuildRangeInfoKHR;
   PRangeInfo: PVkAccelerationStructureBuildRangeInfoKHR;
@@ -1630,14 +1616,7 @@ begin
     FreeAndNil(ScratchBuf);
   end;
 
-  ADeviceAddress := 0;
-  if Assigned(vkGetAccelerationStructureDeviceAddressKHR) then
-  begin
-    FillChar(AddrInfo, SizeOf(AddrInfo), 0);
-    AddrInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
-    AddrInfo.accelerationStructure := AHandle;
-    ADeviceAddress := vkGetAccelerationStructureDeviceAddressKHR(ADevice.Handle, @AddrInfo);
-  end;
+  ADeviceAddress := QueryVkAccelerationStructureDeviceAddress(ADevice, AHandle);
 end;
 
 function TCastleVulkanAccelerationStructureManager.RegisterBLASBuild(
@@ -1770,7 +1749,6 @@ var
   CreateInfo: VkAccelerationStructureCreateInfoKHR;
   NewHandle, OldHandle: VkAccelerationStructureKHR;
   CopyInfo: VkCopyAccelerationStructureInfoKHR;
-  AddrInfo: VkAccelerationStructureDeviceAddressInfoKHR;
   Cmd: VkCommandBuffer;
 begin
   Result := False;
@@ -1844,13 +1822,7 @@ begin
         vkDestroyAccelerationStructureKHR(FDevice.Handle, OldHandle, nil);
       FreeAndNil(OldBuffer);
 
-      if Assigned(vkGetAccelerationStructureDeviceAddressKHR) then
-      begin
-        FillChar(AddrInfo, SizeOf(AddrInfo), 0);
-        AddrInfo.sType := VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
-        AddrInfo.accelerationStructure := NewHandle;
-        FBLASEntries[I].DeviceAddress := vkGetAccelerationStructureDeviceAddressKHR(FDevice.Handle, @AddrInfo);
-      end;
+      FBLASEntries[I].DeviceAddress := QueryVkAccelerationStructureDeviceAddress(FDevice, NewHandle);
       Exit(True);
     end;
 end;
@@ -1983,11 +1955,21 @@ var
   end;
 
 var
-  InstIdx, BIdx, T, OutTriCount: Integer;
+  InstIdx, BIdx, T, TotalTris, OutTriCount: Integer;
   I0, I1, I2: UInt32;
   P0, P1, P2: TVector3;
   BufDesc: TRHIBufferDesc;
 begin
+  TotalTris := 0;
+  for InstIdx := 0 to High(AInstances) do
+    for BIdx := 0 to High(FBLASEntries) do
+      if FBLASEntries[BIdx].BLASID = AInstances[InstIdx].BLASID then
+      begin
+        Inc(TotalTris, Length(FBLASEntries[BIdx].CPUIndices) div 3);
+        Break;
+      end;
+
+  SetLength(WorldTris, TotalTris);
   OutTriCount := 0;
   for InstIdx := 0 to High(AInstances) do
     for BIdx := 0 to High(FBLASEntries) do
@@ -2002,7 +1984,6 @@ begin
           P1 := AInstances[InstIdx].Transform.MultPoint(FBLASEntries[BIdx].CPUVertices[I1]);
           P2 := AInstances[InstIdx].Transform.MultPoint(FBLASEntries[BIdx].CPUVertices[I2]);
 
-          SetLength(WorldTris, OutTriCount + 1);
           WorldTris[OutTriCount].V0 := P0;
           WorldTris[OutTriCount].V1 := P1;
           WorldTris[OutTriCount].V2 := P2;

@@ -332,6 +332,7 @@
     FCommandRecordingGeneration: UInt64;
     FComputeDispatchCount: Cardinal;
     FSync2BarrierCount: Cardinal;
+    FSync2SubmitCount: Cardinal;
     FAllocatedMemoryBytes: Int64;
     FValidationLock: TObject;
     FValidationLayerActive: Boolean;
@@ -789,6 +790,7 @@
     property ComputePipelineCacheMisses: Cardinal read FComputePipelineCacheMisses;
     property ComputeDispatchCount: Cardinal read FComputeDispatchCount;
     property Sync2BarrierCount: Cardinal read FSync2BarrierCount;
+    property Sync2SubmitCount: Cardinal read FSync2SubmitCount;
     property DescriptorSetAllocations: Cardinal read FDescriptorSetAllocations;
     property AllocatedMemoryBytes: Int64 read FAllocatedMemoryBytes;
     property MemoryAllocator: TCastleVulkanMemoryAllocator read FMemoryAllocator;
