@@ -798,6 +798,11 @@ begin
   Reg('asset_audit_pakchunk_partitioner', 'Asset Audit & UPrimaryAssetLabel Pakchunk Partitioner Studio (UAssetManager)', 'PakChnk',
     shcPerformanceQaDeploy, 460, 'asset audit uassetmanager uprimaryassetlabel pakchunk0 pakchunk playgo progressive install chunkdownloader cdn delta hard reference leak tsoftobjectptr 180 milestone mcp',
     'UPrimaryAssetLabel pakchunk0..5 PlayGo partitioner, hard-reference leak auditor & ChunkDownloader delta (103rd MCP — 180th Studio).');
+
+  { Horizon 20 (Phases 461-470 — Day Sequence CelestialVault, MetaHuman Animator, Texture Graph, Rewind Debugger, Switchboard Concert, Network Insights PushModel, Pixel Inspector RDG, PCG GPU Compute HLSL, Material Analyzer VGPR & Project Launcher DLC -> 190 UE Studios & 113 MCP Tools) }
+  Reg('day_sequence_celestial_vault', 'Day Sequence & CelestialVault Ephemeris Studio (ADaySequenceActor)', 'DaySeq',
+    shcWorldEnvironment, 461, 'day sequence adaysequenceactor udaysequencemodifiercomponent celestialvault acelestialvaultdaysequenceactor hip star catalog lunar phase ephemeris spatial volume priority curve mcp',
+    'ADaySequenceActor diurnal curves, spatial UDaySequenceModifierComponent volumes & CelestialVault HIP star dome (104th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

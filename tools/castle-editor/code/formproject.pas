@@ -774,6 +774,7 @@ type
       MenuItemColorCorrectRegions: TMenuItem;
       MenuItemElectraImgMediaExr: TMenuItem;
       MenuItemAssetAuditPakchunk: TMenuItem;
+      MenuItemDaySequenceVault: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -968,6 +969,7 @@ type
     procedure MenuItemColorCorrectRegionsClick(Sender: TObject);
     procedure MenuItemElectraImgMediaExrClick(Sender: TObject);
     procedure MenuItemAssetAuditPakchunkClick(Sender: TObject);
+    procedure MenuItemDaySequenceVaultClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3499,6 +3501,11 @@ begin
   MenuItemAssetAuditPakchunk.Caption := 'Asset Audit & UPrimaryAssetLabel Pakchunk Partitioner Studio (UAssetManager)...';
   MenuItemAssetAuditPakchunk.OnClick := @MenuItemAssetAuditPakchunkClick;
   MenuItemDesign.Add(MenuItemAssetAuditPakchunk);
+
+  MenuItemDaySequenceVault := TMenuItem.Create(MenuItemDesign);
+  MenuItemDaySequenceVault.Caption := 'Day Sequence & CelestialVault Ephemeris Studio (ADaySequenceActor)...';
+  MenuItemDaySequenceVault.OnClick := @MenuItemDaySequenceVaultClick;
+  MenuItemDesign.Add(MenuItemDaySequenceVault);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7628,6 +7635,12 @@ procedure TProjectForm.MenuItemAssetAuditPakchunkClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowAssetAuditPakchunkDialog;
+end;
+
+procedure TProjectForm.MenuItemDaySequenceVaultClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowDaySequenceVaultDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

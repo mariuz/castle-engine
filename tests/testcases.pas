@@ -288,6 +288,7 @@ uses
   TestToolColorCorrectRegions,
   TestToolElectraImgMediaExr,
   TestToolAssetAuditPakchunk,
+  TestToolDaySequenceVault,
   TestCastleVulkanRHI;
 
 implementation
