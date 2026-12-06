@@ -748,6 +748,9 @@ begin
   Reg('audio_insights_modulation_matrix', 'Audio Insights & Audio Modulation ControlBus Matrix Studio (USoundControlBusMix)', 'AudioMod',
     shcCinematicsAudioInput, 444, 'audio insights faudioinsightsmodule audio modulation usoundcontrolbus usoundcontrolbusmix envelope follower lfo lpf hpf loudness lufs physical virtualized loop voice mcp',
     'Audio Insights physical/virtualized loop voice profiler, EBU R128 LUFS & USoundControlBusMix matrix (87th MCP).');
+  Reg('smart_navmesh_invoker_octree', 'UNavigationInvokerComponent Tile Pool & FNavigationOctree Studio', 'NavInvk',
+    shcCharactersAiGas, 445, 'unavigationinvokercomponent fnavigationoctree dynamic navmesh tile pool generation radius removal radius hysteresis dirty bounds rebuild open world mcp',
+    'Dynamic UNavigationInvokerComponent generation/removal radii, FixedTilePoolSize & FNavigationOctree dirty rebuild (88th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

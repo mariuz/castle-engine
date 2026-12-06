@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="362">
+    <Units Count="364">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1892,6 +1892,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormAudioInsightsModulation"/>
       </Unit361>
+      <Unit362>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolnavmeshinvokerpool.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolNavMeshInvokerPool"/>
+      </Unit362>
+      <Unit363>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formnavmeshinvokerpool.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormNavMeshInvokerPool"/>
+      </Unit363>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

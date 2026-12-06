@@ -94,7 +94,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(164, TStudioHubManager.StudioCount);
+  AssertEquals(165, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('zen_cook_on_the_fly_streaming', Entry));
   AssertEquals(440, Entry.PhaseNumber);
 
@@ -111,7 +111,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(87, ToolsArr.Count);
+      AssertEquals(88, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -127,7 +127,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(4, PayloadObj.Integers['connectedTargetCount']);
         AssertTrue(PayloadObj.Floats['iterationBootSpeedupX'] > 300.0);
-        AssertEquals(164, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(165, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

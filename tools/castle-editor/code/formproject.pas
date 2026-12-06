@@ -758,6 +758,7 @@ type
       MenuItemLandscapeGrassWpo: TMenuItem;
       MenuItemRbfPoseDriver: TMenuItem;
       MenuItemAudioInsightsModulation: TMenuItem;
+      MenuItemNavMeshInvokerPool: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -936,6 +937,7 @@ type
     procedure MenuItemLandscapeGrassWpoClick(Sender: TObject);
     procedure MenuItemRbfPoseDriverClick(Sender: TObject);
     procedure MenuItemAudioInsightsModulationClick(Sender: TObject);
+    procedure MenuItemNavMeshInvokerPoolClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3387,6 +3389,11 @@ begin
   MenuItemAudioInsightsModulation.Caption := 'Audio Insights & Audio Modulation ControlBus Matrix Studio (USoundControlBusMix)...';
   MenuItemAudioInsightsModulation.OnClick := @MenuItemAudioInsightsModulationClick;
   MenuItemDesign.Add(MenuItemAudioInsightsModulation);
+
+  MenuItemNavMeshInvokerPool := TMenuItem.Create(MenuItemDesign);
+  MenuItemNavMeshInvokerPool.Caption := 'UNavigationInvokerComponent Tile Pool & FNavigationOctree Studio...';
+  MenuItemNavMeshInvokerPool.OnClick := @MenuItemNavMeshInvokerPoolClick;
+  MenuItemDesign.Add(MenuItemNavMeshInvokerPool);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7420,6 +7427,12 @@ procedure TProjectForm.MenuItemAudioInsightsModulationClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowAudioInsightsModulationDialog;
+end;
+
+procedure TProjectForm.MenuItemNavMeshInvokerPoolClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowNavMeshInvokerPoolDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

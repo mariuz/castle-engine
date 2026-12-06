@@ -272,6 +272,7 @@ uses
   TestToolLandscapeGrassWpo,
   TestToolRbfPoseDriver,
   TestToolAudioInsightsModulation,
+  TestToolNavMeshInvokerPool,
   TestCastleVulkanRHI;
 
 implementation
