@@ -238,7 +238,8 @@ type
 
     function SelectMemoryType(const ATypeBits: UInt32;
       const AUsage: TRHIMemoryUsage; out AIsHostVisible, AIsHostCoherent: Boolean;
-      const AAllowLazilyAllocated: Boolean = False): Cardinal;
+      const AAllowLazilyAllocated: Boolean = False;
+      const APreferSystemRamStaging: Boolean = False): Cardinal;
     function GetPreferredBlockSize(const AUsage: TRHIMemoryUsage): VkDeviceSize;
     function CanAllocateDedicated(const ARequiresDedicated: Boolean): Boolean;
     function AllocateInternal(const AMemReq: VkMemoryRequirements;
@@ -246,7 +247,8 @@ type
       const APrefersDedicated, ARequiresDedicated: Boolean;
       const ADedicatedBuffer: VkBuffer; const ADedicatedImage: VkImage;
       const AUserData: Pointer = nil;
-      const AAllowLazilyAllocated: Boolean = False): TVulkanMemoryAllocation;
+      const AAllowLazilyAllocated: Boolean = False;
+      const APreferSystemRamStaging: Boolean = False): TVulkanMemoryAllocation;
   public
     constructor Create(const APhysicalDevice: VkPhysicalDevice; const ADevice: VkDevice;
       const AMaxMemoryAllocationCount: Cardinal = 4096;
@@ -263,22 +265,34 @@ type
 
     { Queries vkGetBufferMemoryRequirements2 (with VkMemoryDedicatedRequirements)
       and sub-allocates (or dedicated-allocates) memory for ABuffer, enforcing
-      at least AMinAlignment (e.g. minUniformBufferOffsetAlignment / minStorageBufferOffsetAlignment). }
+      at least AMinAlignment (e.g. minUniformBufferOffsetAlignment / minStorageBufferOffsetAlignment).
+      When APreferSystemRamStaging = True (one-shot / ring TRANSFER_SRC staging uploads),
+      prefers non-DEVICE_LOCAL HOST_VISIBLE|HOST_COHERENT system RAM on discrete GPUs per
+      AMD RDNA & NVIDIA guidelines so PCIe BAR heaps are never consumed by DMA staging. }
     function AllocateBufferMemory(const ABuffer: VkBuffer;
       const ASize: VkDeviceSize; const AUsage: TRHIMemoryUsage;
       const AForceDedicated: Boolean = False;
       const AMinAlignment: VkDeviceSize = 0;
-      const AUserData: Pointer = nil): TVulkanMemoryAllocation;
+      const AUserData: Pointer = nil;
+      const APreferSystemRamStaging: Boolean = False): TVulkanMemoryAllocation;
 
     { Queries vkGetImageMemoryRequirements2 (with VkMemoryDedicatedRequirements)
       and sub-allocates (or dedicated-allocates) memory for AImage.
-      When AIsTransientAttachment = True, prefers VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT
-      on tile-based GPUs (Apple Silicon, Mali, Adreno, PowerVR) per Khronos Best Practices. }
+      - When AIsTransientAttachment = True, prefers VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT
+        on tile-based GPUs (Apple Silicon, Mali, Adreno, PowerVR) per Khronos Best Practices.
+      - When AIsAttachmentTarget = True on a live VkDevice and MemReq.size >= 4 MB,
+        prefers dedicated VkMemoryDedicatedAllocateInfo allocations per AMD RDNA (DCC/HTILE)
+        and NVIDIA ROP compression guidelines while respecting maxMemoryAllocationCount. }
     function AllocateImageMemory(const AImage: VkImage;
       const AApproxSize: VkDeviceSize; const AUsage: TRHIMemoryUsage;
       const AIsOptimalTiling: Boolean = True;
       const AForceDedicated: Boolean = False;
-      const AIsTransientAttachment: Boolean = False): TVulkanMemoryAllocation;
+      const AIsTransientAttachment: Boolean = False;
+      const AIsAttachmentTarget: Boolean = False): TVulkanMemoryAllocation;
+
+    { Overrides synthetic VkPhysicalDeviceMemoryProperties in headless unit tests
+      (e.g. simulating 256 MB non-ReBAR PCIe BAR vs 16 GB ReBAR / Smart Access Memory). }
+    procedure ConfigureMemoryPropertiesForTesting(const AMemProps: VkPhysicalDeviceMemoryProperties);
 
     { Sub-allocates (or non-dedicated-allocates unless hardware strictly requires dedicated)
       at least AMinSizeBytes with at least AMinAlignment from the Non-Linear optimal image
@@ -897,13 +911,20 @@ end;
 
 function TCastleVulkanMemoryAllocator.SelectMemoryType(const ATypeBits: UInt32;
   const AUsage: TRHIMemoryUsage; out AIsHostVisible, AIsHostCoherent: Boolean;
-  const AAllowLazilyAllocated: Boolean): Cardinal;
+  const AAllowLazilyAllocated: Boolean;
+  const APreferSystemRamStaging: Boolean): Cardinal;
+const
+  { Discrete AMD/NVIDIA GPUs without Resizable BAR / Smart Access Memory expose a
+    <= 256 MB DEVICE_LOCAL|HOST_VISIBLE PCIe BAR heap; only prefer DEVICE_LOCAL for
+    general muCpuToGpu pools when the backing heap exceeds 512 MB (ReBAR / SAM / UMA). }
+  REBAR_MIN_HEAP_BYTES = UInt64(512) * 1024 * 1024;
 
   function TryFindWithFlags(const Required, Preferred: VkMemoryPropertyFlags;
     out FoundIdx: Cardinal): Boolean;
   var
-    I: Cardinal;
+    I, HeapIdx: Cardinal;
     Flags: VkMemoryPropertyFlags;
+    HeapSize: VkDeviceSize;
     BestScore, Score: Integer;
   begin
     Result := False;
@@ -926,8 +947,34 @@ function TCastleVulkanMemoryAllocator.SelectMemoryType(const ATypeBits: UInt32;
           if (Flags and Preferred) = Preferred then
             Score := 10;
           { On discrete GPUs, prefer pure non-HOST_VISIBLE VRAM for muGpuOnly so
-            small 256 MB PCIe BAR heaps remain available for muCpuToGpu uploads. }
+            PCIe BAR heaps remain untouched by static textures/meshes. }
           if (AUsage = muGpuOnly) and ((Flags and VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) = 0) then
+            Inc(Score, 5);
+          if AUsage = muCpuToGpu then
+          begin
+            if APreferSystemRamStaging then
+            begin
+              { AMD/NVIDIA Staging Guideline: TRANSFER_SRC staging buffers are read once
+                by the GPU DMA copy engine; place them in system RAM rather than VRAM/BAR. }
+              if (Flags and VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) = 0 then
+                Inc(Score, 15);
+            end else
+            begin
+              HeapIdx := FMemProperties.memoryTypes[I].heapIndex;
+              if HeapIdx < FMemProperties.memoryHeapCount then
+                HeapSize := FMemProperties.memoryHeaps[HeapIdx].size
+              else
+                HeapSize := 0;
+              if (Flags and VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) <> 0 then
+              begin
+                if HeapSize > REBAR_MIN_HEAP_BYTES then
+                  Inc(Score, 12); // Full ReBAR / Smart Access Memory / UMA fast path
+              end else
+                Inc(Score, 6); // Protect <= 256 MB non-ReBAR PCIe BAR from pool exhaustion
+            end;
+          end;
+          { AMD/NVIDIA Readback Guideline: prefer HOST_CACHED system RAM (never PCIe BAR) }
+          if (AUsage = muGpuToCpu) and ((Flags and VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) = 0) then
             Inc(Score, 5);
           { On tile-based GPUs (Apple Silicon, Mali, Adreno, PowerVR), strongly prefer
             LAZILY_ALLOCATED_BIT for transient MSAA attachments so they stay in tile SRAM. }
@@ -957,8 +1004,7 @@ begin
     muCpuToGpu:
       begin
         RequiredFlags := VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT or VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-        { Prefer Resizable BAR / ReBAR (DEVICE_LOCAL + HOST_VISIBLE) when available }
-        PreferredFlags := RequiredFlags or VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+        PreferredFlags := RequiredFlags;
         AIsHostVisible := True;
       end;
     muGpuToCpu:
@@ -1011,7 +1057,8 @@ function TCastleVulkanMemoryAllocator.AllocateInternal(
   const APrefersDedicated, ARequiresDedicated: Boolean;
   const ADedicatedBuffer: VkBuffer; const ADedicatedImage: VkImage;
   const AUserData: Pointer;
-  const AAllowLazilyAllocated: Boolean): TVulkanMemoryAllocation;
+  const AAllowLazilyAllocated: Boolean;
+  const APreferSystemRamStaging: Boolean): TVulkanMemoryAllocation;
 var
   MemTypeIdx: Cardinal;
   IsHostVisible, IsHostCoherent, IsLazilyAllocated, WantDedicated: Boolean;
@@ -1025,7 +1072,7 @@ var
 begin
   FillChar(Result, SizeOf(Result), 0);
   MemTypeIdx := SelectMemoryType(AMemReq.memoryTypeBits, AUsage, IsHostVisible, IsHostCoherent,
-    AAllowLazilyAllocated);
+    AAllowLazilyAllocated, APreferSystemRamStaging);
   IsLazilyAllocated := (MemTypeIdx < FMemProperties.memoryTypeCount) and
     ((FMemProperties.memoryTypes[MemTypeIdx].propertyFlags and VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT) <> 0);
   PrefBlockSize := GetPreferredBlockSize(AUsage);
@@ -1159,7 +1206,7 @@ end;
 function TCastleVulkanMemoryAllocator.AllocateBufferMemory(const ABuffer: VkBuffer;
   const ASize: VkDeviceSize; const AUsage: TRHIMemoryUsage;
   const AForceDedicated: Boolean; const AMinAlignment: VkDeviceSize;
-  const AUserData: Pointer): TVulkanMemoryAllocation;
+  const AUserData: Pointer; const APreferSystemRamStaging: Boolean): TVulkanMemoryAllocation;
 var
   Info2: VkBufferMemoryRequirementsInfo2;
   Req2: VkMemoryRequirements2;
@@ -1213,7 +1260,8 @@ begin
     MemReq.alignment := FNonCoherentAtomSize;
 
   Result := AllocateInternal(MemReq, AUsage, True { Linear },
-    PrefersDed, RequiresDed, ABuffer, VK_NULL_HANDLE, AUserData);
+    PrefersDed, RequiresDed, ABuffer, VK_NULL_HANDLE, AUserData,
+    False { AAllowLazilyAllocated }, APreferSystemRamStaging);
 end;
 
 procedure QueryVkImageMemoryRequirements(const ADevice: VkDevice; const AImage: VkImage;
@@ -1265,18 +1313,31 @@ end;
 function TCastleVulkanMemoryAllocator.AllocateImageMemory(const AImage: VkImage;
   const AApproxSize: VkDeviceSize; const AUsage: TRHIMemoryUsage;
   const AIsOptimalTiling: Boolean; const AForceDedicated: Boolean;
-  const AIsTransientAttachment: Boolean): TVulkanMemoryAllocation;
+  const AIsTransientAttachment: Boolean;
+  const AIsAttachmentTarget: Boolean): TVulkanMemoryAllocation;
+const
+  { AMD RDNA (DCC/HTILE) & NVIDIA ("Vulkan Dos and Don'ts") recommend dedicated
+    VkMemoryDedicatedAllocateInfo allocations for >= 4 MB Color/Depth render targets. }
+  DEDICATED_ATTACHMENT_MIN_BYTES = VkDeviceSize(4 * 1024 * 1024);
 var
   MemReq: VkMemoryRequirements;
   PrefersDed, RequiresDed: Boolean;
 begin
   QueryVkImageMemoryRequirements(FDevice, AImage, AApproxSize, 1024,
     MemReq, PrefersDed, RequiresDed);
-  PrefersDed := PrefersDed or AForceDedicated;
+  PrefersDed := PrefersDed or AForceDedicated or
+    ((FDevice <> nil) and AIsOptimalTiling and AIsAttachmentTarget and
+     (MemReq.size >= DEDICATED_ATTACHMENT_MIN_BYTES));
   RequiresDed := RequiresDed or AForceDedicated;
 
   Result := AllocateInternal(MemReq, AUsage, not AIsOptimalTiling,
     PrefersDed, RequiresDed, VK_NULL_HANDLE, AImage, nil, AIsTransientAttachment);
+end;
+
+procedure TCastleVulkanMemoryAllocator.ConfigureMemoryPropertiesForTesting(
+  const AMemProps: VkPhysicalDeviceMemoryProperties);
+begin
+  FMemProperties := AMemProps;
 end;
 
 function TCastleVulkanMemoryAllocator.AllocateTransientCarrierImageMemory(

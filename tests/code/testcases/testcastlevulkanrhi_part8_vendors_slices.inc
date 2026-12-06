@@ -195,7 +195,8 @@ var
   RangeOffset, RangeSize: VkDeviceSize;
   ScoreDiscrete, ScoreIntegrated, ScoreCpu: Int64;
   Allocator: TCastleVulkanMemoryAllocator;
-  AllocA, AllocB: TVulkanMemoryAllocation;
+  AllocA, AllocB, AllocStaging, AllocReBar: TVulkanMemoryAllocation;
+  NonReBarProps, ReBarProps: VkPhysicalDeviceMemoryProperties;
 begin
   { 1. Hardware Vendor ID & Driver ID classification across desktop, Apple & mobile GPUs }
   AssertEquals('0x10DE must classify as vvNVIDIA',
@@ -274,6 +275,50 @@ begin
       Int64(1), Int64(Allocator.GetStats.TotalVkAllocationCount));
     Allocator.Free(AllocB);
     Allocator.Free(AllocA);
+
+    { 3b. AMD RDNA / NVIDIA PCIe BAR Protection vs Resizable BAR (ReBAR / SAM) & System-RAM Staging:
+          - On a non-ReBAR discrete GPU (256 MB BAR heap), pooled muCpuToGpu allocations and
+            TRANSFER_SRC staging uploads must prefer System RAM (Type 1) over the tiny 256 MB BAR (Type 2).
+          - When ReBAR / Smart Access Memory is enabled (8 GB DEVICE_LOCAL|HOST_VISIBLE heap),
+            regular muCpuToGpu buffers select ReBAR VRAM (Type 2) while staging still prefers System RAM (Type 1). }
+    FillChar(NonReBarProps, SizeOf(NonReBarProps), 0);
+    NonReBarProps.memoryHeapCount := 3;
+    NonReBarProps.memoryHeaps[0].size := UInt64(8192) * 1024 * 1024;
+    NonReBarProps.memoryHeaps[0].flags := VK_MEMORY_HEAP_DEVICE_LOCAL_BIT;
+    NonReBarProps.memoryHeaps[1].size := UInt64(16384) * 1024 * 1024;
+    NonReBarProps.memoryHeaps[1].flags := 0;
+    NonReBarProps.memoryHeaps[2].size := UInt64(256) * 1024 * 1024; // 256 MB legacy PCIe BAR
+    NonReBarProps.memoryHeaps[2].flags := VK_MEMORY_HEAP_DEVICE_LOCAL_BIT;
+    NonReBarProps.memoryTypeCount := 3;
+    NonReBarProps.memoryTypes[0].heapIndex := 0;
+    NonReBarProps.memoryTypes[0].propertyFlags := VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+    NonReBarProps.memoryTypes[1].heapIndex := 1;
+    NonReBarProps.memoryTypes[1].propertyFlags := VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT or VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+    NonReBarProps.memoryTypes[2].heapIndex := 2;
+    NonReBarProps.memoryTypes[2].propertyFlags := VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT or
+      VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT or VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+
+    Allocator.ConfigureMemoryPropertiesForTesting(NonReBarProps);
+    AllocA := Allocator.AllocateBufferMemory(3, 1024, muCpuToGpu, False, 256);
+    AllocStaging := Allocator.AllocateBufferMemory(4, 4096, muCpuToGpu, False, 16, nil, True);
+    AssertEquals('Non-ReBAR 256 MB BAR GPU must route pooled muCpuToGpu away from 256 MB BAR to System RAM (Type 1)',
+      Cardinal(1), AllocA.MemoryTypeIndex);
+    AssertEquals('DMA staging buffer must select System RAM (Type 1)',
+      Cardinal(1), AllocStaging.MemoryTypeIndex);
+    Allocator.Free(AllocStaging);
+    Allocator.Free(AllocA);
+
+    ReBarProps := NonReBarProps;
+    ReBarProps.memoryHeaps[2].size := UInt64(8192) * 1024 * 1024; // 8 GB ReBAR / Smart Access Memory
+    Allocator.ConfigureMemoryPropertiesForTesting(ReBarProps);
+    AllocReBar := Allocator.AllocateBufferMemory(5, 1024, muCpuToGpu, False, 256);
+    AllocStaging := Allocator.AllocateBufferMemory(6, 4096, muCpuToGpu, False, 16, nil, True);
+    AssertEquals('ReBAR / SAM (>512 MB BAR) GPU must select direct VRAM BAR (Type 2) for muCpuToGpu',
+      Cardinal(2), AllocReBar.MemoryTypeIndex);
+    AssertEquals('Even with ReBAR active, one-shot DMA TRANSFER_SRC staging must stay in System RAM (Type 1)',
+      Cardinal(1), AllocStaging.MemoryTypeIndex);
+    Allocator.Free(AllocStaging);
+    Allocator.Free(AllocReBar);
   finally
     FreeAndNil(Allocator);
   end;

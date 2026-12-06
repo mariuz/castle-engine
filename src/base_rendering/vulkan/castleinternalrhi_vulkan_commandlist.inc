@@ -28,13 +28,17 @@ begin
   inherited Create(ALevel);
   FDevice := ADevice;
   FOwnsCommandPool := True;
-  FResetIndividualBuffer := True;
+  { NVIDIA ("Vulkan Dos and Don'ts") & AMD RDNA Command Pool Guideline:
+    When a command list owns its dedicated per-frame VkCommandPool, allocate with
+    VK_COMMAND_POOL_CREATE_TRANSIENT_BIT (without RESET_COMMAND_BUFFER_BIT) and
+    bulk-reset the pool via vkResetCommandPool instead of vkResetCommandBuffer. }
+  FResetIndividualBuffer := False;
   if (FDevice = nil) or (FDevice.Handle = nil) then
     Exit;
 
   FillChar(PoolInfo, SizeOf(PoolInfo), 0);
   PoolInfo.sType := VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-  PoolInfo.flags := VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+  PoolInfo.flags := VK_COMMAND_POOL_CREATE_TRANSIENT_BIT;
   PoolInfo.queueFamilyIndex := AQueueFamilyIndex;
   CheckVk(vkCreateCommandPool(FDevice.Handle, @PoolInfo, nil, @FCommandPool), 'vkCreateCommandPool');
 
@@ -143,6 +147,16 @@ begin
     Inc(FRecordingGeneration);
 end;
 
+procedure TVulkanRHICommandList.ResetCommandPoolOrBuffer(const AContext: String);
+begin
+  if FOwnsCommandPool and (FDevice <> nil) and (FDevice.Handle <> nil) and
+     (FCommandPool <> VK_NULL_HANDLE) and Assigned(vkResetCommandPool) then
+    CheckVk(vkResetCommandPool(FDevice.Handle, FCommandPool, 0), 'vkResetCommandPool' + AContext)
+  else
+  if FResetIndividualBuffer and (FHandle <> nil) and Assigned(vkResetCommandBuffer) then
+    CheckVk(vkResetCommandBuffer(FHandle, 0), 'vkResetCommandBuffer' + AContext);
+end;
+
 procedure TVulkanRHICommandList.BeginRecording;
 var
   BeginInfo: VkCommandBufferBeginInfo;
@@ -150,8 +164,7 @@ var
   InheritanceRendering: VkCommandBufferInheritanceRenderingInfo;
 begin
   ResetCommandTrackingState;
-  if FResetIndividualBuffer and (FHandle <> nil) and Assigned(vkResetCommandBuffer) then
-    CheckVk(vkResetCommandBuffer(FHandle, 0), 'vkResetCommandBuffer');
+  ResetCommandPoolOrBuffer('');
   FillChar(BeginInfo, SizeOf(BeginInfo), 0);
   BeginInfo.sType := VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
   BeginInfo.flags := VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
@@ -189,8 +202,7 @@ var
   I: Integer;
 begin
   ResetCommandTrackingState;
-  if FResetIndividualBuffer and (FHandle <> nil) and Assigned(vkResetCommandBuffer) then
-    CheckVk(vkResetCommandBuffer(FHandle, 0), 'vkResetCommandBuffer(Secondary)');
+  ResetCommandPoolOrBuffer('(Secondary)');
 
   FIsRendering := True;
   FActiveRenderingInfo := AInheritedInfo;
@@ -387,9 +399,9 @@ var
   MemBar2: VkMemoryBarrier2;
   DepInfo: VkDependencyInfo;
   MemBar: VkMemoryBarrier;
+  DummyLayout: VkImageLayout;
+  SrcStage, DstStage: VkPipelineStageFlags;
 begin
-  if (NewTexture = nil) and (OldTexture = nil) then
-    Exit;
   if NewTexture = nil then
     Exit;
 
@@ -398,9 +410,24 @@ begin
   begin
     FillChar(MemBar2, SizeOf(MemBar2), 0);
     MemBar2.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
-    MemBar2.srcStageMask := VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
-    MemBar2.srcAccessMask := VK_ACCESS_2_MEMORY_WRITE_BIT or VK_ACCESS_2_MEMORY_READ_BIT;
-    MemBar2.dstStageMask := VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+    { AMD/NVIDIA Barrier Guideline: scope aliasing srcStageMask to OldTexture.CurrentState
+      when known instead of draining ALL_COMMANDS_BIT across the entire GPU pipe. }
+    if (OldTexture <> nil) and (OldTexture.CurrentState <> rsUndefined) then
+    begin
+      RHIStateToVkLayoutAndAccess2(OldTexture.CurrentState, DummyLayout,
+        MemBar2.srcAccessMask, MemBar2.srcStageMask);
+      MemBar2.srcAccessMask := MemBar2.srcAccessMask or VK_ACCESS_2_MEMORY_WRITE_BIT;
+    end else
+    begin
+      MemBar2.srcStageMask := VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+      MemBar2.srcAccessMask := VK_ACCESS_2_MEMORY_WRITE_BIT or VK_ACCESS_2_MEMORY_READ_BIT;
+    end;
+    MemBar2.dstStageMask := VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT or
+      VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT or
+      VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT or
+      VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT or
+      VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT or
+      VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
     MemBar2.dstAccessMask := VK_ACCESS_2_MEMORY_READ_BIT or VK_ACCESS_2_MEMORY_WRITE_BIT;
 
     FillChar(DepInfo, SizeOf(DepInfo), 0);
@@ -418,14 +445,20 @@ begin
 
   FillChar(MemBar, SizeOf(MemBar), 0);
   MemBar.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER;
-  MemBar.srcAccessMask := VK_ACCESS_MEMORY_WRITE_BIT or VK_ACCESS_MEMORY_READ_BIT;
+  if (OldTexture <> nil) and (OldTexture.CurrentState <> rsUndefined) then
+  begin
+    RHIStateToVkLayoutAndAccess(OldTexture.CurrentState, DummyLayout, MemBar.srcAccessMask, SrcStage);
+    MemBar.srcAccessMask := MemBar.srcAccessMask or VK_ACCESS_MEMORY_WRITE_BIT;
+  end else
+  begin
+    SrcStage := VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+    MemBar.srcAccessMask := VK_ACCESS_MEMORY_WRITE_BIT or VK_ACCESS_MEMORY_READ_BIT;
+  end;
+  DstStage := VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
   MemBar.dstAccessMask := VK_ACCESS_MEMORY_READ_BIT or VK_ACCESS_MEMORY_WRITE_BIT;
 
   if (FHandle <> nil) and Assigned(vkCmdPipelineBarrier) then
-    vkCmdPipelineBarrier(FHandle,
-      VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
-      VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
-      0, 1, @MemBar, 0, nil, 0, nil);
+    vkCmdPipelineBarrier(FHandle, SrcStage, DstStage, 0, 1, @MemBar, 0, nil, 0, nil);
   Inc(FBarrierCount);
 end;
 
@@ -510,91 +543,182 @@ begin
   Texture.CurrentState := rsShaderRead;
 end;
 
-procedure TVulkanRHICommandList.EmitSameLayoutAttachmentBarrier(
-  const AVkTex: TVulkanRHITexture; const AIsDepth: Boolean);
+procedure TVulkanRHICommandList.EmitPrePassAttachmentBarriers(const AInfo: TRHIRenderingInfo);
 var
-  Barrier2: VkImageMemoryBarrier2;
+  Barriers2: array[0..11] of VkImageMemoryBarrier2;
+  SeenImages: array[0..11] of VkImage;
+  BarrierCount2, StateTransitions: Integer;
   DepInfo: VkDependencyInfo;
-  Barrier: VkImageMemoryBarrier;
-  LegacyStage: VkPipelineStageFlags;
-begin
-  if (FHandle = nil) or (AVkTex = nil) or (AVkTex.Image = VK_NULL_HANDLE) then
-    Exit;
+  I: Integer;
 
-  if (FDevice <> nil) and FDevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2) then
+  procedure AddAttachmentTarget(const ATex: TRHITexture; const ATargetState: TRHIResourceState;
+    const AIsDepth: Boolean);
+  var
+    VkTex: TVulkanRHITexture;
+    K: Integer;
+    Barrier: VkImageMemoryBarrier;
+    LegacyStage: VkPipelineStageFlags;
   begin
-    FillChar(Barrier2, SizeOf(Barrier2), 0);
-    Barrier2.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
-    if AIsDepth then
+    if ATex = nil then
+      Exit;
+    VkTex := ATex as TVulkanRHITexture;
+    if FHandle = nil then
     begin
-      Barrier2.srcStageMask := VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT or
-        VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
-      Barrier2.srcAccessMask := VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-      Barrier2.dstStageMask := Barrier2.srcStageMask;
-      Barrier2.dstAccessMask := VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT or
-        VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-      Barrier2.oldLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-      Barrier2.newLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-    end else
-    begin
-      Barrier2.srcStageMask := VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
-      Barrier2.srcAccessMask := VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
-      Barrier2.dstStageMask := VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
-      Barrier2.dstAccessMask := VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT or
-        VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
-      Barrier2.oldLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-      Barrier2.newLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+      TransitionTexture(ATex, ATargetState);
+      Exit;
     end;
-    Barrier2.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-    Barrier2.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-    Barrier2.image := AVkTex.Image;
-    Barrier2.subresourceRange.aspectMask := AVkTex.AspectMask;
-    Barrier2.subresourceRange.baseMipLevel := 0;
-    Barrier2.subresourceRange.levelCount := AVkTex.Desc.MipLevels;
-    Barrier2.subresourceRange.baseArrayLayer := 0;
-    Barrier2.subresourceRange.layerCount := AVkTex.Desc.DepthOrArrayLayers;
+    if VkTex.Image = VK_NULL_HANDLE then
+      Exit;
 
-    FillChar(DepInfo, SizeOf(DepInfo), 0);
-    DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-    DepInfo.imageMemoryBarrierCount := 1;
-    DepInfo.pImageMemoryBarriers := @Barrier2;
-    vkCmdPipelineBarrier2(FHandle, @DepInfo);
-    Inc(FSync2BarrierCount);
-    Inc(FDevice.FSync2BarrierCount);
+    if (FDevice <> nil) and FDevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2) then
+    begin
+      for K := 0 to BarrierCount2 - 1 do
+        if SeenImages[K] = VkTex.Image then
+          Exit;
+      if BarrierCount2 > High(Barriers2) then
+        Exit;
+
+      SeenImages[BarrierCount2] := VkTex.Image;
+      FillChar(Barriers2[BarrierCount2], SizeOf(VkImageMemoryBarrier2), 0);
+      Barriers2[BarrierCount2].sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+      if ATex.CurrentState <> ATargetState then
+      begin
+        RHIStateToVkLayoutAndAccess2(ATex.CurrentState,
+          Barriers2[BarrierCount2].oldLayout,
+          Barriers2[BarrierCount2].srcAccessMask,
+          Barriers2[BarrierCount2].srcStageMask);
+        RHIStateToVkLayoutAndAccess2(ATargetState,
+          Barriers2[BarrierCount2].newLayout,
+          Barriers2[BarrierCount2].dstAccessMask,
+          Barriers2[BarrierCount2].dstStageMask);
+        ATex.CurrentState := ATargetState;
+        Inc(StateTransitions);
+      end else
+      begin
+        { Same-layout WAW/RAW attachment hazard barrier across consecutive Dynamic Rendering passes }
+        if AIsDepth then
+        begin
+          Barriers2[BarrierCount2].srcStageMask := VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT or
+            VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
+          Barriers2[BarrierCount2].srcAccessMask := VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+          Barriers2[BarrierCount2].dstStageMask := Barriers2[BarrierCount2].srcStageMask;
+          Barriers2[BarrierCount2].dstAccessMask := VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT or
+            VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+          Barriers2[BarrierCount2].oldLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+          Barriers2[BarrierCount2].newLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+        end else
+        begin
+          Barriers2[BarrierCount2].srcStageMask := VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+          Barriers2[BarrierCount2].srcAccessMask := VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+          Barriers2[BarrierCount2].dstStageMask := VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+          Barriers2[BarrierCount2].dstAccessMask := VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT or
+            VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+          Barriers2[BarrierCount2].oldLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+          Barriers2[BarrierCount2].newLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+        end;
+      end;
+      Barriers2[BarrierCount2].srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+      Barriers2[BarrierCount2].dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+      Barriers2[BarrierCount2].image := VkTex.Image;
+      Barriers2[BarrierCount2].subresourceRange.aspectMask := VkTex.AspectMask;
+      Barriers2[BarrierCount2].subresourceRange.baseMipLevel := 0;
+      Barriers2[BarrierCount2].subresourceRange.levelCount := Max(Cardinal(1), VkTex.Desc.MipLevels);
+      Barriers2[BarrierCount2].subresourceRange.baseArrayLayer := 0;
+      Barriers2[BarrierCount2].subresourceRange.layerCount := Max(Cardinal(1), VkTex.Desc.DepthOrArrayLayers);
+      Inc(BarrierCount2);
+      Exit;
+    end;
+
+    if ATex.CurrentState <> ATargetState then
+      TransitionTexture(ATex, ATargetState)
+    else if Assigned(vkCmdPipelineBarrier) then
+    begin
+      FillChar(Barrier, SizeOf(Barrier), 0);
+      Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+      if AIsDepth then
+      begin
+        Barrier.srcAccessMask := VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+        Barrier.dstAccessMask := VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT or
+          VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+        Barrier.oldLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+        Barrier.newLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+        LegacyStage := VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT or
+          VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+      end else
+      begin
+        Barrier.srcAccessMask := VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+        Barrier.dstAccessMask := VK_ACCESS_COLOR_ATTACHMENT_READ_BIT or
+          VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+        Barrier.oldLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+        Barrier.newLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+        LegacyStage := VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+      end;
+      Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+      Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+      Barrier.image := VkTex.Image;
+      Barrier.subresourceRange.aspectMask := VkTex.AspectMask;
+      Barrier.subresourceRange.baseMipLevel := 0;
+      Barrier.subresourceRange.levelCount := Max(Cardinal(1), VkTex.Desc.MipLevels);
+      Barrier.subresourceRange.baseArrayLayer := 0;
+      Barrier.subresourceRange.layerCount := Max(Cardinal(1), VkTex.Desc.DepthOrArrayLayers);
+      vkCmdPipelineBarrier(FHandle, LegacyStage, LegacyStage, 0, 0, nil, 0, nil, 1, @Barrier);
+    end;
+  end;
+
+begin
+  BarrierCount2 := 0;
+  StateTransitions := 0;
+  if FHandle = nil then
+  begin
+    { Headless mode: keep MSAA resolve target state tracking & barrier counters identical }
+    for I := 0 to High(AInfo.ColorAttachments) do
+      if (AInfo.ColorAttachments[I].ResolveTexture <> nil) and
+         (AInfo.ColorAttachments[I].Texture <> nil) and
+         (AInfo.ColorAttachments[I].Texture.Desc.SampleCount > 1) then
+      begin
+        TransitionTexture(AInfo.ColorAttachments[I].Texture, rsColorAttachment);
+        TransitionTexture(AInfo.ColorAttachments[I].ResolveTexture, rsColorAttachment);
+      end;
+    if AInfo.HasDepthAttachment and (AInfo.DepthAttachment.Texture <> nil) and
+       (AInfo.DepthAttachment.ResolveTexture <> nil) and
+       (AInfo.DepthAttachment.Texture.Desc.SampleCount > 1) then
+    begin
+      TransitionTexture(AInfo.DepthAttachment.Texture, rsDepthStencilWrite);
+      TransitionTexture(AInfo.DepthAttachment.ResolveTexture, rsDepthStencilWrite);
+    end;
     Exit;
   end;
 
-  if Assigned(vkCmdPipelineBarrier) then
+  for I := 0 to High(AInfo.ColorAttachments) do
   begin
-    FillChar(Barrier, SizeOf(Barrier), 0);
-    Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    if AIsDepth then
-    begin
-      Barrier.srcAccessMask := VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-      Barrier.dstAccessMask := VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT or
-        VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-      Barrier.oldLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-      Barrier.newLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-      LegacyStage := VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT or
-        VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-    end else
-    begin
-      Barrier.srcAccessMask := VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-      Barrier.dstAccessMask := VK_ACCESS_COLOR_ATTACHMENT_READ_BIT or
-        VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-      Barrier.oldLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-      Barrier.newLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-      LegacyStage := VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-    end;
-    Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-    Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-    Barrier.image := AVkTex.Image;
-    Barrier.subresourceRange.aspectMask := AVkTex.AspectMask;
-    Barrier.subresourceRange.baseMipLevel := 0;
-    Barrier.subresourceRange.levelCount := AVkTex.Desc.MipLevels;
-    Barrier.subresourceRange.baseArrayLayer := 0;
-    Barrier.subresourceRange.layerCount := AVkTex.Desc.DepthOrArrayLayers;
-    vkCmdPipelineBarrier(FHandle, LegacyStage, LegacyStage, 0, 0, nil, 0, nil, 1, @Barrier);
+    AddAttachmentTarget(AInfo.ColorAttachments[I].Texture, rsColorAttachment, False);
+    if (AInfo.ColorAttachments[I].ResolveTexture <> nil) and
+       (AInfo.ColorAttachments[I].Texture <> nil) and
+       (AInfo.ColorAttachments[I].Texture.Desc.SampleCount > 1) then
+      AddAttachmentTarget(AInfo.ColorAttachments[I].ResolveTexture, rsColorAttachment, False);
+  end;
+
+  if AInfo.HasDepthAttachment and (AInfo.DepthAttachment.Texture <> nil) then
+  begin
+    AddAttachmentTarget(AInfo.DepthAttachment.Texture, rsDepthStencilWrite, True);
+    if (AInfo.DepthAttachment.ResolveTexture <> nil) and
+       (AInfo.DepthAttachment.Texture.Desc.SampleCount > 1) then
+      AddAttachmentTarget(AInfo.DepthAttachment.ResolveTexture, rsDepthStencilWrite, True);
+  end;
+
+  { AMD RDNA & NVIDIA Barrier Batching: issue a single coalesced vkCmdPipelineBarrier2
+    packet covering all Color, Depth, and MSAA Resolve attachments before BeginRendering. }
+  if BarrierCount2 > 0 then
+  begin
+    FillChar(DepInfo, SizeOf(DepInfo), 0);
+    DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    DepInfo.imageMemoryBarrierCount := Cardinal(BarrierCount2);
+    DepInfo.pImageMemoryBarriers := @Barriers2[0];
+    vkCmdPipelineBarrier2(FHandle, @DepInfo);
+    if StateTransitions > 0 then
+      Inc(FBarrierCount, Cardinal(StateTransitions));
+    Inc(FSync2BarrierCount);
+    Inc(FDevice.FSync2BarrierCount);
   end;
 end;
 
@@ -623,29 +747,9 @@ begin
   if (FDevice <> nil) and (FDevice.StagingUploader <> nil) and (Level = cllPrimary) then
     FDevice.StagingUploader.FlushPendingUploads(Self);
 
-  { On real Vulkan devices, ensure attachment images are transitioned into attachment-optimal layouts
-    before beginning the render pass instance. When an attachment is ALREADY in attachment-optimal
-    layout from an earlier dynamic rendering pass (e.g. suspended/resumed outer pass around RTT),
-    VK_KHR_dynamic_rendering provides zero implicit synchronization between passes, so emit an
-    explicit same-layout WAW/RAW barrier (via Synchronization2 when supported) to prevent TBDR races. }
-  if FHandle <> nil then
-  begin
-    for I := 0 to High(Info.ColorAttachments) do
-      if Info.ColorAttachments[I].Texture <> nil then
-      begin
-        if Info.ColorAttachments[I].Texture.CurrentState <> rsColorAttachment then
-          TransitionTexture(Info.ColorAttachments[I].Texture, rsColorAttachment)
-        else
-          EmitSameLayoutAttachmentBarrier(Info.ColorAttachments[I].Texture as TVulkanRHITexture, False);
-      end;
-    if Info.HasDepthAttachment and (Info.DepthAttachment.Texture <> nil) then
-    begin
-      if Info.DepthAttachment.Texture.CurrentState <> rsDepthStencilWrite then
-        TransitionTexture(Info.DepthAttachment.Texture, rsDepthStencilWrite)
-      else
-        EmitSameLayoutAttachmentBarrier(Info.DepthAttachment.Texture as TVulkanRHITexture, True);
-    end;
-  end;
+  { Coalesce all Color, Depth, and MSAA Resolve attachment transitions (and same-layout
+    WAW/RAW hazards across consecutive Dynamic Rendering passes) into one Sync2 barrier. }
+  EmitPrePassAttachmentBarriers(Info);
 
   FIsRendering := True;
   FCurrentPassHasCommands := False;
@@ -928,8 +1032,6 @@ begin
        (Info.ColorAttachments[I].Texture <> nil) and
        (Info.ColorAttachments[I].Texture.Desc.SampleCount > 1) then
     begin
-      TransitionTexture(Info.ColorAttachments[I].Texture, rsColorAttachment);
-      TransitionTexture(Info.ColorAttachments[I].ResolveTexture, rsColorAttachment);
       EffResolveMode := Info.ColorAttachments[I].ResolveMode;
       if EffResolveMode = rmNone then
         EffResolveMode := rmAverage;
@@ -988,8 +1090,6 @@ begin
     if (Info.DepthAttachment.ResolveTexture <> nil) and
        (Info.DepthAttachment.Texture.Desc.SampleCount > 1) then
     begin
-      TransitionTexture(Info.DepthAttachment.Texture, rsDepthStencilWrite);
-      TransitionTexture(Info.DepthAttachment.ResolveTexture, rsDepthStencilWrite);
       EffResolveMode := Info.DepthAttachment.ResolveMode;
       if EffResolveMode = rmNone then
         EffResolveMode := rmSampleZero;
@@ -1695,96 +1795,108 @@ begin
     vkCmdDrawIndexed(FHandle, IndexCount, InstanceCount, FirstIndex, VertexOffset, FirstInstance);
 end;
 
+procedure EmitVkMultiDrawIndirect(const ADevice: TVulkanRHIDevice;
+  const ACmd: VkCommandBuffer; const ABuffer: VkBuffer;
+  const AOffset: PtrUInt; const ADrawCount, AStride: Cardinal;
+  const AIndexed: Boolean);
+var
+  I: Cardinal;
+begin
+  if (ACmd = nil) or (ADrawCount = 0) then
+    Exit;
+  if AIndexed then
+  begin
+    if not Assigned(vkCmdDrawIndexedIndirect) then
+      Exit;
+    if (ADevice = nil) or ADevice.Capabilities.SupportsMultiDrawIndirect or (ADrawCount = 1) then
+      vkCmdDrawIndexedIndirect(ACmd, ABuffer, AOffset, ADrawCount, AStride)
+    else
+      for I := 0 to ADrawCount - 1 do
+        vkCmdDrawIndexedIndirect(ACmd, ABuffer,
+          AOffset + PtrUInt(I) * PtrUInt(AStride), 1, AStride);
+  end else
+  begin
+    if not Assigned(vkCmdDrawIndirect) then
+      Exit;
+    if (ADevice = nil) or ADevice.Capabilities.SupportsMultiDrawIndirect or (ADrawCount = 1) then
+      vkCmdDrawIndirect(ACmd, ABuffer, AOffset, ADrawCount, AStride)
+    else
+      for I := 0 to ADrawCount - 1 do
+        vkCmdDrawIndirect(ACmd, ABuffer,
+          AOffset + PtrUInt(I) * PtrUInt(AStride), 1, AStride);
+  end;
+end;
+
+function ResolveEffectiveIndirectDrawCount(const AHandle: VkCommandBuffer;
+  const ACountBuffer: TRHIBuffer; const ACountBufferOffset: PtrUInt;
+  const AMaxDrawCount: Cardinal): Cardinal;
+var
+  MappedPtr: Pointer;
+  CpuCount: Cardinal;
+begin
+  Result := AMaxDrawCount;
+  if (ACountBuffer.Desc.MemoryUsage in [muCpuToGpu, muGpuToCpu]) and
+     (ACountBufferOffset + SizeOf(Cardinal) <= ACountBuffer.Desc.Size) then
+  begin
+    MappedPtr := ACountBuffer.Map;
+    try
+      if MappedPtr <> nil then
+      begin
+        CpuCount := PCardinal(PtrUInt(MappedPtr) + ACountBufferOffset)^;
+        { In headless mode CountBuffer is CPU-populated; on a real GPU without VK_KHR_draw_indirect_count
+          (e.g. Metal / MoltenVK), a zero host value indicates a GPU compute pass will populate
+          IndirectBuffer before draw execution with unused trailing slots zeroed. }
+        if (AHandle = nil) or (CpuCount > 0) then
+          Result := Min(AMaxDrawCount, CpuCount);
+      end;
+    finally
+      ACountBuffer.Unmap;
+    end;
+  end;
+end;
+
 procedure TVulkanRHICommandList.DrawIndirect(const IndirectBuffer: TRHIBuffer;
   const Offset: PtrUInt; const DrawCount, Stride: Cardinal);
 var
-  EffectiveStride, I: Cardinal;
-  VkBuf: VkBuffer;
+  EffectiveStride: Cardinal;
 begin
   if IndirectBuffer = nil then Exit;
   FCurrentPassHasCommands := True;
   Inc(FIndirectDrawCallCount);
   FLastEffectiveIndirectDrawCount := DrawCount;
-  if (FHandle <> nil) and Assigned(vkCmdDrawIndirect) and (DrawCount > 0) then
-  begin
-    VkBuf := (IndirectBuffer as TVulkanRHIBuffer).Handle;
-    EffectiveStride := Stride;
-    if EffectiveStride = 0 then
-      EffectiveStride := SizeOf(TRHIDrawIndirectCommand);
-    if (FDevice = nil) or FDevice.Capabilities.SupportsMultiDrawIndirect or (DrawCount = 1) then
-      vkCmdDrawIndirect(FHandle, VkBuf, Offset, DrawCount, EffectiveStride)
-    else
-      { Per VUID-vkCmdDrawIndirect-drawCount-02718, emit single-draw calls when multiDrawIndirect is unsupported }
-      for I := 0 to DrawCount - 1 do
-        vkCmdDrawIndirect(FHandle, VkBuf,
-          Offset + PtrUInt(I) * PtrUInt(EffectiveStride), 1, EffectiveStride);
-  end;
+  EffectiveStride := IfThen(Stride = 0, SizeOf(TRHIDrawIndirectCommand), Integer(Stride));
+  EmitVkMultiDrawIndirect(FDevice, FHandle, (IndirectBuffer as TVulkanRHIBuffer).Handle,
+    Offset, DrawCount, EffectiveStride, False);
 end;
 
 procedure TVulkanRHICommandList.DrawIndexedIndirect(const IndirectBuffer: TRHIBuffer;
   const Offset: PtrUInt; const DrawCount, Stride: Cardinal);
 var
-  EffectiveStride, I: Cardinal;
-  VkBuf: VkBuffer;
+  EffectiveStride: Cardinal;
 begin
   if IndirectBuffer = nil then Exit;
   FCurrentPassHasCommands := True;
   Inc(FIndirectDrawCallCount);
   FLastEffectiveIndirectDrawCount := DrawCount;
-  if (FHandle <> nil) and Assigned(vkCmdDrawIndexedIndirect) and (DrawCount > 0) then
-  begin
-    VkBuf := (IndirectBuffer as TVulkanRHIBuffer).Handle;
-    EffectiveStride := Stride;
-    if EffectiveStride = 0 then
-      EffectiveStride := SizeOf(TRHIDrawIndexedIndirectCommand);
-    if (FDevice = nil) or FDevice.Capabilities.SupportsMultiDrawIndirect or (DrawCount = 1) then
-      vkCmdDrawIndexedIndirect(FHandle, VkBuf, Offset, DrawCount, EffectiveStride)
-    else
-      { Per VUID-vkCmdDrawIndexedIndirect-drawCount-02718, emit single-draw calls when multiDrawIndirect is unsupported }
-      for I := 0 to DrawCount - 1 do
-        vkCmdDrawIndexedIndirect(FHandle, VkBuf,
-          Offset + PtrUInt(I) * PtrUInt(EffectiveStride), 1, EffectiveStride);
-  end;
+  EffectiveStride := IfThen(Stride = 0, SizeOf(TRHIDrawIndexedIndirectCommand), Integer(Stride));
+  EmitVkMultiDrawIndirect(FDevice, FHandle, (IndirectBuffer as TVulkanRHIBuffer).Handle,
+    Offset, DrawCount, EffectiveStride, True);
 end;
 
 procedure TVulkanRHICommandList.DrawIndirectCount(const IndirectBuffer: TRHIBuffer;
   const Offset: PtrUInt; const CountBuffer: TRHIBuffer;
   const CountBufferOffset: PtrUInt; const MaxDrawCount, Stride: Cardinal);
 var
-  EffectiveCount, CpuCount, EffectiveStride, I: Cardinal;
-  MappedPtr: Pointer;
-  VkBuf: VkBuffer;
+  EffectiveCount, EffectiveStride: Cardinal;
 begin
   if (IndirectBuffer = nil) or (CountBuffer = nil) then Exit;
   FCurrentPassHasCommands := True;
-
-  EffectiveCount := MaxDrawCount;
-  if (CountBuffer.Desc.MemoryUsage in [muCpuToGpu, muGpuToCpu]) and
-     (CountBufferOffset + SizeOf(Cardinal) <= CountBuffer.Desc.Size) then
-  begin
-    MappedPtr := CountBuffer.Map;
-    try
-      if MappedPtr <> nil then
-      begin
-        CpuCount := PCardinal(PtrUInt(MappedPtr) + CountBufferOffset)^;
-        { In headless mode CountBuffer is CPU-populated; on a real GPU without VK_KHR_draw_indirect_count
-          (e.g. Metal / MoltenVK), a zero host value indicates a GPU compute pass will populate
-          IndirectBuffer before draw execution with unused trailing slots zeroed. }
-        if (FHandle = nil) or (CpuCount > 0) then
-          EffectiveCount := Min(MaxDrawCount, CpuCount);
-      end;
-    finally
-      CountBuffer.Unmap;
-    end;
-  end;
-
+  EffectiveCount := ResolveEffectiveIndirectDrawCount(
+    FHandle, CountBuffer, CountBufferOffset, MaxDrawCount);
   Inc(FIndirectDrawCallCount);
   Inc(FIndirectCountDrawCallCount);
   FLastEffectiveIndirectDrawCount := EffectiveCount;
-
-  EffectiveStride := Stride;
-  if EffectiveStride = 0 then
-    EffectiveStride := SizeOf(TRHIDrawIndirectCommand);
+  EffectiveStride := IfThen(Stride = 0, SizeOf(TRHIDrawIndirectCommand), Integer(Stride));
 
   if (FHandle <> nil) and (FDevice <> nil) and
      FDevice.Capabilities.SupportsDrawIndirectCount and Assigned(vkCmdDrawIndirectCount) then
@@ -1793,53 +1905,24 @@ begin
       (CountBuffer as TVulkanRHIBuffer).Handle, CountBufferOffset,
       MaxDrawCount, EffectiveStride)
   else
-  if (FHandle <> nil) and Assigned(vkCmdDrawIndirect) and (EffectiveCount > 0) then
-  begin
-    VkBuf := (IndirectBuffer as TVulkanRHIBuffer).Handle;
-    if (FDevice = nil) or FDevice.Capabilities.SupportsMultiDrawIndirect or (EffectiveCount = 1) then
-      vkCmdDrawIndirect(FHandle, VkBuf, Offset, EffectiveCount, EffectiveStride)
-    else
-      for I := 0 to EffectiveCount - 1 do
-        vkCmdDrawIndirect(FHandle, VkBuf,
-          Offset + PtrUInt(I) * PtrUInt(EffectiveStride), 1, EffectiveStride);
-  end;
+    EmitVkMultiDrawIndirect(FDevice, FHandle, (IndirectBuffer as TVulkanRHIBuffer).Handle,
+      Offset, EffectiveCount, EffectiveStride, False);
 end;
 
 procedure TVulkanRHICommandList.DrawIndexedIndirectCount(const IndirectBuffer: TRHIBuffer;
   const Offset: PtrUInt; const CountBuffer: TRHIBuffer;
   const CountBufferOffset: PtrUInt; const MaxDrawCount, Stride: Cardinal);
 var
-  EffectiveCount, CpuCount, EffectiveStride, I: Cardinal;
-  MappedPtr: Pointer;
-  VkBuf: VkBuffer;
+  EffectiveCount, EffectiveStride: Cardinal;
 begin
   if (IndirectBuffer = nil) or (CountBuffer = nil) then Exit;
   FCurrentPassHasCommands := True;
-
-  EffectiveCount := MaxDrawCount;
-  if (CountBuffer.Desc.MemoryUsage in [muCpuToGpu, muGpuToCpu]) and
-     (CountBufferOffset + SizeOf(Cardinal) <= CountBuffer.Desc.Size) then
-  begin
-    MappedPtr := CountBuffer.Map;
-    try
-      if MappedPtr <> nil then
-      begin
-        CpuCount := PCardinal(PtrUInt(MappedPtr) + CountBufferOffset)^;
-        if (FHandle = nil) or (CpuCount > 0) then
-          EffectiveCount := Min(MaxDrawCount, CpuCount);
-      end;
-    finally
-      CountBuffer.Unmap;
-    end;
-  end;
-
+  EffectiveCount := ResolveEffectiveIndirectDrawCount(
+    FHandle, CountBuffer, CountBufferOffset, MaxDrawCount);
   Inc(FIndirectDrawCallCount);
   Inc(FIndirectCountDrawCallCount);
   FLastEffectiveIndirectDrawCount := EffectiveCount;
-
-  EffectiveStride := Stride;
-  if EffectiveStride = 0 then
-    EffectiveStride := SizeOf(TRHIDrawIndexedIndirectCommand);
+  EffectiveStride := IfThen(Stride = 0, SizeOf(TRHIDrawIndexedIndirectCommand), Integer(Stride));
 
   if (FHandle <> nil) and (FDevice <> nil) and
      FDevice.Capabilities.SupportsDrawIndirectCount and Assigned(vkCmdDrawIndexedIndirectCount) then
@@ -1848,16 +1931,8 @@ begin
       (CountBuffer as TVulkanRHIBuffer).Handle, CountBufferOffset,
       MaxDrawCount, EffectiveStride)
   else
-  if (FHandle <> nil) and Assigned(vkCmdDrawIndexedIndirect) and (EffectiveCount > 0) then
-  begin
-    VkBuf := (IndirectBuffer as TVulkanRHIBuffer).Handle;
-    if (FDevice = nil) or FDevice.Capabilities.SupportsMultiDrawIndirect or (EffectiveCount = 1) then
-      vkCmdDrawIndexedIndirect(FHandle, VkBuf, Offset, EffectiveCount, EffectiveStride)
-    else
-      for I := 0 to EffectiveCount - 1 do
-        vkCmdDrawIndexedIndirect(FHandle, VkBuf,
-          Offset + PtrUInt(I) * PtrUInt(EffectiveStride), 1, EffectiveStride);
-  end;
+    EmitVkMultiDrawIndirect(FDevice, FHandle, (IndirectBuffer as TVulkanRHIBuffer).Handle,
+      Offset, EffectiveCount, EffectiveStride, True);
 end;
 
 procedure TVulkanRHICommandList.DrawMeshTasks(const GroupCountX: Cardinal;

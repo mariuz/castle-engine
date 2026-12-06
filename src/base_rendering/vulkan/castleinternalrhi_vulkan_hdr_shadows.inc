@@ -16,62 +16,6 @@
 
 {$ifdef read_implementation}
 
-function CreateDescriptorLayoutFromTypes(const ADevice: TRHIDevice;
-  const AStageFlags: TRHIShaderStageFlags;
-  const ATypes: array of TRHIDescriptorType): TRHIDescriptorSetLayout;
-var
-  Bindings: array of TRHIDescriptorBindingDesc;
-  I: Integer;
-begin
-  SetLength(Bindings, Length(ATypes));
-  for I := 0 to High(ATypes) do
-  begin
-    FillChar(Bindings[I], SizeOf(TRHIDescriptorBindingDesc), 0);
-    Bindings[I].Binding := Cardinal(I);
-    Bindings[I].DescriptorType := ATypes[I];
-    Bindings[I].Count := 1;
-    Bindings[I].StageFlags := AStageFlags;
-  end;
-  Result := ADevice.CreateDescriptorSetLayout(Bindings);
-end;
-
-function CreateSingleSetComputePSO(const ADevice: TRHIDevice;
-  const AComputeShader: TRHIShaderModule;
-  const ALayout: TRHIDescriptorSetLayout;
-  const APushConstantSize: Cardinal;
-  const ADebugName: String): TRHIComputePipeline;
-var
-  CompDesc: TRHIComputePipelineDesc;
-begin
-  CompDesc.ComputeShader := AComputeShader;
-  SetLength(CompDesc.DescriptorSetLayouts, 1);
-  CompDesc.DescriptorSetLayouts[0] := ALayout;
-  CompDesc.PushConstantSize := APushConstantSize;
-  if APushConstantSize > 0 then
-    CompDesc.PushConstantStages := [ssCompute]
-  else
-    CompDesc.PushConstantStages := [];
-  CompDesc.DebugName := ADebugName;
-  Result := ADevice.GetOrCreateComputePipeline(CompDesc);
-end;
-
-function CreateLinearClampSampler(const ADevice: TRHIDevice): TRHISampler;
-var
-  SamplerDesc: TRHISamplerDesc;
-begin
-  if ADevice = nil then
-    Exit(nil);
-  FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-  SamplerDesc.MinFilter := sfLinear;
-  SamplerDesc.MagFilter := sfLinear;
-  SamplerDesc.MipFilter := sfLinear;
-  SamplerDesc.AddressModeU := amClampToEdge;
-  SamplerDesc.AddressModeV := amClampToEdge;
-  SamplerDesc.AddressModeW := amClampToEdge;
-  SamplerDesc.MaxAnisotropy := 1.0;
-  Result := ADevice.CreateSampler(SamplerDesc);
-end;
-
 { ---------------------------------------------------------------------------- }
 { TCastleVulkanClusteredLightCuller                                            }
 { ---------------------------------------------------------------------------- }
