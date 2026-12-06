@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="352">
+    <Units Count="354">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -1842,6 +1842,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormWidgetReflectorSlate"/>
       </Unit351>
+      <Unit352>
+        <Filename Value="../common-code/toolzencookonthefly.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolZenCookOnTheFly"/>
+      </Unit352>
+      <Unit353>
+        <Filename Value="code/formzencookonthefly.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormZenCookOnTheFly"/>
+      </Unit353>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

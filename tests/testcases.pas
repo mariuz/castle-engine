@@ -267,6 +267,7 @@ uses
   TestToolMassAvoidanceLod,
   TestToolMotionWarpingWindows,
   TestToolWidgetReflectorSlate,
+  TestToolZenCookOnTheFly,
   TestCastleVulkanRHI;
 
 implementation

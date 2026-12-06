@@ -753,6 +753,7 @@ type
       MenuItemMassAvoidanceLod: TMenuItem;
       MenuItemMotionWarpingWindows: TMenuItem;
       MenuItemWidgetReflectorSlate: TMenuItem;
+      MenuItemZenCookOnTheFly: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -926,6 +927,7 @@ type
     procedure MenuItemMassAvoidanceLodClick(Sender: TObject);
     procedure MenuItemMotionWarpingWindowsClick(Sender: TObject);
     procedure MenuItemWidgetReflectorSlateClick(Sender: TObject);
+    procedure MenuItemZenCookOnTheFlyClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3352,6 +3354,11 @@ begin
   MenuItemWidgetReflectorSlate.Caption := 'Widget Reflector Hit-Test Picker & Slate Insights Paint Studio (SWidgetReflector)...';
   MenuItemWidgetReflectorSlate.OnClick := @MenuItemWidgetReflectorSlateClick;
   MenuItemDesign.Add(MenuItemWidgetReflectorSlate);
+
+  MenuItemZenCookOnTheFly := TMenuItem.Create(MenuItemDesign);
+  MenuItemZenCookOnTheFly.Caption := 'Zen Cook-On-The-Fly Live Target-Device Streamer Studio (ICookOnTheFlyNetworkServer)...';
+  MenuItemZenCookOnTheFly.OnClick := @MenuItemZenCookOnTheFlyClick;
+  MenuItemDesign.Add(MenuItemZenCookOnTheFly);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7355,6 +7362,12 @@ procedure TProjectForm.MenuItemWidgetReflectorSlateClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowWidgetReflectorSlateDialog;
+end;
+
+procedure TProjectForm.MenuItemZenCookOnTheFlyClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowZenCookOnTheFlyDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

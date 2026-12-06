@@ -731,6 +731,9 @@ begin
   Reg('widget_reflector_slate_insights', 'Widget Reflector Hit-Test Picker & Slate Insights Paint Studio (SWidgetReflector)', 'SlateRef',
     shcPerformanceQaDeploy, 439, 'widget reflector swidgetreflector slate insights sinvalidationpanel uinvalidationbox uretainerbox hit test picker selfhittestinvisible volatile dpi scale mcp',
     'SWidgetReflector hit-test ray picker, SInvalidationPanel static green vs volatile red cache & DPI profiler (82nd MCP).');
+  Reg('zen_cook_on_the_fly_streaming', 'Zen Cook-On-The-Fly Live Target-Device Streamer Studio (ICookOnTheFlyNetworkServer)', 'ZenCOTF',
+    shcPerformanceQaDeploy, 440, 'zen cook on the fly cotf icookontheflynetworkserver live target device shader astc spirv metal hot reload network streamer 160 milestone mcp',
+    'ICookOnTheFlyNetworkServer 4-target on-demand shader/texture network streaming & sub-50ms hot-reload (83rd MCP — 160th Studio).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
