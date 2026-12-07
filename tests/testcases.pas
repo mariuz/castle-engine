@@ -302,6 +302,7 @@ uses
   TestToolSkeletalMergeAnimSharing,
   TestToolSubstrateGlintLut,
   TestToolSparseVolumeTexVdb,
+  TestToolChaosFleshMuscles,
   TestCastleVulkanRHI;
 
 implementation

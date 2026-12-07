@@ -100,7 +100,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(194, TStudioHubManager.StudioCount);
+  AssertEquals(195, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('sparse_volume_texture_vdb_streamer', Entry));
   AssertEquals(474, Entry.PhaseNumber);
 
@@ -117,7 +117,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(117, ToolsArr.Count);
+      AssertEquals(118, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -132,7 +132,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['emptyVoxelSavingsPct'] > 90.0);
-        AssertEquals(194, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(195, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

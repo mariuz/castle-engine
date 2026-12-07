@@ -788,6 +788,7 @@ type
       MenuItemSkeletalMergeAnimSharing: TMenuItem;
       MenuItemSubstrateGlintLut: TMenuItem;
       MenuItemSparseVolumeTexVdb: TMenuItem;
+      MenuItemChaosFleshMuscles: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -996,6 +997,7 @@ type
     procedure MenuItemSkeletalMergeAnimSharingClick(Sender: TObject);
     procedure MenuItemSubstrateGlintLutClick(Sender: TObject);
     procedure MenuItemSparseVolumeTexVdbClick(Sender: TObject);
+    procedure MenuItemChaosFleshMusclesClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3597,6 +3599,11 @@ begin
   MenuItemSparseVolumeTexVdb.Caption := 'Sparse Volume Textures OpenVDB Page-Table Streamer Studio (UAnimatedSparseVolumeTexture)...';
   MenuItemSparseVolumeTexVdb.OnClick := @MenuItemSparseVolumeTexVdbClick;
   MenuItemDesign.Add(MenuItemSparseVolumeTexVdb);
+
+  MenuItemChaosFleshMuscles := TMenuItem.Create(MenuItemDesign);
+  MenuItemChaosFleshMuscles.Caption := 'Chaos Flesh Muscle-Fiber Contraction & Bulge Studio (UFleshAsset)...';
+  MenuItemChaosFleshMuscles.OnClick := @MenuItemChaosFleshMusclesClick;
+  MenuItemDesign.Add(MenuItemChaosFleshMuscles);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7810,6 +7817,12 @@ procedure TProjectForm.MenuItemSparseVolumeTexVdbClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowSparseVolumeTexVdbDialog;
+end;
+
+procedure TProjectForm.MenuItemChaosFleshMusclesClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowChaosFleshMusclesDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

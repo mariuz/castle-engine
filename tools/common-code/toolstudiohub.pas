@@ -844,6 +844,9 @@ begin
   Reg('sparse_volume_texture_vdb_streamer', 'Sparse Volume Textures OpenVDB Page-Table Streamer Studio (UAnimatedSparseVolumeTexture)', 'SVTVDB',
     shcMaterialsVfxLighting, 474, 'sparse volume textures uanimatedsparsevolumetexture fstreamingmanagersvt openvdb vdb 16x16x16 brick pool page table empty space skip mip streamer mcp',
     'UAnimatedSparseVolumeTexture & FStreamingManagerSVT 16^3 brick OpenVDB mip streamer with 91.6% empty-air VRAM savings (117th MCP).');
+  Reg('chaos_flesh_muscle_fiber_dmm', 'Chaos Flesh Muscle-Fiber Contraction & Bulge Studio (UFleshAsset)', 'FleshM',
+    shcCharactersAiGas, 475, 'chaos flesh ufleshasset ufleshcomponent tetrahedral fem xpbd hill muscle fiber contraction volume preserving radial bulge fascia skinning mcp',
+    'UFleshAsset 27.4K-tet Hill muscle-fiber contraction, 1/sqrt(Lambda) radial bulge & 0.08% det(F)=1 volume preservation (118th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

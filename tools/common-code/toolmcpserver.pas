@@ -209,7 +209,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
-  ToolSparseVolumeTexVdb;
+  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1843,6 +1843,12 @@ begin
   AddToolDef('cge_stream_sparse_volume_vdb',
     'Stream UE 5.5 UAnimatedSparseVolumeTexture OpenVDB 16^3 brick page-table mip residency.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('pose', MakePropSchema('string', 'Chaos Flesh pose: bicep_flex, tricep_strike, or naive_lbs (default bicep_flex).'));
+  AddToolDef('cge_contract_chaos_flesh_muscles',
+    'Solve UE 5.5 Chaos Flesh (UFleshAsset) tetrahedral Hill muscle-fiber contraction and volume-preserving radial bulge.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2344,6 +2350,9 @@ var
   SvtVdbSt: TSparseVolumeTexVdbStreamer;
   SvtVdbModeStr: String;
   SvtVdbRep: TSparseVolumeVdbReport;
+  FlshMusEv: TChaosFleshMuscleSimulator;
+  FlshPoseStr: String;
+  FlshMusRep: TChaosFleshMuscleReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9012,6 +9021,52 @@ begin
       end;
     finally
       FreeAndNil(SvtVdbSt);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_contract_chaos_flesh_muscles' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    FlshPoseStr := 'bicep_flex';
+    if ArgsObj <> nil then
+      FlshPoseStr := LowerCase(ArgsObj.Get('pose', 'bicep_flex'));
+
+    FlshMusEv := TChaosFleshMuscleSimulator.Create;
+    try
+      if FlshPoseStr = 'tricep_strike' then
+        FlshMusEv.Pose := cfpEccentricTricepExtension
+      else if FlshPoseStr = 'naive_lbs' then
+        FlshMusEv.Pose := cfpLinearDualQuatCollapseBaseline
+      else
+        FlshMusEv.Pose := cfpFlexedBicepPeak115Deg;
+
+      FlshMusRep := FlshMusEv.SolveMuscleContraction;
+      FlshMusEv.SpawnFleshLimbInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Contract Chaos Flesh Muscles');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', FlshMusRep.TotalTetrahedra > 0);
+        OutPayload.Add('peakSurfaceBulgeMm', FlshMusRep.PeakSurfaceBulgeMm);
+        OutPayload.Add('meanVolumeDriftPct', FlshMusRep.MeanVolumeDriftPct);
+        OutPayload.Add('invertedTetCount', FlshMusRep.InvertedTetCount);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(FlshMusEv);
     end;
     Exit;
   end;

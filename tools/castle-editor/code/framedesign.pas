@@ -47,7 +47,7 @@ uses
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
-  ToolSparseVolumeTexVdb;
+  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1118,6 +1118,8 @@ type
       MenuTreeViewItemSubstrateGlintLut: TMenuItem;
       ButtonSparseVolumeTexVdb: TSpeedButton;
       MenuTreeViewItemSparseVolumeTexVdb: TMenuItem;
+      ButtonChaosFleshMuscles: TSpeedButton;
+      MenuTreeViewItemChaosFleshMuscles: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1945,6 +1947,8 @@ type
     procedure MenuTreeViewItemSubstrateGlintLutClick(Sender: TObject);
     procedure ButtonSparseVolumeTexVdbClick(Sender: TObject);
     procedure MenuTreeViewItemSparseVolumeTexVdbClick(Sender: TObject);
+    procedure ButtonChaosFleshMusclesClick(Sender: TObject);
+    procedure MenuTreeViewItemChaosFleshMusclesClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3586,6 +3590,7 @@ type
     procedure ShowSkeletalMergeAnimSharingDialog;
     procedure ShowSubstrateGlintLutDialog;
     procedure ShowSparseVolumeTexVdbDialog;
+    procedure ShowChaosFleshMusclesDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3614,7 +3619,7 @@ uses
   FormDaySequenceVault, FormMetaHumanAnimatorSolve, FormTextureGraphBaker, FormRewindDebuggerTrace, FormSwitchboardConcert,
   FormNetworkInsightsPushModel, FormPixelInspectorRdg, FormPcgGpuComputeHlsl, FormMaterialAnalyzerVgpr, FormProjectLauncherDlc,
   FormAnimationWarping, FormSkeletalMergeAnimSharing, FormSubstrateGlintLut,
-  FormSparseVolumeTexVdb, CastleComponentEditorDesigner;
+  FormSparseVolumeTexVdb, FormChaosFleshMuscles, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10508,6 +10513,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonSparseVolumeTexVdb,
       PanelMiddleTop.GetControlIndex(ButtonSubstrateGlintLut) + 1);
 
+  ButtonChaosFleshMuscles := TSpeedButton.Create(Self);
+  ButtonChaosFleshMuscles.Caption := 'FleshM';
+  ButtonChaosFleshMuscles.Hint := 'UE 5.5 Chaos Flesh Muscle-Fiber Contraction & Bulge Studio (UFleshAsset)' + NL +
+    'Volume-preserving Hill muscle-fiber shortening & radial fascia bulge';
+  ButtonChaosFleshMuscles.ShowHint := true;
+  ButtonChaosFleshMuscles.AutoSize := true;
+  ButtonChaosFleshMuscles.Constraints.MinHeight := 30;
+  ButtonChaosFleshMuscles.Constraints.MinWidth := 62;
+  ButtonChaosFleshMuscles.BorderSpacing.Left := 2;
+  ButtonChaosFleshMuscles.OnClick := @ButtonChaosFleshMusclesClick;
+  ButtonChaosFleshMuscles.Parent := PanelMiddleTop;
+  if ButtonSparseVolumeTexVdb.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonChaosFleshMuscles,
+      PanelMiddleTop.GetControlIndex(ButtonSparseVolumeTexVdb) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14331,6 +14351,11 @@ begin
   MenuTreeViewItemSparseVolumeTexVdb.OnClick := @MenuTreeViewItemSparseVolumeTexVdbClick;
   MenuTreeView.Items.Add(MenuTreeViewItemSparseVolumeTexVdb);
 
+  MenuTreeViewItemChaosFleshMuscles := TMenuItem.Create(Self);
+  MenuTreeViewItemChaosFleshMuscles.Caption := 'Chaos Flesh Muscle-Fiber Contraction & Bulge Studio (UFleshAsset)...';
+  MenuTreeViewItemChaosFleshMuscles.OnClick := @MenuTreeViewItemChaosFleshMusclesClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemChaosFleshMuscles);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14377,7 +14402,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (194)';
+    ButtonStudioHub.Caption := 'Studios (195)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60257,6 +60282,7 @@ begin
   else if SameText(AStudioId, 'skeletal_mesh_merge_anim_sharing') then ShowSkeletalMergeAnimSharingDialog
   else if SameText(AStudioId, 'substrate_glint_specular_lut') then ShowSubstrateGlintLutDialog
   else if SameText(AStudioId, 'sparse_volume_texture_vdb_streamer') then ShowSparseVolumeTexVdbDialog
+  else if SameText(AStudioId, 'chaos_flesh_muscle_fiber_dmm') then ShowChaosFleshMusclesDialog
   else
     Result := False;
 end;
@@ -64907,6 +64933,35 @@ begin
   ShowSparseVolumeTexVdbDialog;
 end;
 
+procedure TDesignFrame.ShowChaosFleshMusclesDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('chaos_flesh_muscle_fiber_dmm');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('chaos_flesh_muscle_fiber_dmm');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TChaosFleshMusclesForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('chaos_flesh_muscle_fiber_dmm', Dlg);
+end;
+
+procedure TDesignFrame.ButtonChaosFleshMusclesClick(Sender: TObject);
+begin
+  ShowChaosFleshMusclesDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemChaosFleshMusclesClick(Sender: TObject);
+begin
+  ShowChaosFleshMusclesDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65188,7 +65243,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  194 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  195 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;
