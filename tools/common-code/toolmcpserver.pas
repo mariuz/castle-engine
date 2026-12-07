@@ -213,7 +213,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
-  ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt;
+  ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
+  ToolChaosVehicleAeroTherm;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1931,6 +1932,12 @@ begin
   AddToolDef('cge_sculpt_dynamicmesh_bvh',
     'Sculpt UE 5.5 GeometryCore FDynamicMesh3 runtime boolean craters using incremental FDynamicMeshAABBTree3 and FastWinding.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Vehicle aero/thermal mode: active_aero, drs_slipstream, or blistered_tires (default active_aero).'));
+  AddToolDef('cge_evaluate_vehicle_aero_thermals',
+    'Evaluate UE 5.5 Chaos Vehicles FVehicleAerofoilConfig splitter/wing downforce, DRS drag reduction, and 3-layer tire thermals.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2474,6 +2481,9 @@ var
   DynMshEv: TDynamicMeshBvhSculptor;
   DynMshModeStr: String;
   DynMshRep: TDynamicMeshBvhSculptReport;
+  VehAerEv: TChaosVehicleAeroThermalEvaluator;
+  VehAerModeStr: String;
+  VehAerRep: TVehicleAeroThermalReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9786,6 +9796,53 @@ begin
       end;
     finally
       FreeAndNil(DynMshEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_evaluate_vehicle_aero_thermals' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    VehAerModeStr := 'active_aero';
+    if ArgsObj <> nil then
+      VehAerModeStr := LowerCase(ArgsObj.Get('mode', 'active_aero'));
+
+    VehAerEv := TChaosVehicleAeroThermalEvaluator.Create;
+    try
+      if VehAerModeStr = 'drs_slipstream' then
+        VehAerEv.Mode := vatDrsSlipstreamStraightaway
+      else if VehAerModeStr = 'blistered_tires' then
+        VehAerEv.Mode := vatOverheatedBlisteredTiresZeroAero
+      else
+        VehAerEv.Mode := vatActiveAeroHighDownforceWindow;
+
+      VehAerRep := VehAerEv.EvaluateAeroThermals;
+      VehAerEv.SpawnAeroTunnelCarInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate Vehicle Aero & Tire Thermals');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', VehAerRep.SpeedKmh > 0.0);
+        OutPayload.Add('optimalThermalGripWindow', VehAerRep.OptimalThermalGripWindow);
+        OutPayload.Add('totalDownforceNewtons', VehAerRep.TotalDownforceNewtons);
+        OutPayload.Add('totalAeroDragNewtons', VehAerRep.TotalAeroDragNewtons);
+        OutPayload.Add('peakCorneringLateralG', VehAerRep.PeakCorneringLateralG);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(VehAerEv);
     end;
     Exit;
   end;

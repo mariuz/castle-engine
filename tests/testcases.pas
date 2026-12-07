@@ -316,6 +316,7 @@ uses
   TestToolCommonLoadingScreen,
   TestToolMassReplicationBubble,
   TestToolDynamicMeshBvhSculpt,
+  TestToolChaosVehicleAeroTherm,
   TestCastleVulkanRHI;
 
 implementation

@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(208, TStudioHubManager.StudioCount);
+  AssertEquals(209, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('gameplay_ability_prediction_key', Entry));
   AssertEquals(484, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(131, ToolsArr.Count);
+      AssertEquals(132, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(1, PayloadObj.Integers['rolledBackMontages']);
-        AssertEquals(208, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(209, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

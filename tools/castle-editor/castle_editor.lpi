@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="450">
+    <Units Count="452">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2332,6 +2332,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormDynamicMeshBvhSculpt"/>
       </Unit449>
+      <Unit450>
+        <Filename Value="../common-code/toolchaosvehicleaerotherm.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolChaosVehicleAeroTherm"/>
+      </Unit450>
+      <Unit451>
+        <Filename Value="code/formchaosvehicleaerotherm.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormChaosVehicleAeroTherm"/>
+      </Unit451>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

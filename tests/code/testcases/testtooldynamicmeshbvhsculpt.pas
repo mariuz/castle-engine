@@ -100,7 +100,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(208, TStudioHubManager.StudioCount);
+  AssertEquals(209, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('dynamic_mesh_bvh_boolean_sculpt', Entry));
   AssertEquals(488, Entry.PhaseNumber);
 
@@ -117,7 +117,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(131, ToolsArr.Count);
+      AssertEquals(132, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -132,7 +132,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(0, PayloadObj.Integers['nonManifoldEdgesAfterBoolean']);
-        AssertEquals(208, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(209, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

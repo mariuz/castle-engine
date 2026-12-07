@@ -888,6 +888,9 @@ begin
   Reg('dynamic_mesh_bvh_boolean_sculpt', 'GeometryCore FDynamicMesh3 & AABBTree Boolean Sculpt Studio (UDynamicMeshComponent)', 'DynMesh',
     shcArchitecturePcg, 488, 'geometrycore fdynamicmesh3 udynamicmeshcomponent fdynamicmeshaabbtree3 bvh fast winding number runtime boolean crater sculpt local remesh octree mcp',
     'FDynamicMesh3 incremental AABBTree refit & FastWinding watertight 0.62 ms runtime boolean crater sculpt (131st MCP).');
+  Reg('chaos_vehicles_aerodynamics_downforce', 'Chaos Vehicles Aerofoil Downforce, DRS & Tire Thermal Studio (FVehicleAerofoilConfig)', 'VehAero',
+    shcCharactersAiGas, 489, 'chaosvehicles fvehicleaerofoilconfig uchaosvehiclemovementcomponent downforce splitter diffuser rear wing drs drag reduction slipstream draft wake tire core carcass surface thermal grip mcp',
+    'FVehicleAerofoilConfig 9,420 N splitter/diffuser downforce, DRS -28% drag & 94 C 3-layer tire grip window (132nd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **488+ Completed Phases** (Horizons 1–21 Complete; Horizon 22 Active), **208 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **131-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **489+ Completed Phases** (Horizons 1–21 Complete; Horizon 22 Active), **209 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **132-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -243,6 +243,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — MassReplication Quantized Client Bubble Studio (UE 5.5 AMassClientBubbleInfoBase — 130th MCP Milestone)](docs/images/mass_replication_iris_bubble_editor.png)
 
 ![Castle Game Engine — GeometryCore FDynamicMesh3 & AABBTree Boolean Sculpt Studio (UE 5.5 UDynamicMeshComponent)](docs/images/dynamic_mesh_bvh_boolean_sculpt_editor.png)
+
+![Castle Game Engine — Chaos Vehicles Aerofoil Downforce, DRS & Tire Thermal Studio (UE 5.5 FVehicleAerofoilConfig)](docs/images/chaos_vehicles_aerodynamics_downforce_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

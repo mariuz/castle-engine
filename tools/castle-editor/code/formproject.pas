@@ -802,6 +802,7 @@ type
       MenuItemCommonLoadingScreen: TMenuItem;
       MenuItemMassReplicationBubble: TMenuItem;
       MenuItemDynamicMeshBvhSculpt: TMenuItem;
+      MenuItemChaosVehicleAeroTherm: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1024,6 +1025,7 @@ type
     procedure MenuItemCommonLoadingScreenClick(Sender: TObject);
     procedure MenuItemMassReplicationBubbleClick(Sender: TObject);
     procedure MenuItemDynamicMeshBvhSculptClick(Sender: TObject);
+    procedure MenuItemChaosVehicleAeroThermClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3695,6 +3697,11 @@ begin
   MenuItemDynamicMeshBvhSculpt.Caption := 'GeometryCore FDynamicMesh3 & AABBTree Boolean Sculpt Studio (UDynamicMeshComponent)...';
   MenuItemDynamicMeshBvhSculpt.OnClick := @MenuItemDynamicMeshBvhSculptClick;
   MenuItemDesign.Add(MenuItemDynamicMeshBvhSculpt);
+
+  MenuItemChaosVehicleAeroTherm := TMenuItem.Create(MenuItemDesign);
+  MenuItemChaosVehicleAeroTherm.Caption := 'Chaos Vehicles Aerofoil Downforce, DRS & Tire Thermal Studio (FVehicleAerofoilConfig)...';
+  MenuItemChaosVehicleAeroTherm.OnClick := @MenuItemChaosVehicleAeroThermClick;
+  MenuItemDesign.Add(MenuItemChaosVehicleAeroTherm);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7992,6 +7999,12 @@ procedure TProjectForm.MenuItemDynamicMeshBvhSculptClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowDynamicMeshBvhSculptDialog;
+end;
+
+procedure TProjectForm.MenuItemChaosVehicleAeroThermClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowChaosVehicleAeroThermDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
