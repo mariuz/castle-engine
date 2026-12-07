@@ -208,7 +208,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
-  ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut;
+  ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
+  ToolSparseVolumeTexVdb;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1836,6 +1837,12 @@ begin
   AddToolDef('cge_render_substrate_glint_lut',
     'Evaluate UE 5.5 Substrate stochastic Beckmann microfacet Glints and USpecularProfile 2D (NoV x NoL) Fresnel LUT.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'SVT streaming mode: sparse_mips, locked_mip0, or dense_3d (default sparse_mips).'));
+  AddToolDef('cge_stream_sparse_volume_vdb',
+    'Stream UE 5.5 UAnimatedSparseVolumeTexture OpenVDB 16^3 brick page-table mip residency.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2334,6 +2341,9 @@ var
   SbGlnEv: TSubstrateGlintLutEvaluator;
   SbGlnPreStr: String;
   SbGlnRep: TSubstrateGlintLutReport;
+  SvtVdbSt: TSparseVolumeTexVdbStreamer;
+  SvtVdbModeStr: String;
+  SvtVdbRep: TSparseVolumeVdbReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8956,6 +8966,52 @@ begin
       end;
     finally
       FreeAndNil(SbGlnEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_stream_sparse_volume_vdb' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    SvtVdbModeStr := 'sparse_mips';
+    if ArgsObj <> nil then
+      SvtVdbModeStr := LowerCase(ArgsObj.Get('mode', 'sparse_mips'));
+
+    SvtVdbSt := TSparseVolumeTexVdbStreamer.Create;
+    try
+      if SvtVdbModeStr = 'locked_mip0' then
+        SvtVdbSt.Mode := svsResidentMipZeroLocked
+      else if SvtVdbModeStr = 'dense_3d' then
+        SvtVdbSt.Mode := svsNaiveDense3dVolumeTexture
+      else
+        SvtVdbSt.Mode := svsSparseBrickMipStreamer;
+
+      SvtVdbRep := SvtVdbSt.StreamVdbSequence;
+      SvtVdbSt.SpawnSparseVdbBricksInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Stream Sparse Volume VDB');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', SvtVdbRep.SequenceFrames > 0);
+        OutPayload.Add('residentVramMb', SvtVdbRep.ResidentVramMb);
+        OutPayload.Add('emptyVoxelSavingsPct', SvtVdbRep.EmptyVoxelSavingsPct);
+        OutPayload.Add('totalBrickPoolBricks', SvtVdbRep.TotalBrickPoolBricks);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(SvtVdbSt);
     end;
     Exit;
   end;

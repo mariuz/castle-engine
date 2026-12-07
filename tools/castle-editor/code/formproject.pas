@@ -787,6 +787,7 @@ type
       MenuItemAnimationWarping: TMenuItem;
       MenuItemSkeletalMergeAnimSharing: TMenuItem;
       MenuItemSubstrateGlintLut: TMenuItem;
+      MenuItemSparseVolumeTexVdb: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -994,6 +995,7 @@ type
     procedure MenuItemAnimationWarpingClick(Sender: TObject);
     procedure MenuItemSkeletalMergeAnimSharingClick(Sender: TObject);
     procedure MenuItemSubstrateGlintLutClick(Sender: TObject);
+    procedure MenuItemSparseVolumeTexVdbClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3590,6 +3592,11 @@ begin
   MenuItemSubstrateGlintLut.Caption := 'Substrate Stochastic Glints & USpecularProfile LUT Studio (r.Substrate.Glints)...';
   MenuItemSubstrateGlintLut.OnClick := @MenuItemSubstrateGlintLutClick;
   MenuItemDesign.Add(MenuItemSubstrateGlintLut);
+
+  MenuItemSparseVolumeTexVdb := TMenuItem.Create(MenuItemDesign);
+  MenuItemSparseVolumeTexVdb.Caption := 'Sparse Volume Textures OpenVDB Page-Table Streamer Studio (UAnimatedSparseVolumeTexture)...';
+  MenuItemSparseVolumeTexVdb.OnClick := @MenuItemSparseVolumeTexVdbClick;
+  MenuItemDesign.Add(MenuItemSparseVolumeTexVdb);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7797,6 +7804,12 @@ procedure TProjectForm.MenuItemSubstrateGlintLutClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowSubstrateGlintLutDialog;
+end;
+
+procedure TProjectForm.MenuItemSparseVolumeTexVdbClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowSparseVolumeTexVdbDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

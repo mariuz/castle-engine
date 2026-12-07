@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="420">
+    <Units Count="422">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2182,6 +2182,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormSubstrateGlintLut"/>
       </Unit419>
+      <Unit420>
+        <Filename Value="../common-code/toolsparsevolumetexvdb.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolSparseVolumeTexVdb"/>
+      </Unit420>
+      <Unit421>
+        <Filename Value="code/formsparsevolumetexvdb.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormSparseVolumeTexVdb"/>
+      </Unit421>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

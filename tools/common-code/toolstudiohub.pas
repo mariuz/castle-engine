@@ -841,6 +841,9 @@ begin
   Reg('substrate_glint_specular_lut', 'Substrate Stochastic Glints & USpecularProfile LUT Studio (r.Substrate.Glints)', 'SubGlnt',
     shcMaterialsVfxLighting, 473, 'substrate glints stochastic microfacet beckmann ndf uspecularprofile 2d fresnel lut nov nol automotive metallic flake iridescent carapace mcp',
     'Substrate stochastic Beckmann microfacet Glints (18.6x sparkle, -41.2 dB anti-firefly) & 2D USpecularProfile LUT (116th MCP).');
+  Reg('sparse_volume_texture_vdb_streamer', 'Sparse Volume Textures OpenVDB Page-Table Streamer Studio (UAnimatedSparseVolumeTexture)', 'SVTVDB',
+    shcMaterialsVfxLighting, 474, 'sparse volume textures uanimatedsparsevolumetexture fstreamingmanagersvt openvdb vdb 16x16x16 brick pool page table empty space skip mip streamer mcp',
+    'UAnimatedSparseVolumeTexture & FStreamingManagerSVT 16^3 brick OpenVDB mip streamer with 91.6% empty-air VRAM savings (117th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

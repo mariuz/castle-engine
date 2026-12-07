@@ -301,6 +301,7 @@ uses
   TestToolAnimationWarping,
   TestToolSkeletalMergeAnimSharing,
   TestToolSubstrateGlintLut,
+  TestToolSparseVolumeTexVdb,
   TestCastleVulkanRHI;
 
 implementation
