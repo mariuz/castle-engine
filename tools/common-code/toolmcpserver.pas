@@ -213,7 +213,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
-  ToolCommonLoadingScreen;
+  ToolCommonLoadingScreen, ToolMassReplicationBubble;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1919,6 +1919,12 @@ begin
   AddToolDef('cge_orchestrate_common_loading_screen',
     'Orchestrate UE 5.5 CommonLoadingScreen ILoadingProcessInterface readiness blockers and 60Hz Slate IGameMoviePlayer.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'MassReplication mode: quantized_bubble, float_bubble, or naive_actors (default quantized_bubble).'));
+  AddToolDef('cge_replicate_mass_client_bubble',
+    'Evaluate UE 5.5 MassReplication AMassClientBubbleInfoBase quantized 4-ring distance-LOD crowd replication.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2456,6 +2462,9 @@ var
   CmnLdEv: TCommonLoadingScreenOrchestrator;
   CmnLdModeStr: String;
   CmnLdRep: TCommonLoadingScreenReport;
+  MssRepEv: TMassReplicationBubbleReplicator;
+  MssRepModeStr: String;
+  MssRepRep: TMassReplicationBubbleReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9676,6 +9685,52 @@ begin
       end;
     finally
       FreeAndNil(CmnLdEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_replicate_mass_client_bubble' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MssRepModeStr := 'quantized_bubble';
+    if ArgsObj <> nil then
+      MssRepModeStr := LowerCase(ArgsObj.Get('mode', 'quantized_bubble'));
+
+    MssRepEv := TMassReplicationBubbleReplicator.Create;
+    try
+      if MssRepModeStr = 'float_bubble' then
+        MssRepEv.Mode := mrbUnquantizedFullFloatBubble
+      else if MssRepModeStr = 'naive_actors' then
+        MssRepEv.Mode := mrbNaivePerPawnAActorChannels
+      else
+        MssRepEv.Mode := mrbQuantizedClientBubbleLod;
+
+      MssRepRep := MssRepEv.EvaluateClientBubble;
+      MssRepEv.SpawnMassBubbleRingsInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Replicate Mass Client Bubble');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MssRepRep.TotalCrowdEntities = 1200);
+        OutPayload.Add('perClientBandwidthKbSec', MssRepRep.PerClientBandwidthKbSec);
+        OutPayload.Add('bandwidthSavingsPct', MssRepRep.BandwidthSavingsPct);
+        OutPayload.Add('serverRepGatherCpuMs', MssRepRep.ServerRepGatherCpuMs);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MssRepEv);
     end;
     Exit;
   end;

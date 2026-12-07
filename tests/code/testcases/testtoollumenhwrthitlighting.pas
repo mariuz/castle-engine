@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(206, TStudioHubManager.StudioCount);
+  AssertEquals(207, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('lumen_hardware_rt_hit_lighting', Entry));
   AssertEquals(483, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(129, ToolsArr.Count);
+      AssertEquals(130, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Booleans['skinnedDynamicReflectionOk']);
-        AssertEquals(206, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(207, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

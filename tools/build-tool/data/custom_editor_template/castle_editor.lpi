@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="446">
+    <Units Count="448">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2312,6 +2312,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormCommonLoadingScreen"/>
       </Unit445>
+      <Unit446>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolmassreplicationbubble.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolMassReplicationBubble"/>
+      </Unit446>
+      <Unit447>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formmassreplicationbubble.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormMassReplicationBubble"/>
+      </Unit447>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

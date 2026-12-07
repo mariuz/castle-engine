@@ -314,6 +314,7 @@ uses
   TestToolGasPredictionKey,
   TestToolControlRigPhysics,
   TestToolCommonLoadingScreen,
+  TestToolMassReplicationBubble,
   TestCastleVulkanRHI;
 
 implementation

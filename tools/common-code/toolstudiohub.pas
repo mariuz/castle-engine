@@ -882,6 +882,9 @@ begin
   Reg('common_loading_screen_shader_pipelining', 'CommonLoadingScreen & Slate Movie-Thread Holdout Studio (ULoadingScreenManager)', 'LoadScr',
     shcCinematicsAudioInput, 486, 'commonloadingscreen uloadingscreenmanager iloadingprocessinterface igamemovieplayer slate movie thread async level transition holdout pso warmup camera popin guard mcp',
     'ULoadingScreenManager 5-subsystem readiness gate & 60Hz IGameMoviePlayer holdout preventing mip/PSO pop-in (129th MCP).');
+  Reg('mass_replication_iris_bubble', 'MassReplication Quantized Client Bubble Studio (AMassClientBubbleInfoBase)', 'MassNet',
+    shcPerformanceQaDeploy, 487, 'massreplication amassclientbubbleinfobase fmassfastarrayitem umassreplicationprocessor networked crowd quantized bubble lod frequency grid bandwidth 130 mcp',
+    'AMassClientBubbleInfoBase 7B quantized 4-ring LOD replicating 1,200 entities in 18.4 KB/s (130th MCP Milestone).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

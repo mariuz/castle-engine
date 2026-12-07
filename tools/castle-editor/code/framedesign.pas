@@ -51,7 +51,7 @@ uses
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
-  ToolCommonLoadingScreen;
+  ToolCommonLoadingScreen, ToolMassReplicationBubble;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1146,6 +1146,8 @@ type
       MenuTreeViewItemControlRigPhysics: TMenuItem;
       ButtonCommonLoadingScreen: TSpeedButton;
       MenuTreeViewItemCommonLoadingScreen: TMenuItem;
+      ButtonMassReplicationBubble: TSpeedButton;
+      MenuTreeViewItemMassReplicationBubble: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1997,6 +1999,8 @@ type
     procedure MenuTreeViewItemControlRigPhysicsClick(Sender: TObject);
     procedure ButtonCommonLoadingScreenClick(Sender: TObject);
     procedure MenuTreeViewItemCommonLoadingScreenClick(Sender: TObject);
+    procedure ButtonMassReplicationBubbleClick(Sender: TObject);
+    procedure MenuTreeViewItemMassReplicationBubbleClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3650,6 +3654,7 @@ type
     procedure ShowGasPredictionKeyDialog;
     procedure ShowControlRigPhysicsDialog;
     procedure ShowCommonLoadingScreenDialog;
+    procedure ShowMassReplicationBubbleDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3682,7 +3687,7 @@ uses
   FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt,
   FormCsvProfilerPerfReport, FormTemporalSuperRes, FormFastGeoStreaming,
   FormLumenHwrtHitLighting, FormGasPredictionKey, FormControlRigPhysics,
-  FormCommonLoadingScreen, CastleComponentEditorDesigner;
+  FormCommonLoadingScreen, FormMassReplicationBubble, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10756,6 +10761,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonCommonLoadingScreen,
       PanelMiddleTop.GetControlIndex(ButtonControlRigPhysics) + 1);
 
+  ButtonMassReplicationBubble := TSpeedButton.Create(Self);
+  ButtonMassReplicationBubble.Caption := 'MassNet';
+  ButtonMassReplicationBubble.Hint := 'UE 5.5 MassReplication Quantized Client Bubble Studio (AMassClientBubbleInfoBase)' + NL +
+    '7B quantized 4-ring LOD replicating 1,200 entities in 18.4 KB/s (130th MCP)';
+  ButtonMassReplicationBubble.ShowHint := true;
+  ButtonMassReplicationBubble.AutoSize := true;
+  ButtonMassReplicationBubble.Constraints.MinHeight := 30;
+  ButtonMassReplicationBubble.Constraints.MinWidth := 62;
+  ButtonMassReplicationBubble.BorderSpacing.Left := 2;
+  ButtonMassReplicationBubble.OnClick := @ButtonMassReplicationBubbleClick;
+  ButtonMassReplicationBubble.Parent := PanelMiddleTop;
+  if ButtonCommonLoadingScreen.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonMassReplicationBubble,
+      PanelMiddleTop.GetControlIndex(ButtonCommonLoadingScreen) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14639,6 +14659,11 @@ begin
   MenuTreeViewItemCommonLoadingScreen.OnClick := @MenuTreeViewItemCommonLoadingScreenClick;
   MenuTreeView.Items.Add(MenuTreeViewItemCommonLoadingScreen);
 
+  MenuTreeViewItemMassReplicationBubble := TMenuItem.Create(Self);
+  MenuTreeViewItemMassReplicationBubble.Caption := 'MassReplication Quantized Client Bubble Studio (AMassClientBubbleInfoBase)...';
+  MenuTreeViewItemMassReplicationBubble.OnClick := @MenuTreeViewItemMassReplicationBubbleClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemMassReplicationBubble);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14685,7 +14710,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (206)';
+    ButtonStudioHub.Caption := 'Studios (207)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60577,6 +60602,7 @@ begin
   else if SameText(AStudioId, 'gameplay_ability_prediction_key') then ShowGasPredictionKeyDialog
   else if SameText(AStudioId, 'control_rig_physics_rigidbody_anim') then ShowControlRigPhysicsDialog
   else if SameText(AStudioId, 'common_loading_screen_shader_pipelining') then ShowCommonLoadingScreenDialog
+  else if SameText(AStudioId, 'mass_replication_iris_bubble') then ShowMassReplicationBubbleDialog
   else
     Result := False;
 end;
@@ -65575,6 +65601,35 @@ begin
   ShowCommonLoadingScreenDialog;
 end;
 
+procedure TDesignFrame.ShowMassReplicationBubbleDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('mass_replication_iris_bubble');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('mass_replication_iris_bubble');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TMassReplicationBubbleForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('mass_replication_iris_bubble', Dlg);
+end;
+
+procedure TDesignFrame.ButtonMassReplicationBubbleClick(Sender: TObject);
+begin
+  ShowMassReplicationBubbleDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemMassReplicationBubbleClick(Sender: TObject);
+begin
+  ShowMassReplicationBubbleDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65856,7 +65911,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  206 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  207 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

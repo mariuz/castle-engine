@@ -800,6 +800,7 @@ type
       MenuItemGasPredictionKey: TMenuItem;
       MenuItemControlRigPhysics: TMenuItem;
       MenuItemCommonLoadingScreen: TMenuItem;
+      MenuItemMassReplicationBubble: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1020,6 +1021,7 @@ type
     procedure MenuItemGasPredictionKeyClick(Sender: TObject);
     procedure MenuItemControlRigPhysicsClick(Sender: TObject);
     procedure MenuItemCommonLoadingScreenClick(Sender: TObject);
+    procedure MenuItemMassReplicationBubbleClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3681,6 +3683,11 @@ begin
   MenuItemCommonLoadingScreen.Caption := 'CommonLoadingScreen & Slate Movie-Thread Holdout Studio (ULoadingScreenManager)...';
   MenuItemCommonLoadingScreen.OnClick := @MenuItemCommonLoadingScreenClick;
   MenuItemDesign.Add(MenuItemCommonLoadingScreen);
+
+  MenuItemMassReplicationBubble := TMenuItem.Create(MenuItemDesign);
+  MenuItemMassReplicationBubble.Caption := 'MassReplication Quantized Client Bubble Studio (AMassClientBubbleInfoBase)...';
+  MenuItemMassReplicationBubble.OnClick := @MenuItemMassReplicationBubbleClick;
+  MenuItemDesign.Add(MenuItemMassReplicationBubble);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7966,6 +7973,12 @@ procedure TProjectForm.MenuItemCommonLoadingScreenClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowCommonLoadingScreenDialog;
+end;
+
+procedure TProjectForm.MenuItemMassReplicationBubbleClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMassReplicationBubbleDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
