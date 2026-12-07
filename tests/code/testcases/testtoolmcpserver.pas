@@ -203,7 +203,7 @@ begin
     try
       RespObj := TJSONObject(JsonData);
       ToolsArr := RespObj.Objects['result'].Arrays['tools'];
-      AssertEquals(124, ToolsArr.Count);
+      AssertEquals(125, ToolsArr.Count);
     finally
       FreeAndNil(JsonData);
     end;

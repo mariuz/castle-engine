@@ -211,7 +211,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
-  ToolCsvProfilerPerfReport, ToolTemporalSuperRes;
+  ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1887,6 +1887,12 @@ begin
   AddToolDef('cge_upscale_tsr_history',
     'Evaluate UE 5.5 Temporal Super Resolution (r.TSR.*) 200% 4K history resurrection and disocclusion anti-ghosting.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'FastGeo mode: fastgeo_rhi, packed_ism, or legacy_actors (default fastgeo_rhi).'));
+  AddToolDef('cge_stream_fastgeo_containers',
+    'Stream UE 5.5 FFastGeoContainer actorless World Partition static geometry cells directly to RenderThread/RHI.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2409,6 +2415,9 @@ var
   TsrUpsEv: TTemporalSuperResUpscaler;
   TsrPreStr: String;
   TsrUpsRep: TTemporalSuperResReport;
+  FstGeoSt: TFastGeoWorldStreamer;
+  FstGeoModeStr: String;
+  FstGeoRep: TFastGeoStreamingReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9399,6 +9408,52 @@ begin
       end;
     finally
       FreeAndNil(TsrUpsEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_stream_fastgeo_containers' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    FstGeoModeStr := 'fastgeo_rhi';
+    if ArgsObj <> nil then
+      FstGeoModeStr := LowerCase(ArgsObj.Get('mode', 'fastgeo_rhi'));
+
+    FstGeoSt := TFastGeoWorldStreamer.Create;
+    try
+      if FstGeoModeStr = 'packed_ism' then
+        FstGeoSt.Mode := fgsPackedLevelActorIsmHybrid
+      else if FstGeoModeStr = 'legacy_actors' then
+        FstGeoSt.Mode := fgsLegacyUObjectActorPostLoad
+      else
+        FstGeoSt.Mode := fgsFastGeoActorlessContainers;
+
+      FstGeoRep := FstGeoSt.EvaluateFastGeoCells;
+      FstGeoSt.SpawnFastGeoGridInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Stream FastGeo Containers');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', FstGeoRep.StreamedWorldCells > 0);
+        OutPayload.Add('gameThreadStreamInSpikeMs', FstGeoRep.GameThreadStreamInSpikeMs);
+        OutPayload.Add('hitchEliminationPct', FstGeoRep.HitchEliminationPct);
+        OutPayload.Add('allocatedUObjectHeaders', FstGeoRep.AllocatedUObjectHeaders);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(FstGeoSt);
     end;
     Exit;
   end;

@@ -867,6 +867,9 @@ begin
   Reg('temporal_super_resolution_tsr', 'Temporal Super Resolution (TSR 1080p -> 4K) Upscaler Studio (r.TSR)', 'TSR4K',
     shcMaterialsVfxLighting, 481, 'temporal super resolution tsr itemporalupscaler r.tsr 200 history resurrection disocclusion anti ghosting halton subpixel jitter 1080p 4k upscaler mcp',
     'ITemporalUpscaler 200% 4K history resurrection, 41.8 dB PSNR & 0.14 px anti-ghosting 1080p->4K upscaler (124th MCP).');
+  Reg('fastgeo_streaming_world_partition', 'FastGeo Actorless World Partition Streaming Studio (FFastGeoContainer)', 'FastGeo',
+    shcWorldEnvironment, 482, 'fastgeo fastgeostreaming ffastgeocontainer ufastgeoworldsubsystem world partition static geometry actorless componentless postload registercomponent zero hitch cell stream mcp',
+    'FFastGeoContainer actorless World Partition RHI streaming cutting GameThread cell hitches by 98.7% (0.19 ms — 125th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

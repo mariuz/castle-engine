@@ -100,7 +100,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(201, TStudioHubManager.StudioCount);
+  AssertEquals(202, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('pixel_inspector_gbuffer_rdg', Entry));
   AssertEquals(467, Entry.PhaseNumber);
 
@@ -117,7 +117,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(124, ToolsArr.Count);
+      AssertEquals(125, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -132,7 +132,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['rdgAliasingSavedPct'] > 60.0);
-        AssertEquals(201, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(202, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

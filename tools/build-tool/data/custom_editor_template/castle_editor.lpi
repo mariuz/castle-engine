@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="436">
+    <Units Count="438">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2262,6 +2262,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormTemporalSuperRes"/>
       </Unit435>
+      <Unit436>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolfastgeostreaming.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolFastGeoStreaming"/>
+      </Unit436>
+      <Unit437>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formfastgeostreaming.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormFastGeoStreaming"/>
+      </Unit437>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

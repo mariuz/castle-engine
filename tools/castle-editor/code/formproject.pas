@@ -795,6 +795,7 @@ type
       MenuItemRigVmBytecodeOpt: TMenuItem;
       MenuItemCsvProfilerPerfReport: TMenuItem;
       MenuItemTemporalSuperRes: TMenuItem;
+      MenuItemFastGeoStreaming: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1010,6 +1011,7 @@ type
     procedure MenuItemRigVmBytecodeOptClick(Sender: TObject);
     procedure MenuItemCsvProfilerPerfReportClick(Sender: TObject);
     procedure MenuItemTemporalSuperResClick(Sender: TObject);
+    procedure MenuItemFastGeoStreamingClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3646,6 +3648,11 @@ begin
   MenuItemTemporalSuperRes.Caption := 'Temporal Super Resolution (TSR 1080p -> 4K) Upscaler Studio (r.TSR)...';
   MenuItemTemporalSuperRes.OnClick := @MenuItemTemporalSuperResClick;
   MenuItemDesign.Add(MenuItemTemporalSuperRes);
+
+  MenuItemFastGeoStreaming := TMenuItem.Create(MenuItemDesign);
+  MenuItemFastGeoStreaming.Caption := 'FastGeo Actorless World Partition Streaming Studio (FFastGeoContainer)...';
+  MenuItemFastGeoStreaming.OnClick := @MenuItemFastGeoStreamingClick;
+  MenuItemDesign.Add(MenuItemFastGeoStreaming);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7901,6 +7908,12 @@ procedure TProjectForm.MenuItemTemporalSuperResClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowTemporalSuperResDialog;
+end;
+
+procedure TProjectForm.MenuItemFastGeoStreamingClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowFastGeoStreamingDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

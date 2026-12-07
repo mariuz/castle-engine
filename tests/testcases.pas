@@ -309,6 +309,7 @@ uses
   TestToolRigVmBytecodeOpt,
   TestToolCsvProfilerPerfReport,
   TestToolTemporalSuperRes,
+  TestToolFastGeoStreaming,
   TestCastleVulkanRHI;
 
 implementation
