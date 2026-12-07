@@ -428,6 +428,31 @@ begin
 end;
 {$pop}
 
+procedure HashDescriptorSetLayoutsFNV1a(var AHash: UInt64;
+  const ALayouts: array of TRHIDescriptorSetLayout);
+var
+  I, Count: Integer;
+begin
+  Count := Length(ALayouts);
+  HashBytesFNV1a(AHash, Count, SizeOf(Count));
+  for I := 0 to High(ALayouts) do
+    HashUInt64FNV1a(AHash, PtrUInt(ALayouts[I]));
+end;
+
+procedure HashVertexAttributesFNV1a(var AHash: UInt64;
+  const AAttrs: array of TRHIVertexAttributeDesc);
+var
+  I: Integer;
+begin
+  for I := 0 to High(AAttrs) do
+  begin
+    HashBytesFNV1a(AHash, AAttrs[I].Location, SizeOf(Cardinal));
+    HashBytesFNV1a(AHash, AAttrs[I].Binding, SizeOf(Cardinal));
+    HashBytesFNV1a(AHash, AAttrs[I].Format, SizeOf(TRHIVertexAttributeFormat));
+    HashBytesFNV1a(AHash, AAttrs[I].Offset, SizeOf(Cardinal));
+  end;
+end;
+
 function ComputeVertexInputLibraryKeyHash(const ADesc: TRHIGraphicsPipelineDesc): UInt64;
 var
   I, Count: Integer;
@@ -442,18 +467,10 @@ begin
 
   Count := Length(ADesc.VertexInput.Attributes);
   HashBytesFNV1a(Result, Count, SizeOf(Count));
-  for I := 0 to High(ADesc.VertexInput.Attributes) do
-  begin
-    HashBytesFNV1a(Result, ADesc.VertexInput.Attributes[I].Location, SizeOf(Cardinal));
-    HashBytesFNV1a(Result, ADesc.VertexInput.Attributes[I].Binding, SizeOf(Cardinal));
-    HashBytesFNV1a(Result, ADesc.VertexInput.Attributes[I].Format, SizeOf(TRHIVertexAttributeFormat));
-    HashBytesFNV1a(Result, ADesc.VertexInput.Attributes[I].Offset, SizeOf(Cardinal));
-  end;
+  HashVertexAttributesFNV1a(Result, ADesc.VertexInput.Attributes);
 end;
 
 function ComputePreRasterizationLibraryKeyHash(const ADesc: TRHIGraphicsPipelineDesc): UInt64;
-var
-  I, Count: Integer;
 begin
   Result := FNV1aOffsetBasis64;
   HashUInt64FNV1a(Result, PtrUInt(ADesc.VertexShader));
@@ -461,16 +478,10 @@ begin
   HashBytesFNV1a(Result, ADesc.Rasterizer, SizeOf(ADesc.Rasterizer));
   HashBytesFNV1a(Result, ADesc.PushConstantSize, SizeOf(ADesc.PushConstantSize));
   HashBytesFNV1a(Result, ADesc.PushConstantStages, SizeOf(ADesc.PushConstantStages));
-
-  Count := Length(ADesc.DescriptorSetLayouts);
-  HashBytesFNV1a(Result, Count, SizeOf(Count));
-  for I := 0 to High(ADesc.DescriptorSetLayouts) do
-    HashUInt64FNV1a(Result, PtrUInt(ADesc.DescriptorSetLayouts[I]));
+  HashDescriptorSetLayoutsFNV1a(Result, ADesc.DescriptorSetLayouts);
 end;
 
 function ComputeFragmentShaderLibraryKeyHash(const ADesc: TRHIGraphicsPipelineDesc): UInt64;
-var
-  I, Count: Integer;
 begin
   Result := FNV1aOffsetBasis64;
   HashUInt64FNV1a(Result, PtrUInt(ADesc.FragmentShader));
@@ -479,11 +490,7 @@ begin
   HashBytesFNV1a(Result, ADesc.SampleCount, SizeOf(ADesc.SampleCount));
   HashBytesFNV1a(Result, ADesc.PushConstantSize, SizeOf(ADesc.PushConstantSize));
   HashBytesFNV1a(Result, ADesc.PushConstantStages, SizeOf(ADesc.PushConstantStages));
-
-  Count := Length(ADesc.DescriptorSetLayouts);
-  HashBytesFNV1a(Result, Count, SizeOf(Count));
-  for I := 0 to High(ADesc.DescriptorSetLayouts) do
-    HashUInt64FNV1a(Result, PtrUInt(ADesc.DescriptorSetLayouts[I]));
+  HashDescriptorSetLayoutsFNV1a(Result, ADesc.DescriptorSetLayouts);
 end;
 
 function ComputeFragmentOutputLibraryKeyHash(const ADesc: TRHIGraphicsPipelineDesc): UInt64;
@@ -504,7 +511,7 @@ end;
 function ComputePipelineKeyHashEx(const ADesc: TRHIGraphicsPipelineDesc;
   const AIgnoreExtendedDynamicStates: Boolean): UInt64;
 var
-  I, Count: Integer;
+  I: Integer;
 begin
   Result := FNV1aOffsetBasis64;
   HashUInt64FNV1a(Result, PtrUInt(ADesc.VertexShader));
@@ -533,21 +540,12 @@ begin
   HashBytesFNV1a(Result, ADesc.DepthAttachmentFormat, SizeOf(ADesc.DepthAttachmentFormat));
   HashBytesFNV1a(Result, ADesc.SampleCount, SizeOf(ADesc.SampleCount));
 
-  Count := Length(ADesc.DescriptorSetLayouts);
-  HashBytesFNV1a(Result, Count, SizeOf(Count));
-  for I := 0 to High(ADesc.DescriptorSetLayouts) do
-    HashUInt64FNV1a(Result, PtrUInt(ADesc.DescriptorSetLayouts[I]));
+  HashDescriptorSetLayoutsFNV1a(Result, ADesc.DescriptorSetLayouts);
 
   for I := 0 to High(ADesc.VertexInput.Bindings) do
     HashBytesFNV1a(Result, ADesc.VertexInput.Bindings[I], SizeOf(TRHIVertexBindingDesc));
 
-  for I := 0 to High(ADesc.VertexInput.Attributes) do
-  begin
-    HashBytesFNV1a(Result, ADesc.VertexInput.Attributes[I].Location, SizeOf(Cardinal));
-    HashBytesFNV1a(Result, ADesc.VertexInput.Attributes[I].Binding, SizeOf(Cardinal));
-    HashBytesFNV1a(Result, ADesc.VertexInput.Attributes[I].Format, SizeOf(TRHIVertexAttributeFormat));
-    HashBytesFNV1a(Result, ADesc.VertexInput.Attributes[I].Offset, SizeOf(Cardinal));
-  end;
+  HashVertexAttributesFNV1a(Result, ADesc.VertexInput.Attributes);
 
   for I := 0 to High(ADesc.ColorAttachmentFormats) do
     HashBytesFNV1a(Result, ADesc.ColorAttachmentFormats[I], SizeOf(TRHIPixelFormat));
@@ -559,18 +557,12 @@ begin
 end;
 
 function ComputeComputePipelineKeyHash(const ADesc: TRHIComputePipelineDesc): UInt64;
-var
-  I, Count: Integer;
 begin
   Result := FNV1aOffsetBasis64;
   HashUInt64FNV1a(Result, PtrUInt(ADesc.ComputeShader));
   HashBytesFNV1a(Result, ADesc.PushConstantSize, SizeOf(ADesc.PushConstantSize));
   HashBytesFNV1a(Result, ADesc.PushConstantStages, SizeOf(ADesc.PushConstantStages));
-
-  Count := Length(ADesc.DescriptorSetLayouts);
-  HashBytesFNV1a(Result, Count, SizeOf(Count));
-  for I := 0 to High(ADesc.DescriptorSetLayouts) do
-    HashUInt64FNV1a(Result, PtrUInt(ADesc.DescriptorSetLayouts[I]));
+  HashDescriptorSetLayoutsFNV1a(Result, ADesc.DescriptorSetLayouts);
 end;
 
 function ComputeRenderPassKeyHash(const AColorFormats: array of TRHIPixelFormat;
@@ -937,6 +929,8 @@ begin
   Result := 0;
   if tuSampled in AUsage then
     Result := Result or VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT;
+  if tuStorage in AUsage then
+    Result := Result or VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT;
   if tuColorAttachment in AUsage then
     Result := Result or VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT;
   if (tuDepthStencil in AUsage) or
@@ -1691,12 +1685,12 @@ begin
     rsTransferDst:
       begin
         Access := VK_ACCESS_2_TRANSFER_WRITE_BIT;
-        Stage  := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+        Stage  := VK_PIPELINE_STAGE_2_COPY_BIT or VK_PIPELINE_STAGE_2_CLEAR_BIT;
       end;
     rsTransferSrc:
       begin
         Access := VK_ACCESS_2_TRANSFER_READ_BIT;
-        Stage  := VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT;
+        Stage  := VK_PIPELINE_STAGE_2_COPY_BIT;
       end;
     rsShaderRead:
       begin

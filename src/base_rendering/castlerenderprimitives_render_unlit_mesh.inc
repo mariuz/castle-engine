@@ -290,7 +290,7 @@ begin
   ColorWriteActive := FUseColor and
     ((RenderContext = nil) or (RenderContext.ColorChannels <> []));
 
-  FillChar(PipeDesc, SizeOf(PipeDesc), 0);
+  PipeDesc.InitDefaults;
   PipeDesc.VertexShader := FRHIVertShader;
   PipeDesc.FragmentShader := FRHIFragShader;
   PipeDesc.Topology := ATopology;
@@ -311,11 +311,7 @@ begin
     else
       PipeDesc.Rasterizer.FrontFace := ffClockwise;
   end else
-  begin
     PipeDesc.Rasterizer.CullMode := cmNone;
-    PipeDesc.Rasterizer.FrontFace := ffCounterClockwise;
-  end;
-  PipeDesc.Rasterizer.PolygonMode := pmFill;
   if UseCustomDepthStencilState then
     PipeDesc.DepthStencil := CustomDepthStencilState
   else

@@ -701,7 +701,7 @@ begin
     Primitive2DRes.RHIVboWriteOffset := (CurrentVboOffset + PtrUInt(RequiredPointPtrSize) + 15) and not PtrUInt(15);
 
     RHITopology := PrimitiveModeToRHI[Mode];
-    FillChar(RHIPipeDesc, SizeOf(RHIPipeDesc), 0);
+    RHIPipeDesc.InitDefaults;
     RHIPipeDesc.VertexShader := Primitive2DRes.RHIVertShader;
     RHIPipeDesc.FragmentShader := Primitive2DRes.RHIFragShader;
     RHIPipeDesc.Topology := RHITopology;
@@ -715,9 +715,6 @@ begin
     RHIPipeDesc.VertexInput.Attributes[0].Format := vafVector2;
     RHIPipeDesc.VertexInput.Attributes[0].Offset := 0;
     RHIPipeDesc.Rasterizer.CullMode := cmNone;
-    RHIPipeDesc.Rasterizer.FrontFace := ffCounterClockwise;
-    RHIPipeDesc.Rasterizer.PolygonMode := pmFill;
-    RHIPipeDesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDisabled;
     if ForceBlending or (Color.W < 1) then
     begin
       RHIPipeDesc.BlendState := TRHIBlendStateDesc.DefaultAlphaBlend;

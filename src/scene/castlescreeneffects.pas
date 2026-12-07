@@ -615,14 +615,10 @@ begin
 
   if (FRHIScreenDefaultPipelineColor = nil) or (FRHIScreenDefaultPipelineDepth = nil) then
   begin
-    FillChar(PipeDesc, SizeOf(PipeDesc), 0);
+    PipeDesc.InitDefaults;
     PipeDesc.VertexShader := FRHIScreenDefaultVS;
     PipeDesc.FragmentShader := FRHIScreenDefaultFS;
-    PipeDesc.Topology := ptTriangleList;
-    PipeDesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
     PipeDesc.Rasterizer.CullMode := cmNone;
-    PipeDesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDisabled;
-    PipeDesc.BlendState := TRHIBlendStateDesc.DefaultOpaque;
     SetLength(PipeDesc.VertexInput.Bindings, 1);
     PipeDesc.VertexInput.Bindings[0].Binding := 0;
     PipeDesc.VertexInput.Bindings[0].Stride := SizeOf(TScreenPoint);
@@ -638,7 +634,6 @@ begin
     PipeDesc.VertexInput.Attributes[1].Offset := OffsetUInt(ScreenPoint[0].TexCoord, ScreenPoint[0]);
     SetLength(PipeDesc.ColorAttachmentFormats, 1);
     PipeDesc.ColorAttachmentFormats[0] := pfRGBA8_UNorm;
-    PipeDesc.SampleCount := 1;
     SetLength(PipeDesc.DescriptorSetLayouts, 1);
     PipeDesc.PushConstantSize := SizeOf(TCastleScreenPushConstants);
     PipeDesc.PushConstantStages := [ssFragment];
@@ -703,11 +698,12 @@ begin
   for I := 0 to PassCount - 1 do
   begin
     { Ensure source textures are in rsShaderRead state before entering a render pass }
-    if (FRHIScreenTextureSrc <> nil) and (FRHIScreenTextureSrc.CurrentState <> rsShaderRead) then
+    if ANeedDepth then
+      Cmd.TransitionTexturesBatch(
+        [FRHIScreenTextureSrc, FRHIScreenTextureDepth],
+        [rsShaderRead, rsShaderRead])
+    else if FRHIScreenTextureSrc <> nil then
       Cmd.TransitionTexture(FRHIScreenTextureSrc, rsShaderRead);
-    if ANeedDepth and (FRHIScreenTextureDepth <> nil) and
-       (FRHIScreenTextureDepth.CurrentState <> rsShaderRead) then
-      Cmd.TransitionTexture(FRHIScreenTextureDepth, rsShaderRead);
 
     OuterPassActive := False;
     PassColorFormat := pfRGBA8_UNorm;

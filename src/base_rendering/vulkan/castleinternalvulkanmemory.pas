@@ -243,6 +243,10 @@ type
       const APreferSystemRamStaging: Boolean = False): Cardinal;
     function GetPreferredBlockSize(const AUsage: TRHIMemoryUsage): VkDeviceSize;
     function CanAllocateDedicated(const ARequiresDedicated: Boolean): Boolean;
+    function BuildAlignedMappedMemoryRange(const AAlloc: TVulkanMemoryAllocation;
+      const AOffset, ASize: VkDeviceSize; out ARange: VkMappedMemoryRange): Boolean;
+    procedure ReclaimEmptyPoolBlocksUnlocked(out AFreedBlocks: Cardinal;
+      out AFreedBytes: UInt64);
     function AllocateInternal(const AMemReq: VkMemoryRequirements;
       const AUsage: TRHIMemoryUsage; const AIsLinearResource: Boolean;
       const APrefersDedicated, ARequiresDedicated: Boolean;
@@ -371,6 +375,13 @@ procedure AlignNonCoherentMemoryRange(
   const ASubAllocOffset, ASubAllocSize, ARangeOffset, ARangeSize,
   ABlockSize, ANonCoherentAtomSize: VkDeviceSize;
   out AAlignedOffset, AAlignedSize: VkDeviceSize);
+
+{ Queries VkMemoryRequirements (and Vulkan 1.1+ VkMemoryDedicatedRequirements when
+  vkGetImageMemoryRequirements2 is available) for AImage, falling back to synthetic
+  AFallbackSize / AFallbackAlign in headless mode. }
+procedure QueryVkImageMemoryRequirements(const ADevice: VkDevice; const AImage: VkImage;
+  const AFallbackSize, AFallbackAlign: VkDeviceSize;
+  out AMemReq: VkMemoryRequirements; out APrefersDed, ARequiresDed: Boolean);
 
 { Aggregates GPU VRAM usage and budget across DEVICE_LOCAL memory heaps.
   When AHasBudgetExt is True, sums heapUsage and heapBudget from VK_EXT_memory_budget;
@@ -731,7 +742,6 @@ constructor TCastleVulkanFrameRingBuffer.Create(
   const ACapacity, AMinAlignment: VkDeviceSize);
 var
   BufInfo: VkBufferCreateInfo;
-  MemReq: VkMemoryRequirements;
 begin
   inherited Create;
   FAllocator := AAllocator;
@@ -755,18 +765,15 @@ begin
     if vkCreateBuffer(FDevice, @BufInfo, nil, @FBuffer) <> VK_SUCCESS then
       raise ERHIOutOfMemory.Create('Failed to create Vulkan per-frame ring buffer');
 
-    vkGetBufferMemoryRequirements(FDevice, FBuffer, @MemReq);
-    FAllocation := FAllocator.Allocate(MemReq, muCpuToGpu, True);
+    FAllocation := FAllocator.AllocateBufferMemory(
+      FBuffer, ACapacity, muCpuToGpu, False, FMinAlignment);
     vkBindBufferMemory(FDevice, FBuffer, FAllocation.DeviceMemory, FAllocation.Offset);
   end else
   begin
     { Headless / simulated ring buffer }
     FBuffer := VkBuffer(PtrUInt(Self));
-    FillChar(MemReq, SizeOf(MemReq), 0);
-    MemReq.size := ACapacity;
-    MemReq.alignment := 256;
-    MemReq.memoryTypeBits := $FFFFFFFF;
-    FAllocation := FAllocator.Allocate(MemReq, muCpuToGpu, True);
+    FAllocation := FAllocator.AllocateBufferMemory(
+      FBuffer, ACapacity, muCpuToGpu, False, FMinAlignment);
   end;
 end;
 
@@ -1447,16 +1454,15 @@ begin
   AAlignedSize := AlignedEnd - AAlignedOffset;
 end;
 
-procedure TCastleVulkanMemoryAllocator.FlushAllocation(
-  const AAlloc: TVulkanMemoryAllocation; const AOffset, ASize: VkDeviceSize);
+function TCastleVulkanMemoryAllocator.BuildAlignedMappedMemoryRange(
+  const AAlloc: TVulkanMemoryAllocation; const AOffset, ASize: VkDeviceSize;
+  out ARange: VkMappedMemoryRange): Boolean;
 var
-  Range: VkMappedMemoryRange;
   BlockSize, AlignedOffset, AlignedSize: VkDeviceSize;
 begin
-  if (not AAlloc.IsValid) or (AAlloc.IsHostCoherent and (not FForceExplicitHostFlush)) then Exit;
-  Inc(FFlushCallCount);
-  if (FDevice = nil) or (not Assigned(vkFlushMappedMemoryRanges)) then Exit;
-
+  FillChar(ARange, SizeOf(ARange), 0);
+  if FDevice = nil then
+    Exit(False);
   if AAlloc.Block <> nil then
     BlockSize := AAlloc.Block.Size
   else
@@ -1465,37 +1471,34 @@ begin
   AlignNonCoherentMemoryRange(AAlloc.Offset, AAlloc.Size, AOffset, ASize,
     BlockSize, FNonCoherentAtomSize, AlignedOffset, AlignedSize);
 
-  FillChar(Range, SizeOf(Range), 0);
-  Range.sType := VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
-  Range.memory := AAlloc.DeviceMemory;
-  Range.offset := AlignedOffset;
-  Range.size := AlignedSize;
-  vkFlushMappedMemoryRanges(FDevice, 1, @Range);
+  ARange.sType := VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
+  ARange.memory := AAlloc.DeviceMemory;
+  ARange.offset := AlignedOffset;
+  ARange.size := AlignedSize;
+  Result := True;
+end;
+
+procedure TCastleVulkanMemoryAllocator.FlushAllocation(
+  const AAlloc: TVulkanMemoryAllocation; const AOffset, ASize: VkDeviceSize);
+var
+  Range: VkMappedMemoryRange;
+begin
+  if (not AAlloc.IsValid) or (AAlloc.IsHostCoherent and (not FForceExplicitHostFlush)) then Exit;
+  Inc(FFlushCallCount);
+  if Assigned(vkFlushMappedMemoryRanges) and
+     BuildAlignedMappedMemoryRange(AAlloc, AOffset, ASize, Range) then
+    vkFlushMappedMemoryRanges(FDevice, 1, @Range);
 end;
 
 procedure TCastleVulkanMemoryAllocator.InvalidateAllocation(
   const AAlloc: TVulkanMemoryAllocation; const AOffset, ASize: VkDeviceSize);
 var
   Range: VkMappedMemoryRange;
-  BlockSize, AlignedOffset, AlignedSize: VkDeviceSize;
 begin
   if (not AAlloc.IsValid) or (AAlloc.IsHostCoherent and (not FForceExplicitHostFlush)) then Exit;
-  if (FDevice = nil) or (not Assigned(vkInvalidateMappedMemoryRanges)) then Exit;
-
-  if AAlloc.Block <> nil then
-    BlockSize := AAlloc.Block.Size
-  else
-    BlockSize := AAlloc.Size;
-
-  AlignNonCoherentMemoryRange(AAlloc.Offset, AAlloc.Size, AOffset, ASize,
-    BlockSize, FNonCoherentAtomSize, AlignedOffset, AlignedSize);
-
-  FillChar(Range, SizeOf(Range), 0);
-  Range.sType := VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
-  Range.memory := AAlloc.DeviceMemory;
-  Range.offset := AlignedOffset;
-  Range.size := AlignedSize;
-  vkInvalidateMappedMemoryRanges(FDevice, 1, @Range);
+  if Assigned(vkInvalidateMappedMemoryRanges) and
+     BuildAlignedMappedMemoryRange(AAlloc, AOffset, ASize, Range) then
+    vkInvalidateMappedMemoryRanges(FDevice, 1, @Range);
 end;
 
 function TCastleVulkanMemoryAllocator.GetFrameRingBuffer(
@@ -1504,27 +1507,40 @@ begin
   Result := FFrameRingBuffers[AFrameIndex mod MaxFramesInFlight];
 end;
 
-procedure TCastleVulkanMemoryAllocator.TrimEmptyBlocks;
+procedure TCastleVulkanMemoryAllocator.ReclaimEmptyPoolBlocksUnlocked(
+  out AFreedBlocks: Cardinal; out AFreedBytes: UInt64);
 var
   I, J: Integer;
   IsLinear: Boolean;
   Pool: TCastleVulkanBlockList;
 begin
+  AFreedBlocks := 0;
+  AFreedBytes := 0;
+  for I := 0 to VK_MAX_MEMORY_TYPES - 1 do
+    for IsLinear := Low(Boolean) to High(Boolean) do
+    begin
+      Pool := FPools[I, IsLinear];
+      { Keep at least 1 block per active pool to avoid thrashing vkAllocateMemory }
+      for J := Pool.Count - 1 downto 0 do
+        if Pool[J].IsEmpty and (Pool.Count > 1) then
+        begin
+          Inc(AFreedBlocks);
+          Inc(AFreedBytes, Pool[J].Size);
+          Pool.Delete(J);
+          if FTotalVkAllocationCount > 0 then
+            Dec(FTotalVkAllocationCount);
+        end;
+    end;
+end;
+
+procedure TCastleVulkanMemoryAllocator.TrimEmptyBlocks;
+var
+  DummyBlocks: Cardinal;
+  DummyBytes: UInt64;
+begin
   FLock.Acquire;
   try
-    for I := 0 to VK_MAX_MEMORY_TYPES - 1 do
-      for IsLinear := Low(Boolean) to High(Boolean) do
-      begin
-        Pool := FPools[I, IsLinear];
-        { Keep at least 1 block per active pool to avoid thrashing vkAllocateMemory }
-        for J := Pool.Count - 1 downto 0 do
-          if Pool[J].IsEmpty and (Pool.Count > 1) then
-          begin
-            Pool.Delete(J);
-            if FTotalVkAllocationCount > 0 then
-              Dec(FTotalVkAllocationCount);
-          end;
-      end;
+    ReclaimEmptyPoolBlocksUnlocked(DummyBlocks, DummyBytes);
   finally
     FLock.Release;
   end;
@@ -1664,9 +1680,9 @@ var
     Result := True;
   end;
 
-var
-  PassIdx, MemIdx, OrdIdx, DstOrd, SrcIdx, DstIdx, BIdx, CIdx, FIdx, J, K, TempIdx: Integer;
-  IsLinear, SeenFreeHole, MovedAnyFromSrc, HasSurvivingOther: Boolean;
+  var
+    PassIdx, MemIdx, OrdIdx, DstOrd, SrcIdx, DstIdx, BIdx, CIdx, FIdx, J, K, TempIdx: Integer;
+    SeenFreeHole, MovedAnyFromSrc, HasSurvivingOther: Boolean;
   Pool: TCastleVulkanBlockList;
   SrcBlock, DstBlock: TCastleVulkanMemoryBlock;
   Curr: PVulkanSubAllocationNode;
@@ -1859,20 +1875,7 @@ begin
   { Reclaim all emptied blocks across pools (keeping at least 1 block per active pool) }
   FLock.Acquire;
   try
-    for MemIdx := 0 to VK_MAX_MEMORY_TYPES - 1 do
-      for IsLinear := Low(Boolean) to High(Boolean) do
-      begin
-        Pool := FPools[MemIdx, IsLinear];
-        for J := Pool.Count - 1 downto 0 do
-          if Pool[J].IsEmpty and (Pool.Count > 1) then
-          begin
-            Inc(Stats.FreedBlocks);
-            Inc(Stats.FreedBlockBytes, Pool[J].Size);
-            Pool.Delete(J);
-            if FTotalVkAllocationCount > 0 then
-              Dec(FTotalVkAllocationCount);
-          end;
-      end;
+    ReclaimEmptyPoolBlocksUnlocked(Stats.FreedBlocks, Stats.FreedBlockBytes);
     Inc(FTotalDefragmentedAllocations, Stats.RelocatedAllocations);
     Inc(FTotalDefragmentedBytes, Stats.RelocatedBytes);
     Inc(FTotalDefragmentFreedBlocks, Stats.FreedBlocks);
@@ -1896,9 +1899,21 @@ const
 var
   HeapCount, I: Cardinal;
   FoundDeviceLocal: Boolean;
+  TotalUsed, TotalBudget: UInt64;
+
+  procedure AccumulateHeap(const AHeapIndex: Cardinal);
+  begin
+    if AHasBudgetExt and (ABudgetProps.heapBudget[AHeapIndex] > 0) then
+    begin
+      Inc(TotalBudget, ABudgetProps.heapBudget[AHeapIndex]);
+      Inc(TotalUsed, ABudgetProps.heapUsage[AHeapIndex]);
+    end else
+      Inc(TotalBudget, AMemProps.memoryHeaps[AHeapIndex].size);
+  end;
+
 begin
-  AUsedBytes := 0;
-  ABudgetBytes := 0;
+  TotalUsed := 0;
+  TotalBudget := 0;
   AUsedMB := 0;
   ABudgetMB := 0;
 
@@ -1913,34 +1928,24 @@ begin
       if (AMemProps.memoryHeaps[I].flags and VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) <> 0 then
       begin
         FoundDeviceLocal := True;
-        if AHasBudgetExt and (ABudgetProps.heapBudget[I] > 0) then
-        begin
-          Inc(ABudgetBytes, ABudgetProps.heapBudget[I]);
-          Inc(AUsedBytes, ABudgetProps.heapUsage[I]);
-        end else
-          Inc(ABudgetBytes, AMemProps.memoryHeaps[I].size);
+        AccumulateHeap(I);
       end;
 
     { Fallback if no heap explicitly set VK_MEMORY_HEAP_DEVICE_LOCAL_BIT }
     if not FoundDeviceLocal then
       for I := 0 to HeapCount - 1 do
-      begin
-        if AHasBudgetExt and (ABudgetProps.heapBudget[I] > 0) then
-        begin
-          Inc(ABudgetBytes, ABudgetProps.heapBudget[I]);
-          Inc(AUsedBytes, ABudgetProps.heapUsage[I]);
-        end else
-          Inc(ABudgetBytes, AMemProps.memoryHeaps[I].size);
-      end;
+        AccumulateHeap(I);
   end;
 
-  if (not AHasBudgetExt) or ((AUsedBytes = 0) and (AFallbackUsedBytes > 0)) then
-    AUsedBytes := AFallbackUsedBytes;
+  if (not AHasBudgetExt) or ((TotalUsed = 0) and (AFallbackUsedBytes > 0)) then
+    TotalUsed := AFallbackUsedBytes;
 
-  AUsedMB := Cardinal(AUsedBytes div BytesPerMB);
-  if (AUsedBytes > 0) and (AUsedMB = 0) then
+  AUsedBytes := TotalUsed;
+  ABudgetBytes := TotalBudget;
+  AUsedMB := Cardinal(TotalUsed div BytesPerMB);
+  if (TotalUsed > 0) and (AUsedMB = 0) then
     AUsedMB := 1;
-  ABudgetMB := Cardinal(ABudgetBytes div BytesPerMB);
+  ABudgetMB := Cardinal(TotalBudget div BytesPerMB);
 end;
 
 function QueryPhysicalDeviceMemoryBudget(

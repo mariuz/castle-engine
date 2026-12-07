@@ -991,7 +991,7 @@ var
   UseBlending: Boolean;
   OptColorMask: Byte;
 begin
-  FillChar(ADesc, SizeOf(ADesc), 0);
+  ADesc.InitDefaults;
   EnsureRHIDefaultShaders;
   EnsureRHISceneDescriptorSet;
   if (AShape <> nil) and (AShape.Cache <> nil) then
