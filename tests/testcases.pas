@@ -299,6 +299,7 @@ uses
   TestToolMaterialAnalyzerVgpr,
   TestToolProjectLauncherDlc,
   TestToolAnimationWarping,
+  TestToolSkeletalMergeAnimSharing,
   TestCastleVulkanRHI;
 
 implementation

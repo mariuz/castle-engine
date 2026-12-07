@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **471+ Completed Phases** (Horizons 1–20 Complete; Horizon 21 Active), **191 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **114-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **472+ Completed Phases** (Horizons 1–20 Complete; Horizon 21 Active), **192 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **115-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -209,6 +209,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Project Launcher & DLC Release Matrix Studio (UE 5.5 SProjectLauncher — 190 UE Studios Milestone)](docs/images/project_launcher_dlc_cook_matrix_editor.png)
 
 ![Castle Game Engine — Animation Warping Orientation, Stride & Slope Studio (UE 5.5 AnimationWarping)](docs/images/animation_warping_stride_slope_editor.png)
+
+![Castle Game Engine — Skeletal Merging & Animation Sharing Crowd Studio (UE 5.5 UAnimationSharingManager)](docs/images/skeletal_mesh_merge_anim_sharing_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

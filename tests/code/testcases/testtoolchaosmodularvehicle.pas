@@ -104,7 +104,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(191, TStudioHubManager.StudioCount);
+  AssertEquals(192, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('chaos_modular_vehicle_sim', Entry));
   AssertEquals(434, Entry.PhaseNumber);
 
@@ -121,7 +121,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(114, ToolsArr.Count);
+      AssertEquals(115, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -137,7 +137,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(6, PayloadObj.Integers['attachedModuleCount']);
         AssertEquals(2, PayloadObj.Integers['detachedDebrisCount']);
-        AssertEquals(191, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(192, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

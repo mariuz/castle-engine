@@ -835,6 +835,9 @@ begin
   Reg('animation_warping_stride_slope', 'Animation Warping Orientation, Stride & Slope Studio (AnimationWarping)', 'AnimWrp',
     shcCharactersAiGas, 471, 'animation warping fanimnode_orientationwarping fanimnode_stridewarping fanimnode_slopewarping fanimnode_footplacement spine counter twist stride scale ramp pelvis drop zero foot slide mcp',
     'Procedural OrientationWarping, StrideWarping, SlopeWarping & FootPlacement zero-skate locomotion (114th MCP).');
+  Reg('skeletal_mesh_merge_anim_sharing', 'Skeletal Merging & Animation Sharing Crowd Studio (UAnimationSharingManager)', 'SkelShr',
+    shcCharactersAiGas, 472, 'skeletal merging fskeletalmeshmerge uskeletalmerginglibrary animation sharing uanimationsharingmanager master pose crowd buckets modular uv repack mcp',
+    'FSkeletalMeshMerge 8->1 modular UV repack & 12-master UAnimationSharingManager 240-crowd consolidator (115th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

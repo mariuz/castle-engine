@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="416">
+    <Units Count="418">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2162,6 +2162,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormAnimationWarping"/>
       </Unit415>
+      <Unit416>
+        <Filename Value="../common-code/toolskeletalmergeanimsharing.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolSkeletalMergeAnimSharing"/>
+      </Unit416>
+      <Unit417>
+        <Filename Value="code/formskeletalmergeanimsharing.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormSkeletalMergeAnimSharing"/>
+      </Unit417>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

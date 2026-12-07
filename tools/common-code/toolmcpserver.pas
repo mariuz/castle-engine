@@ -208,7 +208,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
-  ToolAnimationWarping;
+  ToolAnimationWarping, ToolSkeletalMergeAnimSharing;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1824,6 +1824,12 @@ begin
   AddToolDef('cge_evaluate_animation_warping',
     'Evaluate UE 5.5 Animation Warping (OrientationWarping, StrideWarping, SlopeWarping & FootPlacement) locomotion stack.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Skeletal crowd mode: merged_sharing, leader_pose, or naive_animbp (default merged_sharing).'));
+  AddToolDef('cge_merge_skeletal_anim_sharing',
+    'Consolidate modular skeletal crowd via UE 5.5 FSkeletalMeshMerge and UAnimationSharingManager master pose buckets.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2316,6 +2322,9 @@ var
   AwLocEv: TAnimationWarpingEvaluator;
   AwModeStr: String;
   AwLocRep: TAnimationWarpingReport;
+  SkShrEv: TSkeletalMergeAnimSharingConsolidator;
+  SkShrModeStr: String;
+  SkShrRep: TSkeletalMergeSharingReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8846,6 +8855,52 @@ begin
       end;
     finally
       FreeAndNil(AwLocEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_merge_skeletal_anim_sharing' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    SkShrModeStr := 'merged_sharing';
+    if ArgsObj <> nil then
+      SkShrModeStr := LowerCase(ArgsObj.Get('mode', 'merged_sharing'));
+
+    SkShrEv := TSkeletalMergeAnimSharingConsolidator.Create;
+    try
+      if SkShrModeStr = 'leader_pose' then
+        SkShrEv.Mode := scmLeaderPoseModularParts
+      else if SkShrModeStr = 'naive_animbp' then
+        SkShrEv.Mode := scmUnmergedPerPawnAnimBp
+      else
+        SkShrEv.Mode := scmMergedMeshPlusAnimSharing;
+
+      SkShrRep := SkShrEv.ConsolidateCrowd;
+      SkShrEv.SpawnMergedCrowdInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Merge Skeletal AnimSharing');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', SkShrRep.TotalCrowdPawns = 240);
+        OutPayload.Add('skinnedDrawCallsPerFrame', SkShrRep.SkinnedDrawCallsPerFrame);
+        OutPayload.Add('evaluatedAnimInstances', SkShrRep.EvaluatedAnimInstances);
+        OutPayload.Add('drawCallSavingsPct', SkShrRep.DrawCallSavingsPct);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(SkShrEv);
     end;
     Exit;
   end;

@@ -46,7 +46,7 @@ uses
   ToolNavNetwork, ToolAudioMixer, ToolAssetGraph, ToolPostProcessStudio, ToolLocalization, ToolResponsiveSim, ToolVariantManager, ToolSplineStudio, ToolDecalStudio, ToolTimeOfDayStudio, ToolDataTableStudio, ToolModularSnap, ToolDialogueQuest, ToolFoliageBiome, ToolIkRig, ToolDestructible, ToolFrameProfiler, ToolMaterialGraph, ToolWaterStudio, ToolCsgStudio, ToolAbilityStudio, ToolInputStudio, ToolVirtualCamera, ToolClothStudio, ToolUtilityAi, ToolSaveReplay, ToolStudioHub, ToolVehicleStudio, ToolBlendMontage, ToolEqsStudio, ToolInventoryStudio, ToolNetcodeStudio, ToolMetaSoundStudio, ToolTilemapStudio, ToolVolumetricStudio, ToolGeometryScript, ToolPlaytestGauntlet, ToolMotionMatching, ToolMassEntity, ToolVoxelStudio, ToolFluidStudio, ToolRagdollStudio, ToolCommonUiStudio, ToolHlodStudio, ToolRibbonStudio, ToolSettlementStudio, ToolTelemetryInsights, ToolStateTree, ToolControlRig, ToolSpringArm, ToolErosionStudio, ToolMegaLights, ToolGameplayCue, ToolDataLayers, ToolJiggleBone, ToolSoundscape, ToolRegressionHarness, ToolChooserTable, ToolGroomStudio, ToolTraversalStudio, ToolRvtStudio, ToolMoverStudio, ToolCameraRail, ToolMeshletStudio, ToolTetSoftBody, ToolMassTraffic, ToolLiveCookAuditor, ToolSurfaceGi, ToolContextualAnim, ToolTargetingStudio, ToolMutableStudio, ToolRiverStudio, ToolOccluderFader, ToolGameplayDebugger, ToolWindStudio, ToolPreloadStudio, ToolCollabPresence, ToolSubstrateStudio, ToolFireGrid2D, ToolGameplayMessenger, ToolOctahedralImpostor, ToolPoseSnapshot, ToolMacroRecorder, ToolGravityField, ToolCloudShadows, ToolPrefabDiffMerge, ToolBallisticStudio, ToolAcousticSpace, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, ToolBlueprintEditor, ToolPcgGraph, ToolAnimBlueprint, ToolBehaviorTree, ToolNiagaraStack, ToolWidgetAnim, ToolIkRetargeter, ToolPhysicsAsset, ToolUvEditor, ToolLevelInstance, ToolMaterialInstance, ToolMeshEditor, ToolRecastNavMesh, ToolLandscapeLayers, ToolBlueprintScs, ToolVertexPaint, ToolTakeRecorder, ToolInterchange, ToolLightmassBaker, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
-  ToolAnimationWarping;
+  ToolAnimationWarping, ToolSkeletalMergeAnimSharing;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1111,6 +1111,8 @@ type
       MenuTreeViewItemProjectLauncherDlc: TMenuItem;
       ButtonAnimationWarping: TSpeedButton;
       MenuTreeViewItemAnimationWarping: TMenuItem;
+      ButtonSkeletalMergeAnimSharing: TSpeedButton;
+      MenuTreeViewItemSkeletalMergeAnimSharing: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1932,6 +1934,8 @@ type
     procedure MenuTreeViewItemProjectLauncherDlcClick(Sender: TObject);
     procedure ButtonAnimationWarpingClick(Sender: TObject);
     procedure MenuTreeViewItemAnimationWarpingClick(Sender: TObject);
+    procedure ButtonSkeletalMergeAnimSharingClick(Sender: TObject);
+    procedure MenuTreeViewItemSkeletalMergeAnimSharingClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3570,6 +3574,7 @@ type
     procedure ShowMaterialAnalyzerVgprDialog;
     procedure ShowProjectLauncherDlcDialog;
     procedure ShowAnimationWarpingDialog;
+    procedure ShowSkeletalMergeAnimSharingDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3597,7 +3602,7 @@ uses
   FormNavNetwork, FormAudioMixer, FormAssetGraph, FormPostProcessStudio, FormLocalization, FormResponsiveSim, FormVariantManager, FormSplineStudio, FormDecalStudio, FormTimeOfDayStudio, FormDataTableStudio, FormModularSnap, FormDialogueQuest, FormFoliageBiome, FormIkRig, FormDestructible, FormFrameProfiler, FormMaterialGraph, FormWaterStudio, FormCsgStudio, FormAbilityStudio, FormInputStudio, FormVirtualCamera, FormClothStudio, FormUtilityAi, FormSaveReplay, FormStudioHub, FormVehicleStudio, FormBlendMontage, FormEqsStudio, FormInventoryStudio, FormNetcodeStudio, FormMetaSoundStudio, FormTilemapStudio, FormVolumetricStudio, FormGeometryScript, FormPlaytestGauntlet, FormMotionMatching, FormMassEntity, FormVoxelStudio, FormFluidStudio, FormRagdollStudio, FormCommonUiStudio, FormHlodStudio, FormRibbonStudio, FormSettlementStudio, FormTelemetryInsights, FormStateTree, FormControlRig, FormSpringArm, FormErosionStudio, FormMegaLights, FormGameplayCue, FormDataLayers, FormJiggleBone, FormSoundscape, FormRegressionHarness, FormChooserTable, FormGroomStudio, FormTraversalStudio, FormRvtStudio, FormMoverStudio, FormCameraRail, FormMeshletStudio, FormTetSoftBody, FormMassTraffic, FormLiveCookAuditor, FormSurfaceGiStudio, FormContextualAnim, FormTargetingStudio, FormMutableStudio, FormRiverStudio, FormOccluderFader, FormGameplayDebugger, FormWindStudio, FormPreloadStudio, FormCollabPresence, FormSubstrateStudio, FormFireGrid2D, FormGameplayMessenger, FormOctahedralImpostor, FormPoseSnapshot, FormMacroRecorder, FormGravityField, FormCloudShadows, FormPrefabDiffMerge, FormBallisticStudio, FormAcousticSpace, FormBudgetTreemap, FormLodInstancing, FormShaderComplexity, FormBlueprintEditor, FormPcgGraph, FormAnimBlueprint, FormBehaviorTree, FormNiagaraStack, FormWidgetAnim, FormIkRetargeter, FormPhysicsAsset, FormUvEditor, FormLevelInstance, FormMaterialInstance, FormMeshEditor, FormRecastNavMesh, FormLandscapeLayers, FormBlueprintScs, FormVertexPaint, FormTakeRecorder, FormInterchange, FormLightmassBaker, FormRemoteControl, FormDockableWorkspace, FormSubEditorViewport, FormGltfSkinBinding, FormX3DMeshBufferBinding, FormGlslEffectCodegen, FormPieLiveGraphDebugger, FormGpuInstancedBatches, FormGpuNiagaraRenderer, FormAssetReferenceViewer, FormRhiComputeBridge, FormMovieRenderQueue, FormVirtualShadowMaps, FormPcgBiomeCore, FormChaosVisualDebugger, FormMetaHumanRigLogic, FormModularControlRig, FormGameplayCameraSystem, FormZenDdcIoStore, FormPixelStreaming2, FormFunctionalTestFrontend, FormDataflowFracture, FormChaosClothPanel, FormNaniteTessellation, FormHeterogeneousVolumes, FormSkeletalDeformerMl, FormNDisplayIcvfx, FormDmxLightingConsole, FormZoneGraphSmartObjects, FormWorldPartition2dGrid, FormUnrealHordeUba, FormUsdStageLayer, FormComposurePlate, FormMotionDesignCloner, FormChaosModularVehicle, FormWaterBuoyancyPontoons, FormNiagaraFluidsGrid3d, FormMassAvoidanceLod, FormMotionWarpingWindows, FormWidgetReflectorSlate, FormZenCookOnTheFly, FormPathTracerReference, FormLandscapeGrassWpo, FormRbfPoseDriver, FormAudioInsightsModulation, FormNavMeshInvokerPool, FormDataValidationGate, FormPcgSubdivisionGrammar, FormSequencerTimeWarpLayers, FormLumenCardAtlas, FormMemoryInsightsLlm, FormSvtVirtualTexturePool, FormChaosCachePlayer, FormNaniteSkeletalSkinning, FormPsoPrecacheBundling, FormInstancedStructBag, FormModelingCageBaker, FormAnimNextSchedule, FormColorCorrectRegions, FormElectraImgMediaExr, FormAssetAuditPakchunk,
   FormDaySequenceVault, FormMetaHumanAnimatorSolve, FormTextureGraphBaker, FormRewindDebuggerTrace, FormSwitchboardConcert,
   FormNetworkInsightsPushModel, FormPixelInspectorRdg, FormPcgGpuComputeHlsl, FormMaterialAnalyzerVgpr, FormProjectLauncherDlc,
-  FormAnimationWarping, CastleComponentEditorDesigner;
+  FormAnimationWarping, FormSkeletalMergeAnimSharing, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10446,6 +10451,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonAnimationWarping,
       PanelMiddleTop.GetControlIndex(ButtonProjectLauncherDlc) + 1);
 
+  ButtonSkeletalMergeAnimSharing := TSpeedButton.Create(Self);
+  ButtonSkeletalMergeAnimSharing.Caption := 'SkelShr';
+  ButtonSkeletalMergeAnimSharing.Hint := 'UE 5.5 Skeletal Merging & Animation Sharing Crowd Studio (UAnimationSharingManager)' + NL +
+    'FSkeletalMeshMerge 8->1 modular UV repack & 12-master crowd sharing';
+  ButtonSkeletalMergeAnimSharing.ShowHint := true;
+  ButtonSkeletalMergeAnimSharing.AutoSize := true;
+  ButtonSkeletalMergeAnimSharing.Constraints.MinHeight := 30;
+  ButtonSkeletalMergeAnimSharing.Constraints.MinWidth := 62;
+  ButtonSkeletalMergeAnimSharing.BorderSpacing.Left := 2;
+  ButtonSkeletalMergeAnimSharing.OnClick := @ButtonSkeletalMergeAnimSharingClick;
+  ButtonSkeletalMergeAnimSharing.Parent := PanelMiddleTop;
+  if ButtonAnimationWarping.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonSkeletalMergeAnimSharing,
+      PanelMiddleTop.GetControlIndex(ButtonAnimationWarping) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14254,6 +14274,11 @@ begin
   MenuTreeViewItemAnimationWarping.OnClick := @MenuTreeViewItemAnimationWarpingClick;
   MenuTreeView.Items.Add(MenuTreeViewItemAnimationWarping);
 
+  MenuTreeViewItemSkeletalMergeAnimSharing := TMenuItem.Create(Self);
+  MenuTreeViewItemSkeletalMergeAnimSharing.Caption := 'Skeletal Merging & Animation Sharing Crowd Studio (UAnimationSharingManager)...';
+  MenuTreeViewItemSkeletalMergeAnimSharing.OnClick := @MenuTreeViewItemSkeletalMergeAnimSharingClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemSkeletalMergeAnimSharing);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14300,7 +14325,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (191)';
+    ButtonStudioHub.Caption := 'Studios (192)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60177,6 +60202,7 @@ begin
   else if SameText(AStudioId, 'material_analyzer_vgpr_occupancy') then ShowMaterialAnalyzerVgprDialog
   else if SameText(AStudioId, 'project_launcher_dlc_cook_matrix') then ShowProjectLauncherDlcDialog
   else if SameText(AStudioId, 'animation_warping_stride_slope') then ShowAnimationWarpingDialog
+  else if SameText(AStudioId, 'skeletal_mesh_merge_anim_sharing') then ShowSkeletalMergeAnimSharingDialog
   else
     Result := False;
 end;
@@ -64740,6 +64766,35 @@ begin
   ShowAnimationWarpingDialog;
 end;
 
+procedure TDesignFrame.ShowSkeletalMergeAnimSharingDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('skeletal_mesh_merge_anim_sharing');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('skeletal_mesh_merge_anim_sharing');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TSkeletalMergeAnimSharingForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('skeletal_mesh_merge_anim_sharing', Dlg);
+end;
+
+procedure TDesignFrame.ButtonSkeletalMergeAnimSharingClick(Sender: TObject);
+begin
+  ShowSkeletalMergeAnimSharingDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemSkeletalMergeAnimSharingClick(Sender: TObject);
+begin
+  ShowSkeletalMergeAnimSharingDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65021,7 +65076,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  191 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  192 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

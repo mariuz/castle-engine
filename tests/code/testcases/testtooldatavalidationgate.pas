@@ -99,7 +99,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(191, TStudioHubManager.StudioCount);
+  AssertEquals(192, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('data_validation_changelist_gate', Entry));
   AssertEquals(446, Entry.PhaseNumber);
 
@@ -116,7 +116,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(114, ToolsArr.Count);
+      AssertEquals(115, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -132,7 +132,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Booleans['changelistCanSubmit']);
         AssertEquals(3, PayloadObj.Integers['autoFixedAssetCount']);
-        AssertEquals(191, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(192, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

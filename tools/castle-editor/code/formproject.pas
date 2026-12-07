@@ -785,6 +785,7 @@ type
       MenuItemMaterialAnalyzerVgpr: TMenuItem;
       MenuItemProjectLauncherDlc: TMenuItem;
       MenuItemAnimationWarping: TMenuItem;
+      MenuItemSkeletalMergeAnimSharing: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -990,6 +991,7 @@ type
     procedure MenuItemMaterialAnalyzerVgprClick(Sender: TObject);
     procedure MenuItemProjectLauncherDlcClick(Sender: TObject);
     procedure MenuItemAnimationWarpingClick(Sender: TObject);
+    procedure MenuItemSkeletalMergeAnimSharingClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3576,6 +3578,11 @@ begin
   MenuItemAnimationWarping.Caption := 'Animation Warping Orientation, Stride & Slope Studio (AnimationWarping)...';
   MenuItemAnimationWarping.OnClick := @MenuItemAnimationWarpingClick;
   MenuItemDesign.Add(MenuItemAnimationWarping);
+
+  MenuItemSkeletalMergeAnimSharing := TMenuItem.Create(MenuItemDesign);
+  MenuItemSkeletalMergeAnimSharing.Caption := 'Skeletal Merging & Animation Sharing Crowd Studio (UAnimationSharingManager)...';
+  MenuItemSkeletalMergeAnimSharing.OnClick := @MenuItemSkeletalMergeAnimSharingClick;
+  MenuItemDesign.Add(MenuItemSkeletalMergeAnimSharing);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7771,6 +7778,12 @@ procedure TProjectForm.MenuItemAnimationWarpingClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowAnimationWarpingDialog;
+end;
+
+procedure TProjectForm.MenuItemSkeletalMergeAnimSharingClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowSkeletalMergeAnimSharingDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -102,7 +102,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(191, TStudioHubManager.StudioCount);
+  AssertEquals(192, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('pcg_surface_grammar_subdivision', Entry));
   AssertEquals(447, Entry.PhaseNumber);
 
@@ -119,7 +119,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(114, ToolsArr.Count);
+      AssertEquals(115, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -134,7 +134,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertSameValue(34.0, PayloadObj.Floats['targetSpanLengthM'], 0.01);
-        AssertEquals(191, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(192, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;
