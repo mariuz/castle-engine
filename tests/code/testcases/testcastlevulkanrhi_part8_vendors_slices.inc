@@ -361,6 +361,7 @@ begin
     HeadlessDev.HDRPostProcessor.EnsureHDRTargets(1280, 720);
     HeadlessDev.GTAO.EnsureGTAOTargets(1280, 720, False);
     HeadlessDev.SSR.EnsureSSRTarget(1280, 720);
+    HeadlessDev.TAA.EnsureTAATargets(1280, 720);
     AssertFalse('HDRSceneTexture must NOT carry tuStorage so AMD DCC / NVIDIA ROP compression stays active',
       tuStorage in HeadlessDev.HDRPostProcessor.HDRSceneTexture.Desc.Usage);
     AssertFalse('Compute-only BloomMipTextures[0] must NOT carry tuColorAttachment',
@@ -369,6 +370,8 @@ begin
       tuColorAttachment in HeadlessDev.GTAO.RawGTAOTexture.Desc.Usage);
     AssertFalse('Compute-only SSRReflectionTexture must NOT carry tuColorAttachment',
       tuColorAttachment in HeadlessDev.SSR.SSRReflectionTexture.Desc.Usage);
+    AssertFalse('Compute-only TAA history texture must NOT carry tuColorAttachment',
+      tuColorAttachment in HeadlessDev.TAA.ResolvedHistoryTexture.Desc.Usage);
 
     TexA := HeadlessDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm, [tuSampled, tuStorage]));
     TexB := HeadlessDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm, [tuSampled, tuStorage]));
@@ -410,6 +413,17 @@ begin
     HeadlessDev.EndOffscreenFrame;
     AssertEquals('Vulkan 1.3 EndOffscreenFrame must route through vkQueueSubmit2 (Sync2)',
       Cardinal(1), HeadlessDev.Sync2SubmitCount);
+
+    BatchCmd.BeginRecording;
+    HeadlessDev.TAA.DispatchTAAResolve(BatchCmd, TexA, 0);
+    BatchCmd.EndRecording;
+    { TexA rsUnorderedAccess -> rsShaderRead (1), PrevHist rsUndefined -> rsShaderRead (2),
+      Velocity rsUndefined -> rsShaderRead (3), ResolvedHist rsUndefined -> rsUnorderedAccess (4)
+      all coalesced into 1 pre-dispatch Sync2 packet + 1 post-dispatch ResolvedHist -> rsShaderRead packet = 2 Sync2 packets! }
+    AssertEquals('TAA resolve must record 5 logical image transitions (4 pre + 1 post)',
+      Cardinal(5), BatchCmd.BarrierCount);
+    AssertEquals('TAA resolve must coalesce 4 pre-dispatch image transitions into 1 Sync2 packet (+1 post-dispatch)',
+      Cardinal(2), BatchCmd.Sync2BarrierCount);
   finally
     FreeAndNil(BatchCmd);
     FreeAndNil(TsPool);
@@ -473,7 +487,7 @@ begin
     Cardinal(4), Caps.MinVertexInputBindingStrideAlignment);
 
   { 4. Pipeline adaptation for Metal / MoltenVK portability constraints }
-  RawDesc := Default(TRHIGraphicsPipelineDesc);
+  RawDesc.InitDefaults;
   RawDesc.Topology := ptTriangleList;
   RawDesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
   RawDesc.Rasterizer.PolygonMode := pmPoint;

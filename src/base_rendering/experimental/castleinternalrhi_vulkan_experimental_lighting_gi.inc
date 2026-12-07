@@ -75,7 +75,6 @@ type
 var
   BufDesc: TRHIBufferDesc;
   UploadData: TProbeUploadBlock;
-  MappedPtr: Pointer;
 begin
   if FDevice = nil then
     Exit;
@@ -95,12 +94,7 @@ begin
   if FProbeCount > 0 then
     Move(FProbes[0], UploadData.Entries[0], FProbeCount * SizeOf(TCastleReflectionProbeEntry));
 
-  MappedPtr := FProbeBuffer.Map;
-  if MappedPtr <> nil then
-  begin
-    Move(UploadData, MappedPtr^, SizeOf(UploadData));
-    FProbeBuffer.Unmap;
-  end;
+  FProbeBuffer.UploadData(UploadData, SizeOf(UploadData), 0);
   Inc(FTotalUploads);
 end;
 
@@ -234,7 +228,6 @@ type
 var
   BufDesc: TRHIBufferDesc;
   UploadData: TDecalUploadBlock;
-  MappedPtr: Pointer;
 begin
   if FDevice = nil then
     Exit;
@@ -254,12 +247,7 @@ begin
   if FDecalCount > 0 then
     Move(FDecals[0], UploadData.Entries[0], FDecalCount * SizeOf(TCastleProjectedDecalEntry));
 
-  MappedPtr := FDecalBuffer.Map;
-  if MappedPtr <> nil then
-  begin
-    Move(UploadData, MappedPtr^, SizeOf(UploadData));
-    FDecalBuffer.Unmap;
-  end;
+  FDecalBuffer.UploadData(UploadData, SizeOf(UploadData), 0);
   Inc(FTotalUploads);
 end;
 
@@ -373,7 +361,7 @@ begin
       Gen.GenerateContactShadowsComputeShader(8, 8),
       'ContactShadowsCS');
     try
-      PipeDesc := Default(TRHIComputePipelineDesc);
+      PipeDesc.InitDefaults;
       PipeDesc.ComputeShader := Shader;
       PipeDesc.PushConstantSize := SizeOf(TCastleContactShadowsPushConstants);
       PipeDesc.PushConstantStages := [ssCompute];
@@ -413,7 +401,9 @@ begin
 
   GroupsX := (FWidth + 7) div 8;
   GroupsY := (FHeight + 7) div 8;
-  ACmd.TransitionTexture(FContactShadowTexture, rsTransferDst);
+  ACmd.TransitionTexturesBatch(
+    [ADepthTexture, FContactShadowTexture],
+    [rsShaderRead, rsUnorderedAccess]);
   ACmd.BindComputePipeline(FContactShadowPipeline);
   ACmd.PushConstants([ssCompute], 0, SizeOf(Push), Push);
   ACmd.Dispatch(GroupsX, GroupsY, 1);
@@ -549,7 +539,7 @@ begin
       Gen.GenerateComputeSkinningShader(64),
       'ComputeSkinningCS');
     try
-      PipeDesc := Default(TRHIComputePipelineDesc);
+      PipeDesc.InitDefaults;
       PipeDesc.ComputeShader := Shader;
       PipeDesc.PushConstantSize := SizeOf(TCastleComputeSkinningPushConstants);
       PipeDesc.PushConstantStages := [ssCompute];
@@ -738,7 +728,6 @@ end;
 procedure TCastleVulkanTerrainCDLOD.UploadNodes;
 var
   BufDesc: TRHIBufferDesc;
-  MappedPtr: Pointer;
 begin
   if FNodeBuffer = nil then
   begin
@@ -750,12 +739,7 @@ begin
     FNodeBuffer := FDevice.CreateBuffer(BufDesc) as TVulkanRHIBuffer;
   end;
 
-  MappedPtr := FNodeBuffer.Map;
-  if MappedPtr <> nil then
-  begin
-    Move(FNodes[0], MappedPtr^, SizeOf(FNodes));
-    FNodeBuffer.Unmap;
-  end;
+  FNodeBuffer.UploadData(FNodes[0], SizeOf(FNodes), 0);
   Inc(FTotalNodeUploads);
 end;
 
@@ -891,11 +875,11 @@ begin
   PushConsts.MieAnisotropyG := FMieAnisotropyG;
   PushConsts.RaymarchSteps := Max(Cardinal(1), FRaymarchSteps);
 
-  ACommandList.TransitionTexture(FSkyViewLUTTexture, rsTransferDst);
+  ACommandList.TransitionTexture(FSkyViewLUTTexture, rsUnorderedAccess);
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
   ACommandList.PushConstants([ssCompute], 0, SizeOf(PushConsts), PushConsts);
 
   GroupsX := (FSkyViewLUTTexture.Desc.Width + 7) div 8;
@@ -1029,18 +1013,20 @@ begin
   PushConsts.FoamThreshold := FFoamThreshold;
   PushConsts.Gravity := FGravity;
 
-  ACommandList.TransitionTexture(FDisplacementAndFoamTexture, rsTransferDst);
-  ACommandList.TransitionTexture(FNormalAndSlopeTexture, rsTransferDst);
+  ACommandList.TransitionTexturesBatch(
+    [FDisplacementAndFoamTexture, FNormalAndSlopeTexture],
+    [rsUnorderedAccess, rsUnorderedAccess]);
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
   ACommandList.PushConstants([ssCompute], 0, SizeOf(PushConsts), PushConsts);
 
   GroupsXY := (FDisplacementAndFoamTexture.Desc.Width + 7) div 8;
   ACommandList.Dispatch(Max(Cardinal(1), GroupsXY), Max(Cardinal(1), GroupsXY), 1);
-  ACommandList.TransitionTexture(FDisplacementAndFoamTexture, rsShaderRead);
-  ACommandList.TransitionTexture(FNormalAndSlopeTexture, rsShaderRead);
+  ACommandList.TransitionTexturesBatch(
+    [FDisplacementAndFoamTexture, FNormalAndSlopeTexture],
+    [rsShaderRead, rsShaderRead]);
   Inc(FDispatchCount);
 end;
 
@@ -1125,18 +1111,20 @@ begin
   Params.GridCountZ := Max(Cardinal(1), FGridCountZ);
   Params.Hysteresis := EnsureRange(FHysteresis, 0.0, 0.99);
 
-  ACommandList.TransitionTexture(FIrradianceAtlasTexture, rsTransferDst);
-  ACommandList.TransitionTexture(FVisibilityAtlasTexture, rsTransferDst);
+  ACommandList.TransitionTexturesBatch(
+    [FIrradianceAtlasTexture, FVisibilityAtlasTexture],
+    [rsUnorderedAccess, rsUnorderedAccess]);
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
   ACommandList.PushConstants([ssCompute], 0, SizeOf(Params), Params);
 
   TotalProbes := Max(Cardinal(1), FGridCountX * FGridCountY * FGridCountZ);
   ACommandList.Dispatch(TotalProbes, 1, 1);
-  ACommandList.TransitionTexture(FIrradianceAtlasTexture, rsShaderRead);
-  ACommandList.TransitionTexture(FVisibilityAtlasTexture, rsShaderRead);
+  ACommandList.TransitionTexturesBatch(
+    [FIrradianceAtlasTexture, FVisibilityAtlasTexture],
+    [rsShaderRead, rsShaderRead]);
   Inc(FUpdateCount);
 end;
 
@@ -1261,16 +1249,9 @@ begin
 end;
 
 procedure TCastleVulkanVirtualShadowMap.UploadPageTable;
-var
-  MappedPtr: Pointer;
 begin
   EnsureResources;
-  MappedPtr := FPageTableBuffer.Map;
-  if MappedPtr <> nil then
-  begin
-    Move(FPageTable[0], MappedPtr^, SizeOf(FPageTable));
-    FPageTableBuffer.Unmap;
-  end;
+  FPageTableBuffer.UploadData(FPageTable[0], SizeOf(FPageTable), 0);
   Inc(FTotalPageUploads);
 end;
 
@@ -1322,7 +1303,6 @@ procedure TCastleVulkanLODSelector.UploadInstances;
 var
   CountAlloc: Cardinal;
   BufDesc: TRHIBufferDesc;
-  MappedPtr: Pointer;
 begin
   CountAlloc := Max(Cardinal(1), FInstanceCount);
   if (FInstanceBuffer = nil) or
@@ -1338,14 +1318,8 @@ begin
   end;
 
   if FInstanceCount > 0 then
-  begin
-    MappedPtr := FInstanceBuffer.Map;
-    if MappedPtr <> nil then
-    begin
-      Move(FInstances[0], MappedPtr^, FInstanceCount * SizeOf(TCastleLODInstanceDescriptor));
-      FInstanceBuffer.Unmap;
-    end;
-  end;
+    FInstanceBuffer.UploadData(
+      FInstances[0], PtrUInt(FInstanceCount) * SizeOf(TCastleLODInstanceDescriptor), 0);
 
   if (FSelectedLODBuffer = nil) or
      (FSelectedLODBuffer.Desc.Size < CountAlloc * 16) then
@@ -1423,7 +1397,7 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
   ACommandList.PushConstants([ssCompute], 0, SizeOf(PC), PC);
 
   GroupsX := (Max(Cardinal(1), FInstanceCount) + 63) div 64;
@@ -1542,7 +1516,6 @@ var
   BufDesc: TRHIBufferDesc;
   RawFeedback: array[0 .. CASTLE_MAX_STREAMED_TEXTURES - 1] of Cardinal;
   I: Cardinal;
-  MappedPtr: Pointer;
 begin
   if FFeedbackBuffer = nil then
   begin
@@ -1560,12 +1533,7 @@ begin
     else
       RawFeedback[I] := $FF;
 
-  MappedPtr := FFeedbackBuffer.Map;
-  if MappedPtr <> nil then
-  begin
-    Move(RawFeedback[0], MappedPtr^, SizeOf(RawFeedback));
-    FFeedbackBuffer.Unmap;
-  end;
+  FFeedbackBuffer.UploadData(RawFeedback[0], SizeOf(RawFeedback), 0);
   Inc(FUpdateCount);
 end;
 
@@ -1608,7 +1576,6 @@ procedure TCastleVulkanShadowCasterCuller.UploadCasters;
 var
   CountAlloc: Cardinal;
   BufDesc: TRHIBufferDesc;
-  MappedPtr: Pointer;
 begin
   CountAlloc := Max(Cardinal(1), FCasterCount);
   if (FCasterBuffer = nil) or
@@ -1624,14 +1591,7 @@ begin
   end;
 
   if FCasterCount > 0 then
-  begin
-    MappedPtr := FCasterBuffer.Map;
-    if MappedPtr <> nil then
-    begin
-      Move(FCasters[0], MappedPtr^, FCasterCount * SizeOf(TVector4));
-      FCasterBuffer.Unmap;
-    end;
-  end;
+    FCasterBuffer.UploadData(FCasters[0], PtrUInt(FCasterCount) * SizeOf(TVector4), 0);
 
   if (FVisibleCasterBuffer = nil) or
      (FVisibleCasterBuffer.Desc.Size < CountAlloc * SizeOf(Cardinal)) then
@@ -1692,7 +1652,7 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
   ACommandList.PushConstants([ssCompute], 0, SizeOf(PC), PC);
 
   GroupsX := (Max(Cardinal(1), FCasterCount) + 63) div 64;
@@ -1747,7 +1707,6 @@ procedure TCastleVulkanClusterDAG.UploadNodes;
 var
   CountAlloc: Cardinal;
   BufDesc: TRHIBufferDesc;
-  MappedPtr: Pointer;
 begin
   CountAlloc := Max(Cardinal(1), FNodeCount);
   if (FDAGNodeBuffer = nil) or
@@ -1763,14 +1722,7 @@ begin
   end;
 
   if FNodeCount > 0 then
-  begin
-    MappedPtr := FDAGNodeBuffer.Map;
-    if MappedPtr <> nil then
-    begin
-      Move(FNodes[0], MappedPtr^, FNodeCount * SizeOf(TCastleClusterDAGNode));
-      FDAGNodeBuffer.Unmap;
-    end;
-  end;
+    FDAGNodeBuffer.UploadData(FNodes[0], PtrUInt(FNodeCount) * SizeOf(TCastleClusterDAGNode), 0);
 
   if (FSelectedCutBuffer = nil) or
      (FSelectedCutBuffer.Desc.Size < CountAlloc * SizeOf(Cardinal)) then
@@ -1836,7 +1788,7 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
   ACommandList.PushConstants([ssCompute], 0, SizeOf(PC), PC);
 
   GroupsX := (Max(Cardinal(1), FNodeCount) + 63) div 64;
@@ -1892,15 +1844,9 @@ begin
     Exit;
 
   FreeAndNil(FClipmapVolumeTexture);
-  TexDesc := Default(TRHITextureDesc);
-  TexDesc.Dimension := td3D;
-  TexDesc.Format := pfR16_Float;
-  TexDesc.Width := FGridResolution;
-  TexDesc.Height := FGridResolution;
-  TexDesc.DepthOrArrayLayers := FGridResolution;
-  TexDesc.MipLevels := 1;
-  TexDesc.SampleCount := 1;
-  TexDesc.Usage := [tuSampled, tuStorage, tuTransferDst];
+  TexDesc := TRHITextureDesc.Create3D(
+    FGridResolution, FGridResolution, FGridResolution, pfR16_Float,
+    [tuSampled, tuStorage, tuTransferDst], 1);
   TexDesc.DebugName := 'GlobalSDFClipmapVolume';
   FClipmapVolumeTexture := FDevice.CreateTexture(TexDesc) as TVulkanRHITexture;
 end;
@@ -2126,7 +2072,7 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   GroupsX := (FWidth + 7) div 8;
   GroupsY := (FHeight + 7) div 8;
@@ -2219,7 +2165,7 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   GroupsX := (FOutputWidth + 7) div 8;
   GroupsY := (FOutputHeight + 7) div 8;
@@ -2280,7 +2226,7 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   ACommandList.Dispatch(FTileGridWidth, FTileGridHeight, 1);
   Inc(FDispatchCount);
@@ -2437,15 +2383,9 @@ begin
   if FPhysicalBrickAtlasTexture <> nil then
     Exit;
   AtlasDim := FBricksPerAxis * FBrickResolution;
-  TexDesc := Default(TRHITextureDesc);
-  TexDesc.Dimension := td3D;
-  TexDesc.Width := AtlasDim;
-  TexDesc.Height := AtlasDim;
-  TexDesc.DepthOrArrayLayers := AtlasDim;
-  TexDesc.MipLevels := 1;
-  TexDesc.SampleCount := 1;
-  TexDesc.Format := pfRGBA16_Float;
-  TexDesc.Usage := [tuSampled, tuStorage, tuTransferDst];
+  TexDesc := TRHITextureDesc.Create3D(
+    AtlasDim, AtlasDim, AtlasDim, pfRGBA16_Float,
+    [tuSampled, tuStorage, tuTransferDst], 1);
   TexDesc.DebugName := 'SparseVolumePhysicalBrickAtlas3D';
   FPhysicalBrickAtlasTexture := FDevice.CreateTexture(TexDesc) as TVulkanRHITexture;
 end;
@@ -2626,7 +2566,7 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   GroupsX := (FWidth + 7) div 8;
   GroupsY := (FHeight + 7) div 8;
@@ -2634,6 +2574,8 @@ begin
   for Iter := 0 to Iters - 1 do
   begin
     ACommandList.Dispatch(GroupsX, GroupsY, 1);
+    if Iter + 1 < Iters then
+      ACommandList.EmitComputeUAVBarrier;
     Inc(FDispatchCount);
   end;
 end;

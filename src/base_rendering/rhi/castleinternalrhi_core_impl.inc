@@ -296,7 +296,11 @@ begin
   if (AIndex >= 0) and (AIndex < Length(FCases)) then
     Result := FCases[AIndex]
   else
-    Result := Default(TRHIVisualRegressionCaseResult);
+  begin
+    Result.CaseName := '';
+    Result.MaxAllowedRMSE := 0.0;
+    FillChar(Result.Metrics, SizeOf(Result.Metrics), 0);
+  end;
 end;
 
 function TRHIVisualRegressionSuite.BuildSummaryReport: String;
@@ -345,7 +349,6 @@ class function TRHITextureDesc.Create2D(const AWidth, AHeight: Cardinal;
   const AFormat: TRHIPixelFormat; const AUsage: TRHITextureUsageFlags;
   const AMipLevels: Cardinal; const ASampleCount: Cardinal): TRHITextureDesc;
 begin
-  Result := Default(TRHITextureDesc);
   Result.Dimension := td2D;
   Result.Width := AWidth;
   Result.Height := AHeight;
@@ -357,6 +360,7 @@ begin
     Result.SampleCount := 1;
   Result.Format := AFormat;
   Result.Usage := AUsage;
+  Result.DebugName := '';
 end;
 
 class function TRHITextureDesc.Create3D(const AWidth, AHeight, ADepth: Cardinal;
@@ -401,6 +405,15 @@ begin
   SetLength(ColorAttachmentFormats, 0);
   DepthAttachmentFormat := pfUndefined;
   SampleCount := 1;
+  DebugName := '';
+end;
+
+procedure TRHIComputePipelineDesc.InitDefaults;
+begin
+  ComputeShader := nil;
+  SetLength(DescriptorSetLayouts, 0);
+  PushConstantSize := 0;
+  PushConstantStages := [];
   DebugName := '';
 end;
 
@@ -545,16 +558,26 @@ end;
 
 { TRHIRenderingInfo }
 
+procedure TRHIRenderingInfo.InitDefaults;
+begin
+  RenderArea := TRectangle.Empty;
+  SetLength(ColorAttachments, 0);
+  HasDepthAttachment := False;
+  FillChar(DepthAttachment, SizeOf(DepthAttachment), 0);
+  ContentsSecondaryCommandBuffers := False;
+end;
+
 class function TRHIRenderingInfo.CreateColorDepth(const ARenderArea: TRectangle;
   const AColorTexture: TRHITexture; const AColorLoadOp: TRHIAttachmentLoadOp;
   const AClearColor: TCastleColor; const ADepthTexture: TRHITexture;
   const ADepthLoadOp: TRHIAttachmentLoadOp; const AClearDepth: Single): TRHIRenderingInfo;
 begin
-  Result := Default(TRHIRenderingInfo);
+  Result.InitDefaults;
   Result.RenderArea := ARenderArea;
   if AColorTexture <> nil then
   begin
     SetLength(Result.ColorAttachments, 1);
+    FillChar(Result.ColorAttachments[0], SizeOf(TRHIRenderingAttachment), 0);
     Result.ColorAttachments[0].Texture := AColorTexture;
     Result.ColorAttachments[0].LoadOp := AColorLoadOp;
     Result.ColorAttachments[0].StoreOp := soStore;
@@ -577,11 +600,12 @@ class function TRHIRenderingInfo.CreateColorDepthMSAA(const ARenderArea: TRectan
   const AClearDepth: Single;
   const AResolveDepthTexture: TRHITexture): TRHIRenderingInfo;
 begin
-  Result := Default(TRHIRenderingInfo);
+  Result.InitDefaults;
   Result.RenderArea := ARenderArea;
   if AMSAAColorTexture <> nil then
   begin
     SetLength(Result.ColorAttachments, 1);
+    FillChar(Result.ColorAttachments[0], SizeOf(TRHIRenderingAttachment), 0);
     Result.ColorAttachments[0].Texture := AMSAAColorTexture;
     Result.ColorAttachments[0].LoadOp := AColorLoadOp;
     { When resolving in a single tile-local pass, transient MSAA samples do not need
@@ -616,9 +640,8 @@ class function TRHIRenderingInfo.CreateDepthOnly(const ARenderArea: TRectangle;
   const ADepthStoreOp: TRHIAttachmentStoreOp;
   const AClearDepth: Single): TRHIRenderingInfo;
 begin
-  Result := Default(TRHIRenderingInfo);
+  Result.InitDefaults;
   Result.RenderArea := ARenderArea;
-  SetLength(Result.ColorAttachments, 0);
   Result.HasDepthAttachment := True;
   Result.DepthAttachment.Texture := ADepthTexture;
   Result.DepthAttachment.LoadOp := ADepthLoadOp;

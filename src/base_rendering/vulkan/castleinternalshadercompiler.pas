@@ -90,6 +90,8 @@ type
       const AGLSLSource, ADebugName: String): TSPIRVBytecode;
     function CompileGLSLWithExternalCLI(const AStage: TRHIShaderStage;
       const AGLSLSource, ADebugName: String): TSPIRVBytecode;
+    class function RequiresVulkan13TargetEnv(const AStage: TRHIShaderStage;
+      const AGLSLSource: String): Boolean; static;
   public
     constructor Create;
     destructor Destroy; override;
@@ -769,6 +771,17 @@ begin
   SaveSPIRVToCacheUrl(GetCacheFileUrl(AHash, AStage), AHash, AStage, ASPIRV);
 end;
 
+class function TCastleShaderCompiler.RequiresVulkan13TargetEnv(
+  const AStage: TRHIShaderStage; const AGLSLSource: String): Boolean;
+begin
+  Result :=
+    (AStage in [ssTask, ssMesh, ssRayGen, ssAnyHit, ssClosestHit, ssMiss, ssIntersection, ssCallable]) or
+    (Pos('GL_EXT_ray_', AGLSLSource) > 0) or
+    (Pos('GL_EXT_mesh_shader', AGLSLSource) > 0) or
+    (Pos('GL_KHR_shader_subgroup', AGLSLSource) > 0) or
+    (Pos('GL_EXT_nonuniform_qualifier', AGLSLSource) > 0);
+end;
+
 function TCastleShaderCompiler.CompileGLSLWithExternalCLI(
   const AStage: TRHIShaderStage; const AGLSLSource, ADebugName: String): TSPIRVBytecode;
 {$if defined(FPC) and (defined(UNIX) or defined(MSWINDOWS))}
@@ -811,11 +824,7 @@ begin
       if FExternalCompilerIsGlslc then
       begin
         Proc.Parameters.Add('-fshader-stage=' + StageNames[AStage]);
-        if (AStage in [ssTask, ssMesh, ssRayGen, ssAnyHit, ssClosestHit, ssMiss, ssIntersection, ssCallable]) or
-           (Pos('GL_EXT_ray_', AGLSLSource) > 0) or
-           (Pos('GL_EXT_mesh_shader', AGLSLSource) > 0) or
-           (Pos('GL_KHR_shader_subgroup', AGLSLSource) > 0) or
-           (Pos('GL_EXT_nonuniform_qualifier', AGLSLSource) > 0) then
+        if RequiresVulkan13TargetEnv(AStage, AGLSLSource) then
           Proc.Parameters.Add('--target-env=vulkan1.3')
         else
           Proc.Parameters.Add('--target-env=vulkan1.0');
@@ -825,11 +834,7 @@ begin
       end else
       begin
         Proc.Parameters.Add('-V');
-        if (AStage in [ssTask, ssMesh, ssRayGen, ssAnyHit, ssClosestHit, ssMiss, ssIntersection, ssCallable]) or
-           (Pos('GL_EXT_ray_', AGLSLSource) > 0) or
-           (Pos('GL_EXT_mesh_shader', AGLSLSource) > 0) or
-           (Pos('GL_KHR_shader_subgroup', AGLSLSource) > 0) or
-           (Pos('GL_EXT_nonuniform_qualifier', AGLSLSource) > 0) then
+        if RequiresVulkan13TargetEnv(AStage, AGLSLSource) then
         begin
           Proc.Parameters.Add('--target-env');
           Proc.Parameters.Add('vulkan1.3');
@@ -941,11 +946,7 @@ begin
     else            Kind := shaderc_vertex_shader;
   end;
 
-  if ((AStage in [ssTask, ssMesh, ssRayGen, ssAnyHit, ssClosestHit, ssMiss, ssIntersection, ssCallable]) or
-      (Pos('GL_EXT_ray_', AGLSLSource) > 0) or
-      (Pos('GL_EXT_mesh_shader', AGLSLSource) > 0) or
-      (Pos('GL_KHR_shader_subgroup', AGLSLSource) > 0) or
-      (Pos('GL_EXT_nonuniform_qualifier', AGLSLSource) > 0)) and
+  if RequiresVulkan13TargetEnv(AStage, AGLSLSource) and
      (FOptionsVulkan13Handle <> nil) then
     SelectedOptions := FOptionsVulkan13Handle
   else
