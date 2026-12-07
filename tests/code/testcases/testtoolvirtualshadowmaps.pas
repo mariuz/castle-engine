@@ -119,7 +119,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(199, TStudioHubManager.StudioCount);
+  AssertEquals(200, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('virtual_shadow_maps', Entry));
   AssertEquals(412, Entry.PhaseNumber);
 
@@ -137,7 +137,7 @@ begin
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(122, ToolsArr.Count);
+      AssertEquals(123, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -156,7 +156,7 @@ begin
         AssertEquals(16384, PayloadObj.Integers['virtualResolutionTexels']);
         AssertTrue(PayloadObj.Integers['cachedCleanPages'] > 0);
         AssertTrue(PayloadObj.Integers['invalidatedDynamicPages'] > 0);
-        AssertEquals(199, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(200, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

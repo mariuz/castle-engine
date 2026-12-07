@@ -793,6 +793,7 @@ type
       MenuItemChaosNetworkedPhysics: TMenuItem;
       MenuItemCameraLensFileFiz: TMenuItem;
       MenuItemRigVmBytecodeOpt: TMenuItem;
+      MenuItemCsvProfilerPerfReport: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1006,6 +1007,7 @@ type
     procedure MenuItemChaosNetworkedPhysicsClick(Sender: TObject);
     procedure MenuItemCameraLensFileFizClick(Sender: TObject);
     procedure MenuItemRigVmBytecodeOptClick(Sender: TObject);
+    procedure MenuItemCsvProfilerPerfReportClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3632,6 +3634,11 @@ begin
   MenuItemRigVmBytecodeOpt.Caption := 'RigVM Bytecode & AST Lazy-Branch Optimizer Studio (URigVMCompiler)...';
   MenuItemRigVmBytecodeOpt.OnClick := @MenuItemRigVmBytecodeOptClick;
   MenuItemDesign.Add(MenuItemRigVmBytecodeOpt);
+
+  MenuItemCsvProfilerPerfReport := TMenuItem.Create(MenuItemDesign);
+  MenuItemCsvProfilerPerfReport.Caption := 'CSV Profiler & PerfReportTool Regression Gate Studio (FCsvProfiler)...';
+  MenuItemCsvProfilerPerfReport.OnClick := @MenuItemCsvProfilerPerfReportClick;
+  MenuItemDesign.Add(MenuItemCsvProfilerPerfReport);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7875,6 +7882,12 @@ procedure TProjectForm.MenuItemRigVmBytecodeOptClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowRigVmBytecodeOptDialog;
+end;
+
+procedure TProjectForm.MenuItemCsvProfilerPerfReportClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowCsvProfilerPerfReportDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -859,6 +859,9 @@ begin
   Reg('rigvm_bytecode_ast_optimizer', 'RigVM Bytecode & AST Lazy-Branch Optimizer Studio (URigVMCompiler)', 'RigVM',
     shcCharactersAiGas, 479, 'rigvm urigvmcompiler frigvmbytecode urigvmast constant folding jumptobranchop lazy pin evaluation register coalescing executeop copyop 500 tests mcp',
     'URigVMCompiler AST constant-folding, JumpToBranchOp lazy pins & zero-copy register coalescing (69.3% opcode cut — 122nd MCP).');
+  Reg('csv_profiler_perfreport_gate', 'CSV Profiler & PerfReportTool Regression Gate Studio (FCsvProfiler)', 'CsvPerf',
+    shcPerformanceQaDeploy, 480, 'csv profiler fcsvprofiler csvprofile perfreporttool frame time p50 p95 p99 percentile missed vsync hitch regression gate ci 200 studios milestone 123 mcp',
+    'FCsvProfiler 3,600-frame P50/P95/P99 & Missed-VSync PerfReportTool regression gate (123rd MCP — HISTORIC 200th UE Studio!).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

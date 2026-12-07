@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(199, TStudioHubManager.StudioCount);
+  AssertEquals(200, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('rewind_debugger_anim_trace', Entry));
   AssertEquals(464, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(122, ToolsArr.Count);
+      AssertEquals(123, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(1, PayloadObj.Integers['detectedPopAnomalies']);
-        AssertEquals(199, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(200, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

@@ -48,7 +48,8 @@ uses
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
-  ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt;
+  ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
+  ToolCsvProfilerPerfReport;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1129,6 +1130,8 @@ type
       MenuTreeViewItemCameraLensFileFiz: TMenuItem;
       ButtonRigVmBytecodeOpt: TSpeedButton;
       MenuTreeViewItemRigVmBytecodeOpt: TMenuItem;
+      ButtonCsvProfilerPerfReport: TSpeedButton;
+      MenuTreeViewItemCsvProfilerPerfReport: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1966,6 +1969,8 @@ type
     procedure MenuTreeViewItemCameraLensFileFizClick(Sender: TObject);
     procedure ButtonRigVmBytecodeOptClick(Sender: TObject);
     procedure MenuTreeViewItemRigVmBytecodeOptClick(Sender: TObject);
+    procedure ButtonCsvProfilerPerfReportClick(Sender: TObject);
+    procedure MenuTreeViewItemCsvProfilerPerfReportClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3612,6 +3617,7 @@ type
     procedure ShowChaosNetworkedPhysicsDialog;
     procedure ShowCameraLensFileFizDialog;
     procedure ShowRigVmBytecodeOptDialog;
+    procedure ShowCsvProfilerPerfReportDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3641,7 +3647,8 @@ uses
   FormNetworkInsightsPushModel, FormPixelInspectorRdg, FormPcgGpuComputeHlsl, FormMaterialAnalyzerVgpr, FormProjectLauncherDlc,
   FormAnimationWarping, FormSkeletalMergeAnimSharing, FormSubstrateGlintLut,
   FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm,
-  FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt, CastleComponentEditorDesigner;
+  FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt,
+  FormCsvProfilerPerfReport, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10610,6 +10617,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonRigVmBytecodeOpt,
       PanelMiddleTop.GetControlIndex(ButtonCameraLensFileFiz) + 1);
 
+  ButtonCsvProfilerPerfReport := TSpeedButton.Create(Self);
+  ButtonCsvProfilerPerfReport.Caption := 'CsvPerf';
+  ButtonCsvProfilerPerfReport.Hint := 'UE 5.5 CSV Profiler & PerfReportTool Regression Gate Studio (FCsvProfiler)' + NL +
+    '3,600-frame P50/P95/P99 & Missed-VSync CI gate (HISTORIC 200th UE Studio!)';
+  ButtonCsvProfilerPerfReport.ShowHint := true;
+  ButtonCsvProfilerPerfReport.AutoSize := true;
+  ButtonCsvProfilerPerfReport.Constraints.MinHeight := 30;
+  ButtonCsvProfilerPerfReport.Constraints.MinWidth := 62;
+  ButtonCsvProfilerPerfReport.BorderSpacing.Left := 2;
+  ButtonCsvProfilerPerfReport.OnClick := @ButtonCsvProfilerPerfReportClick;
+  ButtonCsvProfilerPerfReport.Parent := PanelMiddleTop;
+  if ButtonRigVmBytecodeOpt.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonCsvProfilerPerfReport,
+      PanelMiddleTop.GetControlIndex(ButtonRigVmBytecodeOpt) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14458,6 +14480,11 @@ begin
   MenuTreeViewItemRigVmBytecodeOpt.OnClick := @MenuTreeViewItemRigVmBytecodeOptClick;
   MenuTreeView.Items.Add(MenuTreeViewItemRigVmBytecodeOpt);
 
+  MenuTreeViewItemCsvProfilerPerfReport := TMenuItem.Create(Self);
+  MenuTreeViewItemCsvProfilerPerfReport.Caption := 'CSV Profiler & PerfReportTool Regression Gate Studio (FCsvProfiler)...';
+  MenuTreeViewItemCsvProfilerPerfReport.OnClick := @MenuTreeViewItemCsvProfilerPerfReportClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemCsvProfilerPerfReport);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14504,7 +14531,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (199)';
+    ButtonStudioHub.Caption := 'Studios (200)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60389,6 +60416,7 @@ begin
   else if SameText(AStudioId, 'chaos_async_networked_physics') then ShowChaosNetworkedPhysicsDialog
   else if SameText(AStudioId, 'camera_calibration_ulensfile_fiz') then ShowCameraLensFileFizDialog
   else if SameText(AStudioId, 'rigvm_bytecode_ast_optimizer') then ShowRigVmBytecodeOptDialog
+  else if SameText(AStudioId, 'csv_profiler_perfreport_gate') then ShowCsvProfilerPerfReportDialog
   else
     Result := False;
 end;
@@ -65184,6 +65212,35 @@ begin
   ShowRigVmBytecodeOptDialog;
 end;
 
+procedure TDesignFrame.ShowCsvProfilerPerfReportDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('csv_profiler_perfreport_gate');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('csv_profiler_perfreport_gate');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TCsvProfilerPerfReportForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('csv_profiler_perfreport_gate', Dlg);
+end;
+
+procedure TDesignFrame.ButtonCsvProfilerPerfReportClick(Sender: TObject);
+begin
+  ShowCsvProfilerPerfReportDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemCsvProfilerPerfReportClick(Sender: TObject);
+begin
+  ShowCsvProfilerPerfReportDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65465,7 +65522,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  199 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  200 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

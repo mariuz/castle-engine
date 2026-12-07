@@ -210,7 +210,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
-  ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt;
+  ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
+  ToolCsvProfilerPerfReport;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1874,6 +1875,12 @@ begin
   AddToolDef('cge_compile_rigvm_bytecode',
     'Compile and optimize UE 5.5 URigVMCompiler AST expression trees into FRigVMByteCode with JumpToBranchOp lazy pins.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('run', MakePropSchema('string', 'CSV Profiler candidate run: cl200_green, rhi_warning, or regressed_hitch (default cl200_green).'));
+  AddToolDef('cge_audit_csvprofile_perfreport',
+    'Audit UE 5.5 FCsvProfiler 3,600-frame P50/P95/P99 frame-time percentiles and PerfReportTool Missed-VSync regression gate.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2390,6 +2397,9 @@ var
   RvmCmpEv: TRigVmBytecodeAstOptimizer;
   RvmOptStr: String;
   RvmCmpRep: TRigVmBytecodeOptReport;
+  CsvPrfGt: TCsvProfilerPerfReportGate;
+  CsvRunStr: String;
+  CsvPrfRep: TCsvProfilerPerfReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9288,6 +9298,52 @@ begin
       end;
     finally
       FreeAndNil(RvmCmpEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_audit_csvprofile_perfreport' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    CsvRunStr := 'cl200_green';
+    if ArgsObj <> nil then
+      CsvRunStr := LowerCase(ArgsObj.Get('run', 'cl200_green'));
+
+    CsvPrfGt := TCsvProfilerPerfReportGate.Create;
+    try
+      if CsvRunStr = 'rhi_warning' then
+        CsvPrfGt.Run := cprMinorRhiSpikeWarning
+      else if CsvRunStr = 'regressed_hitch' then
+        CsvPrfGt.Run := cprRegressedPsoHitchBlocked
+      else
+        CsvPrfGt.Run := cprOptimizedCl200GreenGate;
+
+      CsvPrfRep := CsvPrfGt.AuditCsvPerfCapture;
+      CsvPrfGt.SpawnPerfTelemetryBarsInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Audit CSV Profiler PerfReport');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', CsvPrfRep.CapturedCsvFrames = 3600);
+        OutPayload.Add('gatePassed', CsvPrfRep.GatePassed);
+        OutPayload.Add('candidateFrameP99Ms', CsvPrfRep.CandidateFrameP99Ms);
+        OutPayload.Add('missedVSyncFrames', CsvPrfRep.MissedVSyncFrames);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(CsvPrfGt);
     end;
     Exit;
   end;

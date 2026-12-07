@@ -307,6 +307,7 @@ uses
   TestToolChaosNetworkedPhysics,
   TestToolCameraLensFileFiz,
   TestToolRigVmBytecodeOpt,
+  TestToolCsvProfilerPerfReport,
   TestCastleVulkanRHI;
 
 implementation
