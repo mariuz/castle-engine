@@ -306,6 +306,7 @@ uses
   TestToolAudioMotorSimRpm,
   TestToolChaosNetworkedPhysics,
   TestToolCameraLensFileFiz,
+  TestToolRigVmBytecodeOpt,
   TestCastleVulkanRHI;
 
 implementation

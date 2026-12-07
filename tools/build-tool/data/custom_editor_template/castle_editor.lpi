@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="430">
+    <Units Count="432">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2232,6 +2232,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormCameraLensFileFiz"/>
       </Unit429>
+      <Unit430>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolrigvmbytecodeopt.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolRigVmBytecodeOpt"/>
+      </Unit430>
+      <Unit431>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formrigvmbytecodeopt.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormRigVmBytecodeOpt"/>
+      </Unit431>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(198, TStudioHubManager.StudioCount);
+  AssertEquals(199, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('network_insights_pushmodel_trace', Entry));
   AssertEquals(466, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(121, ToolsArr.Count);
+      AssertEquals(122, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['pushModelCpuSavingsPct'] > 85.0);
-        AssertEquals(198, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(199, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

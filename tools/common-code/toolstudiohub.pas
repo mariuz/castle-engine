@@ -856,6 +856,9 @@ begin
   Reg('camera_calibration_ulensfile_fiz', 'Camera Calibration & ULensFile FIZ / Nodal Offset Studio (ULensFile)', 'LensFIZ',
     shcCinematicsAudioInput, 478, 'camera calibration ulensfile brown conrady k1 k2 k3 p1 p2 checkerboard intrinsics fiz focus iris zoom encoder lut stmap nodal point offset cinecamera mcp',
     'ULensFile Brown-Conrady 0.21 px checkerboard calibration, 2D (Focus x Zoom) FIZ LUT & FNodalPointOffset zero-parallax studio (121st MCP).');
+  Reg('rigvm_bytecode_ast_optimizer', 'RigVM Bytecode & AST Lazy-Branch Optimizer Studio (URigVMCompiler)', 'RigVM',
+    shcCharactersAiGas, 479, 'rigvm urigvmcompiler frigvmbytecode urigvmast constant folding jumptobranchop lazy pin evaluation register coalescing executeop copyop 500 tests mcp',
+    'URigVMCompiler AST constant-folding, JumpToBranchOp lazy pins & zero-copy register coalescing (69.3% opcode cut — 122nd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

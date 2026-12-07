@@ -210,7 +210,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
-  ToolChaosNetworkedPhysics, ToolCameraLensFileFiz;
+  ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1868,6 +1868,12 @@ begin
   AddToolDef('cge_calibrate_ulensfile_fiz',
     'Calibrate UE 5.5 ULensFile Brown-Conrady distortion STMap, 2D (Focus x Zoom) FIZ encoder LUT, and FNodalPointOffset.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('opt', MakePropSchema('string', 'RigVM compiler optimization: full_ast_lazy, const_fold_only, or debug_unopt (default full_ast_lazy).'));
+  AddToolDef('cge_compile_rigvm_bytecode',
+    'Compile and optimize UE 5.5 URigVMCompiler AST expression trees into FRigVMByteCode with JumpToBranchOp lazy pins.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2381,6 +2387,9 @@ var
   LnsFizCal: TCameraLensFileFizCalibrator;
   LnsFizModeStr: String;
   LnsFizRep: TCameraLensFileFizReport;
+  RvmCmpEv: TRigVmBytecodeAstOptimizer;
+  RvmOptStr: String;
+  RvmCmpRep: TRigVmBytecodeOptReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9233,6 +9242,52 @@ begin
       end;
     finally
       FreeAndNil(LnsFizCal);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_compile_rigvm_bytecode' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    RvmOptStr := 'full_ast_lazy';
+    if ArgsObj <> nil then
+      RvmOptStr := LowerCase(ArgsObj.Get('opt', 'full_ast_lazy'));
+
+    RvmCmpEv := TRigVmBytecodeAstOptimizer.Create;
+    try
+      if RvmOptStr = 'const_fold_only' then
+        RvmCmpEv.OptLevel := rvoConstantFoldOnlyNoLazy
+      else if RvmOptStr = 'debug_unopt' then
+        RvmCmpEv.OptLevel := rvoUnoptimizedDebugBytecode
+      else
+        RvmCmpEv.OptLevel := rvoFullAstFoldLazyBranch;
+
+      RvmCmpRep := RvmCmpEv.CompileRigVmAst;
+      RvmCmpEv.SpawnRigVmAstGraphInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Compile RigVM Bytecode');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', RvmCmpRep.FinalEmittedOpcodes > 0);
+        OutPayload.Add('finalEmittedOpcodes', RvmCmpRep.FinalEmittedOpcodes);
+        OutPayload.Add('opcodeReductionPct', RvmCmpRep.OpcodeReductionPct);
+        OutPayload.Add('perCharacterExecMicroSec', RvmCmpRep.PerCharacterExecMicroSec);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(RvmCmpEv);
     end;
     Exit;
   end;

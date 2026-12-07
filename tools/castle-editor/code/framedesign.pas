@@ -48,7 +48,7 @@ uses
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
-  ToolChaosNetworkedPhysics, ToolCameraLensFileFiz;
+  ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1127,6 +1127,8 @@ type
       MenuTreeViewItemChaosNetworkedPhysics: TMenuItem;
       ButtonCameraLensFileFiz: TSpeedButton;
       MenuTreeViewItemCameraLensFileFiz: TMenuItem;
+      ButtonRigVmBytecodeOpt: TSpeedButton;
+      MenuTreeViewItemRigVmBytecodeOpt: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1962,6 +1964,8 @@ type
     procedure MenuTreeViewItemChaosNetworkedPhysicsClick(Sender: TObject);
     procedure ButtonCameraLensFileFizClick(Sender: TObject);
     procedure MenuTreeViewItemCameraLensFileFizClick(Sender: TObject);
+    procedure ButtonRigVmBytecodeOptClick(Sender: TObject);
+    procedure MenuTreeViewItemRigVmBytecodeOptClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3607,6 +3611,7 @@ type
     procedure ShowAudioMotorSimRpmDialog;
     procedure ShowChaosNetworkedPhysicsDialog;
     procedure ShowCameraLensFileFizDialog;
+    procedure ShowRigVmBytecodeOptDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3636,7 +3641,7 @@ uses
   FormNetworkInsightsPushModel, FormPixelInspectorRdg, FormPcgGpuComputeHlsl, FormMaterialAnalyzerVgpr, FormProjectLauncherDlc,
   FormAnimationWarping, FormSkeletalMergeAnimSharing, FormSubstrateGlintLut,
   FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm,
-  FormChaosNetworkedPhysics, FormCameraLensFileFiz, CastleComponentEditorDesigner;
+  FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10590,6 +10595,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonCameraLensFileFiz,
       PanelMiddleTop.GetControlIndex(ButtonChaosNetworkedPhysics) + 1);
 
+  ButtonRigVmBytecodeOpt := TSpeedButton.Create(Self);
+  ButtonRigVmBytecodeOpt.Caption := 'RigVM';
+  ButtonRigVmBytecodeOpt.Hint := 'UE 5.5 RigVM Bytecode & AST Lazy-Branch Optimizer Studio (URigVMCompiler)' + NL +
+    'AST constant-folding, JumpToBranchOp lazy pins & register coalescing (69.3% cut)';
+  ButtonRigVmBytecodeOpt.ShowHint := true;
+  ButtonRigVmBytecodeOpt.AutoSize := true;
+  ButtonRigVmBytecodeOpt.Constraints.MinHeight := 30;
+  ButtonRigVmBytecodeOpt.Constraints.MinWidth := 62;
+  ButtonRigVmBytecodeOpt.BorderSpacing.Left := 2;
+  ButtonRigVmBytecodeOpt.OnClick := @ButtonRigVmBytecodeOptClick;
+  ButtonRigVmBytecodeOpt.Parent := PanelMiddleTop;
+  if ButtonCameraLensFileFiz.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonRigVmBytecodeOpt,
+      PanelMiddleTop.GetControlIndex(ButtonCameraLensFileFiz) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14433,6 +14453,11 @@ begin
   MenuTreeViewItemCameraLensFileFiz.OnClick := @MenuTreeViewItemCameraLensFileFizClick;
   MenuTreeView.Items.Add(MenuTreeViewItemCameraLensFileFiz);
 
+  MenuTreeViewItemRigVmBytecodeOpt := TMenuItem.Create(Self);
+  MenuTreeViewItemRigVmBytecodeOpt.Caption := 'RigVM Bytecode & AST Lazy-Branch Optimizer Studio (URigVMCompiler)...';
+  MenuTreeViewItemRigVmBytecodeOpt.OnClick := @MenuTreeViewItemRigVmBytecodeOptClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemRigVmBytecodeOpt);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14479,7 +14504,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (198)';
+    ButtonStudioHub.Caption := 'Studios (199)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60363,6 +60388,7 @@ begin
   else if SameText(AStudioId, 'audio_motor_sim_granular_rpm') then ShowAudioMotorSimRpmDialog
   else if SameText(AStudioId, 'chaos_async_networked_physics') then ShowChaosNetworkedPhysicsDialog
   else if SameText(AStudioId, 'camera_calibration_ulensfile_fiz') then ShowCameraLensFileFizDialog
+  else if SameText(AStudioId, 'rigvm_bytecode_ast_optimizer') then ShowRigVmBytecodeOptDialog
   else
     Result := False;
 end;
@@ -65129,6 +65155,35 @@ begin
   ShowCameraLensFileFizDialog;
 end;
 
+procedure TDesignFrame.ShowRigVmBytecodeOptDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('rigvm_bytecode_ast_optimizer');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('rigvm_bytecode_ast_optimizer');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TRigVmBytecodeOptForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('rigvm_bytecode_ast_optimizer', Dlg);
+end;
+
+procedure TDesignFrame.ButtonRigVmBytecodeOptClick(Sender: TObject);
+begin
+  ShowRigVmBytecodeOptDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemRigVmBytecodeOptClick(Sender: TObject);
+begin
+  ShowRigVmBytecodeOptDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65410,7 +65465,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  198 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  199 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

@@ -792,6 +792,7 @@ type
       MenuItemAudioMotorSimRpm: TMenuItem;
       MenuItemChaosNetworkedPhysics: TMenuItem;
       MenuItemCameraLensFileFiz: TMenuItem;
+      MenuItemRigVmBytecodeOpt: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1004,6 +1005,7 @@ type
     procedure MenuItemAudioMotorSimRpmClick(Sender: TObject);
     procedure MenuItemChaosNetworkedPhysicsClick(Sender: TObject);
     procedure MenuItemCameraLensFileFizClick(Sender: TObject);
+    procedure MenuItemRigVmBytecodeOptClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3625,6 +3627,11 @@ begin
   MenuItemCameraLensFileFiz.Caption := 'Camera Calibration & ULensFile FIZ / Nodal Offset Studio (ULensFile)...';
   MenuItemCameraLensFileFiz.OnClick := @MenuItemCameraLensFileFizClick;
   MenuItemDesign.Add(MenuItemCameraLensFileFiz);
+
+  MenuItemRigVmBytecodeOpt := TMenuItem.Create(MenuItemDesign);
+  MenuItemRigVmBytecodeOpt.Caption := 'RigVM Bytecode & AST Lazy-Branch Optimizer Studio (URigVMCompiler)...';
+  MenuItemRigVmBytecodeOpt.OnClick := @MenuItemRigVmBytecodeOptClick;
+  MenuItemDesign.Add(MenuItemRigVmBytecodeOpt);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7862,6 +7869,12 @@ procedure TProjectForm.MenuItemCameraLensFileFizClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowCameraLensFileFizDialog;
+end;
+
+procedure TProjectForm.MenuItemRigVmBytecodeOptClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowRigVmBytecodeOptDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
