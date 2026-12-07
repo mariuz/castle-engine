@@ -47,7 +47,7 @@ uses
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
-  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles;
+  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1120,6 +1120,8 @@ type
       MenuTreeViewItemSparseVolumeTexVdb: TMenuItem;
       ButtonChaosFleshMuscles: TSpeedButton;
       MenuTreeViewItemChaosFleshMuscles: TMenuItem;
+      ButtonAudioMotorSimRpm: TSpeedButton;
+      MenuTreeViewItemAudioMotorSimRpm: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1949,6 +1951,8 @@ type
     procedure MenuTreeViewItemSparseVolumeTexVdbClick(Sender: TObject);
     procedure ButtonChaosFleshMusclesClick(Sender: TObject);
     procedure MenuTreeViewItemChaosFleshMusclesClick(Sender: TObject);
+    procedure ButtonAudioMotorSimRpmClick(Sender: TObject);
+    procedure MenuTreeViewItemAudioMotorSimRpmClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3591,6 +3595,7 @@ type
     procedure ShowSubstrateGlintLutDialog;
     procedure ShowSparseVolumeTexVdbDialog;
     procedure ShowChaosFleshMusclesDialog;
+    procedure ShowAudioMotorSimRpmDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3619,7 +3624,7 @@ uses
   FormDaySequenceVault, FormMetaHumanAnimatorSolve, FormTextureGraphBaker, FormRewindDebuggerTrace, FormSwitchboardConcert,
   FormNetworkInsightsPushModel, FormPixelInspectorRdg, FormPcgGpuComputeHlsl, FormMaterialAnalyzerVgpr, FormProjectLauncherDlc,
   FormAnimationWarping, FormSkeletalMergeAnimSharing, FormSubstrateGlintLut,
-  FormSparseVolumeTexVdb, FormChaosFleshMuscles, CastleComponentEditorDesigner;
+  FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10528,6 +10533,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonChaosFleshMuscles,
       PanelMiddleTop.GetControlIndex(ButtonSparseVolumeTexVdb) + 1);
 
+  ButtonAudioMotorSimRpm := TSpeedButton.Create(Self);
+  ButtonAudioMotorSimRpm.Caption := 'MotorSm';
+  ButtonAudioMotorSimRpm.Hint := 'UE 5.5 AudioMotorSim & MetaSound 6-Speed RPM Synth Studio (UAudioMotorModelComponent)' + NL +
+    '6-speed RPM sawtooth, rev-match downshift blip & 8-band MetaSound granular synth';
+  ButtonAudioMotorSimRpm.ShowHint := true;
+  ButtonAudioMotorSimRpm.AutoSize := true;
+  ButtonAudioMotorSimRpm.Constraints.MinHeight := 30;
+  ButtonAudioMotorSimRpm.Constraints.MinWidth := 62;
+  ButtonAudioMotorSimRpm.BorderSpacing.Left := 2;
+  ButtonAudioMotorSimRpm.OnClick := @ButtonAudioMotorSimRpmClick;
+  ButtonAudioMotorSimRpm.Parent := PanelMiddleTop;
+  if ButtonChaosFleshMuscles.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonAudioMotorSimRpm,
+      PanelMiddleTop.GetControlIndex(ButtonChaosFleshMuscles) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14356,6 +14376,11 @@ begin
   MenuTreeViewItemChaosFleshMuscles.OnClick := @MenuTreeViewItemChaosFleshMusclesClick;
   MenuTreeView.Items.Add(MenuTreeViewItemChaosFleshMuscles);
 
+  MenuTreeViewItemAudioMotorSimRpm := TMenuItem.Create(Self);
+  MenuTreeViewItemAudioMotorSimRpm.Caption := 'AudioMotorSim & MetaSound 6-Speed RPM Synth Studio (UAudioMotorModelComponent)...';
+  MenuTreeViewItemAudioMotorSimRpm.OnClick := @MenuTreeViewItemAudioMotorSimRpmClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemAudioMotorSimRpm);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14402,7 +14427,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (195)';
+    ButtonStudioHub.Caption := 'Studios (196)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60283,6 +60308,7 @@ begin
   else if SameText(AStudioId, 'substrate_glint_specular_lut') then ShowSubstrateGlintLutDialog
   else if SameText(AStudioId, 'sparse_volume_texture_vdb_streamer') then ShowSparseVolumeTexVdbDialog
   else if SameText(AStudioId, 'chaos_flesh_muscle_fiber_dmm') then ShowChaosFleshMusclesDialog
+  else if SameText(AStudioId, 'audio_motor_sim_granular_rpm') then ShowAudioMotorSimRpmDialog
   else
     Result := False;
 end;
@@ -64962,6 +64988,35 @@ begin
   ShowChaosFleshMusclesDialog;
 end;
 
+procedure TDesignFrame.ShowAudioMotorSimRpmDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('audio_motor_sim_granular_rpm');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('audio_motor_sim_granular_rpm');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TAudioMotorSimRpmForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('audio_motor_sim_granular_rpm', Dlg);
+end;
+
+procedure TDesignFrame.ButtonAudioMotorSimRpmClick(Sender: TObject);
+begin
+  ShowAudioMotorSimRpmDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemAudioMotorSimRpmClick(Sender: TObject);
+begin
+  ShowAudioMotorSimRpmDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65243,7 +65298,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  195 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  196 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

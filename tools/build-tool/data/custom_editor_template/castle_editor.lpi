@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="424">
+    <Units Count="426">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2202,6 +2202,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormChaosFleshMuscles"/>
       </Unit423>
+      <Unit424>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolaudiomotorsimrpm.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolAudioMotorSimRpm"/>
+      </Unit424>
+      <Unit425>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formaudiomotorsimrpm.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormAudioMotorSimRpm"/>
+      </Unit425>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

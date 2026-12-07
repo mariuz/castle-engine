@@ -151,7 +151,7 @@ begin
       InnerText := TJSONObject(OuterJson).Objects['result'].Arrays['content'].Objects[0].Strings['text'];
       InnerJson := GetJSON(InnerText);
       try
-        AssertEquals(195, TJSONObject(InnerJson).Integers['totalCatalogCount']);
+        AssertEquals(196, TJSONObject(InnerJson).Integers['totalCatalogCount']);
         AssertEquals(1, TJSONObject(InnerJson).Integers['matchedCount']);
         AssertEquals('vehicle_studio',
           TJSONObject(InnerJson).Arrays['studios'].Objects[0].Strings['studioId']);

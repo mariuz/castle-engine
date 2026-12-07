@@ -99,7 +99,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(195, TStudioHubManager.StudioCount);
+  AssertEquals(196, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('niagara_fluids_flip_grid3d', Entry));
   AssertEquals(436, Entry.PhaseNumber);
 
@@ -116,7 +116,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(118, ToolsArr.Count);
+      AssertEquals(119, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -131,7 +131,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(16384, PayloadObj.Integers['flipParticleCount']);
-        AssertEquals(195, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(196, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

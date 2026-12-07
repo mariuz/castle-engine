@@ -124,7 +124,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(195, TStudioHubManager.StudioCount);
+  AssertEquals(196, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('chaos_visual_debugger', Entry));
   AssertEquals(414, Entry.PhaseNumber);
 
@@ -141,7 +141,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(118, ToolsArr.Count);
+      AssertEquals(119, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -157,7 +157,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(15, PayloadObj.Integers['inspectedFrameIndex']);
         AssertTrue(PayloadObj.Floats['peakNormalImpulseNs'] > 250.0);
-        AssertEquals(195, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(196, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

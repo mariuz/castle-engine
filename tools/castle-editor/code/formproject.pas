@@ -789,6 +789,7 @@ type
       MenuItemSubstrateGlintLut: TMenuItem;
       MenuItemSparseVolumeTexVdb: TMenuItem;
       MenuItemChaosFleshMuscles: TMenuItem;
+      MenuItemAudioMotorSimRpm: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -998,6 +999,7 @@ type
     procedure MenuItemSubstrateGlintLutClick(Sender: TObject);
     procedure MenuItemSparseVolumeTexVdbClick(Sender: TObject);
     procedure MenuItemChaosFleshMusclesClick(Sender: TObject);
+    procedure MenuItemAudioMotorSimRpmClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3604,6 +3606,11 @@ begin
   MenuItemChaosFleshMuscles.Caption := 'Chaos Flesh Muscle-Fiber Contraction & Bulge Studio (UFleshAsset)...';
   MenuItemChaosFleshMuscles.OnClick := @MenuItemChaosFleshMusclesClick;
   MenuItemDesign.Add(MenuItemChaosFleshMuscles);
+
+  MenuItemAudioMotorSimRpm := TMenuItem.Create(MenuItemDesign);
+  MenuItemAudioMotorSimRpm.Caption := 'AudioMotorSim & MetaSound 6-Speed RPM Synth Studio (UAudioMotorModelComponent)...';
+  MenuItemAudioMotorSimRpm.OnClick := @MenuItemAudioMotorSimRpmClick;
+  MenuItemDesign.Add(MenuItemAudioMotorSimRpm);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7823,6 +7830,12 @@ procedure TProjectForm.MenuItemChaosFleshMusclesClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowChaosFleshMusclesDialog;
+end;
+
+procedure TProjectForm.MenuItemAudioMotorSimRpmClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowAudioMotorSimRpmDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

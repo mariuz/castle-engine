@@ -209,7 +209,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
-  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles;
+  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1849,6 +1849,12 @@ begin
   AddToolDef('cge_contract_chaos_flesh_muscles',
     'Solve UE 5.5 Chaos Flesh (UFleshAsset) tetrahedral Hill muscle-fiber contraction and volume-preserving radial bulge.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('profile', MakePropSchema('string', 'AudioMotorSim profile: wot_upshift, downshift_blip, or static_loop (default wot_upshift).'));
+  AddToolDef('cge_synthesize_audio_motor_rpm',
+    'Synthesize UE 5.5 UAudioMotorModelComponent 6-speed RPM curve, heel-toe downshift blip, and MetaSound granular crossfade.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2353,6 +2359,9 @@ var
   FlshMusEv: TChaosFleshMuscleSimulator;
   FlshPoseStr: String;
   FlshMusRep: TChaosFleshMuscleReport;
+  MtrSimEv: TAudioMotorSimRpmSynthesizer;
+  MtrDriveStr: String;
+  MtrSimRep: TAudioMotorSimRpmReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9067,6 +9076,52 @@ begin
       end;
     finally
       FreeAndNil(FlshMusEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_synthesize_audio_motor_rpm' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MtrDriveStr := 'wot_upshift';
+    if ArgsObj <> nil then
+      MtrDriveStr := LowerCase(ArgsObj.Get('profile', 'wot_upshift'));
+
+    MtrSimEv := TAudioMotorSimRpmSynthesizer.Create;
+    try
+      if MtrDriveStr = 'downshift_blip' then
+        MtrSimEv.Profile := amdHeelToeDownshiftRevBlip
+      else if MtrDriveStr = 'static_loop' then
+        MtrSimEv.Profile := amdStaticPitchShiftLoopBaseline
+      else
+        MtrSimEv.Profile := amdFullThrottleUpshiftTurbo;
+
+      MtrSimRep := MtrSimEv.SynthesizeMotorAcousticState;
+      MtrSimEv.SpawnDynoExhaustRigInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Synthesize AudioMotorSim RPM');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MtrSimRep.CurrentEngineRpm > 500.0);
+        OutPayload.Add('currentEngineRpm', MtrSimRep.CurrentEngineRpm);
+        OutPayload.Add('turboBoostPsi', MtrSimRep.TurboBoostPsi);
+        OutPayload.Add('revMatchThrottleBlipPct', MtrSimRep.RevMatchThrottleBlipPct);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MtrSimEv);
     end;
     Exit;
   end;

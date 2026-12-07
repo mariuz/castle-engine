@@ -303,6 +303,7 @@ uses
   TestToolSubstrateGlintLut,
   TestToolSparseVolumeTexVdb,
   TestToolChaosFleshMuscles,
+  TestToolAudioMotorSimRpm,
   TestCastleVulkanRHI;
 
 implementation

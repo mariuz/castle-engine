@@ -847,6 +847,9 @@ begin
   Reg('chaos_flesh_muscle_fiber_dmm', 'Chaos Flesh Muscle-Fiber Contraction & Bulge Studio (UFleshAsset)', 'FleshM',
     shcCharactersAiGas, 475, 'chaos flesh ufleshasset ufleshcomponent tetrahedral fem xpbd hill muscle fiber contraction volume preserving radial bulge fascia skinning mcp',
     'UFleshAsset 27.4K-tet Hill muscle-fiber contraction, 1/sqrt(Lambda) radial bulge & 0.08% det(F)=1 volume preservation (118th MCP).');
+  Reg('audio_motor_sim_granular_rpm', 'AudioMotorSim & MetaSound 6-Speed RPM Synth Studio (UAudioMotorModelComponent)', 'MotorSm',
+    shcCinematicsAudioInput, 476, 'audiomotorsim uaudiomotormodelcomponent fmotorsimentry metasound granular rpm crossfade 6 speed gearbox rev match downshift blip turbo wastegate exhaust crackle mcp',
+    'UAudioMotorModelComponent 6-speed RPM curve, +68% heel-toe rev-match blip & 8-band MetaSound granular synth (119th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
