@@ -313,6 +313,7 @@ uses
   TestToolLumenHwrtHitLighting,
   TestToolGasPredictionKey,
   TestToolControlRigPhysics,
+  TestToolCommonLoadingScreen,
   TestCastleVulkanRHI;
 
 implementation

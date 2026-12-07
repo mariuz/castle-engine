@@ -879,6 +879,9 @@ begin
   Reg('control_rig_physics_rigidbody_anim', 'Control Rig Physics In-Rig World-Space RBAN Studio (URigPhysicsSolverComponent)', 'RigPhys',
     shcCharactersAiGas, 485, 'control rig physics urigphysicssolvercomponent frigunit_hierarchyaddphysicsbody frigunit_stepworldsimulation rban world space kinematic simulated chain cape scabbard lantern collision mcp',
     'URigPhysicsSolverComponent 28-body world-space cloak/scabbard RBAN chains with 0.0 mm capsule penetration (128th MCP).');
+  Reg('common_loading_screen_shader_pipelining', 'CommonLoadingScreen & Slate Movie-Thread Holdout Studio (ULoadingScreenManager)', 'LoadScr',
+    shcCinematicsAudioInput, 486, 'commonloadingscreen uloadingscreenmanager iloadingprocessinterface igamemovieplayer slate movie thread async level transition holdout pso warmup camera popin guard mcp',
+    'ULoadingScreenManager 5-subsystem readiness gate & 60Hz IGameMoviePlayer holdout preventing mip/PSO pop-in (129th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

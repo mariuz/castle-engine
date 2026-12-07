@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="444">
+    <Units Count="446">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2302,6 +2302,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormControlRigPhysics"/>
       </Unit443>
+      <Unit444>
+        <Filename Value="../common-code/toolcommonloadingscreen.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolCommonLoadingScreen"/>
+      </Unit444>
+      <Unit445>
+        <Filename Value="code/formcommonloadingscreen.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormCommonLoadingScreen"/>
+      </Unit445>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

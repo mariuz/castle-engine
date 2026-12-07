@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **485+ Completed Phases** (Horizons 1–21 Complete; Horizon 22 Active), **205 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **128-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **486+ Completed Phases** (Horizons 1–21 Complete; Horizon 22 Active), **206 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **129-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -237,6 +237,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — GAS FPredictionKey Speculative Activation & Rollback Studio (UE 5.5 UAbilitySystemComponent)](docs/images/gameplay_ability_prediction_key_editor.png)
 
 ![Castle Game Engine — Control Rig Physics In-Rig World-Space RBAN Studio (UE 5.5 URigPhysicsSolverComponent)](docs/images/control_rig_physics_rigidbody_anim_editor.png)
+
+![Castle Game Engine — CommonLoadingScreen & Slate Movie-Thread Holdout Studio (UE 5.5 ULoadingScreenManager)](docs/images/common_loading_screen_shader_pipelining_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

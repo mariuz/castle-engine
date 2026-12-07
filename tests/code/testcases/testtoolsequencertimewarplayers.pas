@@ -99,7 +99,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(205, TStudioHubManager.StudioCount);
+  AssertEquals(206, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('sequencer_anim_layer_timewarp', Entry));
   AssertEquals(448, Entry.PhaseNumber);
 
@@ -116,7 +116,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(128, ToolsArr.Count);
+      AssertEquals(129, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -131,7 +131,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(3, PayloadObj.Integers['activeLayerCount']);
-        AssertEquals(205, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(206, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

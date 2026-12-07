@@ -212,7 +212,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
-  ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics;
+  ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
+  ToolCommonLoadingScreen;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1912,6 +1913,12 @@ begin
   AddToolDef('cge_simulate_controlrig_physics',
     'Simulate UE 5.5 URigPhysicsSolverComponent in-rig world-space secondary RBAN chains and character capsule colliders.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('policy', MakePropSchema('string', 'Loading screen policy: full_holdout, skip_warmup, or premature_fade (default full_holdout).'));
+  AddToolDef('cge_orchestrate_common_loading_screen',
+    'Orchestrate UE 5.5 CommonLoadingScreen ILoadingProcessInterface readiness blockers and 60Hz Slate IGameMoviePlayer.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2446,6 +2453,9 @@ var
   CrPhyEv: TControlRigPhysicsSimulator;
   CrPhyModeStr: String;
   CrPhyRep: TControlRigPhysicsReport;
+  CmnLdEv: TCommonLoadingScreenOrchestrator;
+  CmnLdModeStr: String;
+  CmnLdRep: TCommonLoadingScreenReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9620,6 +9630,52 @@ begin
       end;
     finally
       FreeAndNil(CrPhyEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_orchestrate_common_loading_screen' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    CmnLdModeStr := 'full_holdout';
+    if ArgsObj <> nil then
+      CmnLdModeStr := LowerCase(ArgsObj.Get('policy', 'full_holdout'));
+
+    CmnLdEv := TCommonLoadingScreenOrchestrator.Create;
+    try
+      if CmnLdModeStr = 'skip_warmup' then
+        CmnLdEv.Policy := clhSkipShaderAndTextureWarmup
+      else if CmnLdModeStr = 'premature_fade' then
+        CmnLdEv.Policy := clhPrematureMapLoadCameraPopIn
+      else
+        CmnLdEv.Policy := clhAllSubsystemsReadyPlusHoldout;
+
+      CmnLdRep := CmnLdEv.OrchestrateLoadingTransition;
+      CmnLdEv.SpawnLoadingPortalInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Orchestrate CommonLoadingScreen');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', CmnLdRep.SlateMovieThreadHz = 60);
+        OutPayload.Add('unstreamedMipPopInCount', CmnLdRep.UnstreamedMipPopInCount);
+        OutPayload.Add('firstFrameHitchAfterFadeMs', CmnLdRep.FirstFrameHitchAfterFadeMs);
+        OutPayload.Add('totalTransitionTimeSec', CmnLdRep.TotalTransitionTimeSec);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(CmnLdEv);
     end;
     Exit;
   end;

@@ -799,6 +799,7 @@ type
       MenuItemLumenHwrtHitLighting: TMenuItem;
       MenuItemGasPredictionKey: TMenuItem;
       MenuItemControlRigPhysics: TMenuItem;
+      MenuItemCommonLoadingScreen: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1018,6 +1019,7 @@ type
     procedure MenuItemLumenHwrtHitLightingClick(Sender: TObject);
     procedure MenuItemGasPredictionKeyClick(Sender: TObject);
     procedure MenuItemControlRigPhysicsClick(Sender: TObject);
+    procedure MenuItemCommonLoadingScreenClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3674,6 +3676,11 @@ begin
   MenuItemControlRigPhysics.Caption := 'Control Rig Physics In-Rig World-Space RBAN Studio (URigPhysicsSolverComponent)...';
   MenuItemControlRigPhysics.OnClick := @MenuItemControlRigPhysicsClick;
   MenuItemDesign.Add(MenuItemControlRigPhysics);
+
+  MenuItemCommonLoadingScreen := TMenuItem.Create(MenuItemDesign);
+  MenuItemCommonLoadingScreen.Caption := 'CommonLoadingScreen & Slate Movie-Thread Holdout Studio (ULoadingScreenManager)...';
+  MenuItemCommonLoadingScreen.OnClick := @MenuItemCommonLoadingScreenClick;
+  MenuItemDesign.Add(MenuItemCommonLoadingScreen);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7953,6 +7960,12 @@ procedure TProjectForm.MenuItemControlRigPhysicsClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowControlRigPhysicsDialog;
+end;
+
+procedure TProjectForm.MenuItemCommonLoadingScreenClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowCommonLoadingScreenDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

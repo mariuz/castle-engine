@@ -50,7 +50,8 @@ uses
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
-  ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics;
+  ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
+  ToolCommonLoadingScreen;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1143,6 +1144,8 @@ type
       MenuTreeViewItemGasPredictionKey: TMenuItem;
       ButtonControlRigPhysics: TSpeedButton;
       MenuTreeViewItemControlRigPhysics: TMenuItem;
+      ButtonCommonLoadingScreen: TSpeedButton;
+      MenuTreeViewItemCommonLoadingScreen: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1992,6 +1995,8 @@ type
     procedure MenuTreeViewItemGasPredictionKeyClick(Sender: TObject);
     procedure ButtonControlRigPhysicsClick(Sender: TObject);
     procedure MenuTreeViewItemControlRigPhysicsClick(Sender: TObject);
+    procedure ButtonCommonLoadingScreenClick(Sender: TObject);
+    procedure MenuTreeViewItemCommonLoadingScreenClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3644,6 +3649,7 @@ type
     procedure ShowLumenHwrtHitLightingDialog;
     procedure ShowGasPredictionKeyDialog;
     procedure ShowControlRigPhysicsDialog;
+    procedure ShowCommonLoadingScreenDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3675,7 +3681,8 @@ uses
   FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm,
   FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt,
   FormCsvProfilerPerfReport, FormTemporalSuperRes, FormFastGeoStreaming,
-  FormLumenHwrtHitLighting, FormGasPredictionKey, FormControlRigPhysics, CastleComponentEditorDesigner;
+  FormLumenHwrtHitLighting, FormGasPredictionKey, FormControlRigPhysics,
+  FormCommonLoadingScreen, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10734,6 +10741,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonControlRigPhysics,
       PanelMiddleTop.GetControlIndex(ButtonGasPredictionKey) + 1);
 
+  ButtonCommonLoadingScreen := TSpeedButton.Create(Self);
+  ButtonCommonLoadingScreen.Caption := 'LoadScr';
+  ButtonCommonLoadingScreen.Hint := 'UE 5.5 CommonLoadingScreen & Slate Movie-Thread Holdout Studio (ULoadingScreenManager)' + NL +
+    'ILoadingProcessInterface readiness gate & 60Hz IGameMoviePlayer pop-in guard';
+  ButtonCommonLoadingScreen.ShowHint := true;
+  ButtonCommonLoadingScreen.AutoSize := true;
+  ButtonCommonLoadingScreen.Constraints.MinHeight := 30;
+  ButtonCommonLoadingScreen.Constraints.MinWidth := 62;
+  ButtonCommonLoadingScreen.BorderSpacing.Left := 2;
+  ButtonCommonLoadingScreen.OnClick := @ButtonCommonLoadingScreenClick;
+  ButtonCommonLoadingScreen.Parent := PanelMiddleTop;
+  if ButtonControlRigPhysics.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonCommonLoadingScreen,
+      PanelMiddleTop.GetControlIndex(ButtonControlRigPhysics) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14612,6 +14634,11 @@ begin
   MenuTreeViewItemControlRigPhysics.OnClick := @MenuTreeViewItemControlRigPhysicsClick;
   MenuTreeView.Items.Add(MenuTreeViewItemControlRigPhysics);
 
+  MenuTreeViewItemCommonLoadingScreen := TMenuItem.Create(Self);
+  MenuTreeViewItemCommonLoadingScreen.Caption := 'CommonLoadingScreen & Slate Movie-Thread Holdout Studio (ULoadingScreenManager)...';
+  MenuTreeViewItemCommonLoadingScreen.OnClick := @MenuTreeViewItemCommonLoadingScreenClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemCommonLoadingScreen);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14658,7 +14685,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (205)';
+    ButtonStudioHub.Caption := 'Studios (206)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60549,6 +60576,7 @@ begin
   else if SameText(AStudioId, 'lumen_hardware_rt_hit_lighting') then ShowLumenHwrtHitLightingDialog
   else if SameText(AStudioId, 'gameplay_ability_prediction_key') then ShowGasPredictionKeyDialog
   else if SameText(AStudioId, 'control_rig_physics_rigidbody_anim') then ShowControlRigPhysicsDialog
+  else if SameText(AStudioId, 'common_loading_screen_shader_pipelining') then ShowCommonLoadingScreenDialog
   else
     Result := False;
 end;
@@ -65518,6 +65546,35 @@ begin
   ShowControlRigPhysicsDialog;
 end;
 
+procedure TDesignFrame.ShowCommonLoadingScreenDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('common_loading_screen_shader_pipelining');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('common_loading_screen_shader_pipelining');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TCommonLoadingScreenForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('common_loading_screen_shader_pipelining', Dlg);
+end;
+
+procedure TDesignFrame.ButtonCommonLoadingScreenClick(Sender: TObject);
+begin
+  ShowCommonLoadingScreenDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemCommonLoadingScreenClick(Sender: TObject);
+begin
+  ShowCommonLoadingScreenDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65799,7 +65856,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  205 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  206 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;
