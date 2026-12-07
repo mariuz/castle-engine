@@ -195,6 +195,84 @@ begin
     CheckVk(vkBeginCommandBuffer(FHandle, @BeginInfo), 'vkBeginCommandBuffer');
 end;
 
+function AcquireRenderedSubresourceView(const ATexture: TRHITexture;
+  const AMipLevel, AArrayLayer: Cardinal): VkImageView;
+var
+  VkTex: TVulkanRHITexture;
+begin
+  if not (ATexture is TVulkanRHITexture) then
+    Exit(VK_NULL_HANDLE);
+  VkTex := TVulkanRHITexture(ATexture);
+  VkTex.FLastRenderedMipLevel := AMipLevel;
+  VkTex.FLastRenderedArrayLayer := AArrayLayer;
+  VkTex.FRenderedLayerMask := VkTex.FRenderedLayerMask or
+    (Cardinal(1) shl Min(Cardinal(31), AArrayLayer));
+  Result := VkTex.GetSubresourceImageView(AMipLevel, AArrayLayer);
+end;
+
+procedure TVulkanRHICommandList.CacheActiveRenderingDimensions(const AInfo: TRHIRenderingInfo);
+begin
+  FActiveRenderingInfo := AInfo;
+  FActiveRenderingInfo.ColorAttachments := Copy(AInfo.ColorAttachments);
+
+  FActiveRenderingHasColor := (Length(AInfo.ColorAttachments) > 0) and
+    (AInfo.ColorAttachments[0].Texture <> nil);
+  if FActiveRenderingHasColor then
+  begin
+    FActiveRenderingColorFormat := AInfo.ColorAttachments[0].Texture.Desc.Format;
+    FActiveRenderingSampleCount := Max(Cardinal(1),
+      AInfo.ColorAttachments[0].Texture.Desc.SampleCount);
+    FActiveRenderingWidth := Max(Cardinal(1),
+      AInfo.ColorAttachments[0].Texture.Desc.Width shr AInfo.ColorAttachments[0].MipLevel);
+    FActiveRenderingHeight := Max(Cardinal(1),
+      AInfo.ColorAttachments[0].Texture.Desc.Height shr AInfo.ColorAttachments[0].MipLevel);
+  end else
+  begin
+    FActiveRenderingColorFormat := pfUndefined;
+    FActiveRenderingSampleCount := 1;
+    FActiveRenderingWidth := 0;
+    FActiveRenderingHeight := 0;
+  end;
+
+  FActiveRenderingHasDepth := AInfo.HasDepthAttachment and
+    (AInfo.DepthAttachment.Texture <> nil);
+  if FActiveRenderingHasDepth then
+  begin
+    FActiveRenderingDepthFormat := AInfo.DepthAttachment.Texture.Desc.Format;
+    if not FActiveRenderingHasColor then
+    begin
+      FActiveRenderingSampleCount := Max(Cardinal(1),
+        AInfo.DepthAttachment.Texture.Desc.SampleCount);
+      FActiveRenderingWidth := Max(Cardinal(1),
+        AInfo.DepthAttachment.Texture.Desc.Width shr AInfo.DepthAttachment.MipLevel);
+      FActiveRenderingHeight := Max(Cardinal(1),
+        AInfo.DepthAttachment.Texture.Desc.Height shr AInfo.DepthAttachment.MipLevel);
+    end;
+  end else
+    FActiveRenderingDepthFormat := pfUndefined;
+
+  if FActiveRenderingWidth = 0 then
+    FActiveRenderingWidth := Cardinal(Max(1,
+      Max(0, AInfo.RenderArea.Left) + Max(1, AInfo.RenderArea.Width)));
+  if FActiveRenderingHeight = 0 then
+    FActiveRenderingHeight := Cardinal(Max(1,
+      Max(0, AInfo.RenderArea.Bottom) + Max(1, AInfo.RenderArea.Height)));
+end;
+
+procedure TVulkanRHICommandList.ApplyInitialPassViewportAndScissor(const AInfo: TRHIRenderingInfo);
+begin
+  if AInfo.ContentsSecondaryCommandBuffers then
+    Exit;
+  if FViewportPendingReapply then
+    SetViewport(FDynamicViewportRect, FDynamicMinDepth, FDynamicMaxDepth)
+  else if FHandle <> nil then
+    SetViewport(FloatRectangle(AInfo.RenderArea), 0.0, 1.0);
+  if FScissorPendingReapply then
+    SetScissor(FDynamicScissorRect)
+  else if FHandle <> nil then
+    SetScissor(FDynamicScissorRect);
+end;
+
 procedure TVulkanRHICommandList.BeginSecondaryRecording(const AInheritedInfo: TRHIRenderingInfo;
   const AViewportRect: TFloatRectangle; const AScissorRect: TRectangle;
   const AMinDepth, AMaxDepth: Single);
@@ -213,51 +291,7 @@ begin
   ResetCommandPoolOrBuffer('(Secondary)');
 
   FIsRendering := True;
-  FActiveRenderingInfo := AInheritedInfo;
-  FActiveRenderingInfo.ColorAttachments := Copy(AInheritedInfo.ColorAttachments);
-
-  FActiveRenderingHasColor := (Length(AInheritedInfo.ColorAttachments) > 0) and
-    (AInheritedInfo.ColorAttachments[0].Texture <> nil);
-  if FActiveRenderingHasColor then
-  begin
-    FActiveRenderingColorFormat := AInheritedInfo.ColorAttachments[0].Texture.Desc.Format;
-    FActiveRenderingSampleCount := Max(Cardinal(1),
-      AInheritedInfo.ColorAttachments[0].Texture.Desc.SampleCount);
-    FActiveRenderingWidth := Max(Cardinal(1),
-      AInheritedInfo.ColorAttachments[0].Texture.Desc.Width shr AInheritedInfo.ColorAttachments[0].MipLevel);
-    FActiveRenderingHeight := Max(Cardinal(1),
-      AInheritedInfo.ColorAttachments[0].Texture.Desc.Height shr AInheritedInfo.ColorAttachments[0].MipLevel);
-  end else
-  begin
-    FActiveRenderingColorFormat := pfUndefined;
-    FActiveRenderingSampleCount := 1;
-    FActiveRenderingWidth := 0;
-    FActiveRenderingHeight := 0;
-  end;
-
-  FActiveRenderingHasDepth := AInheritedInfo.HasDepthAttachment and
-    (AInheritedInfo.DepthAttachment.Texture <> nil);
-  if FActiveRenderingHasDepth then
-  begin
-    FActiveRenderingDepthFormat := AInheritedInfo.DepthAttachment.Texture.Desc.Format;
-    if not FActiveRenderingHasColor then
-    begin
-      FActiveRenderingSampleCount := Max(Cardinal(1),
-        AInheritedInfo.DepthAttachment.Texture.Desc.SampleCount);
-      FActiveRenderingWidth := Max(Cardinal(1),
-        AInheritedInfo.DepthAttachment.Texture.Desc.Width shr AInheritedInfo.DepthAttachment.MipLevel);
-      FActiveRenderingHeight := Max(Cardinal(1),
-        AInheritedInfo.DepthAttachment.Texture.Desc.Height shr AInheritedInfo.DepthAttachment.MipLevel);
-    end;
-  end else
-    FActiveRenderingDepthFormat := pfUndefined;
-
-  if FActiveRenderingWidth = 0 then
-    FActiveRenderingWidth := Cardinal(Max(1,
-      Max(0, AInheritedInfo.RenderArea.Left) + Max(1, AInheritedInfo.RenderArea.Width)));
-  if FActiveRenderingHeight = 0 then
-    FActiveRenderingHeight := Cardinal(Max(1,
-      Max(0, AInheritedInfo.RenderArea.Bottom) + Max(1, AInheritedInfo.RenderArea.Height)));
+  CacheActiveRenderingDimensions(AInheritedInfo);
 
   FillChar(BeginInfo, SizeOf(BeginInfo), 0);
   BeginInfo.sType := VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
@@ -941,8 +975,6 @@ begin
 
   FIsRendering := True;
   FCurrentPassHasCommands := False;
-  FActiveRenderingInfo := Info;
-  FActiveRenderingInfo.ColorAttachments := Copy(Info.ColorAttachments);
   if FViewportPendingReapply and
      ((FDynamicViewportRect.Left < Info.RenderArea.Left - 0.5) or
       (FDynamicViewportRect.Bottom < Info.RenderArea.Bottom - 0.5) or
@@ -957,41 +989,7 @@ begin
     FScissorPendingReapply := False;
   if not FScissorPendingReapply then
     FDynamicScissorRect := Info.RenderArea;
-  FActiveRenderingHasColor := (Length(Info.ColorAttachments) > 0) and (Info.ColorAttachments[0].Texture <> nil);
-  if FActiveRenderingHasColor then
-  begin
-    FActiveRenderingColorFormat := Info.ColorAttachments[0].Texture.Desc.Format;
-    FActiveRenderingSampleCount := Max(Cardinal(1), Info.ColorAttachments[0].Texture.Desc.SampleCount);
-    FActiveRenderingWidth := Max(Cardinal(1),
-      Info.ColorAttachments[0].Texture.Desc.Width shr Info.ColorAttachments[0].MipLevel);
-    FActiveRenderingHeight := Max(Cardinal(1),
-      Info.ColorAttachments[0].Texture.Desc.Height shr Info.ColorAttachments[0].MipLevel);
-  end else
-  begin
-    FActiveRenderingColorFormat := pfUndefined;
-    FActiveRenderingSampleCount := 1;
-    FActiveRenderingWidth := 0;
-    FActiveRenderingHeight := 0;
-  end;
-  FActiveRenderingHasDepth := Info.HasDepthAttachment and (Info.DepthAttachment.Texture <> nil);
-  if FActiveRenderingHasDepth then
-  begin
-    FActiveRenderingDepthFormat := Info.DepthAttachment.Texture.Desc.Format;
-    if not FActiveRenderingHasColor then
-    begin
-      FActiveRenderingSampleCount := Max(Cardinal(1), Info.DepthAttachment.Texture.Desc.SampleCount);
-      FActiveRenderingWidth := Max(Cardinal(1),
-        Info.DepthAttachment.Texture.Desc.Width shr Info.DepthAttachment.MipLevel);
-      FActiveRenderingHeight := Max(Cardinal(1),
-        Info.DepthAttachment.Texture.Desc.Height shr Info.DepthAttachment.MipLevel);
-    end;
-  end else
-    FActiveRenderingDepthFormat := pfUndefined;
-
-  if FActiveRenderingWidth = 0 then
-    FActiveRenderingWidth := Cardinal(Max(1, Max(0, Info.RenderArea.Left) + Max(1, Info.RenderArea.Width)));
-  if FActiveRenderingHeight = 0 then
-    FActiveRenderingHeight := Cardinal(Max(1, Max(0, Info.RenderArea.Bottom) + Max(1, Info.RenderArea.Height)));
+  CacheActiveRenderingDimensions(Info);
 
   ComputeVkScissorRect(Info.RenderArea, VkRenderAreaRect);
   if VkRenderAreaRect.extent.width = 0 then
@@ -1061,15 +1059,10 @@ begin
       if Info.ColorAttachments[I].Texture <> nil then
       begin
         FallbackColorFormats[I] := Info.ColorAttachments[I].Texture.Desc.Format;
-        with Info.ColorAttachments[I].Texture as TVulkanRHITexture do
-        begin
-          FLastRenderedMipLevel := Info.ColorAttachments[I].MipLevel;
-          FLastRenderedArrayLayer := Info.ColorAttachments[I].ArrayLayer;
-          FRenderedLayerMask := FRenderedLayerMask or (Cardinal(1) shl Min(Cardinal(31), Info.ColorAttachments[I].ArrayLayer));
-          FallbackViews[I] := GetSubresourceImageView(
-            Info.ColorAttachments[I].MipLevel,
-            Info.ColorAttachments[I].ArrayLayer);
-        end;
+        FallbackViews[I] := AcquireRenderedSubresourceView(
+          Info.ColorAttachments[I].Texture,
+          Info.ColorAttachments[I].MipLevel,
+          Info.ColorAttachments[I].ArrayLayer);
         FbWidth := Max(FbWidth, Info.ColorAttachments[I].Texture.Desc.Width);
         FbHeight := Max(FbHeight, Info.ColorAttachments[I].Texture.Desc.Height);
       end else
@@ -1083,22 +1076,10 @@ begin
 
       if HasColorResolve then
       begin
-        if Info.ColorAttachments[I].Texture <> nil then
-          TransitionTexture(Info.ColorAttachments[I].Texture, rsColorAttachment);
-        if Info.ColorAttachments[I].ResolveTexture <> nil then
-        begin
-          TransitionTexture(Info.ColorAttachments[I].ResolveTexture, rsColorAttachment);
-          with Info.ColorAttachments[I].ResolveTexture as TVulkanRHITexture do
-          begin
-            FLastRenderedMipLevel := Info.ColorAttachments[I].MipLevel;
-            FLastRenderedArrayLayer := Info.ColorAttachments[I].ArrayLayer;
-            FRenderedLayerMask := FRenderedLayerMask or (Cardinal(1) shl Min(Cardinal(31), Info.ColorAttachments[I].ArrayLayer));
-            FallbackViews[ResolveBaseIdx + I] := GetSubresourceImageView(
-              Info.ColorAttachments[I].MipLevel,
-              Info.ColorAttachments[I].ArrayLayer);
-          end;
-        end else
-          FallbackViews[ResolveBaseIdx + I] := VK_NULL_HANDLE;
+        FallbackViews[ResolveBaseIdx + I] := AcquireRenderedSubresourceView(
+          Info.ColorAttachments[I].ResolveTexture,
+          Info.ColorAttachments[I].MipLevel,
+          Info.ColorAttachments[I].ArrayLayer);
         FillChar(FallbackClears[ResolveBaseIdx + I], SizeOf(VkClearValue), 0);
       end;
     end;
@@ -1106,15 +1087,10 @@ begin
     if Info.HasDepthAttachment and (Info.DepthAttachment.Texture <> nil) then
     begin
       FallbackDepthFormat := Info.DepthAttachment.Texture.Desc.Format;
-      with Info.DepthAttachment.Texture as TVulkanRHITexture do
-      begin
-        FLastRenderedMipLevel := Info.DepthAttachment.MipLevel;
-        FLastRenderedArrayLayer := Info.DepthAttachment.ArrayLayer;
-        FRenderedLayerMask := FRenderedLayerMask or (Cardinal(1) shl Min(Cardinal(31), Info.DepthAttachment.ArrayLayer));
-        FallbackViews[ResolveBaseIdx - 1] := GetSubresourceImageView(
-          Info.DepthAttachment.MipLevel,
-          Info.DepthAttachment.ArrayLayer);
-      end;
+      FallbackViews[ResolveBaseIdx - 1] := AcquireRenderedSubresourceView(
+        Info.DepthAttachment.Texture,
+        Info.DepthAttachment.MipLevel,
+        Info.DepthAttachment.ArrayLayer);
       FbWidth := Max(FbWidth, Info.DepthAttachment.Texture.Desc.Width);
       FbHeight := Max(FbHeight, Info.DepthAttachment.Texture.Desc.Height);
       FillChar(FallbackClears[ResolveBaseIdx - 1], SizeOf(VkClearValue), 0);
@@ -1169,19 +1145,7 @@ begin
       else
         vkCmdBeginRenderPass(FHandle, @RpBeginInfo, VK_SUBPASS_CONTENTS_INLINE);
     end;
-    if not Info.ContentsSecondaryCommandBuffers then
-    begin
-      if FViewportPendingReapply then
-        SetViewport(FDynamicViewportRect, FDynamicMinDepth, FDynamicMaxDepth)
-      else
-      if FHandle <> nil then
-        SetViewport(FloatRectangle(Info.RenderArea), 0.0, 1.0);
-      if FScissorPendingReapply then
-        SetScissor(FDynamicScissorRect)
-      else
-      if FHandle <> nil then
-        SetScissor(FDynamicScissorRect);
-    end;
+    ApplyInitialPassViewportAndScissor(Info);
     Exit;
   end;
 
@@ -1191,29 +1155,13 @@ begin
   begin
     FillChar(ColorAttachments[I], SizeOf(VkRenderingAttachmentInfo), 0);
     ColorAttachments[I].sType := VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
-    if Info.ColorAttachments[I].Texture <> nil then
-    begin
-      with Info.ColorAttachments[I].Texture as TVulkanRHITexture do
-      begin
-        FLastRenderedMipLevel := Info.ColorAttachments[I].MipLevel;
-        FLastRenderedArrayLayer := Info.ColorAttachments[I].ArrayLayer;
-        FRenderedLayerMask := FRenderedLayerMask or (Cardinal(1) shl Min(Cardinal(31), Info.ColorAttachments[I].ArrayLayer));
-        ColorAttachments[I].imageView := GetSubresourceImageView(
-          Info.ColorAttachments[I].MipLevel,
-          Info.ColorAttachments[I].ArrayLayer);
-      end;
-    end;
+    ColorAttachments[I].imageView := AcquireRenderedSubresourceView(
+      Info.ColorAttachments[I].Texture,
+      Info.ColorAttachments[I].MipLevel,
+      Info.ColorAttachments[I].ArrayLayer);
     ColorAttachments[I].imageLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-    if Info.ColorAttachments[I].LoadOp = loClear then
-      ColorAttachments[I].loadOp := VK_ATTACHMENT_LOAD_OP_CLEAR
-    else if Info.ColorAttachments[I].LoadOp = loDontCare then
-      ColorAttachments[I].loadOp := VK_ATTACHMENT_LOAD_OP_DONT_CARE
-    else
-      ColorAttachments[I].loadOp := VK_ATTACHMENT_LOAD_OP_LOAD;
-    if Info.ColorAttachments[I].StoreOp = soDontCare then
-      ColorAttachments[I].storeOp := VK_ATTACHMENT_STORE_OP_DONT_CARE
-    else
-      ColorAttachments[I].storeOp := VK_ATTACHMENT_STORE_OP_STORE;
+    ColorAttachments[I].loadOp := RHIToVkAttachmentLoadOp(Info.ColorAttachments[I].LoadOp);
+    ColorAttachments[I].storeOp := RHIToVkAttachmentStoreOp(Info.ColorAttachments[I].StoreOp);
     Move(Info.ColorAttachments[I].ClearColor.Data, ColorAttachments[I].clearValue.color.float32, SizeOf(Single) * 4);
 
     if (Info.ColorAttachments[I].ResolveTexture <> nil) and
@@ -1224,15 +1172,10 @@ begin
       if EffResolveMode = rmNone then
         EffResolveMode := rmAverage;
       ColorAttachments[I].resolveMode := RHIToVkResolveMode(EffResolveMode);
-      with Info.ColorAttachments[I].ResolveTexture as TVulkanRHITexture do
-      begin
-        FLastRenderedMipLevel := Info.ColorAttachments[I].MipLevel;
-        FLastRenderedArrayLayer := Info.ColorAttachments[I].ArrayLayer;
-        FRenderedLayerMask := FRenderedLayerMask or (Cardinal(1) shl Min(Cardinal(31), Info.ColorAttachments[I].ArrayLayer));
-        ColorAttachments[I].resolveImageView := GetSubresourceImageView(
-          Info.ColorAttachments[I].MipLevel,
-          Info.ColorAttachments[I].ArrayLayer);
-      end;
+      ColorAttachments[I].resolveImageView := AcquireRenderedSubresourceView(
+        Info.ColorAttachments[I].ResolveTexture,
+        Info.ColorAttachments[I].MipLevel,
+        Info.ColorAttachments[I].ArrayLayer);
       ColorAttachments[I].resolveImageLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
       HasAnyResolve := True;
     end;
@@ -1252,26 +1195,13 @@ begin
   begin
     FillChar(DepthAttachment, SizeOf(DepthAttachment), 0);
     DepthAttachment.sType := VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
-    with Info.DepthAttachment.Texture as TVulkanRHITexture do
-    begin
-      FLastRenderedMipLevel := Info.DepthAttachment.MipLevel;
-      FLastRenderedArrayLayer := Info.DepthAttachment.ArrayLayer;
-      FRenderedLayerMask := FRenderedLayerMask or (Cardinal(1) shl Min(Cardinal(31), Info.DepthAttachment.ArrayLayer));
-      DepthAttachment.imageView := GetSubresourceImageView(
-        Info.DepthAttachment.MipLevel,
-        Info.DepthAttachment.ArrayLayer);
-    end;
+    DepthAttachment.imageView := AcquireRenderedSubresourceView(
+      Info.DepthAttachment.Texture,
+      Info.DepthAttachment.MipLevel,
+      Info.DepthAttachment.ArrayLayer);
     DepthAttachment.imageLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-    if Info.DepthAttachment.LoadOp = loClear then
-      DepthAttachment.loadOp := VK_ATTACHMENT_LOAD_OP_CLEAR
-    else if Info.DepthAttachment.LoadOp = loDontCare then
-      DepthAttachment.loadOp := VK_ATTACHMENT_LOAD_OP_DONT_CARE
-    else
-      DepthAttachment.loadOp := VK_ATTACHMENT_LOAD_OP_LOAD;
-    if Info.DepthAttachment.StoreOp = soDontCare then
-      DepthAttachment.storeOp := VK_ATTACHMENT_STORE_OP_DONT_CARE
-    else
-      DepthAttachment.storeOp := VK_ATTACHMENT_STORE_OP_STORE;
+    DepthAttachment.loadOp := RHIToVkAttachmentLoadOp(Info.DepthAttachment.LoadOp);
+    DepthAttachment.storeOp := RHIToVkAttachmentStoreOp(Info.DepthAttachment.StoreOp);
     DepthAttachment.clearValue.depthStencil.depth := Info.DepthAttachment.ClearDepth;
     DepthAttachment.clearValue.depthStencil.stencil := Info.DepthAttachment.ClearStencil;
 
@@ -1282,13 +1212,10 @@ begin
       if EffResolveMode = rmNone then
         EffResolveMode := rmSampleZero;
       DepthAttachment.resolveMode := RHIToVkResolveMode(EffResolveMode);
-      with Info.DepthAttachment.ResolveTexture as TVulkanRHITexture do
-      begin
-        FLastRenderedMipLevel := Info.DepthAttachment.MipLevel;
-        FLastRenderedArrayLayer := Info.DepthAttachment.ArrayLayer;
-        FRenderedLayerMask := FRenderedLayerMask or (Cardinal(1) shl Min(Cardinal(31), Info.DepthAttachment.ArrayLayer));
-        DepthAttachment.resolveImageView := ImageView;
-      end;
+      DepthAttachment.resolveImageView := AcquireRenderedSubresourceView(
+        Info.DepthAttachment.ResolveTexture,
+        Info.DepthAttachment.MipLevel,
+        Info.DepthAttachment.ArrayLayer);
       DepthAttachment.resolveImageLayout := VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
       HasAnyResolve := True;
     end;
@@ -1303,19 +1230,7 @@ begin
 
   if (FHandle <> nil) and Assigned(vkCmdBeginRendering) then
     vkCmdBeginRendering(FHandle, @RenderInfo);
-  if not Info.ContentsSecondaryCommandBuffers then
-  begin
-    if FViewportPendingReapply then
-      SetViewport(FDynamicViewportRect, FDynamicMinDepth, FDynamicMaxDepth)
-    else
-    if FHandle <> nil then
-      SetViewport(FloatRectangle(Info.RenderArea), 0.0, 1.0);
-    if FScissorPendingReapply then
-      SetScissor(FDynamicScissorRect)
-    else
-    if FHandle <> nil then
-      SetScissor(FDynamicScissorRect);
-  end;
+  ApplyInitialPassViewportAndScissor(Info);
 end;
 
 procedure TVulkanRHICommandList.EndRendering;

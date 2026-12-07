@@ -683,7 +683,7 @@ begin
     SceneFarLit.Load(RootFar, True);
     {$warnings off}
     Viewport.Items.MainScene := SceneFarLit;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Viewport.Items.Add(SceneFarLit);
 
     ColorTex := RealDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm,
@@ -1005,7 +1005,7 @@ begin
     Scene.Load(Root, True);
     {$warnings off}
     Viewport.Items.MainScene := Scene;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Viewport.Items.Add(Scene);
 
     ColorTex := RealDev.CreateTexture(TRHITextureDesc.Create2D(64, 64, pfRGBA8_UNorm,
@@ -1298,7 +1298,7 @@ begin
     Scene.Load(Root, True);
     {$warnings off}
     Viewport.Items.MainScene := Scene;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Viewport.Items.Add(Scene);
 
     { Present 4 consecutive frames (exceeding MaxFramesInFlight=2 and cycling per-image semaphores) }
@@ -1489,7 +1489,7 @@ begin
     Scene.Load(Root, True);
     {$warnings off}
     Viewport.Items.MainScene := Scene;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Viewport.Items.Add(Scene);
 
     Window.Open;
@@ -2005,7 +2005,7 @@ begin
     Scene.Load(Root, True);
     {$warnings off}
     Viewport.Items.MainScene := Scene;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Viewport.Items.Add(Scene);
 
     ColorTexSerial := RealDev.CreateTexture(TRHITextureDesc.Create2D(128, 128, pfRGBA8_UNorm,

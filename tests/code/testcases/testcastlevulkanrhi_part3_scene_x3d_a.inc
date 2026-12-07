@@ -323,7 +323,7 @@ begin
     Viewport.Items.Add(Scene);
     {$warnings off}
     Viewport.Items.MainScene := Scene;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
 
     Viewport.EnsureRHIScreenResources(256, 256, False);
     SePipe := Viewport.GetScreenEffectRHIPipeline(0);
@@ -542,7 +542,7 @@ begin
     Viewport.Items.Add(Scene);
     {$warnings off}
     Viewport.Items.MainScene := Scene;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
 
     Cmd := Device.BeginFrame;
     SetActiveCommandList(Cmd);

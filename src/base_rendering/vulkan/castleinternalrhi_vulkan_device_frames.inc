@@ -824,15 +824,21 @@ end;
 
 function TVulkanRHIDevice.CreateShaderModuleFromGLSL(const AStage: TRHIShaderStage;
   const AGLSLSource: String; const ADebugName: String): TRHIShaderModule;
+
+  procedure ResolveBuiltInOrMinimalSPIRV(out AOutSPIRV: TSPIRVBytecode);
+  begin
+    if not TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(
+         AStage, AGLSLSource, ADebugName, AOutSPIRV) then
+      AOutSPIRV := TCastleShaderCompiler.Instance.GetMinimalValidSPIRVFallback(AStage);
+  end;
+
 var
   SPIRV: TSPIRVBytecode;
 begin
   SPIRV := nil;
   if (AGLSLSource <> '') and ShouldPreferBuiltInInternalPassSPIRV(AGLSLSource, ADebugName) then
   begin
-    if not TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(
-         AStage, AGLSLSource, ADebugName, SPIRV) then
-      SPIRV := TCastleShaderCompiler.Instance.GetMinimalValidSPIRVFallback(AStage);
+    ResolveBuiltInOrMinimalSPIRV(SPIRV);
     if Length(SPIRV) > 0 then
       Exit(CreateShaderModuleFromSPIRV(AStage, @SPIRV[0], Length(SPIRV), ADebugName));
   end;
@@ -852,9 +858,7 @@ begin
     if (AGLSLSource <> '') and
        not TCastleShaderCompiler.Instance.IsRuntimeCompilationAvailable then
     begin
-      if not TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(
-           AStage, AGLSLSource, ADebugName, SPIRV) then
-        SPIRV := TCastleShaderCompiler.Instance.GetMinimalValidSPIRVFallback(AStage);
+      ResolveBuiltInOrMinimalSPIRV(SPIRV);
       if Length(SPIRV) > 0 then
       begin
         TCastleShaderCompiler.Instance.RecordBuiltInFallbackHit;
@@ -913,14 +917,7 @@ var
   HashKey: UInt64;
   FoundPipeline: TVulkanRHIPipeline;
 begin
-  if FPortabilitySubsetCaps.Active then
-    EffDesc := AdaptPipelineDescForPortabilitySubset(ADesc, FPortabilitySubsetCaps)
-  else
-    EffDesc := ADesc;
-  if (FDevice <> nil) and (FPhysicalDevice <> nil) and
-     (EffDesc.DepthAttachmentFormat <> pfUndefined) then
-    EffDesc.DepthAttachmentFormat := NegotiateOptimalPixelFormat(
-      EffDesc.DepthAttachmentFormat, [tuDepthStencil], FPhysicalDevice);
+  EffDesc := NormalizeVkGraphicsPipelineDesc(Self, ADesc, True);
   HashKey := ComputePipelineHash(EffDesc);
   if FPipelineMap.TryGetValue(HashKey, FoundPipeline) then
   begin
@@ -1156,28 +1153,6 @@ begin
   Result := GetPipelineCount;
 end;
 
-function GetVkReadbackBytesPerPixel(const AFormat: TRHIPixelFormat;
-  const AIsDepth: Boolean): PtrUInt;
-begin
-  if AIsDepth then
-  begin
-    if AFormat = pfD16_UNorm then
-      Result := 2
-    else
-      Result := 4;
-    Exit;
-  end;
-  case AFormat of
-    pfRGBA32_Float: Result := 16;
-    pfRGBA16_Float: Result := 8;
-    pfRG16_Float, pfR32_Float: Result := 4;
-    pfR16_Float, pfRG8_UNorm: Result := 2;
-    pfR8_UNorm: Result := 1;
-  else
-    Result := 4;
-  end;
-end;
-
 function Float01ToReadbackByte(const AVal: Single): Byte; inline;
 begin
   Result := Byte(Round(EnsureRange(AVal, 0.0, 1.0) * 255.0));
@@ -1294,14 +1269,37 @@ begin
     ADevice.FMemoryAllocator.InvalidateAllocation(Result.Allocation, 0, AByteSize);
 end;
 
+procedure PrepareVkTextureReadbackGeometry(const AVkTex: TVulkanRHITexture;
+  const AReadArea: TRectangle;
+  out AIsDepth, AFlipVertical: Boolean;
+  out ACopyW, ACopyH, AOffsetX, AOffsetY: Integer;
+  out AByteSize: PtrUInt);
+var
+  SrcW, SrcH: Integer;
+begin
+  AIsDepth := (AVkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0;
+  AFlipVertical := AVkTex.RenderedLayerMask <> 0;
+  SrcW := Max(1, Integer(AVkTex.Desc.Width));
+  SrcH := Max(1, Integer(AVkTex.Desc.Height));
+  ACopyW := EnsureRange(AReadArea.Width, 1, Max(1, SrcW - Max(0, AReadArea.Left)));
+  ACopyH := EnsureRange(AReadArea.Height, 1, Max(1, SrcH - Max(0, AReadArea.Bottom)));
+  AOffsetX := EnsureRange(AReadArea.Left, 0, SrcW - ACopyW);
+  if AFlipVertical then
+    AOffsetY := EnsureRange(SrcH - (Max(0, AReadArea.Bottom) + ACopyH), 0, SrcH - ACopyH)
+  else
+    AOffsetY := EnsureRange(AReadArea.Bottom, 0, SrcH - ACopyH);
+  AByteSize := PtrUInt(ACopyW) * PtrUInt(ACopyH) *
+    GetVkReadbackBytesPerPixel(AVkTex.Desc.Format, AIsDepth);
+end;
+
 function TVulkanRHIDevice.GrabTextureFloatImage(const SourceTexture: TRHITexture;
   const ReadArea: TRectangle): TRGBAlphaFloatImage;
 var
   VkTex: TVulkanRHITexture;
   StagingBuf: TVulkanRHIBuffer;
-  BytesPerPixel, ByteSize, SrcIndex, DstIndex, TotalPixels: PtrUInt;
+  ByteSize, SrcIndex, DstIndex: PtrUInt;
   MappedPixels: Pointer;
-  RowY, ColX, SrcY, SrcW, SrcH, CopyW, CopyH, OffsetX, OffsetY: Integer;
+  RowY, ColX, SrcY, CopyW, CopyH, OffsetX, OffsetY: Integer;
   SrcBytePtr: PByte;
   SrcHalfPtr: PWord;
   SrcFloatPtr: PSingle;
@@ -1315,24 +1313,13 @@ begin
 
   Result := TRGBAlphaFloatImage.Create(ReadArea.Width, ReadArea.Height);
   VkTex := SourceTexture as TVulkanRHITexture;
+  if (not VkTex.FOwnsImage) and (VkTex.FPresentReadbackShadow <> nil) then
+    VkTex := VkTex.FPresentReadbackShadow;
   if (FDevice = nil) or not Assigned(vkCmdCopyImageToBuffer) then
     Exit;
 
-  IsDepth := (VkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0;
-  FlipVertical := VkTex.RenderedLayerMask <> 0;
-  SrcW := Max(1, Integer(VkTex.Desc.Width));
-  SrcH := Max(1, Integer(VkTex.Desc.Height));
-  CopyW := EnsureRange(ReadArea.Width, 1, Max(1, SrcW - Max(0, ReadArea.Left)));
-  CopyH := EnsureRange(ReadArea.Height, 1, Max(1, SrcH - Max(0, ReadArea.Bottom)));
-  OffsetX := EnsureRange(ReadArea.Left, 0, SrcW - CopyW);
-  if FlipVertical then
-    OffsetY := EnsureRange(SrcH - (Max(0, ReadArea.Bottom) + CopyH), 0, SrcH - CopyH)
-  else
-    OffsetY := EnsureRange(ReadArea.Bottom, 0, SrcH - CopyH);
-
-  TotalPixels := PtrUInt(CopyW) * PtrUInt(CopyH);
-  BytesPerPixel := GetVkReadbackBytesPerPixel(VkTex.Desc.Format, IsDepth);
-  ByteSize := TotalPixels * BytesPerPixel;
+  PrepareVkTextureReadbackGeometry(VkTex, ReadArea,
+    IsDepth, FlipVertical, CopyW, CopyH, OffsetX, OffsetY, ByteSize);
   StagingBuf := ReadbackVkTextureRegionToStaging(
     Self, VkTex, OffsetX, OffsetY, Cardinal(CopyW), Cardinal(CopyH),
     0, 0, ByteSize, 'GrabTextureFloatStaging');
@@ -1556,10 +1543,9 @@ function TVulkanRHIDevice.GrabTextureImage(const SourceTexture: TRHITexture;
 var
   VkTex: TVulkanRHITexture;
   StagingBuf: TVulkanRHIBuffer;
-  BytesPerPixel, ByteSize: PtrUInt;
+  ByteSize, SrcIndex, DstIndex: PtrUInt;
   MappedPixels: Pointer;
   RowY, ColX, SrcX, SrcY, SrcW, SrcH, CopyW, CopyH, OffsetX, OffsetY: Integer;
-  SrcIndex, DstIndex, TotalPixels: PtrUInt;
   DstPtr: PByte;
   IsDepth, FlipVertical: Boolean;
 begin
@@ -1592,21 +1578,8 @@ begin
     Exit;
   end;
 
-  IsDepth := (VkTex.AspectMask and VK_IMAGE_ASPECT_DEPTH_BIT) <> 0;
-  FlipVertical := VkTex.RenderedLayerMask <> 0;
-  SrcW := Max(1, Integer(VkTex.Desc.Width));
-  SrcH := Max(1, Integer(VkTex.Desc.Height));
-  CopyW := EnsureRange(ReadArea.Width, 1, Max(1, SrcW - Max(0, ReadArea.Left)));
-  CopyH := EnsureRange(ReadArea.Height, 1, Max(1, SrcH - Max(0, ReadArea.Bottom)));
-  OffsetX := EnsureRange(ReadArea.Left, 0, SrcW - CopyW);
-  if FlipVertical then
-    OffsetY := EnsureRange(SrcH - (Max(0, ReadArea.Bottom) + CopyH), 0, SrcH - CopyH)
-  else
-    OffsetY := EnsureRange(ReadArea.Bottom, 0, SrcH - CopyH);
-
-  TotalPixels := PtrUInt(CopyW) * PtrUInt(CopyH);
-  BytesPerPixel := GetVkReadbackBytesPerPixel(VkTex.Desc.Format, IsDepth);
-  ByteSize := TotalPixels * BytesPerPixel;
+  PrepareVkTextureReadbackGeometry(VkTex, ReadArea,
+    IsDepth, FlipVertical, CopyW, CopyH, OffsetX, OffsetY, ByteSize);
   StagingBuf := ReadbackVkTextureRegionToStaging(
     Self, VkTex, OffsetX, OffsetY, Cardinal(CopyW), Cardinal(CopyH),
     0, 0, ByteSize, 'GrabTextureStaging');

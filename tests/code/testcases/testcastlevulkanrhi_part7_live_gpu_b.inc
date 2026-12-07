@@ -191,7 +191,7 @@ begin
     ShadowScene.Load(ShadowRoot, True);
     {$warnings off}
     Viewport.Items.MainScene := ShadowScene;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Viewport.Items.Add(ShadowScene);
 
     { Render 1: Hardware Depth Comparison Shadow Map (sampler2DShadow) }
@@ -309,7 +309,7 @@ begin
     SkinScene.Load(SkinRoot, True);
     {$warnings off}
     Viewport.Items.MainScene := SkinScene;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Viewport.Items.Add(SkinScene);
 
     { Pose 0: Joint1 at (0, 0, 0) -> skinned quad at screen center (64, 64), empty at right (102, 64) }
@@ -459,7 +459,7 @@ procedure TTestCastleVulkanRHI.TestRealOpenGLVsVulkanPBRMetallicRoughnessVisualP
     Sc.Load(Root, True);
     {$warnings off}
     Vp.Items.MainScene := Sc;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Vp.Items.Add(Sc);
   end;
 
@@ -552,7 +552,7 @@ procedure TTestCastleVulkanRHI.TestRealOpenGLVsVulkanPBRMetallicRoughnessVisualP
     Sc.Load(Root, True);
     {$warnings off}
     Vp.Items.MainScene := Sc;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Vp.Items.Add(Sc);
   end;
 
@@ -1355,7 +1355,7 @@ begin
     Scene.Load(Root, True);
     {$warnings off}
     Viewport.Items.MainScene := Scene;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     Viewport.Items.Add(Scene);
 
     RealCmd := RealDev.BeginOffscreenFrame as TVulkanRHICommandList;

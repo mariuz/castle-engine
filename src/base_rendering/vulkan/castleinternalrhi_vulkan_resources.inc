@@ -453,6 +453,8 @@
     procedure ResetCommandPoolOrBuffer(const AContext: String);
     procedure EmitPrePassAttachmentBarriers(const AInfo: TRHIRenderingInfo);
     procedure ResetCommandTrackingState;
+    procedure CacheActiveRenderingDimensions(const AInfo: TRHIRenderingInfo);
+    procedure ApplyInitialPassViewportAndScissor(const AInfo: TRHIRenderingInfo);
     function GetBoundDescriptorSet(const ASetIndex: Cardinal): TRHIDescriptorSet;
     procedure ComputeVkScissorRect(const ARect: TRectangle; out AVkRect: VkRect2D);
   public

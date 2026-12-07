@@ -906,6 +906,46 @@ begin
   end;
 end;
 
+function RHIToVkAttachmentLoadOp(const AOp: TRHIAttachmentLoadOp): VkAttachmentLoadOp;
+begin
+  case AOp of
+    loLoad:     Result := VK_ATTACHMENT_LOAD_OP_LOAD;
+    loClear:    Result := VK_ATTACHMENT_LOAD_OP_CLEAR;
+    loDontCare: Result := VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    else        Result := VK_ATTACHMENT_LOAD_OP_LOAD;
+  end;
+end;
+
+function RHIToVkAttachmentStoreOp(const AOp: TRHIAttachmentStoreOp): VkAttachmentStoreOp;
+begin
+  case AOp of
+    soDontCare: Result := VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    else        Result := VK_ATTACHMENT_STORE_OP_STORE;
+  end;
+end;
+
+function GetVkReadbackBytesPerPixel(const AFormat: TRHIPixelFormat;
+  const AIsDepth: Boolean): PtrUInt;
+begin
+  if AIsDepth then
+  begin
+    if AFormat = pfD16_UNorm then
+      Result := 2
+    else
+      Result := 4;
+    Exit;
+  end;
+  case AFormat of
+    pfRGBA32_Float: Result := 16;
+    pfRGBA16_Float: Result := 8;
+    pfRG16_Float, pfR32_Float: Result := 4;
+    pfR16_Float, pfRG8_UNorm: Result := 2;
+    pfR8_UNorm: Result := 1;
+  else
+    Result := 4;
+  end;
+end;
+
 function RHIToVkShaderStageFlags(const Stages: TRHIShaderStageFlags): VkShaderStageFlags;
 begin
   Result := 0;

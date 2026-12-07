@@ -1229,7 +1229,10 @@ begin
         Max(Cardinal(1), Caps.minImageExtent.height), Caps.maxImageExtent.height);
     end;
 
-    ImageCount := Max(Cardinal(2), Caps.minImageCount);
+    { Khronos / AMD / NVIDIA WSI Best Practice: request minImageCount + 1 (at least 3 when
+      permitted by maxImageCount) so vkAcquireNextImageKHR does not stall waiting on the
+      presentation engine to release the scanned-out backbuffer in FIFO / MAILBOX modes. }
+    ImageCount := Max(Cardinal(3), Caps.minImageCount + 1);
     if (Caps.maxImageCount > 0) and (ImageCount > Caps.maxImageCount) then
       ImageCount := Caps.maxImageCount;
 

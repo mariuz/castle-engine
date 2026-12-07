@@ -4204,7 +4204,7 @@ begin
     BmpFont := TCastleBitmapFont.Create(nil);
     {$warnings off}
     BmpFont.Load(BmpImg, 8, 8, 0, 2);
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     BmpFont.PrepareResources;
 
     Cmd.BeginRecording;
