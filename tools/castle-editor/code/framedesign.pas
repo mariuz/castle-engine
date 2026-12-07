@@ -52,7 +52,7 @@ uses
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
-  ToolChaosVehicleAeroTherm;
+  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1153,6 +1153,8 @@ type
       MenuTreeViewItemDynamicMeshBvhSculpt: TMenuItem;
       ButtonChaosVehicleAeroTherm: TSpeedButton;
       MenuTreeViewItemChaosVehicleAeroTherm: TMenuItem;
+      ButtonAutomationDriverSlate: TSpeedButton;
+      MenuTreeViewItemAutomationDriverSlate: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2010,6 +2012,8 @@ type
     procedure MenuTreeViewItemDynamicMeshBvhSculptClick(Sender: TObject);
     procedure ButtonChaosVehicleAeroThermClick(Sender: TObject);
     procedure MenuTreeViewItemChaosVehicleAeroThermClick(Sender: TObject);
+    procedure ButtonAutomationDriverSlateClick(Sender: TObject);
+    procedure MenuTreeViewItemAutomationDriverSlateClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3666,6 +3670,7 @@ type
     procedure ShowMassReplicationBubbleDialog;
     procedure ShowDynamicMeshBvhSculptDialog;
     procedure ShowChaosVehicleAeroThermDialog;
+    procedure ShowAutomationDriverSlateDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3699,7 +3704,7 @@ uses
   FormCsvProfilerPerfReport, FormTemporalSuperRes, FormFastGeoStreaming,
   FormLumenHwrtHitLighting, FormGasPredictionKey, FormControlRigPhysics,
   FormCommonLoadingScreen, FormMassReplicationBubble, FormDynamicMeshBvhSculpt,
-  FormChaosVehicleAeroTherm, CastleComponentEditorDesigner;
+  FormChaosVehicleAeroTherm, FormAutomationDriverSlate, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10818,6 +10823,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonChaosVehicleAeroTherm,
       PanelMiddleTop.GetControlIndex(ButtonDynamicMeshBvhSculpt) + 1);
 
+  ButtonAutomationDriverSlate := TSpeedButton.Create(Self);
+  ButtonAutomationDriverSlate.Caption := 'AutoDrv';
+  ButtonAutomationDriverSlate.Hint := 'UE 5.5 Automation Driver Slate UI Locator & WCAG Crawler Studio (IAutomationDriver)' + NL +
+    'By::Id headless Slate locators, focus-trap detector & WCAG 2.1 AA gate (210 Studios!)';
+  ButtonAutomationDriverSlate.ShowHint := true;
+  ButtonAutomationDriverSlate.AutoSize := true;
+  ButtonAutomationDriverSlate.Constraints.MinHeight := 30;
+  ButtonAutomationDriverSlate.Constraints.MinWidth := 62;
+  ButtonAutomationDriverSlate.BorderSpacing.Left := 2;
+  ButtonAutomationDriverSlate.OnClick := @ButtonAutomationDriverSlateClick;
+  ButtonAutomationDriverSlate.Parent := PanelMiddleTop;
+  if ButtonChaosVehicleAeroTherm.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonAutomationDriverSlate,
+      PanelMiddleTop.GetControlIndex(ButtonChaosVehicleAeroTherm) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14716,6 +14736,11 @@ begin
   MenuTreeViewItemChaosVehicleAeroTherm.OnClick := @MenuTreeViewItemChaosVehicleAeroThermClick;
   MenuTreeView.Items.Add(MenuTreeViewItemChaosVehicleAeroTherm);
 
+  MenuTreeViewItemAutomationDriverSlate := TMenuItem.Create(Self);
+  MenuTreeViewItemAutomationDriverSlate.Caption := 'Automation Driver Slate UI Locator & WCAG Crawler Studio (IAutomationDriver)...';
+  MenuTreeViewItemAutomationDriverSlate.OnClick := @MenuTreeViewItemAutomationDriverSlateClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemAutomationDriverSlate);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14762,7 +14787,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (209)';
+    ButtonStudioHub.Caption := 'Studios (210)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60657,6 +60682,7 @@ begin
   else if SameText(AStudioId, 'mass_replication_iris_bubble') then ShowMassReplicationBubbleDialog
   else if SameText(AStudioId, 'dynamic_mesh_bvh_boolean_sculpt') then ShowDynamicMeshBvhSculptDialog
   else if SameText(AStudioId, 'chaos_vehicles_aerodynamics_downforce') then ShowChaosVehicleAeroThermDialog
+  else if SameText(AStudioId, 'unreal_automation_driver_slate_uitest') then ShowAutomationDriverSlateDialog
   else
     Result := False;
 end;
@@ -65742,6 +65768,35 @@ begin
   ShowChaosVehicleAeroThermDialog;
 end;
 
+procedure TDesignFrame.ShowAutomationDriverSlateDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('unreal_automation_driver_slate_uitest');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('unreal_automation_driver_slate_uitest');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TAutomationDriverSlateForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('unreal_automation_driver_slate_uitest', Dlg);
+end;
+
+procedure TDesignFrame.ButtonAutomationDriverSlateClick(Sender: TObject);
+begin
+  ShowAutomationDriverSlateDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemAutomationDriverSlateClick(Sender: TObject);
+begin
+  ShowAutomationDriverSlateDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -66023,7 +66078,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  209 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  210 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

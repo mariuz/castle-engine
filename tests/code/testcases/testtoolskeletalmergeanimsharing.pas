@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(209, TStudioHubManager.StudioCount);
+  AssertEquals(210, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('skeletal_mesh_merge_anim_sharing', Entry));
   AssertEquals(472, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(132, ToolsArr.Count);
+      AssertEquals(133, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(12, PayloadObj.Integers['evaluatedAnimInstances']);
-        AssertEquals(209, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(210, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

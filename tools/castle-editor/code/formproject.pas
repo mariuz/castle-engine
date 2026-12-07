@@ -803,6 +803,7 @@ type
       MenuItemMassReplicationBubble: TMenuItem;
       MenuItemDynamicMeshBvhSculpt: TMenuItem;
       MenuItemChaosVehicleAeroTherm: TMenuItem;
+      MenuItemAutomationDriverSlate: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1026,6 +1027,7 @@ type
     procedure MenuItemMassReplicationBubbleClick(Sender: TObject);
     procedure MenuItemDynamicMeshBvhSculptClick(Sender: TObject);
     procedure MenuItemChaosVehicleAeroThermClick(Sender: TObject);
+    procedure MenuItemAutomationDriverSlateClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3702,6 +3704,11 @@ begin
   MenuItemChaosVehicleAeroTherm.Caption := 'Chaos Vehicles Aerofoil Downforce, DRS & Tire Thermal Studio (FVehicleAerofoilConfig)...';
   MenuItemChaosVehicleAeroTherm.OnClick := @MenuItemChaosVehicleAeroThermClick;
   MenuItemDesign.Add(MenuItemChaosVehicleAeroTherm);
+
+  MenuItemAutomationDriverSlate := TMenuItem.Create(MenuItemDesign);
+  MenuItemAutomationDriverSlate.Caption := 'Automation Driver Slate UI Locator & WCAG Crawler Studio (IAutomationDriver)...';
+  MenuItemAutomationDriverSlate.OnClick := @MenuItemAutomationDriverSlateClick;
+  MenuItemDesign.Add(MenuItemAutomationDriverSlate);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8005,6 +8012,12 @@ procedure TProjectForm.MenuItemChaosVehicleAeroThermClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowChaosVehicleAeroThermDialog;
+end;
+
+procedure TProjectForm.MenuItemAutomationDriverSlateClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowAutomationDriverSlateDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

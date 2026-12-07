@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="452">
+    <Units Count="454">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2342,6 +2342,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormChaosVehicleAeroTherm"/>
       </Unit451>
+      <Unit452>
+        <Filename Value="../common-code/toolautomationdriverslate.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolAutomationDriverSlate"/>
+      </Unit452>
+      <Unit453>
+        <Filename Value="code/formautomationdriverslate.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormAutomationDriverSlate"/>
+      </Unit453>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

@@ -317,6 +317,7 @@ uses
   TestToolMassReplicationBubble,
   TestToolDynamicMeshBvhSculpt,
   TestToolChaosVehicleAeroTherm,
+  TestToolAutomationDriverSlate,
   TestCastleVulkanRHI;
 
 implementation

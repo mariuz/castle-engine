@@ -214,7 +214,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
-  ToolChaosVehicleAeroTherm;
+  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1938,6 +1938,12 @@ begin
   AddToolDef('cge_evaluate_vehicle_aero_thermals',
     'Evaluate UE 5.5 Chaos Vehicles FVehicleAerofoilConfig splitter/wing downforce, DRS drag reduction, and 3-layer tire thermals.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('spec', MakePropSchema('string', 'Slate Automation Driver spec: by_id_wcag, gamepad_focus, or fragile_pixel (default by_id_wcag).'));
+  AddToolDef('cge_drive_slate_automation_spec',
+    'Run UE 5.5 IAutomationDriver headless Slate By::Id / By::Path UI locator, focus-trap, and WCAG 2.1 AA contrast crawler.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2484,6 +2490,9 @@ var
   VehAerEv: TChaosVehicleAeroThermalEvaluator;
   VehAerModeStr: String;
   VehAerRep: TVehicleAeroThermalReport;
+  AutDrvEv: TSlateAutomationDriverRunner;
+  AutDrvSpecStr: String;
+  AutDrvRep: TSlateAutomationDriverReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9843,6 +9852,53 @@ begin
       end;
     finally
       FreeAndNil(VehAerEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_drive_slate_automation_spec' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    AutDrvSpecStr := 'by_id_wcag';
+    if ArgsObj <> nil then
+      AutDrvSpecStr := LowerCase(ArgsObj.Get('spec', 'by_id_wcag'));
+
+    AutDrvEv := TSlateAutomationDriverRunner.Create;
+    try
+      if AutDrvSpecStr = 'gamepad_focus' then
+        AutDrvEv.Spec := sadGamepadChordFocusCycleAudit
+      else if AutDrvSpecStr = 'fragile_pixel' then
+        AutDrvEv.Spec := sadFragilePixelCoordAndFocusTrapFail
+      else
+        AutDrvEv.Spec := sadSemanticByIdAndWcagPass;
+
+      AutDrvRep := AutDrvEv.RunAutomationSpec;
+      AutDrvEv.SpawnSlateWidgetAuditTreeInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Drive Slate Automation Spec');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', AutDrvRep.ExecutedSteps > 0);
+        OutPayload.Add('suiteGatePassed', AutDrvRep.SuiteGatePassed);
+        OutPayload.Add('passedSteps', AutDrvRep.PassedSteps);
+        OutPayload.Add('focusTrapViolations', AutDrvRep.FocusTrapViolations);
+        OutPayload.Add('minWcagContrastRatio', AutDrvRep.MinWcagContrastRatio);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(AutDrvEv);
     end;
     Exit;
   end;

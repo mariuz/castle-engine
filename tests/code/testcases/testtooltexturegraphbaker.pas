@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(209, TStudioHubManager.StudioCount);
+  AssertEquals(210, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('texture_graph_procedural_baker', Entry));
   AssertEquals(463, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(132, ToolsArr.Count);
+      AssertEquals(133, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(4096, PayloadObj.Integers['outputResolutionPx']);
-        AssertEquals(209, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(210, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

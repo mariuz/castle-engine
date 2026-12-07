@@ -891,6 +891,9 @@ begin
   Reg('chaos_vehicles_aerodynamics_downforce', 'Chaos Vehicles Aerofoil Downforce, DRS & Tire Thermal Studio (FVehicleAerofoilConfig)', 'VehAero',
     shcCharactersAiGas, 489, 'chaosvehicles fvehicleaerofoilconfig uchaosvehiclemovementcomponent downforce splitter diffuser rear wing drs drag reduction slipstream draft wake tire core carcass surface thermal grip mcp',
     'FVehicleAerofoilConfig 9,420 N splitter/diffuser downforce, DRS -28% drag & 94 C 3-layer tire grip window (132nd MCP).');
+  Reg('unreal_automation_driver_slate_uitest', 'Automation Driver Slate UI Locator & WCAG Crawler Studio (IAutomationDriver)', 'AutoDrv',
+    shcPerformanceQaDeploy, 490, 'automationdriver iautomationdriver fautomationdrivermodule by::id by::path by::cursor slate headless ui locator chord sequence focus trap wcag contrast accessibility crawler 210 studios 133 mcp',
+    'IAutomationDriver By::Id headless Slate locator, gamepad focus-trap detector & WCAG 2.1 AA 7.8:1 gate (210 UE Studios Milestone — 133rd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
