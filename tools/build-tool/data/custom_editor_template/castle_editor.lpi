@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="438">
+    <Units Count="440">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2272,6 +2272,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormFastGeoStreaming"/>
       </Unit437>
+      <Unit438>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toollumenhwrthitlighting.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolLumenHwrtHitLighting"/>
+      </Unit438>
+      <Unit439>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formlumenhwrthitlighting.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormLumenHwrtHitLighting"/>
+      </Unit439>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

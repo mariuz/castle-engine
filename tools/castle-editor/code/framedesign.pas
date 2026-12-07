@@ -49,7 +49,8 @@ uses
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
-  ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming;
+  ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
+  ToolLumenHwrtHitLighting;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1136,6 +1137,8 @@ type
       MenuTreeViewItemTemporalSuperRes: TMenuItem;
       ButtonFastGeoStreaming: TSpeedButton;
       MenuTreeViewItemFastGeoStreaming: TMenuItem;
+      ButtonLumenHwrtHitLighting: TSpeedButton;
+      MenuTreeViewItemLumenHwrtHitLighting: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1979,6 +1982,8 @@ type
     procedure MenuTreeViewItemTemporalSuperResClick(Sender: TObject);
     procedure ButtonFastGeoStreamingClick(Sender: TObject);
     procedure MenuTreeViewItemFastGeoStreamingClick(Sender: TObject);
+    procedure ButtonLumenHwrtHitLightingClick(Sender: TObject);
+    procedure MenuTreeViewItemLumenHwrtHitLightingClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3628,6 +3633,7 @@ type
     procedure ShowCsvProfilerPerfReportDialog;
     procedure ShowTemporalSuperResDialog;
     procedure ShowFastGeoStreamingDialog;
+    procedure ShowLumenHwrtHitLightingDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3658,7 +3664,8 @@ uses
   FormAnimationWarping, FormSkeletalMergeAnimSharing, FormSubstrateGlintLut,
   FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm,
   FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt,
-  FormCsvProfilerPerfReport, FormTemporalSuperRes, FormFastGeoStreaming, CastleComponentEditorDesigner;
+  FormCsvProfilerPerfReport, FormTemporalSuperRes, FormFastGeoStreaming,
+  FormLumenHwrtHitLighting, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10672,6 +10679,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonFastGeoStreaming,
       PanelMiddleTop.GetControlIndex(ButtonTemporalSuperRes) + 1);
 
+  ButtonLumenHwrtHitLighting := TSpeedButton.Create(Self);
+  ButtonLumenHwrtHitLighting.Caption := 'LumHWRT';
+  ButtonLumenHwrtHitLighting.Hint := 'UE 5.5 Lumen Hardware Ray Tracing Hit Lighting Studio (r.Lumen.HardwareRayTracing)' + NL +
+    'TLAS/BLAS Hit Lighting dynamic skinned reflections & Surface Cache GI';
+  ButtonLumenHwrtHitLighting.ShowHint := true;
+  ButtonLumenHwrtHitLighting.AutoSize := true;
+  ButtonLumenHwrtHitLighting.Constraints.MinHeight := 30;
+  ButtonLumenHwrtHitLighting.Constraints.MinWidth := 62;
+  ButtonLumenHwrtHitLighting.BorderSpacing.Left := 2;
+  ButtonLumenHwrtHitLighting.OnClick := @ButtonLumenHwrtHitLightingClick;
+  ButtonLumenHwrtHitLighting.Parent := PanelMiddleTop;
+  if ButtonFastGeoStreaming.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonLumenHwrtHitLighting,
+      PanelMiddleTop.GetControlIndex(ButtonFastGeoStreaming) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14535,6 +14557,11 @@ begin
   MenuTreeViewItemFastGeoStreaming.OnClick := @MenuTreeViewItemFastGeoStreamingClick;
   MenuTreeView.Items.Add(MenuTreeViewItemFastGeoStreaming);
 
+  MenuTreeViewItemLumenHwrtHitLighting := TMenuItem.Create(Self);
+  MenuTreeViewItemLumenHwrtHitLighting.Caption := 'Lumen Hardware Ray Tracing Hit Lighting Studio (r.Lumen.HardwareRayTracing)...';
+  MenuTreeViewItemLumenHwrtHitLighting.OnClick := @MenuTreeViewItemLumenHwrtHitLightingClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemLumenHwrtHitLighting);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14581,7 +14608,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (202)';
+    ButtonStudioHub.Caption := 'Studios (203)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60469,6 +60496,7 @@ begin
   else if SameText(AStudioId, 'csv_profiler_perfreport_gate') then ShowCsvProfilerPerfReportDialog
   else if SameText(AStudioId, 'temporal_super_resolution_tsr') then ShowTemporalSuperResDialog
   else if SameText(AStudioId, 'fastgeo_streaming_world_partition') then ShowFastGeoStreamingDialog
+  else if SameText(AStudioId, 'lumen_hardware_rt_hit_lighting') then ShowLumenHwrtHitLightingDialog
   else
     Result := False;
 end;
@@ -65351,6 +65379,35 @@ begin
   ShowFastGeoStreamingDialog;
 end;
 
+procedure TDesignFrame.ShowLumenHwrtHitLightingDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('lumen_hardware_rt_hit_lighting');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('lumen_hardware_rt_hit_lighting');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TLumenHwrtHitLightingForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('lumen_hardware_rt_hit_lighting', Dlg);
+end;
+
+procedure TDesignFrame.ButtonLumenHwrtHitLightingClick(Sender: TObject);
+begin
+  ShowLumenHwrtHitLightingDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemLumenHwrtHitLightingClick(Sender: TObject);
+begin
+  ShowLumenHwrtHitLightingDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65632,7 +65689,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  202 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  203 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

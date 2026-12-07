@@ -310,6 +310,7 @@ uses
   TestToolCsvProfilerPerfReport,
   TestToolTemporalSuperRes,
   TestToolFastGeoStreaming,
+  TestToolLumenHwrtHitLighting,
   TestCastleVulkanRHI;
 
 implementation

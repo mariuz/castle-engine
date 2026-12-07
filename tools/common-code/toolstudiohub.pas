@@ -870,6 +870,9 @@ begin
   Reg('fastgeo_streaming_world_partition', 'FastGeo Actorless World Partition Streaming Studio (FFastGeoContainer)', 'FastGeo',
     shcWorldEnvironment, 482, 'fastgeo fastgeostreaming ffastgeocontainer ufastgeoworldsubsystem world partition static geometry actorless componentless postload registercomponent zero hitch cell stream mcp',
     'FFastGeoContainer actorless World Partition RHI streaming cutting GameThread cell hitches by 98.7% (0.19 ms — 125th MCP).');
+  Reg('lumen_hardware_rt_hit_lighting', 'Lumen Hardware Ray Tracing Hit Lighting Studio (r.Lumen.HardwareRayTracing)', 'LumHWRT',
+    shcMaterialsVfxLighting, 483, 'lumen hardware ray tracing hwrt r.lumen.hardwareraytracing hit lighting surface cache fallback inline rayquery bvh tlas blas mirror reflection gi mcp',
+    'FLumenHardwareRayTracing TLAS/BLAS Hit Lighting reflections + Surface Cache GI (-43.2 dB mirror RMSE — 126th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

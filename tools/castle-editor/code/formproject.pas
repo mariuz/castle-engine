@@ -796,6 +796,7 @@ type
       MenuItemCsvProfilerPerfReport: TMenuItem;
       MenuItemTemporalSuperRes: TMenuItem;
       MenuItemFastGeoStreaming: TMenuItem;
+      MenuItemLumenHwrtHitLighting: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1012,6 +1013,7 @@ type
     procedure MenuItemCsvProfilerPerfReportClick(Sender: TObject);
     procedure MenuItemTemporalSuperResClick(Sender: TObject);
     procedure MenuItemFastGeoStreamingClick(Sender: TObject);
+    procedure MenuItemLumenHwrtHitLightingClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3653,6 +3655,11 @@ begin
   MenuItemFastGeoStreaming.Caption := 'FastGeo Actorless World Partition Streaming Studio (FFastGeoContainer)...';
   MenuItemFastGeoStreaming.OnClick := @MenuItemFastGeoStreamingClick;
   MenuItemDesign.Add(MenuItemFastGeoStreaming);
+
+  MenuItemLumenHwrtHitLighting := TMenuItem.Create(MenuItemDesign);
+  MenuItemLumenHwrtHitLighting.Caption := 'Lumen Hardware Ray Tracing Hit Lighting Studio (r.Lumen.HardwareRayTracing)...';
+  MenuItemLumenHwrtHitLighting.OnClick := @MenuItemLumenHwrtHitLightingClick;
+  MenuItemDesign.Add(MenuItemLumenHwrtHitLighting);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7914,6 +7921,12 @@ procedure TProjectForm.MenuItemFastGeoStreamingClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowFastGeoStreamingDialog;
+end;
+
+procedure TProjectForm.MenuItemLumenHwrtHitLightingClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowLumenHwrtHitLightingDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

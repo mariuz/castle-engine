@@ -211,7 +211,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
-  ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming;
+  ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
+  ToolLumenHwrtHitLighting;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1893,6 +1894,12 @@ begin
   AddToolDef('cge_stream_fastgeo_containers',
     'Stream UE 5.5 FFastGeoContainer actorless World Partition static geometry cells directly to RenderThread/RHI.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Lumen HWRT mode: hybrid_hitlighting, full_hitlighting, or software_sdf (default hybrid_hitlighting).'));
+  AddToolDef('cge_trace_lumen_hwrt_hitlighting',
+    'Evaluate UE 5.5 Lumen Hardware Ray Tracing TLAS/BLAS Hit Lighting reflections and Surface Cache GI.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2418,6 +2425,9 @@ var
   FstGeoSt: TFastGeoWorldStreamer;
   FstGeoModeStr: String;
   FstGeoRep: TFastGeoStreamingReport;
+  LumHwEv: TLumenHwrtHitLightingTracer;
+  LumHwModeStr: String;
+  LumHwRep: TLumenHwrtHitLightingReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9454,6 +9464,52 @@ begin
       end;
     finally
       FreeAndNil(FstGeoSt);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_trace_lumen_hwrt_hitlighting' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    LumHwModeStr := 'hybrid_hitlighting';
+    if ArgsObj <> nil then
+      LumHwModeStr := LowerCase(ArgsObj.Get('mode', 'hybrid_hitlighting'));
+
+    LumHwEv := TLumenHwrtHitLightingTracer.Create;
+    try
+      if LumHwModeStr = 'full_hitlighting' then
+        LumHwEv.Mode := lhmFullHitLightingGiAndReflections
+      else if LumHwModeStr = 'software_sdf' then
+        LumHwEv.Mode := lhmSoftwareSdfSurfaceCacheFallback
+      else
+        LumHwEv.Mode := lhmHitLightingReflectionsCacheGi;
+
+      LumHwRep := LumHwEv.EvaluateLumenHwrt;
+      LumHwEv.SpawnMirrorCornellStageInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Trace Lumen HWRT HitLighting');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', LumHwRep.TlasInstanceCount > 0);
+        OutPayload.Add('skinnedDynamicReflectionOk', LumHwRep.SkinnedDynamicReflectionOk);
+        OutPayload.Add('mirrorReflectionRmseDb', LumHwRep.MirrorReflectionRmseDb);
+        OutPayload.Add('totalLumenHwrtGpuMs', LumHwRep.TotalLumenHwrtGpuMs);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(LumHwEv);
     end;
     Exit;
   end;
