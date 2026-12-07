@@ -298,6 +298,7 @@ uses
   TestToolPcgGpuComputeHlsl,
   TestToolMaterialAnalyzerVgpr,
   TestToolProjectLauncherDlc,
+  TestToolAnimationWarping,
   TestCastleVulkanRHI;
 
 implementation

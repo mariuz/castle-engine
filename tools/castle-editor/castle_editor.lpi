@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="414">
+    <Units Count="416">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2152,6 +2152,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormProjectLauncherDlc"/>
       </Unit413>
+      <Unit414>
+        <Filename Value="../common-code/toolanimationwarping.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolAnimationWarping"/>
+      </Unit414>
+      <Unit415>
+        <Filename Value="code/formanimationwarping.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormAnimationWarping"/>
+      </Unit415>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

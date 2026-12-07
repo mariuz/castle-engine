@@ -784,6 +784,7 @@ type
       MenuItemPcgGpuComputeHlsl: TMenuItem;
       MenuItemMaterialAnalyzerVgpr: TMenuItem;
       MenuItemProjectLauncherDlc: TMenuItem;
+      MenuItemAnimationWarping: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -988,6 +989,7 @@ type
     procedure MenuItemPcgGpuComputeHlslClick(Sender: TObject);
     procedure MenuItemMaterialAnalyzerVgprClick(Sender: TObject);
     procedure MenuItemProjectLauncherDlcClick(Sender: TObject);
+    procedure MenuItemAnimationWarpingClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3569,6 +3571,11 @@ begin
   MenuItemProjectLauncherDlc.Caption := 'Project Launcher & DLC Release Matrix Studio (SProjectLauncher)...';
   MenuItemProjectLauncherDlc.OnClick := @MenuItemProjectLauncherDlcClick;
   MenuItemDesign.Add(MenuItemProjectLauncherDlc);
+
+  MenuItemAnimationWarping := TMenuItem.Create(MenuItemDesign);
+  MenuItemAnimationWarping.Caption := 'Animation Warping Orientation, Stride & Slope Studio (AnimationWarping)...';
+  MenuItemAnimationWarping.OnClick := @MenuItemAnimationWarpingClick;
+  MenuItemDesign.Add(MenuItemAnimationWarping);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7758,6 +7765,12 @@ procedure TProjectForm.MenuItemProjectLauncherDlcClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowProjectLauncherDlcDialog;
+end;
+
+procedure TProjectForm.MenuItemAnimationWarpingClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowAnimationWarpingDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

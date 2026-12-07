@@ -830,6 +830,11 @@ begin
   Reg('project_launcher_dlc_cook_matrix', 'Project Launcher & DLC Release Matrix Studio (SProjectLauncher)', 'PrjLnch',
     shcPerformanceQaDeploy, 470, 'project launcher sprojectlauncher unrealfrontend custom launch profile release version assetregistry patch delta dlc plugin cook stage deploy device manager 190 milestone mcp',
     'SProjectLauncher Release Version AssetRegistry subtraction, 94.4% smaller patch .utoc & 4-platform deploy (113th MCP — 190th Studio).');
+
+  { Horizon 21 (Phases 471-480 — Animation Warping, Skeletal Merge & AnimSharing, Substrate Glints & Specular LUT, Sparse Volume Textures VDB, Chaos Flesh Muscles, AudioMotorSim, Networked Physics Rewind, Camera Calibration ULensFile, RigVM Bytecode Optimizer & CSV Profiler PerfReport -> HISTORIC 200 UE Studios & 123 MCP Tools!) }
+  Reg('animation_warping_stride_slope', 'Animation Warping Orientation, Stride & Slope Studio (AnimationWarping)', 'AnimWrp',
+    shcCharactersAiGas, 471, 'animation warping fanimnode_orientationwarping fanimnode_stridewarping fanimnode_slopewarping fanimnode_footplacement spine counter twist stride scale ramp pelvis drop zero foot slide mcp',
+    'Procedural OrientationWarping, StrideWarping, SlopeWarping & FootPlacement zero-skate locomotion (114th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

@@ -207,7 +207,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleComponentSerialize, CastleUIControls, CastleControls, CastleTransform,
   CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
-  ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc;
+  ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
+  ToolAnimationWarping;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1817,6 +1818,12 @@ begin
   AddToolDef('cge_launch_project_dlc_profile',
     'Execute UE 5.5 SProjectLauncher custom Release Version, DLC & Patch delta cook/stage/deploy profile.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('case', MakePropSchema('string', 'Animation Warping case: diagonal_ramp, analog_walk, or unwarped_skate (default diagonal_ramp).'));
+  AddToolDef('cge_evaluate_animation_warping',
+    'Evaluate UE 5.5 Animation Warping (OrientationWarping, StrideWarping, SlopeWarping & FootPlacement) locomotion stack.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2306,6 +2313,9 @@ var
   PrjMtx: TProjectLauncherDlcMatrix;
   PrjProStr: String;
   PrjRep: TProjectLauncherDlcReport;
+  AwLocEv: TAnimationWarpingEvaluator;
+  AwModeStr: String;
+  AwLocRep: TAnimationWarpingReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8790,6 +8800,52 @@ begin
       end;
     finally
       FreeAndNil(PrjMtx);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_evaluate_animation_warping' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    AwModeStr := 'diagonal_ramp';
+    if ArgsObj <> nil then
+      AwModeStr := LowerCase(ArgsObj.Get('case', 'diagonal_ramp'));
+
+    AwLocEv := TAnimationWarpingEvaluator.Create;
+    try
+      if AwModeStr = 'analog_walk' then
+        AwLocEv.LocomotionCase := awcSlowWalkStrideScale055
+      else if AwModeStr = 'unwarped_skate' then
+        AwLocEv.LocomotionCase := awcUnwarpedFootSlideBaseline
+      else
+        AwLocEv.LocomotionCase := awcDiagonalSprintSlope22Deg;
+
+      AwLocRep := AwLocEv.EvaluateWarpingStack;
+      AwLocEv.SpawnSlopeLocomotionInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Evaluate Animation Warping');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', AwLocRep.StrideScaleFactor > 0.1);
+        OutPayload.Add('strideScaleFactor', AwLocRep.StrideScaleFactor);
+        OutPayload.Add('pelvisZDropCm', AwLocRep.PelvisZDropCm);
+        OutPayload.Add('residualFootSlideCmSec', AwLocRep.ResidualFootSlideCmSec);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(AwLocEv);
     end;
     Exit;
   end;
