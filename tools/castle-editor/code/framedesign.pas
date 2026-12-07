@@ -51,7 +51,7 @@ uses
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
-  ToolCommonLoadingScreen, ToolMassReplicationBubble;
+  ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1148,6 +1148,8 @@ type
       MenuTreeViewItemCommonLoadingScreen: TMenuItem;
       ButtonMassReplicationBubble: TSpeedButton;
       MenuTreeViewItemMassReplicationBubble: TMenuItem;
+      ButtonDynamicMeshBvhSculpt: TSpeedButton;
+      MenuTreeViewItemDynamicMeshBvhSculpt: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2001,6 +2003,8 @@ type
     procedure MenuTreeViewItemCommonLoadingScreenClick(Sender: TObject);
     procedure ButtonMassReplicationBubbleClick(Sender: TObject);
     procedure MenuTreeViewItemMassReplicationBubbleClick(Sender: TObject);
+    procedure ButtonDynamicMeshBvhSculptClick(Sender: TObject);
+    procedure MenuTreeViewItemDynamicMeshBvhSculptClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3655,6 +3659,7 @@ type
     procedure ShowControlRigPhysicsDialog;
     procedure ShowCommonLoadingScreenDialog;
     procedure ShowMassReplicationBubbleDialog;
+    procedure ShowDynamicMeshBvhSculptDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3687,7 +3692,7 @@ uses
   FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt,
   FormCsvProfilerPerfReport, FormTemporalSuperRes, FormFastGeoStreaming,
   FormLumenHwrtHitLighting, FormGasPredictionKey, FormControlRigPhysics,
-  FormCommonLoadingScreen, FormMassReplicationBubble, CastleComponentEditorDesigner;
+  FormCommonLoadingScreen, FormMassReplicationBubble, FormDynamicMeshBvhSculpt, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10776,6 +10781,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonMassReplicationBubble,
       PanelMiddleTop.GetControlIndex(ButtonCommonLoadingScreen) + 1);
 
+  ButtonDynamicMeshBvhSculpt := TSpeedButton.Create(Self);
+  ButtonDynamicMeshBvhSculpt.Caption := 'DynMesh';
+  ButtonDynamicMeshBvhSculpt.Hint := 'UE 5.5 GeometryCore FDynamicMesh3 & AABBTree Boolean Sculpt Studio (UDynamicMeshComponent)' + NL +
+    'Incremental AABBTree refit & FastWinding 0.62 ms watertight boolean sculpt';
+  ButtonDynamicMeshBvhSculpt.ShowHint := true;
+  ButtonDynamicMeshBvhSculpt.AutoSize := true;
+  ButtonDynamicMeshBvhSculpt.Constraints.MinHeight := 30;
+  ButtonDynamicMeshBvhSculpt.Constraints.MinWidth := 62;
+  ButtonDynamicMeshBvhSculpt.BorderSpacing.Left := 2;
+  ButtonDynamicMeshBvhSculpt.OnClick := @ButtonDynamicMeshBvhSculptClick;
+  ButtonDynamicMeshBvhSculpt.Parent := PanelMiddleTop;
+  if ButtonMassReplicationBubble.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonDynamicMeshBvhSculpt,
+      PanelMiddleTop.GetControlIndex(ButtonMassReplicationBubble) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14664,6 +14684,11 @@ begin
   MenuTreeViewItemMassReplicationBubble.OnClick := @MenuTreeViewItemMassReplicationBubbleClick;
   MenuTreeView.Items.Add(MenuTreeViewItemMassReplicationBubble);
 
+  MenuTreeViewItemDynamicMeshBvhSculpt := TMenuItem.Create(Self);
+  MenuTreeViewItemDynamicMeshBvhSculpt.Caption := 'GeometryCore FDynamicMesh3 & AABBTree Boolean Sculpt Studio (UDynamicMeshComponent)...';
+  MenuTreeViewItemDynamicMeshBvhSculpt.OnClick := @MenuTreeViewItemDynamicMeshBvhSculptClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemDynamicMeshBvhSculpt);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14710,7 +14735,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (207)';
+    ButtonStudioHub.Caption := 'Studios (208)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60603,6 +60628,7 @@ begin
   else if SameText(AStudioId, 'control_rig_physics_rigidbody_anim') then ShowControlRigPhysicsDialog
   else if SameText(AStudioId, 'common_loading_screen_shader_pipelining') then ShowCommonLoadingScreenDialog
   else if SameText(AStudioId, 'mass_replication_iris_bubble') then ShowMassReplicationBubbleDialog
+  else if SameText(AStudioId, 'dynamic_mesh_bvh_boolean_sculpt') then ShowDynamicMeshBvhSculptDialog
   else
     Result := False;
 end;
@@ -65630,6 +65656,35 @@ begin
   ShowMassReplicationBubbleDialog;
 end;
 
+procedure TDesignFrame.ShowDynamicMeshBvhSculptDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('dynamic_mesh_bvh_boolean_sculpt');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('dynamic_mesh_bvh_boolean_sculpt');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TDynamicMeshBvhSculptForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('dynamic_mesh_bvh_boolean_sculpt', Dlg);
+end;
+
+procedure TDesignFrame.ButtonDynamicMeshBvhSculptClick(Sender: TObject);
+begin
+  ShowDynamicMeshBvhSculptDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemDynamicMeshBvhSculptClick(Sender: TObject);
+begin
+  ShowDynamicMeshBvhSculptDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65911,7 +65966,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  207 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  208 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

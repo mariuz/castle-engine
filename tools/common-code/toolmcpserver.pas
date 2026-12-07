@@ -213,7 +213,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
-  ToolCommonLoadingScreen, ToolMassReplicationBubble;
+  ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1925,6 +1925,12 @@ begin
   AddToolDef('cge_replicate_mass_client_bubble',
     'Evaluate UE 5.5 MassReplication AMassClientBubbleInfoBase quantized 4-ring distance-LOD crowd replication.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'DynamicMesh boolean mode: incremental_bvh, full_bvh, or legacy_procmesh (default incremental_bvh).'));
+  AddToolDef('cge_sculpt_dynamicmesh_bvh',
+    'Sculpt UE 5.5 GeometryCore FDynamicMesh3 runtime boolean craters using incremental FDynamicMeshAABBTree3 and FastWinding.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2465,6 +2471,9 @@ var
   MssRepEv: TMassReplicationBubbleReplicator;
   MssRepModeStr: String;
   MssRepRep: TMassReplicationBubbleReport;
+  DynMshEv: TDynamicMeshBvhSculptor;
+  DynMshModeStr: String;
+  DynMshRep: TDynamicMeshBvhSculptReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9731,6 +9740,52 @@ begin
       end;
     finally
       FreeAndNil(MssRepEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_sculpt_dynamicmesh_bvh' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    DynMshModeStr := 'incremental_bvh';
+    if ArgsObj <> nil then
+      DynMshModeStr := LowerCase(ArgsObj.Get('mode', 'incremental_bvh'));
+
+    DynMshEv := TDynamicMeshBvhSculptor.Create;
+    try
+      if DynMshModeStr = 'full_bvh' then
+        DynMshEv.Mode := dmsFullMeshBvhRebuildBoolean
+      else if DynMshModeStr = 'legacy_procmesh' then
+        DynMshEv.Mode := dmsLegacyProceduralMeshFullCopy
+      else
+        DynMshEv.Mode := dmsIncrementalAabbSubtreeBoolean;
+
+      DynMshRep := DynMshEv.EvaluateDynamicSculpt;
+      DynMshEv.SpawnCrateredWallInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Sculpt DynamicMesh BVH');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', DynMshRep.TotalMeshTriangles > 0);
+        OutPayload.Add('nonManifoldEdgesAfterBoolean', DynMshRep.NonManifoldEdgesAfterBoolean);
+        OutPayload.Add('runtimeBooleanStepMs', DynMshRep.RuntimeBooleanStepMs);
+        OutPayload.Add('gpuSectionPartialUploadKb', DynMshRep.GpuSectionPartialUploadKb);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(DynMshEv);
     end;
     Exit;
   end;

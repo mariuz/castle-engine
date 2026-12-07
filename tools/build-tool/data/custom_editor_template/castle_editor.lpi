@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="448">
+    <Units Count="450">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2322,6 +2322,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMassReplicationBubble"/>
       </Unit447>
+      <Unit448>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/tooldynamicmeshbvhsculpt.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolDynamicMeshBvhSculpt"/>
+      </Unit448>
+      <Unit449>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formdynamicmeshbvhsculpt.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormDynamicMeshBvhSculpt"/>
+      </Unit449>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

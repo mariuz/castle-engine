@@ -801,6 +801,7 @@ type
       MenuItemControlRigPhysics: TMenuItem;
       MenuItemCommonLoadingScreen: TMenuItem;
       MenuItemMassReplicationBubble: TMenuItem;
+      MenuItemDynamicMeshBvhSculpt: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1022,6 +1023,7 @@ type
     procedure MenuItemControlRigPhysicsClick(Sender: TObject);
     procedure MenuItemCommonLoadingScreenClick(Sender: TObject);
     procedure MenuItemMassReplicationBubbleClick(Sender: TObject);
+    procedure MenuItemDynamicMeshBvhSculptClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3688,6 +3690,11 @@ begin
   MenuItemMassReplicationBubble.Caption := 'MassReplication Quantized Client Bubble Studio (AMassClientBubbleInfoBase)...';
   MenuItemMassReplicationBubble.OnClick := @MenuItemMassReplicationBubbleClick;
   MenuItemDesign.Add(MenuItemMassReplicationBubble);
+
+  MenuItemDynamicMeshBvhSculpt := TMenuItem.Create(MenuItemDesign);
+  MenuItemDynamicMeshBvhSculpt.Caption := 'GeometryCore FDynamicMesh3 & AABBTree Boolean Sculpt Studio (UDynamicMeshComponent)...';
+  MenuItemDynamicMeshBvhSculpt.OnClick := @MenuItemDynamicMeshBvhSculptClick;
+  MenuItemDesign.Add(MenuItemDynamicMeshBvhSculpt);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7979,6 +7986,12 @@ procedure TProjectForm.MenuItemMassReplicationBubbleClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMassReplicationBubbleDialog;
+end;
+
+procedure TProjectForm.MenuItemDynamicMeshBvhSculptClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowDynamicMeshBvhSculptDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

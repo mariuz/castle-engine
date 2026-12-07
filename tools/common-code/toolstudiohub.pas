@@ -885,6 +885,9 @@ begin
   Reg('mass_replication_iris_bubble', 'MassReplication Quantized Client Bubble Studio (AMassClientBubbleInfoBase)', 'MassNet',
     shcPerformanceQaDeploy, 487, 'massreplication amassclientbubbleinfobase fmassfastarrayitem umassreplicationprocessor networked crowd quantized bubble lod frequency grid bandwidth 130 mcp',
     'AMassClientBubbleInfoBase 7B quantized 4-ring LOD replicating 1,200 entities in 18.4 KB/s (130th MCP Milestone).');
+  Reg('dynamic_mesh_bvh_boolean_sculpt', 'GeometryCore FDynamicMesh3 & AABBTree Boolean Sculpt Studio (UDynamicMeshComponent)', 'DynMesh',
+    shcArchitecturePcg, 488, 'geometrycore fdynamicmesh3 udynamicmeshcomponent fdynamicmeshaabbtree3 bvh fast winding number runtime boolean crater sculpt local remesh octree mcp',
+    'FDynamicMesh3 incremental AABBTree refit & FastWinding watertight 0.62 ms runtime boolean crater sculpt (131st MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

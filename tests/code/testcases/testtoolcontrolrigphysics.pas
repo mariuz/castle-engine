@@ -100,7 +100,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(207, TStudioHubManager.StudioCount);
+  AssertEquals(208, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('control_rig_physics_rigidbody_anim', Entry));
   AssertEquals(485, Entry.PhaseNumber);
 
@@ -117,7 +117,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(130, ToolsArr.Count);
+      AssertEquals(131, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -132,7 +132,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertSameValue(0.0, PayloadObj.Floats['maxBodyPenetrationMm'], 0.01);
-        AssertEquals(207, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(208, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

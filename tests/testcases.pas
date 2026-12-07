@@ -315,6 +315,7 @@ uses
   TestToolControlRigPhysics,
   TestToolCommonLoadingScreen,
   TestToolMassReplicationBubble,
+  TestToolDynamicMeshBvhSculpt,
   TestCastleVulkanRHI;
 
 implementation

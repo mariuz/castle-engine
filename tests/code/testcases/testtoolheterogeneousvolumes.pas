@@ -103,7 +103,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(207, TStudioHubManager.StudioCount);
+  AssertEquals(208, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('local_fog_heterogeneous_volumes', Entry));
   AssertEquals(424, Entry.PhaseNumber);
 
@@ -120,7 +120,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(130, ToolsArr.Count);
+      AssertEquals(131, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -135,7 +135,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['emptySpaceSkipPercent'] > 50.0);
-        AssertEquals(207, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(208, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;
