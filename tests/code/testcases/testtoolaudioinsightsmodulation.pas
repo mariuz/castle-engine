@@ -99,7 +99,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(200, TStudioHubManager.StudioCount);
+  AssertEquals(201, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('audio_insights_modulation_matrix', Entry));
   AssertEquals(444, Entry.PhaseNumber);
 
@@ -116,7 +116,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(123, ToolsArr.Count);
+      AssertEquals(124, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -132,7 +132,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(5, PayloadObj.Integers['physicalRenderedVoices']);
         AssertEquals(3, PayloadObj.Integers['virtualizedLoopVoices']);
-        AssertEquals(200, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(201, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

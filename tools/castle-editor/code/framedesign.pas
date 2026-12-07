@@ -49,7 +49,7 @@ uses
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
-  ToolCsvProfilerPerfReport;
+  ToolCsvProfilerPerfReport, ToolTemporalSuperRes;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1132,6 +1132,8 @@ type
       MenuTreeViewItemRigVmBytecodeOpt: TMenuItem;
       ButtonCsvProfilerPerfReport: TSpeedButton;
       MenuTreeViewItemCsvProfilerPerfReport: TMenuItem;
+      ButtonTemporalSuperRes: TSpeedButton;
+      MenuTreeViewItemTemporalSuperRes: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1971,6 +1973,8 @@ type
     procedure MenuTreeViewItemRigVmBytecodeOptClick(Sender: TObject);
     procedure ButtonCsvProfilerPerfReportClick(Sender: TObject);
     procedure MenuTreeViewItemCsvProfilerPerfReportClick(Sender: TObject);
+    procedure ButtonTemporalSuperResClick(Sender: TObject);
+    procedure MenuTreeViewItemTemporalSuperResClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3618,6 +3622,7 @@ type
     procedure ShowCameraLensFileFizDialog;
     procedure ShowRigVmBytecodeOptDialog;
     procedure ShowCsvProfilerPerfReportDialog;
+    procedure ShowTemporalSuperResDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3648,7 +3653,7 @@ uses
   FormAnimationWarping, FormSkeletalMergeAnimSharing, FormSubstrateGlintLut,
   FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm,
   FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt,
-  FormCsvProfilerPerfReport, CastleComponentEditorDesigner;
+  FormCsvProfilerPerfReport, FormTemporalSuperRes, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10632,6 +10637,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonCsvProfilerPerfReport,
       PanelMiddleTop.GetControlIndex(ButtonRigVmBytecodeOpt) + 1);
 
+  ButtonTemporalSuperRes := TSpeedButton.Create(Self);
+  ButtonTemporalSuperRes.Caption := 'TSR4K';
+  ButtonTemporalSuperRes.Hint := 'UE 5.5 Temporal Super Resolution (TSR 1080p -> 4K) Upscaler Studio (r.TSR)' + NL +
+    '200% 4K history resurrection, 41.8 dB PSNR & 0.14 px disocclusion anti-ghosting';
+  ButtonTemporalSuperRes.ShowHint := true;
+  ButtonTemporalSuperRes.AutoSize := true;
+  ButtonTemporalSuperRes.Constraints.MinHeight := 30;
+  ButtonTemporalSuperRes.Constraints.MinWidth := 62;
+  ButtonTemporalSuperRes.BorderSpacing.Left := 2;
+  ButtonTemporalSuperRes.OnClick := @ButtonTemporalSuperResClick;
+  ButtonTemporalSuperRes.Parent := PanelMiddleTop;
+  if ButtonCsvProfilerPerfReport.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonTemporalSuperRes,
+      PanelMiddleTop.GetControlIndex(ButtonCsvProfilerPerfReport) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14485,6 +14505,11 @@ begin
   MenuTreeViewItemCsvProfilerPerfReport.OnClick := @MenuTreeViewItemCsvProfilerPerfReportClick;
   MenuTreeView.Items.Add(MenuTreeViewItemCsvProfilerPerfReport);
 
+  MenuTreeViewItemTemporalSuperRes := TMenuItem.Create(Self);
+  MenuTreeViewItemTemporalSuperRes.Caption := 'Temporal Super Resolution (TSR 1080p -> 4K) Upscaler Studio (r.TSR)...';
+  MenuTreeViewItemTemporalSuperRes.OnClick := @MenuTreeViewItemTemporalSuperResClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemTemporalSuperRes);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14531,7 +14556,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (200)';
+    ButtonStudioHub.Caption := 'Studios (201)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60417,6 +60442,7 @@ begin
   else if SameText(AStudioId, 'camera_calibration_ulensfile_fiz') then ShowCameraLensFileFizDialog
   else if SameText(AStudioId, 'rigvm_bytecode_ast_optimizer') then ShowRigVmBytecodeOptDialog
   else if SameText(AStudioId, 'csv_profiler_perfreport_gate') then ShowCsvProfilerPerfReportDialog
+  else if SameText(AStudioId, 'temporal_super_resolution_tsr') then ShowTemporalSuperResDialog
   else
     Result := False;
 end;
@@ -65241,6 +65267,35 @@ begin
   ShowCsvProfilerPerfReportDialog;
 end;
 
+procedure TDesignFrame.ShowTemporalSuperResDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('temporal_super_resolution_tsr');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('temporal_super_resolution_tsr');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TTemporalSuperResForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('temporal_super_resolution_tsr', Dlg);
+end;
+
+procedure TDesignFrame.ButtonTemporalSuperResClick(Sender: TObject);
+begin
+  ShowTemporalSuperResDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemTemporalSuperResClick(Sender: TObject);
+begin
+  ShowTemporalSuperResDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65522,7 +65577,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  200 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  201 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

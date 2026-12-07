@@ -308,6 +308,7 @@ uses
   TestToolCameraLensFileFiz,
   TestToolRigVmBytecodeOpt,
   TestToolCsvProfilerPerfReport,
+  TestToolTemporalSuperRes,
   TestCastleVulkanRHI;
 
 implementation

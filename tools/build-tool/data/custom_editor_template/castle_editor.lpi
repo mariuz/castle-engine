@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="434">
+    <Units Count="436">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2252,6 +2252,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormCsvProfilerPerfReport"/>
       </Unit433>
+      <Unit434>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/tooltemporalsuperres.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolTemporalSuperRes"/>
+      </Unit434>
+      <Unit435>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formtemporalsuperres.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormTemporalSuperRes"/>
+      </Unit435>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

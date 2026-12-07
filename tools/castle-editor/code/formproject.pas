@@ -794,6 +794,7 @@ type
       MenuItemCameraLensFileFiz: TMenuItem;
       MenuItemRigVmBytecodeOpt: TMenuItem;
       MenuItemCsvProfilerPerfReport: TMenuItem;
+      MenuItemTemporalSuperRes: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1008,6 +1009,7 @@ type
     procedure MenuItemCameraLensFileFizClick(Sender: TObject);
     procedure MenuItemRigVmBytecodeOptClick(Sender: TObject);
     procedure MenuItemCsvProfilerPerfReportClick(Sender: TObject);
+    procedure MenuItemTemporalSuperResClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3639,6 +3641,11 @@ begin
   MenuItemCsvProfilerPerfReport.Caption := 'CSV Profiler & PerfReportTool Regression Gate Studio (FCsvProfiler)...';
   MenuItemCsvProfilerPerfReport.OnClick := @MenuItemCsvProfilerPerfReportClick;
   MenuItemDesign.Add(MenuItemCsvProfilerPerfReport);
+
+  MenuItemTemporalSuperRes := TMenuItem.Create(MenuItemDesign);
+  MenuItemTemporalSuperRes.Caption := 'Temporal Super Resolution (TSR 1080p -> 4K) Upscaler Studio (r.TSR)...';
+  MenuItemTemporalSuperRes.OnClick := @MenuItemTemporalSuperResClick;
+  MenuItemDesign.Add(MenuItemTemporalSuperRes);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7888,6 +7895,12 @@ procedure TProjectForm.MenuItemCsvProfilerPerfReportClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowCsvProfilerPerfReportDialog;
+end;
+
+procedure TProjectForm.MenuItemTemporalSuperResClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowTemporalSuperResDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

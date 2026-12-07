@@ -211,7 +211,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
-  ToolCsvProfilerPerfReport;
+  ToolCsvProfilerPerfReport, ToolTemporalSuperRes;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1881,6 +1881,12 @@ begin
   AddToolDef('cge_audit_csvprofile_perfreport',
     'Audit UE 5.5 FCsvProfiler 3,600-frame P50/P95/P99 frame-time percentiles and PerfReportTool Missed-VSync regression gate.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('preset', MakePropSchema('string', 'TSR preset: tsr_50_4k, tsr_67_4k, or legacy_taau (default tsr_50_4k).'));
+  AddToolDef('cge_upscale_tsr_history',
+    'Evaluate UE 5.5 Temporal Super Resolution (r.TSR.*) 200% 4K history resurrection and disocclusion anti-ghosting.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2400,6 +2406,9 @@ var
   CsvPrfGt: TCsvProfilerPerfReportGate;
   CsvRunStr: String;
   CsvPrfRep: TCsvProfilerPerfReport;
+  TsrUpsEv: TTemporalSuperResUpscaler;
+  TsrPreStr: String;
+  TsrUpsRep: TTemporalSuperResReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9344,6 +9353,52 @@ begin
       end;
     finally
       FreeAndNil(CsvPrfGt);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_upscale_tsr_history' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    TsrPreStr := 'tsr_50_4k';
+    if ArgsObj <> nil then
+      TsrPreStr := LowerCase(ArgsObj.Get('preset', 'tsr_50_4k'));
+
+    TsrUpsEv := TTemporalSuperResUpscaler.Create;
+    try
+      if TsrPreStr = 'tsr_67_4k' then
+        TsrUpsEv.Preset := tqpCinematic4kFrom1440pQuality
+      else if TsrPreStr = 'legacy_taau' then
+        TsrUpsEv.Preset := tqpLegacyTaaUpscalesGhosting
+      else
+        TsrUpsEv.Preset := tqpNative4kFrom1080pPerformance;
+
+      TsrUpsRep := TsrUpsEv.EvaluateTsrUpscale;
+      TsrUpsEv.SpawnTsrTestBenchInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Upscale TSR History');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', TsrUpsRep.HistoryScreenPercentage >= 100);
+        OutPayload.Add('psnrVsNative4kDb', TsrUpsRep.PsnrVsNative4kDb);
+        OutPayload.Add('disocclusionGhostTrailPx', TsrUpsRep.DisocclusionGhostTrailPx);
+        OutPayload.Add('thinWireframeRetentionPct', TsrUpsRep.ThinWireframeRetentionPct);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(TsrUpsEv);
     end;
     Exit;
   end;

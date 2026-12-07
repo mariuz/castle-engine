@@ -862,6 +862,11 @@ begin
   Reg('csv_profiler_perfreport_gate', 'CSV Profiler & PerfReportTool Regression Gate Studio (FCsvProfiler)', 'CsvPerf',
     shcPerformanceQaDeploy, 480, 'csv profiler fcsvprofiler csvprofile perfreporttool frame time p50 p95 p99 percentile missed vsync hitch regression gate ci 200 studios milestone 123 mcp',
     'FCsvProfiler 3,600-frame P50/P95/P99 & Missed-VSync PerfReportTool regression gate (123rd MCP — HISTORIC 200th UE Studio!).');
+
+  { Horizon 22 (Phases 481-490 — Temporal Super Resolution TSR, FastGeo World Partition Streaming, Lumen Hardware RT Hit Lighting, GAS Client Prediction Key, Control Rig Physics, CommonLoadingScreen, MassReplication Bubbles, DynamicMesh BVH Sculpt, Chaos Vehicle Aerodynamics & Automation Driver Slate UI -> 210 UE Studios & 133 MCP Tools!) }
+  Reg('temporal_super_resolution_tsr', 'Temporal Super Resolution (TSR 1080p -> 4K) Upscaler Studio (r.TSR)', 'TSR4K',
+    shcMaterialsVfxLighting, 481, 'temporal super resolution tsr itemporalupscaler r.tsr 200 history resurrection disocclusion anti ghosting halton subpixel jitter 1080p 4k upscaler mcp',
+    'ITemporalUpscaler 200% 4K history resurrection, 41.8 dB PSNR & 0.14 px anti-ghosting 1080p->4K upscaler (124th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
