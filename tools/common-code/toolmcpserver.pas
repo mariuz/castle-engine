@@ -212,7 +212,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
-  ToolLumenHwrtHitLighting;
+  ToolLumenHwrtHitLighting, ToolGasPredictionKey;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1900,6 +1900,12 @@ begin
   AddToolDef('cge_trace_lumen_hwrt_hitlighting',
     'Evaluate UE 5.5 Lumen Hardware Ray Tracing TLAS/BLAS Hit Lighting reflections and Surface Cache GI.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('scenario', MakePropSchema('string', 'GAS prediction scenario: server_confirmed, server_reject_rollback, or unpredicted_wait (default server_confirmed).'));
+  AddToolDef('cge_predict_gas_ability_window',
+    'Evaluate UE 5.5 GAS FPredictionKey speculative client ability activation and server-reject montage/attribute rollback.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2428,6 +2434,9 @@ var
   LumHwEv: TLumenHwrtHitLightingTracer;
   LumHwModeStr: String;
   LumHwRep: TLumenHwrtHitLightingReport;
+  GasPrdEv: TGasPredictionKeyEvaluator;
+  GasPrdModeStr: String;
+  GasPrdRep: TGasPredictionKeyReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9510,6 +9519,52 @@ begin
       end;
     finally
       FreeAndNil(LumHwEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_predict_gas_ability_window' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    GasPrdModeStr := 'server_confirmed';
+    if ArgsObj <> nil then
+      GasPrdModeStr := LowerCase(ArgsObj.Get('scenario', 'server_confirmed'));
+
+    GasPrdEv := TGasPredictionKeyEvaluator.Create;
+    try
+      if GasPrdModeStr = 'server_reject_rollback' then
+        GasPrdEv.Scenario := gpsServerRejectedCleanRollback
+      else if GasPrdModeStr = 'unpredicted_wait' then
+        GasPrdEv.Scenario := gpsUnpredictedServerWaitLag
+      else
+        GasPrdEv.Scenario := gpsServerConfirmedZeroLag;
+
+      GasPrdRep := GasPrdEv.EvaluatePredictionWindow;
+      GasPrdEv.SpawnPredictionTimelineInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Predict GAS Ability Window');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', GasPrdRep.ZeroDesyncVerified);
+        OutPayload.Add('perceivedInputLagMs', GasPrdRep.PerceivedInputLagMs);
+        OutPayload.Add('rolledBackMontages', GasPrdRep.RolledBackMontages);
+        OutPayload.Add('finalReconciledMana', GasPrdRep.FinalReconciledMana);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(GasPrdEv);
     end;
     Exit;
   end;

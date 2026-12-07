@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="440">
+    <Units Count="442">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2282,6 +2282,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormLumenHwrtHitLighting"/>
       </Unit439>
+      <Unit440>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolgaspredictionkey.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolGasPredictionKey"/>
+      </Unit440>
+      <Unit441>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formgaspredictionkey.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormGasPredictionKey"/>
+      </Unit441>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

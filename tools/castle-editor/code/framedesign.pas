@@ -50,7 +50,7 @@ uses
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
-  ToolLumenHwrtHitLighting;
+  ToolLumenHwrtHitLighting, ToolGasPredictionKey;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1139,6 +1139,8 @@ type
       MenuTreeViewItemFastGeoStreaming: TMenuItem;
       ButtonLumenHwrtHitLighting: TSpeedButton;
       MenuTreeViewItemLumenHwrtHitLighting: TMenuItem;
+      ButtonGasPredictionKey: TSpeedButton;
+      MenuTreeViewItemGasPredictionKey: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1984,6 +1986,8 @@ type
     procedure MenuTreeViewItemFastGeoStreamingClick(Sender: TObject);
     procedure ButtonLumenHwrtHitLightingClick(Sender: TObject);
     procedure MenuTreeViewItemLumenHwrtHitLightingClick(Sender: TObject);
+    procedure ButtonGasPredictionKeyClick(Sender: TObject);
+    procedure MenuTreeViewItemGasPredictionKeyClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3634,6 +3638,7 @@ type
     procedure ShowTemporalSuperResDialog;
     procedure ShowFastGeoStreamingDialog;
     procedure ShowLumenHwrtHitLightingDialog;
+    procedure ShowGasPredictionKeyDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3665,7 +3670,7 @@ uses
   FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm,
   FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt,
   FormCsvProfilerPerfReport, FormTemporalSuperRes, FormFastGeoStreaming,
-  FormLumenHwrtHitLighting, CastleComponentEditorDesigner;
+  FormLumenHwrtHitLighting, FormGasPredictionKey, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10694,6 +10699,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonLumenHwrtHitLighting,
       PanelMiddleTop.GetControlIndex(ButtonFastGeoStreaming) + 1);
 
+  ButtonGasPredictionKey := TSpeedButton.Create(Self);
+  ButtonGasPredictionKey.Caption := 'GASPred';
+  ButtonGasPredictionKey.Hint := 'UE 5.5 GAS FPredictionKey Speculative Activation & Rollback Studio (UAbilitySystemComponent)' + NL +
+    'FScopedPredictionWindow 0.0 ms client activation & atomic server-reject rollback';
+  ButtonGasPredictionKey.ShowHint := true;
+  ButtonGasPredictionKey.AutoSize := true;
+  ButtonGasPredictionKey.Constraints.MinHeight := 30;
+  ButtonGasPredictionKey.Constraints.MinWidth := 62;
+  ButtonGasPredictionKey.BorderSpacing.Left := 2;
+  ButtonGasPredictionKey.OnClick := @ButtonGasPredictionKeyClick;
+  ButtonGasPredictionKey.Parent := PanelMiddleTop;
+  if ButtonLumenHwrtHitLighting.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonGasPredictionKey,
+      PanelMiddleTop.GetControlIndex(ButtonLumenHwrtHitLighting) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14562,6 +14582,11 @@ begin
   MenuTreeViewItemLumenHwrtHitLighting.OnClick := @MenuTreeViewItemLumenHwrtHitLightingClick;
   MenuTreeView.Items.Add(MenuTreeViewItemLumenHwrtHitLighting);
 
+  MenuTreeViewItemGasPredictionKey := TMenuItem.Create(Self);
+  MenuTreeViewItemGasPredictionKey.Caption := 'GAS FPredictionKey Speculative Activation & Rollback Studio (UAbilitySystemComponent)...';
+  MenuTreeViewItemGasPredictionKey.OnClick := @MenuTreeViewItemGasPredictionKeyClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemGasPredictionKey);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14608,7 +14633,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (203)';
+    ButtonStudioHub.Caption := 'Studios (204)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60497,6 +60522,7 @@ begin
   else if SameText(AStudioId, 'temporal_super_resolution_tsr') then ShowTemporalSuperResDialog
   else if SameText(AStudioId, 'fastgeo_streaming_world_partition') then ShowFastGeoStreamingDialog
   else if SameText(AStudioId, 'lumen_hardware_rt_hit_lighting') then ShowLumenHwrtHitLightingDialog
+  else if SameText(AStudioId, 'gameplay_ability_prediction_key') then ShowGasPredictionKeyDialog
   else
     Result := False;
 end;
@@ -65408,6 +65434,35 @@ begin
   ShowLumenHwrtHitLightingDialog;
 end;
 
+procedure TDesignFrame.ShowGasPredictionKeyDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('gameplay_ability_prediction_key');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('gameplay_ability_prediction_key');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TGasPredictionKeyForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('gameplay_ability_prediction_key', Dlg);
+end;
+
+procedure TDesignFrame.ButtonGasPredictionKeyClick(Sender: TObject);
+begin
+  ShowGasPredictionKeyDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemGasPredictionKeyClick(Sender: TObject);
+begin
+  ShowGasPredictionKeyDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65689,7 +65744,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  203 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  204 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

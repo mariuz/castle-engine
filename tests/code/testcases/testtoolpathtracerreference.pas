@@ -100,7 +100,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(203, TStudioHubManager.StudioCount);
+  AssertEquals(204, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('path_tracer_reference_aov', Entry));
   AssertEquals(441, Entry.PhaseNumber);
 
@@ -117,7 +117,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(126, ToolsArr.Count);
+      AssertEquals(127, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(512, PayloadObj.Integers['samplesPerPixel']);
         AssertTrue(PayloadObj.Floats['varianceReductionPct'] > 70.0);
-        AssertEquals(203, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(204, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

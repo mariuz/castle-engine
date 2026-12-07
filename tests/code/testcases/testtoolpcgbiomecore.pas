@@ -131,7 +131,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(203, TStudioHubManager.StudioCount);
+  AssertEquals(204, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('pcg_biome_core', Entry));
   AssertEquals(413, Entry.PhaseNumber);
 
@@ -149,7 +149,7 @@ begin
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(126, ToolsArr.Count);
+      AssertEquals(127, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -167,7 +167,7 @@ begin
         AssertTrue(PayloadObj.Get('ok', false));
         AssertTrue(PayloadObj.Integers['totalPointsSpawned'] > 50);
         AssertTrue(PayloadObj.Integers['parentTierPrunedCount'] > 0);
-        AssertEquals(203, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(204, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

@@ -311,6 +311,7 @@ uses
   TestToolTemporalSuperRes,
   TestToolFastGeoStreaming,
   TestToolLumenHwrtHitLighting,
+  TestToolGasPredictionKey,
   TestCastleVulkanRHI;
 
 implementation

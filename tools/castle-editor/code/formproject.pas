@@ -797,6 +797,7 @@ type
       MenuItemTemporalSuperRes: TMenuItem;
       MenuItemFastGeoStreaming: TMenuItem;
       MenuItemLumenHwrtHitLighting: TMenuItem;
+      MenuItemGasPredictionKey: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1014,6 +1015,7 @@ type
     procedure MenuItemTemporalSuperResClick(Sender: TObject);
     procedure MenuItemFastGeoStreamingClick(Sender: TObject);
     procedure MenuItemLumenHwrtHitLightingClick(Sender: TObject);
+    procedure MenuItemGasPredictionKeyClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3660,6 +3662,11 @@ begin
   MenuItemLumenHwrtHitLighting.Caption := 'Lumen Hardware Ray Tracing Hit Lighting Studio (r.Lumen.HardwareRayTracing)...';
   MenuItemLumenHwrtHitLighting.OnClick := @MenuItemLumenHwrtHitLightingClick;
   MenuItemDesign.Add(MenuItemLumenHwrtHitLighting);
+
+  MenuItemGasPredictionKey := TMenuItem.Create(MenuItemDesign);
+  MenuItemGasPredictionKey.Caption := 'GAS FPredictionKey Speculative Activation & Rollback Studio (UAbilitySystemComponent)...';
+  MenuItemGasPredictionKey.OnClick := @MenuItemGasPredictionKeyClick;
+  MenuItemDesign.Add(MenuItemGasPredictionKey);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7927,6 +7934,12 @@ procedure TProjectForm.MenuItemLumenHwrtHitLightingClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowLumenHwrtHitLightingDialog;
+end;
+
+procedure TProjectForm.MenuItemGasPredictionKeyClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowGasPredictionKeyDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

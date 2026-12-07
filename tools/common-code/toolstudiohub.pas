@@ -873,6 +873,9 @@ begin
   Reg('lumen_hardware_rt_hit_lighting', 'Lumen Hardware Ray Tracing Hit Lighting Studio (r.Lumen.HardwareRayTracing)', 'LumHWRT',
     shcMaterialsVfxLighting, 483, 'lumen hardware ray tracing hwrt r.lumen.hardwareraytracing hit lighting surface cache fallback inline rayquery bvh tlas blas mirror reflection gi mcp',
     'FLumenHardwareRayTracing TLAS/BLAS Hit Lighting reflections + Surface Cache GI (-43.2 dB mirror RMSE — 126th MCP).');
+  Reg('gameplay_ability_prediction_key', 'GAS FPredictionKey Speculative Activation & Rollback Studio (UAbilitySystemComponent)', 'GASPred',
+    shcCharactersAiGas, 484, 'gameplay ability system fpredictionkey fscopedpredictionwindow uabilitysystemcomponent speculative client activation montage cue rollback attribute reconciliation rtt mcp',
+    'FScopedPredictionWindow 0.0 ms client activation @ 110 ms RTT & atomic server-reject montage/mana rollback (127th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;
