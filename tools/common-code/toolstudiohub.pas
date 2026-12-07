@@ -838,6 +838,9 @@ begin
   Reg('skeletal_mesh_merge_anim_sharing', 'Skeletal Merging & Animation Sharing Crowd Studio (UAnimationSharingManager)', 'SkelShr',
     shcCharactersAiGas, 472, 'skeletal merging fskeletalmeshmerge uskeletalmerginglibrary animation sharing uanimationsharingmanager master pose crowd buckets modular uv repack mcp',
     'FSkeletalMeshMerge 8->1 modular UV repack & 12-master UAnimationSharingManager 240-crowd consolidator (115th MCP).');
+  Reg('substrate_glint_specular_lut', 'Substrate Stochastic Glints & USpecularProfile LUT Studio (r.Substrate.Glints)', 'SubGlnt',
+    shcMaterialsVfxLighting, 473, 'substrate glints stochastic microfacet beckmann ndf uspecularprofile 2d fresnel lut nov nol automotive metallic flake iridescent carapace mcp',
+    'Substrate stochastic Beckmann microfacet Glints (18.6x sparkle, -41.2 dB anti-firefly) & 2D USpecularProfile LUT (116th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

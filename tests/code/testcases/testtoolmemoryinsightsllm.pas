@@ -99,7 +99,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(192, TStudioHubManager.StudioCount);
+  AssertEquals(193, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('memory_insights_llm_alloc_tracker', Entry));
   AssertEquals(450, Entry.PhaseNumber);
 
@@ -116,7 +116,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(115, ToolsArr.Count);
+      AssertEquals(116, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -132,7 +132,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(2, PayloadObj.Integers['leakCallstackCount']);
         AssertSameValue(22.0, PayloadObj.Floats['unfreedLeakTotalMB'], 0.1);
-        AssertEquals(192, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(193, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

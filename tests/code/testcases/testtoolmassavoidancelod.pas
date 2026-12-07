@@ -94,7 +94,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(192, TStudioHubManager.StudioCount);
+  AssertEquals(193, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('mass_avoidance_navmesh_lanes', Entry));
   AssertEquals(437, Entry.PhaseNumber);
 
@@ -111,7 +111,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(115, ToolsArr.Count);
+      AssertEquals(116, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -126,7 +126,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(0, PayloadObj.Integers['capsuleOverlapCount']);
-        AssertEquals(192, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(193, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

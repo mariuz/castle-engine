@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="418">
+    <Units Count="420">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2172,6 +2172,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormSkeletalMergeAnimSharing"/>
       </Unit417>
+      <Unit418>
+        <Filename Value="../common-code/toolsubstrateglintlut.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolSubstrateGlintLut"/>
+      </Unit418>
+      <Unit419>
+        <Filename Value="code/formsubstrateglintlut.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormSubstrateGlintLut"/>
+      </Unit419>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

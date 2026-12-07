@@ -208,7 +208,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   CastleViewport, CastleTransformManipulate, CastleLog, ToolStudioHub, ToolTelemetryInsights, ToolRegressionHarness, ToolLiveCookAuditor, ToolCollabPresence, ToolMacroRecorder, ToolPrefabDiffMerge, ToolBudgetTreemap, ToolLodInstancing, ToolShaderComplexity, CastleBlueprint, ToolBlueprintEditor, CastlePcgGraph, ToolPcgGraph, CastleAnimBlueprint, ToolAnimBlueprint, CastleBehaviorTree, ToolBehaviorTree, CastleNiagaraStack, ToolNiagaraStack, CastleWidgetAnim, ToolWidgetAnim, CastleIkRetargeter, ToolIkRetargeter, CastlePhysicsAsset, ToolPhysicsAsset, CastleUvEditor, ToolUvEditor, CastleLevelInstance, ToolLevelInstance, CastleMaterialInstance, ToolMaterialInstance, CastleMeshEditor, ToolMeshEditor, CastleRecastNavMesh, ToolRecastNavMesh, CastleLandscapeLayers, ToolLandscapeLayers, CastleBlueprintScs, ToolBlueprintScs, CastleVertexPaint, ToolVertexPaint, CastleTakeRecorder, ToolTakeRecorder, CastleInterchange, ToolInterchange, CastleLightmassBaker, ToolLightmassBaker, CastleRemoteControl, ToolRemoteControl, ToolDockableWorkspace, ToolSubEditorViewport, CastleScene, ToolGltfSkinBinding, ToolX3DMeshBufferBinding, ToolGlslEffectCodegen, ToolPieLiveGraphDebugger, ToolGpuInstancedBatches, ToolGpuNiagaraRenderer, ToolAssetReferenceViewer, ToolRhiComputeBridge, ToolMovieRenderQueue, ToolVirtualShadowMaps, ToolPcgBiomeCore, ToolChaosVisualDebugger, ToolMetaHumanRigLogic, ToolModularControlRig, ToolGameplayCameraSystem, ToolZenDdcIoStore, ToolPixelStreaming2, ToolFunctionalTestFrontend, ToolDataflowFracture, ToolChaosClothPanel, ToolNaniteTessellation, ToolHeterogeneousVolumes, ToolSkeletalDeformerMl, ToolNDisplayIcvfx, ToolDmxLightingConsole, ToolZoneGraphSmartObjects, ToolWorldPartition2dGrid, ToolUnrealHordeUba, ToolUsdStageLayer, ToolComposurePlate, ToolMotionDesignCloner, ToolChaosModularVehicle, ToolWaterBuoyancyPontoons, ToolNiagaraFluidsGrid3d, ToolMassAvoidanceLod, ToolMotionWarpingWindows, ToolWidgetReflectorSlate, ToolZenCookOnTheFly, ToolPathTracerReference, ToolLandscapeGrassWpo, ToolRbfPoseDriver, ToolAudioInsightsModulation, ToolNavMeshInvokerPool, ToolDataValidationGate, ToolPcgSubdivisionGrammar, ToolSequencerTimeWarpLayers, ToolLumenCardAtlas, ToolMemoryInsightsLlm, ToolSvtVirtualTexturePool, ToolChaosCachePlayer, ToolNaniteSkeletalSkinning, ToolPsoPrecacheBundling, ToolInstancedStructBag, ToolModelingCageBaker, ToolAnimNextSchedule, ToolColorCorrectRegions, ToolElectraImgMediaExr, ToolAssetAuditPakchunk,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
-  ToolAnimationWarping, ToolSkeletalMergeAnimSharing;
+  ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1830,6 +1830,12 @@ begin
   AddToolDef('cge_merge_skeletal_anim_sharing',
     'Consolidate modular skeletal crowd via UE 5.5 FSkeletalMeshMerge and UAnimationSharingManager master pose buckets.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('preset', MakePropSchema('string', 'Substrate glint preset: automotive_flake, iridescent_beetle, or scalar_schlick (default automotive_flake).'));
+  AddToolDef('cge_render_substrate_glint_lut',
+    'Evaluate UE 5.5 Substrate stochastic Beckmann microfacet Glints and USpecularProfile 2D (NoV x NoL) Fresnel LUT.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2325,6 +2331,9 @@ var
   SkShrEv: TSkeletalMergeAnimSharingConsolidator;
   SkShrModeStr: String;
   SkShrRep: TSkeletalMergeSharingReport;
+  SbGlnEv: TSubstrateGlintLutEvaluator;
+  SbGlnPreStr: String;
+  SbGlnRep: TSubstrateGlintLutReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -8901,6 +8910,52 @@ begin
       end;
     finally
       FreeAndNil(SkShrEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_render_substrate_glint_lut' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    SbGlnPreStr := 'automotive_flake';
+    if ArgsObj <> nil then
+      SbGlnPreStr := LowerCase(ArgsObj.Get('preset', 'automotive_flake'));
+
+    SbGlnEv := TSubstrateGlintLutEvaluator.Create;
+    try
+      if SbGlnPreStr = 'iridescent_beetle' then
+        SbGlnEv.Preset := sgpIridescentBeetleCarapace
+      else if SbGlnPreStr = 'scalar_schlick' then
+        SbGlnEv.Preset := sgpNaiveIsotropicMipBlur
+      else
+        SbGlnEv.Preset := sgpAutomotiveMetallicFlake;
+
+      SbGlnRep := SbGlnEv.EvaluateGlintSlab;
+      SbGlnEv.SpawnGlintOrbInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Render Substrate Glint LUT');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', SbGlnRep.SubstrateBytesPerPixel > 0);
+        OutPayload.Add('glintsEnabled', SbGlnRep.GlintsEnabled);
+        OutPayload.Add('peakGlintContrastRatio', SbGlnRep.PeakGlintContrastRatio);
+        OutPayload.Add('temporalFireflyFlickerDb', SbGlnRep.TemporalFireflyFlickerDb);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(SbGlnEv);
     end;
     Exit;
   end;

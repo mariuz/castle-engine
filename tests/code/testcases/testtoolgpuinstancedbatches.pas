@@ -132,7 +132,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(192, TStudioHubManager.StudioCount);
+  AssertEquals(193, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('gpu_instanced_batches', Entry));
   AssertEquals(407, Entry.PhaseNumber);
 
@@ -150,7 +150,7 @@ begin
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(115, ToolsArr.Count);
+      AssertEquals(116, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -168,7 +168,7 @@ begin
         AssertTrue(PayloadObj.Get('ok', false));
         AssertEquals(144, PayloadObj.Integers['totalInstanceCount']);
         AssertEquals(1, PayloadObj.Integers['gpuBatchedDrawCalls']);
-        AssertEquals(192, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(193, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

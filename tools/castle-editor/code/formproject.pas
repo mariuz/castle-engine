@@ -786,6 +786,7 @@ type
       MenuItemProjectLauncherDlc: TMenuItem;
       MenuItemAnimationWarping: TMenuItem;
       MenuItemSkeletalMergeAnimSharing: TMenuItem;
+      MenuItemSubstrateGlintLut: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -992,6 +993,7 @@ type
     procedure MenuItemProjectLauncherDlcClick(Sender: TObject);
     procedure MenuItemAnimationWarpingClick(Sender: TObject);
     procedure MenuItemSkeletalMergeAnimSharingClick(Sender: TObject);
+    procedure MenuItemSubstrateGlintLutClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3583,6 +3585,11 @@ begin
   MenuItemSkeletalMergeAnimSharing.Caption := 'Skeletal Merging & Animation Sharing Crowd Studio (UAnimationSharingManager)...';
   MenuItemSkeletalMergeAnimSharing.OnClick := @MenuItemSkeletalMergeAnimSharingClick;
   MenuItemDesign.Add(MenuItemSkeletalMergeAnimSharing);
+
+  MenuItemSubstrateGlintLut := TMenuItem.Create(MenuItemDesign);
+  MenuItemSubstrateGlintLut.Caption := 'Substrate Stochastic Glints & USpecularProfile LUT Studio (r.Substrate.Glints)...';
+  MenuItemSubstrateGlintLut.OnClick := @MenuItemSubstrateGlintLutClick;
+  MenuItemDesign.Add(MenuItemSubstrateGlintLut);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7784,6 +7791,12 @@ procedure TProjectForm.MenuItemSkeletalMergeAnimSharingClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowSkeletalMergeAnimSharingDialog;
+end;
+
+procedure TProjectForm.MenuItemSubstrateGlintLutClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowSubstrateGlintLutDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
