@@ -857,14 +857,9 @@ begin
         RenderingInfo.DepthAttachment.MipLevel := FRHIMipLevel;
       end else
       begin
-        if FRHIColorTexture <> nil then
-          ActiveCommandList.TransitionTexture(FRHIColorTexture, rsColorAttachment);
-        if FRHIMSAAColorTexture <> nil then
-          ActiveCommandList.TransitionTexture(FRHIMSAAColorTexture, rsColorAttachment);
-        if FRHIDepthTexture <> nil then
-          ActiveCommandList.TransitionTexture(FRHIDepthTexture, rsDepthStencilWrite);
-        if FRHIMSAADepthTexture <> nil then
-          ActiveCommandList.TransitionTexture(FRHIMSAADepthTexture, rsDepthStencilWrite);
+        ActiveCommandList.TransitionTexturesBatch(
+          [FRHIColorTexture, FRHIMSAAColorTexture, FRHIDepthTexture, FRHIMSAADepthTexture],
+          [rsColorAttachment, rsColorAttachment, rsDepthStencilWrite, rsDepthStencilWrite]);
 
         if (FRHIMSAAColorTexture <> nil) and (FRHIColorTexture <> nil) then
         begin
@@ -975,9 +970,13 @@ begin
     begin
       ActiveCommandList.EndRendering;
       FRHIRenderingActive := False;
-      if (Buffer in [tbColor, tbColorAndDepth, tbNone]) and (FRHIColorTexture <> nil) then
-        ActiveCommandList.TransitionTexture(FRHIColorTexture, rsShaderRead);
-      if (Buffer in [tbDepth, tbColorAndDepth]) and (FRHIDepthTexture <> nil) then
+      if Buffer = tbColorAndDepth then
+        ActiveCommandList.TransitionTexturesBatch(
+          [FRHIColorTexture, FRHIDepthTexture],
+          [rsShaderRead, rsShaderRead])
+      else if (Buffer in [tbColor, tbNone]) and (FRHIColorTexture <> nil) then
+        ActiveCommandList.TransitionTexture(FRHIColorTexture, rsShaderRead)
+      else if (Buffer = tbDepth) and (FRHIDepthTexture <> nil) then
         ActiveCommandList.TransitionTexture(FRHIDepthTexture, rsShaderRead);
     end;
     if not RenderBeginFollows then

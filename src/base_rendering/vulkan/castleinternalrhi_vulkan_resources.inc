@@ -245,6 +245,10 @@
     procedure QueueImageViewBinding(const ABinding, AArrayElement: Cardinal;
       const ATexture: TVulkanRHITexture; const AImageView: VkImageView;
       const ASampler: TRHISampler);
+    procedure AppendPendingDescriptorWrite(const ABinding, AArrayElement: Cardinal;
+      const ADescType: VkDescriptorType; const AInfoIndex: Integer);
+    function FindOrAppendCommittedEntry(const ABinding, AArrayElement: Cardinal): Integer;
+    procedure ClearPendingWriteQueues;
     procedure RecordBoundBuffer(const ABinding: Cardinal; const AIsStorage: Boolean;
       const ABuffer: TVulkanRHIBuffer; const AOffset, ARange: PtrUInt);
     procedure RecordCommittedBuffer(const ABinding: Cardinal;
@@ -1125,16 +1129,7 @@ begin
   FAspectMask := GetFormatTransitionAspectMask(FDesc.Format);
   FViewAspectMask := GetFormatViewAspectMask(FDesc.Format, FDesc.Usage);
 
-  ApproxBytes := VkDeviceSize(Max(1, FDesc.Width)) *
-    VkDeviceSize(Max(1, FDesc.Height)) *
-    VkDeviceSize(Max(1, FDesc.DepthOrArrayLayers)) *
-    VkDeviceSize(Max(Cardinal(1), FDesc.SampleCount));
-  case FDesc.Format of
-    pfRGBA32_Float: ApproxBytes := ApproxBytes * 16;
-    pfRGBA16_Float, pfD32_Float_S8_UInt: ApproxBytes := ApproxBytes * 8;
-  else
-    ApproxBytes := ApproxBytes * 4;
-  end;
+  ApproxBytes := VkDeviceSize(TRHITexture.EstimateDescriptorByteSize(FDesc));
 
   if (ADevice = nil) or (ADevice.Handle = nil) then
   begin
@@ -1259,10 +1254,8 @@ var
   NegotiatedDesc: TRHITextureDesc;
   ImgInfo: VkImageCreateInfo;
   ViewInfo: VkImageViewCreateInfo;
-  Info2: VkImageMemoryRequirementsInfo2;
-  Req2: VkMemoryRequirements2;
-  DedReq: VkMemoryDedicatedRequirements;
   MemReq: VkMemoryRequirements;
+  PrefersDed, RequiresDed: Boolean;
   TempImg: VkImage;
   TempView: VkImageView;
   AlignedOffset, CarrierEnd: VkDeviceSize;
@@ -1309,26 +1302,13 @@ begin
   if vkCreateImage(ADevice.Handle, @ImgInfo, nil, @TempImg) <> VK_SUCCESS then
     Exit(nil);
 
-  FillChar(MemReq, SizeOf(MemReq), 0);
-  if Assigned(vkGetImageMemoryRequirements2) then
+  QueryVkImageMemoryRequirements(ADevice.Handle, TempImg, 4096, 4096,
+    MemReq, PrefersDed, RequiresDed);
+  if RequiresDed then
   begin
-    FillChar(Info2, SizeOf(Info2), 0);
-    Info2.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2;
-    Info2.image := TempImg;
-    FillChar(DedReq, SizeOf(DedReq), 0);
-    DedReq.sType := VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS;
-    FillChar(Req2, SizeOf(Req2), 0);
-    Req2.sType := VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2;
-    Req2.pNext := @DedReq;
-    vkGetImageMemoryRequirements2(ADevice.Handle, @Info2, @Req2);
-    MemReq := Req2.memoryRequirements;
-    if DedReq.requiresDedicatedAllocation <> VK_FALSE then
-    begin
-      vkDestroyImage(ADevice.Handle, TempImg, nil);
-      Exit(nil);
-    end;
-  end else
-    vkGetImageMemoryRequirements(ADevice.Handle, TempImg, @MemReq);
+    vkDestroyImage(ADevice.Handle, TempImg, nil);
+    Exit(nil);
+  end;
 
   { Verify memoryTypeBits compatibility and aligned byte range inside ACarrier }
   if ACarrier.Allocation.IsValid and
@@ -1855,23 +1835,12 @@ end;
 
 procedure TVulkanRHITexture.SetHostClearColor(const AColor: TCastleColor);
 var
-  TotalPixels, I: PtrUInt;
-  RByte, GByte, BByte, AByte: Byte;
+  TexW, TexH: Integer;
 begin
-  TotalPixels := PtrUInt(Max(Cardinal(1), FDesc.Width)) * PtrUInt(Max(Cardinal(1), FDesc.Height));
-  SetLength(FHostPixels, TotalPixels * 4);
-  RByte := Byte(Round(EnsureRange(AColor.X, 0.0, 1.0) * 255.0));
-  GByte := Byte(Round(EnsureRange(AColor.Y, 0.0, 1.0) * 255.0));
-  BByte := Byte(Round(EnsureRange(AColor.Z, 0.0, 1.0) * 255.0));
-  AByte := Byte(Round(EnsureRange(AColor.W, 0.0, 1.0) * 255.0));
-  if TotalPixels > 0 then
-    for I := 0 to TotalPixels - 1 do
-    begin
-      FHostPixels[I * 4 + 0] := RByte;
-      FHostPixels[I * 4 + 1] := GByte;
-      FHostPixels[I * 4 + 2] := BByte;
-      FHostPixels[I * 4 + 3] := AByte;
-    end;
+  TexW := Max(1, Integer(FDesc.Width));
+  TexH := Max(1, Integer(FDesc.Height));
+  SetLength(FHostPixels, PtrUInt(TexW) * PtrUInt(TexH) * 4);
+  SetHostClearColorRect(AColor, Rectangle(0, 0, TexW, TexH));
 end;
 
 procedure TVulkanRHITexture.SetHostClearColorRect(const AColor: TCastleColor;
@@ -1938,7 +1907,10 @@ var
   StagingBuf: TVulkanRHIBuffer;
   Cmd: VkCommandBuffer;
   Region: VkBufferImageCopy;
+  Barrier2: VkImageMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
   Barrier: VkImageMemoryBarrier;
+  UseSync2: Boolean;
   DataSize, CopyBytes, TotalTexels, PIdx: PtrUInt;
   PixelsPtr: Pointer;
   ImgWidth, ImgHeight, ImgDepth: Cardinal;
@@ -2127,48 +2099,68 @@ begin
       Exit;
     end;
 
-    FillChar(StagingDesc, SizeOf(StagingDesc), 0);
-    StagingDesc.Size := DataSize;
-    StagingDesc.Usage := [buTransferSrc];
-    StagingDesc.MemoryUsage := muCpuToGpu;
-
+    StagingDesc := TRHIBufferDesc.Create(
+      DataSize, [buTransferSrc], muCpuToGpu, 'OneShotImageUploadStaging');
     StagingBuf := TVulkanRHIBuffer.Create(VulkanDevice, StagingDesc, PixelsPtr);
     try
       Cmd := VulkanDevice.BeginSingleTimeCommands;
+      UseSync2 := VulkanDevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2);
 
-      { Transition from current layout to TRANSFER_DST_OPTIMAL }
-      FillChar(Barrier, SizeOf(Barrier), 0);
-      Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-      Barrier.oldLayout := VK_IMAGE_LAYOUT_UNDEFINED;
-      Barrier.newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-      Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
-      Barrier.image := FImage;
-      Barrier.subresourceRange.aspectMask := FAspectMask;
-      Barrier.subresourceRange.baseMipLevel := AMipLevel;
-      Barrier.subresourceRange.levelCount := 1;
-      Barrier.subresourceRange.baseArrayLayer := AArrayLayer;
-      Barrier.subresourceRange.layerCount := 1;
-      Barrier.srcAccessMask := 0;
-      Barrier.dstAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
+      { Transition target subresource from UNDEFINED to TRANSFER_DST_OPTIMAL }
+      if UseSync2 then
+      begin
+        FillChar(Barrier2, SizeOf(Barrier2), 0);
+        Barrier2.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+        Barrier2.srcStageMask := VK_PIPELINE_STAGE_2_NONE;
+        Barrier2.srcAccessMask := VK_ACCESS_2_NONE;
+        Barrier2.dstStageMask := VK_PIPELINE_STAGE_2_COPY_BIT;
+        Barrier2.dstAccessMask := VK_ACCESS_2_TRANSFER_WRITE_BIT;
+        Barrier2.oldLayout := VK_IMAGE_LAYOUT_UNDEFINED;
+        Barrier2.newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        Barrier2.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+        Barrier2.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+        Barrier2.image := FImage;
+        Barrier2.subresourceRange.aspectMask := FAspectMask;
+        Barrier2.subresourceRange.baseMipLevel := AMipLevel;
+        Barrier2.subresourceRange.levelCount := 1;
+        Barrier2.subresourceRange.baseArrayLayer := AArrayLayer;
+        Barrier2.subresourceRange.layerCount := 1;
 
-      vkCmdPipelineBarrier(Cmd,
-        VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
-        0, 0, nil, 0, nil, 1, @Barrier);
+        FillChar(DepInfo, SizeOf(DepInfo), 0);
+        DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+        DepInfo.imageMemoryBarrierCount := 1;
+        DepInfo.pImageMemoryBarriers := @Barrier2;
+        vkCmdPipelineBarrier2(Cmd, @DepInfo);
+        Inc(VulkanDevice.FSync2BarrierCount);
+      end else
+      begin
+        FillChar(Barrier, SizeOf(Barrier), 0);
+        Barrier.sType := VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+        Barrier.oldLayout := VK_IMAGE_LAYOUT_UNDEFINED;
+        Barrier.newLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        Barrier.srcQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+        Barrier.dstQueueFamilyIndex := VK_QUEUE_FAMILY_IGNORED;
+        Barrier.image := FImage;
+        Barrier.subresourceRange.aspectMask := FAspectMask;
+        Barrier.subresourceRange.baseMipLevel := AMipLevel;
+        Barrier.subresourceRange.levelCount := 1;
+        Barrier.subresourceRange.baseArrayLayer := AArrayLayer;
+        Barrier.subresourceRange.layerCount := 1;
+        Barrier.srcAccessMask := 0;
+        Barrier.dstAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
+
+        vkCmdPipelineBarrier(Cmd,
+          VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
+          VK_PIPELINE_STAGE_TRANSFER_BIT,
+          0, 0, nil, 0, nil, 1, @Barrier);
+      end;
 
       { Copy buffer to image }
       FillChar(Region, SizeOf(Region), 0);
-      Region.bufferOffset := 0;
-      Region.bufferRowLength := 0;
-      Region.bufferImageHeight := 0;
       Region.imageSubresource.aspectMask := FAspectMask;
       Region.imageSubresource.mipLevel := AMipLevel;
       Region.imageSubresource.baseArrayLayer := AArrayLayer;
       Region.imageSubresource.layerCount := 1;
-      Region.imageOffset.x := 0;
-      Region.imageOffset.y := 0;
-      Region.imageOffset.z := 0;
       Region.imageExtent.width := ImgWidth;
       Region.imageExtent.height := ImgHeight;
       Region.imageExtent.depth := ImgDepth;
@@ -2176,16 +2168,34 @@ begin
       vkCmdCopyBufferToImage(Cmd, StagingBuf.Handle, FImage,
         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, @Region);
 
-      { Transition from TRANSFER_DST_OPTIMAL to SHADER_READ_ONLY_OPTIMAL }
-      Barrier.oldLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-      Barrier.newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-      Barrier.srcAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
-      Barrier.dstAccessMask := VK_ACCESS_SHADER_READ_BIT;
+      { Transition from TRANSFER_DST_OPTIMAL to SHADER_READ_ONLY_OPTIMAL across vertex/fragment/compute }
+      if UseSync2 then
+      begin
+        Barrier2.srcStageMask := VK_PIPELINE_STAGE_2_COPY_BIT;
+        Barrier2.srcAccessMask := VK_ACCESS_2_TRANSFER_WRITE_BIT;
+        Barrier2.dstStageMask :=
+          VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT or
+          VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT or
+          VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+        Barrier2.dstAccessMask := VK_ACCESS_2_SHADER_READ_BIT;
+        Barrier2.oldLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        Barrier2.newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        vkCmdPipelineBarrier2(Cmd, @DepInfo);
+        Inc(VulkanDevice.FSync2BarrierCount);
+      end else
+      begin
+        Barrier.oldLayout := VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        Barrier.newLayout := VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        Barrier.srcAccessMask := VK_ACCESS_TRANSFER_WRITE_BIT;
+        Barrier.dstAccessMask := VK_ACCESS_SHADER_READ_BIT;
 
-      vkCmdPipelineBarrier(Cmd,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
-        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-        0, 0, nil, 0, nil, 1, @Barrier);
+        vkCmdPipelineBarrier(Cmd,
+          VK_PIPELINE_STAGE_TRANSFER_BIT,
+          VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
+          VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or
+          VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+          0, 0, nil, 0, nil, 1, @Barrier);
+      end;
 
       VulkanDevice.EndSingleTimeCommands(Cmd);
       FCurrentState := rsShaderRead;
@@ -2519,7 +2529,16 @@ begin
   FBoundIdleEpoch := 0;
 end;
 
-destructor TVulkanRHIDescriptorSet.Destroy;
+function IsImageVkDescriptorType(const ADescType: VkDescriptorType): Boolean; inline;
+begin
+  Result :=
+    (ADescType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER) or
+    (ADescType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE) or
+    (ADescType = VK_DESCRIPTOR_TYPE_SAMPLER) or
+    (ADescType = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE);
+end;
+
+procedure TVulkanRHIDescriptorSet.ClearPendingWriteQueues;
 begin
   SetLength(FPendingWrites, 0);
   SetLength(FPendingWriteInfoIndices, 0);
@@ -2527,6 +2546,11 @@ begin
   SetLength(FImageInfos, 0);
   SetLength(FAccelStructHandles, 0);
   SetLength(FAccelStructWrites, 0);
+end;
+
+destructor TVulkanRHIDescriptorSet.Destroy;
+begin
+  ClearPendingWriteQueues;
   SetLength(FBoundBuffers, 0);
   SetLength(FCommittedEntries, 0);
   inherited;
@@ -2558,42 +2582,10 @@ begin
   FBoundBuffers[NewIdx].Range := ARange;
 end;
 
-procedure TVulkanRHIDescriptorSet.RecordCommittedBuffer(const ABinding: Cardinal;
-  const ADescType: VkDescriptorType; const ABuffer: TVulkanRHIBuffer;
-  const AOffset, ARange: VkDeviceSize);
+function TVulkanRHIDescriptorSet.FindOrAppendCommittedEntry(
+  const ABinding, AArrayElement: Cardinal): Integer;
 var
-  I, NewIdx: Integer;
-begin
-  for I := 0 to High(FCommittedEntries) do
-    if (FCommittedEntries[I].Binding = ABinding) and
-       (FCommittedEntries[I].ArrayElement = 0) then
-    begin
-      FillChar(FCommittedEntries[I], SizeOf(TVulkanCommittedDescriptorEntry), 0);
-      FCommittedEntries[I].Binding := ABinding;
-      FCommittedEntries[I].DescriptorType := ADescType;
-      FCommittedEntries[I].BufferObj := ABuffer;
-      FCommittedEntries[I].BufferHandle := ABuffer.Handle;
-      FCommittedEntries[I].BufferOffset := AOffset;
-      FCommittedEntries[I].BufferRange := ARange;
-      Exit;
-    end;
-  NewIdx := Length(FCommittedEntries);
-  SetLength(FCommittedEntries, NewIdx + 1);
-  FillChar(FCommittedEntries[NewIdx], SizeOf(TVulkanCommittedDescriptorEntry), 0);
-  FCommittedEntries[NewIdx].Binding := ABinding;
-  FCommittedEntries[NewIdx].DescriptorType := ADescType;
-  FCommittedEntries[NewIdx].BufferObj := ABuffer;
-  FCommittedEntries[NewIdx].BufferHandle := ABuffer.Handle;
-  FCommittedEntries[NewIdx].BufferOffset := AOffset;
-  FCommittedEntries[NewIdx].BufferRange := ARange;
-end;
-
-procedure TVulkanRHIDescriptorSet.RecordCommittedImage(
-  const ABinding, AArrayElement: Cardinal; const ADescType: VkDescriptorType;
-  const ATexture: TVulkanRHITexture; const AImageView: VkImageView;
-  const ASampler: VkSampler; const AImageLayout: VkImageLayout);
-var
-  I, NewIdx: Integer;
+  I: Integer;
 begin
   for I := 0 to High(FCommittedEntries) do
     if (FCommittedEntries[I].Binding = ABinding) and
@@ -2602,46 +2594,52 @@ begin
       FillChar(FCommittedEntries[I], SizeOf(TVulkanCommittedDescriptorEntry), 0);
       FCommittedEntries[I].Binding := ABinding;
       FCommittedEntries[I].ArrayElement := AArrayElement;
-      FCommittedEntries[I].DescriptorType := ADescType;
-      FCommittedEntries[I].TextureObj := ATexture;
-      FCommittedEntries[I].ImageView := AImageView;
-      FCommittedEntries[I].Sampler := ASampler;
-      FCommittedEntries[I].ImageLayout := AImageLayout;
-      Exit;
+      Exit(I);
     end;
-  NewIdx := Length(FCommittedEntries);
-  SetLength(FCommittedEntries, NewIdx + 1);
-  FillChar(FCommittedEntries[NewIdx], SizeOf(TVulkanCommittedDescriptorEntry), 0);
-  FCommittedEntries[NewIdx].Binding := ABinding;
-  FCommittedEntries[NewIdx].ArrayElement := AArrayElement;
-  FCommittedEntries[NewIdx].DescriptorType := ADescType;
-  FCommittedEntries[NewIdx].TextureObj := ATexture;
-  FCommittedEntries[NewIdx].ImageView := AImageView;
-  FCommittedEntries[NewIdx].Sampler := ASampler;
-  FCommittedEntries[NewIdx].ImageLayout := AImageLayout;
+  Result := Length(FCommittedEntries);
+  SetLength(FCommittedEntries, Result + 1);
+  FillChar(FCommittedEntries[Result], SizeOf(TVulkanCommittedDescriptorEntry), 0);
+  FCommittedEntries[Result].Binding := ABinding;
+  FCommittedEntries[Result].ArrayElement := AArrayElement;
+end;
+
+procedure TVulkanRHIDescriptorSet.RecordCommittedBuffer(const ABinding: Cardinal;
+  const ADescType: VkDescriptorType; const ABuffer: TVulkanRHIBuffer;
+  const AOffset, ARange: VkDeviceSize);
+var
+  SlotIdx: Integer;
+begin
+  SlotIdx := FindOrAppendCommittedEntry(ABinding, 0);
+  FCommittedEntries[SlotIdx].DescriptorType := ADescType;
+  FCommittedEntries[SlotIdx].BufferObj := ABuffer;
+  FCommittedEntries[SlotIdx].BufferHandle := ABuffer.Handle;
+  FCommittedEntries[SlotIdx].BufferOffset := AOffset;
+  FCommittedEntries[SlotIdx].BufferRange := ARange;
+end;
+
+procedure TVulkanRHIDescriptorSet.RecordCommittedImage(
+  const ABinding, AArrayElement: Cardinal; const ADescType: VkDescriptorType;
+  const ATexture: TVulkanRHITexture; const AImageView: VkImageView;
+  const ASampler: VkSampler; const AImageLayout: VkImageLayout);
+var
+  SlotIdx: Integer;
+begin
+  SlotIdx := FindOrAppendCommittedEntry(ABinding, AArrayElement);
+  FCommittedEntries[SlotIdx].DescriptorType := ADescType;
+  FCommittedEntries[SlotIdx].TextureObj := ATexture;
+  FCommittedEntries[SlotIdx].ImageView := AImageView;
+  FCommittedEntries[SlotIdx].Sampler := ASampler;
+  FCommittedEntries[SlotIdx].ImageLayout := AImageLayout;
 end;
 
 procedure TVulkanRHIDescriptorSet.RecordCommittedAccelStruct(const ABinding: Cardinal;
   const AAccelStruct: VkAccelerationStructureKHR);
 var
-  I, NewIdx: Integer;
+  SlotIdx: Integer;
 begin
-  for I := 0 to High(FCommittedEntries) do
-    if (FCommittedEntries[I].Binding = ABinding) and
-       (FCommittedEntries[I].ArrayElement = 0) then
-    begin
-      FillChar(FCommittedEntries[I], SizeOf(TVulkanCommittedDescriptorEntry), 0);
-      FCommittedEntries[I].Binding := ABinding;
-      FCommittedEntries[I].DescriptorType := VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
-      FCommittedEntries[I].AccelStructHandle := AAccelStruct;
-      Exit;
-    end;
-  NewIdx := Length(FCommittedEntries);
-  SetLength(FCommittedEntries, NewIdx + 1);
-  FillChar(FCommittedEntries[NewIdx], SizeOf(TVulkanCommittedDescriptorEntry), 0);
-  FCommittedEntries[NewIdx].Binding := ABinding;
-  FCommittedEntries[NewIdx].DescriptorType := VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
-  FCommittedEntries[NewIdx].AccelStructHandle := AAccelStruct;
+  SlotIdx := FindOrAppendCommittedEntry(ABinding, 0);
+  FCommittedEntries[SlotIdx].DescriptorType := VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
+  FCommittedEntries[SlotIdx].AccelStructHandle := AAccelStruct;
 end;
 
 procedure TVulkanRHIDescriptorSet.ClearBoundBuffer(const ABuffer: TVulkanRHIBuffer);
@@ -2778,11 +2776,30 @@ begin
            (FCommittedEntries[I].AccelStructHandle = AAccelStruct));
 end;
 
+procedure TVulkanRHIDescriptorSet.AppendPendingDescriptorWrite(
+  const ABinding, AArrayElement: Cardinal; const ADescType: VkDescriptorType;
+  const AInfoIndex: Integer);
+var
+  WriteIdx: Integer;
+begin
+  WriteIdx := Length(FPendingWrites);
+  SetLength(FPendingWrites, WriteIdx + 1);
+  SetLength(FPendingWriteInfoIndices, WriteIdx + 1);
+  FPendingWriteInfoIndices[WriteIdx] := AInfoIndex;
+  FillChar(FPendingWrites[WriteIdx], SizeOf(VkWriteDescriptorSet), 0);
+  FPendingWrites[WriteIdx].sType := VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+  FPendingWrites[WriteIdx].dstSet := FHandle;
+  FPendingWrites[WriteIdx].dstBinding := ABinding;
+  FPendingWrites[WriteIdx].dstArrayElement := AArrayElement;
+  FPendingWrites[WriteIdx].descriptorCount := 1;
+  FPendingWrites[WriteIdx].descriptorType := ADescType;
+end;
+
 procedure TVulkanRHIDescriptorSet.QueueBufferBinding(const ABinding: Cardinal;
   const AIsStorage: Boolean; const ADescType: VkDescriptorType;
   const ABuffer: TVulkanRHIBuffer; const AOffset, ARange: PtrUInt);
 var
-  Idx, WriteIdx: Integer;
+  Idx: Integer;
   EffRange: VkDeviceSize;
 begin
   RecordBoundBuffer(ABinding, AIsStorage, ABuffer, AOffset, ARange);
@@ -2806,24 +2823,14 @@ begin
   FBufferInfos[Idx].offset := AOffset;
   FBufferInfos[Idx].range := EffRange;
 
-  WriteIdx := Length(FPendingWrites);
-  SetLength(FPendingWrites, WriteIdx + 1);
-  SetLength(FPendingWriteInfoIndices, WriteIdx + 1);
-  FPendingWriteInfoIndices[WriteIdx] := Idx;
-  FillChar(FPendingWrites[WriteIdx], SizeOf(VkWriteDescriptorSet), 0);
-  FPendingWrites[WriteIdx].sType := VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-  FPendingWrites[WriteIdx].dstSet := FHandle;
-  FPendingWrites[WriteIdx].dstBinding := ABinding;
-  FPendingWrites[WriteIdx].dstArrayElement := 0;
-  FPendingWrites[WriteIdx].descriptorCount := 1;
-  FPendingWrites[WriteIdx].descriptorType := ADescType;
+  AppendPendingDescriptorWrite(ABinding, 0, ADescType, Idx);
 end;
 
 procedure TVulkanRHIDescriptorSet.QueueImageViewBinding(
   const ABinding, AArrayElement: Cardinal; const ATexture: TVulkanRHITexture;
   const AImageView: VkImageView; const ASampler: TRHISampler);
 var
-  Idx, WriteIdx: Integer;
+  Idx: Integer;
   DeclType: TRHIDescriptorType;
   VkDescType: VkDescriptorType;
   VkSamp: VkSampler;
@@ -2876,17 +2883,7 @@ begin
   FImageInfos[Idx].sampler := VkSamp;
   FImageInfos[Idx].imageLayout := VkLayout;
 
-  WriteIdx := Length(FPendingWrites);
-  SetLength(FPendingWrites, WriteIdx + 1);
-  SetLength(FPendingWriteInfoIndices, WriteIdx + 1);
-  FPendingWriteInfoIndices[WriteIdx] := Idx;
-  FillChar(FPendingWrites[WriteIdx], SizeOf(VkWriteDescriptorSet), 0);
-  FPendingWrites[WriteIdx].sType := VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-  FPendingWrites[WriteIdx].dstSet := FHandle;
-  FPendingWrites[WriteIdx].dstBinding := ABinding;
-  FPendingWrites[WriteIdx].dstArrayElement := AArrayElement;
-  FPendingWrites[WriteIdx].descriptorCount := 1;
-  FPendingWrites[WriteIdx].descriptorType := VkDescType;
+  AppendPendingDescriptorWrite(ABinding, AArrayElement, VkDescType, Idx);
 end;
 
 procedure TVulkanRHIDescriptorSet.BindUniformBuffer(const Binding: Cardinal;
@@ -2942,7 +2939,7 @@ end;
 procedure TVulkanRHIDescriptorSet.BindAccelerationStructure(const Binding: Cardinal;
   const AAccelerationStructure: VkAccelerationStructureKHR);
 var
-  Idx, WriteIdx: Integer;
+  Idx: Integer;
 begin
   if AAccelerationStructure = VK_NULL_HANDLE then Exit;
   if IsCommittedAccelStructUnchanged(Binding, AAccelerationStructure) then
@@ -2956,17 +2953,7 @@ begin
   FAccelStructWrites[Idx].sType := VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR;
   FAccelStructWrites[Idx].accelerationStructureCount := 1;
 
-  WriteIdx := Length(FPendingWrites);
-  SetLength(FPendingWrites, WriteIdx + 1);
-  SetLength(FPendingWriteInfoIndices, WriteIdx + 1);
-  FPendingWriteInfoIndices[WriteIdx] := Idx;
-  FillChar(FPendingWrites[WriteIdx], SizeOf(VkWriteDescriptorSet), 0);
-  FPendingWrites[WriteIdx].sType := VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-  FPendingWrites[WriteIdx].dstSet := FHandle;
-  FPendingWrites[WriteIdx].dstBinding := Binding;
-  FPendingWrites[WriteIdx].dstArrayElement := 0;
-  FPendingWrites[WriteIdx].descriptorCount := 1;
-  FPendingWrites[WriteIdx].descriptorType := VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
+  AppendPendingDescriptorWrite(Binding, 0, VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR, Idx);
 end;
 
 procedure TVulkanRHIDescriptorSet.Update;
@@ -3034,10 +3021,7 @@ begin
               CowAccelWrites[I].pAccelerationStructures := @CowAccelHandles[I];
               CowWrites[I].pNext := @CowAccelWrites[I];
             end else
-            if (FCommittedEntries[I].DescriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER) or
-               (FCommittedEntries[I].DescriptorType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE) or
-               (FCommittedEntries[I].DescriptorType = VK_DESCRIPTOR_TYPE_SAMPLER) or
-               (FCommittedEntries[I].DescriptorType = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE) then
+            if IsImageVkDescriptorType(FCommittedEntries[I].DescriptorType) then
             begin
               FillChar(CowImageInfos[I], SizeOf(VkDescriptorImageInfo), 0);
               CowImageInfos[I].imageView := FCommittedEntries[I].ImageView;
@@ -3057,12 +3041,7 @@ begin
         end;
 
         Inc(FUpdateCount);
-        SetLength(FPendingWrites, 0);
-        SetLength(FPendingWriteInfoIndices, 0);
-        SetLength(FBufferInfos, 0);
-        SetLength(FImageInfos, 0);
-        SetLength(FAccelStructHandles, 0);
-        SetLength(FAccelStructWrites, 0);
+        ClearPendingWriteQueues;
         Exit;
       end;
     end;
@@ -3076,10 +3055,7 @@ begin
         FAccelStructWrites[InfoIdx].pAccelerationStructures := @FAccelStructHandles[InfoIdx];
         FPendingWrites[I].pNext := @FAccelStructWrites[InfoIdx];
       end else
-      if (FPendingWrites[I].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER) or
-         (FPendingWrites[I].descriptorType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE) or
-         (FPendingWrites[I].descriptorType = VK_DESCRIPTOR_TYPE_SAMPLER) or
-         (FPendingWrites[I].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE) then
+      if IsImageVkDescriptorType(FPendingWrites[I].descriptorType) then
         FPendingWrites[I].pImageInfo := @FImageInfos[InfoIdx]
       else
         FPendingWrites[I].pBufferInfo := @FBufferInfos[InfoIdx];
@@ -3087,12 +3063,7 @@ begin
     if (VulkanDevice <> nil) and (VulkanDevice.Handle <> nil) and Assigned(vkUpdateDescriptorSets) then
       vkUpdateDescriptorSets(VulkanDevice.Handle, Length(FPendingWrites), @FPendingWrites[0], 0, nil);
     Inc(FUpdateCount);
-    SetLength(FPendingWrites, 0);
-    SetLength(FPendingWriteInfoIndices, 0);
-    SetLength(FBufferInfos, 0);
-    SetLength(FImageInfos, 0);
-    SetLength(FAccelStructHandles, 0);
-    SetLength(FAccelStructWrites, 0);
+    ClearPendingWriteQueues;
   end;
 end;
 
@@ -3519,7 +3490,9 @@ begin
     CheckVk(vkCreateQueryPool(ADevice.Handle, @PoolInfo, nil, @FHandle), 'vkCreateQueryPool');
     if FHandle <> VK_NULL_HANDLE then
     begin
-      if ADesc.QueryType = qtTimestamp then
+      if ADesc.DebugName <> '' then
+        ADevice.SetDebugObjectName(VK_OBJECT_TYPE_QUERY_POOL, FHandle, ADesc.DebugName)
+      else if ADesc.QueryType = qtTimestamp then
         ADevice.SetDebugObjectName(VK_OBJECT_TYPE_QUERY_POOL, FHandle, 'CastleTimestampQueryPool')
       else
         ADevice.SetDebugObjectName(VK_OBJECT_TYPE_QUERY_POOL, FHandle, 'CastleOcclusionQueryPool');

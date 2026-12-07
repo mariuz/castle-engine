@@ -797,14 +797,10 @@ procedure TScreenEffectResource.PrepareCore(const RenderOptions: TCastleRenderOp
     end;
     FRHIDescriptorLayout := RHIDevice.CreateDescriptorSetLayout(Bindings);
 
-    FillChar(PipeDesc, SizeOf(PipeDesc), 0);
+    PipeDesc.InitDefaults;
     PipeDesc.VertexShader := FRHIVertexShader;
     PipeDesc.FragmentShader := FRHIFragmentShader;
-    PipeDesc.Topology := ptTriangleList;
-    PipeDesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
     PipeDesc.Rasterizer.CullMode := cmNone;
-    PipeDesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDisabled;
-    PipeDesc.BlendState := TRHIBlendStateDesc.DefaultOpaque;
     SetLength(PipeDesc.VertexInput.Bindings, 1);
     PipeDesc.VertexInput.Bindings[0].Binding := 0;
     PipeDesc.VertexInput.Bindings[0].Stride := SizeOf(TVector2) * 2;
@@ -820,7 +816,6 @@ procedure TScreenEffectResource.PrepareCore(const RenderOptions: TCastleRenderOp
     PipeDesc.VertexInput.Attributes[1].Offset := SizeOf(TVector2);
     SetLength(PipeDesc.ColorAttachmentFormats, 1);
     PipeDesc.ColorAttachmentFormats[0] := pfRGBA8_UNorm;
-    PipeDesc.SampleCount := 1;
     if FRHIUserEffectDescriptorLayout <> nil then
     begin
       SetLength(PipeDesc.DescriptorSetLayouts, 3);

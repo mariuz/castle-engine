@@ -424,6 +424,8 @@ begin
       Cardinal(5), BatchCmd.BarrierCount);
     AssertEquals('TAA resolve must coalesce 4 pre-dispatch image transitions into 1 Sync2 packet (+1 post-dispatch)',
       Cardinal(2), BatchCmd.Sync2BarrierCount);
+    AssertTrue('Per-frame ring buffer must honor MinUniformBufferAlignment at base offset',
+      (HeadlessDev.MemoryAllocator.GetFrameRingBuffer(0).Allocate(64, 256).Offset mod 256) = 0);
   finally
     FreeAndNil(BatchCmd);
     FreeAndNil(TsPool);
