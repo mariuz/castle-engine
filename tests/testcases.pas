@@ -312,6 +312,7 @@ uses
   TestToolFastGeoStreaming,
   TestToolLumenHwrtHitLighting,
   TestToolGasPredictionKey,
+  TestToolControlRigPhysics,
   TestCastleVulkanRHI;
 
 implementation

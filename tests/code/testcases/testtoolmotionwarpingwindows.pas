@@ -99,7 +99,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(204, TStudioHubManager.StudioCount);
+  AssertEquals(205, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('retargeted_root_motion_warping', Entry));
   AssertEquals(438, Entry.PhaseNumber);
 
@@ -116,7 +116,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(127, ToolsArr.Count);
+      AssertEquals(128, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -131,7 +131,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['landingSyncErrorMm'] < 0.1);
-        AssertEquals(204, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(205, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

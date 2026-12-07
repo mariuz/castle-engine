@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="442">
+    <Units Count="444">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2292,6 +2292,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormGasPredictionKey"/>
       </Unit441>
+      <Unit442>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolcontrolrigphysics.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolControlRigPhysics"/>
+      </Unit442>
+      <Unit443>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formcontrolrigphysics.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormControlRigPhysics"/>
+      </Unit443>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

@@ -98,7 +98,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(204, TStudioHubManager.StudioCount);
+  AssertEquals(205, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('nanite_skeletal_mesh_skinning', Entry));
   AssertEquals(453, Entry.PhaseNumber);
 
@@ -115,7 +115,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(127, ToolsArr.Count);
+      AssertEquals(128, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -130,7 +130,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['culledBoneHierarchyPct'] > 55.0);
-        AssertEquals(204, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(205, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

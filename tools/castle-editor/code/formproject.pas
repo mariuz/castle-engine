@@ -798,6 +798,7 @@ type
       MenuItemFastGeoStreaming: TMenuItem;
       MenuItemLumenHwrtHitLighting: TMenuItem;
       MenuItemGasPredictionKey: TMenuItem;
+      MenuItemControlRigPhysics: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1016,6 +1017,7 @@ type
     procedure MenuItemFastGeoStreamingClick(Sender: TObject);
     procedure MenuItemLumenHwrtHitLightingClick(Sender: TObject);
     procedure MenuItemGasPredictionKeyClick(Sender: TObject);
+    procedure MenuItemControlRigPhysicsClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3667,6 +3669,11 @@ begin
   MenuItemGasPredictionKey.Caption := 'GAS FPredictionKey Speculative Activation & Rollback Studio (UAbilitySystemComponent)...';
   MenuItemGasPredictionKey.OnClick := @MenuItemGasPredictionKeyClick;
   MenuItemDesign.Add(MenuItemGasPredictionKey);
+
+  MenuItemControlRigPhysics := TMenuItem.Create(MenuItemDesign);
+  MenuItemControlRigPhysics.Caption := 'Control Rig Physics In-Rig World-Space RBAN Studio (URigPhysicsSolverComponent)...';
+  MenuItemControlRigPhysics.OnClick := @MenuItemControlRigPhysicsClick;
+  MenuItemDesign.Add(MenuItemControlRigPhysics);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7940,6 +7947,12 @@ procedure TProjectForm.MenuItemGasPredictionKeyClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowGasPredictionKeyDialog;
+end;
+
+procedure TProjectForm.MenuItemControlRigPhysicsClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowControlRigPhysicsDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

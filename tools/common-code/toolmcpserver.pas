@@ -212,7 +212,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
   ToolChaosNetworkedPhysics, ToolCameraLensFileFiz, ToolRigVmBytecodeOpt,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
-  ToolLumenHwrtHitLighting, ToolGasPredictionKey;
+  ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1906,6 +1906,12 @@ begin
   AddToolDef('cge_predict_gas_ability_window',
     'Evaluate UE 5.5 GAS FPredictionKey speculative client ability activation and server-reject montage/attribute rollback.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'ControlRigPhysics mode: world_space, component_space, or kinematic_fk (default world_space).'));
+  AddToolDef('cge_simulate_controlrig_physics',
+    'Simulate UE 5.5 URigPhysicsSolverComponent in-rig world-space secondary RBAN chains and character capsule colliders.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2437,6 +2443,9 @@ var
   GasPrdEv: TGasPredictionKeyEvaluator;
   GasPrdModeStr: String;
   GasPrdRep: TGasPredictionKeyReport;
+  CrPhyEv: TControlRigPhysicsSimulator;
+  CrPhyModeStr: String;
+  CrPhyRep: TControlRigPhysicsReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9565,6 +9574,52 @@ begin
       end;
     finally
       FreeAndNil(GasPrdEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_simulate_controlrig_physics' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    CrPhyModeStr := 'world_space';
+    if ArgsObj <> nil then
+      CrPhyModeStr := LowerCase(ArgsObj.Get('mode', 'world_space'));
+
+    CrPhyEv := TControlRigPhysicsSimulator.Create;
+    try
+      if CrPhyModeStr = 'component_space' then
+        CrPhyEv.Mode := crpComponentSpaceStiffSpring
+      else if CrPhyModeStr = 'kinematic_fk' then
+        CrPhyEv.Mode := crpUncollidedKinematicClip
+      else
+        CrPhyEv.Mode := crpWorldSpaceCoriolisDamped;
+
+      CrPhyRep := CrPhyEv.StepRigPhysicsSolver;
+      CrPhyEv.SpawnRigPhysicsCharacterInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Simulate ControlRig Physics');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', CrPhyRep.TotalPhysicsBodies = 28);
+        OutPayload.Add('maxBodyPenetrationMm', CrPhyRep.MaxBodyPenetrationMm);
+        OutPayload.Add('centrifugalLagAngleDeg', CrPhyRep.CentrifugalLagAngleDeg);
+        OutPayload.Add('totalControlRigPhysMs', CrPhyRep.TotalControlRigPhysMs);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(CrPhyEv);
     end;
     Exit;
   end;

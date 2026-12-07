@@ -876,6 +876,9 @@ begin
   Reg('gameplay_ability_prediction_key', 'GAS FPredictionKey Speculative Activation & Rollback Studio (UAbilitySystemComponent)', 'GASPred',
     shcCharactersAiGas, 484, 'gameplay ability system fpredictionkey fscopedpredictionwindow uabilitysystemcomponent speculative client activation montage cue rollback attribute reconciliation rtt mcp',
     'FScopedPredictionWindow 0.0 ms client activation @ 110 ms RTT & atomic server-reject montage/mana rollback (127th MCP).');
+  Reg('control_rig_physics_rigidbody_anim', 'Control Rig Physics In-Rig World-Space RBAN Studio (URigPhysicsSolverComponent)', 'RigPhys',
+    shcCharactersAiGas, 485, 'control rig physics urigphysicssolvercomponent frigunit_hierarchyaddphysicsbody frigunit_stepworldsimulation rban world space kinematic simulated chain cape scabbard lantern collision mcp',
+    'URigPhysicsSolverComponent 28-body world-space cloak/scabbard RBAN chains with 0.0 mm capsule penetration (128th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

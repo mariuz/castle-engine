@@ -174,7 +174,7 @@ var
   FoundTool: Boolean;
   I: Integer;
 begin
-  AssertEquals(204, TStudioHubManager.StudioCount);
+  AssertEquals(205, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('dockable_workspace', Entry));
   AssertEquals(401, Entry.PhaseNumber);
 
@@ -197,7 +197,7 @@ begin
     try
       ToolsArr := ParsedResp.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(127, ToolsArr.Count);
+      AssertEquals(128, ToolsArr.Count);
       FoundTool := False;
       for I := 0 to ToolsArr.Count - 1 do
         if TJSONObject(ToolsArr.Items[I]).Get('name', '') = 'cge_manage_workspace_layout' then
@@ -216,7 +216,7 @@ begin
       try
         AssertEquals(3, TJSONObject(InnerData).Get('openTabCount', 0));
         AssertEquals(1, TJSONObject(InnerData).Get('pinnedTabCount', 0));
-        AssertEquals(204, TJSONObject(InnerData).Get('studioCatalogCount', 0));
+        AssertEquals(205, TJSONObject(InnerData).Get('studioCatalogCount', 0));
       finally
         FreeAndNil(InnerData);
       end;
@@ -243,7 +243,7 @@ begin
     end;
 
     MdReport := TStudioHubManager.BuildExecutiveMarkdownReport(RootUi, OwnerComp);
-    AssertTrue(Pos('`204` across `6` domains', MdReport) > 0);
+    AssertTrue(Pos('`205` across `6` domains', MdReport) > 0);
   finally
     FreeAndNil(Mcp);
     FreeAndNil(OwnerComp);
