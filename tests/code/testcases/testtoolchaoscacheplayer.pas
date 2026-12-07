@@ -102,7 +102,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(197, TStudioHubManager.StudioCount);
+  AssertEquals(198, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('chaos_destruction_cache_player', Entry));
   AssertEquals(452, Entry.PhaseNumber);
 
@@ -119,7 +119,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(120, ToolsArr.Count);
+      AssertEquals(121, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -134,7 +134,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['physicsCpuSavedPct'] > 95.0);
-        AssertEquals(197, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(198, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

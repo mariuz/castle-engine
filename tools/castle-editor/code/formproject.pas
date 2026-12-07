@@ -791,6 +791,7 @@ type
       MenuItemChaosFleshMuscles: TMenuItem;
       MenuItemAudioMotorSimRpm: TMenuItem;
       MenuItemChaosNetworkedPhysics: TMenuItem;
+      MenuItemCameraLensFileFiz: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1002,6 +1003,7 @@ type
     procedure MenuItemChaosFleshMusclesClick(Sender: TObject);
     procedure MenuItemAudioMotorSimRpmClick(Sender: TObject);
     procedure MenuItemChaosNetworkedPhysicsClick(Sender: TObject);
+    procedure MenuItemCameraLensFileFizClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3618,6 +3620,11 @@ begin
   MenuItemChaosNetworkedPhysics.Caption := 'Chaos Networked Physics & 120Hz Async Rewind Studio (UNetworkPhysicsComponent)...';
   MenuItemChaosNetworkedPhysics.OnClick := @MenuItemChaosNetworkedPhysicsClick;
   MenuItemDesign.Add(MenuItemChaosNetworkedPhysics);
+
+  MenuItemCameraLensFileFiz := TMenuItem.Create(MenuItemDesign);
+  MenuItemCameraLensFileFiz.Caption := 'Camera Calibration & ULensFile FIZ / Nodal Offset Studio (ULensFile)...';
+  MenuItemCameraLensFileFiz.OnClick := @MenuItemCameraLensFileFizClick;
+  MenuItemDesign.Add(MenuItemCameraLensFileFiz);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7849,6 +7856,12 @@ procedure TProjectForm.MenuItemChaosNetworkedPhysicsClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowChaosNetworkedPhysicsDialog;
+end;
+
+procedure TProjectForm.MenuItemCameraLensFileFizClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowCameraLensFileFizDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

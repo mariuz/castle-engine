@@ -853,6 +853,9 @@ begin
   Reg('chaos_async_networked_physics', 'Chaos Networked Physics & 120Hz Async Rewind Studio (UNetworkPhysicsComponent)', 'NetPhys',
     shcPerformanceQaDeploy, 477, 'chaos networked physics async physics tick 120hz uasyncphysicsinputcomponent unetworkphysicscomponent inputhistory statehistory rewind resimulation island rollback deterministic netcode 120 mcp',
     '120Hz fixed Async Physics Tick, 64-frame InputHistory/StateHistory rollback & 14-body island-scoped resimulation (120th MCP Milestone).');
+  Reg('camera_calibration_ulensfile_fiz', 'Camera Calibration & ULensFile FIZ / Nodal Offset Studio (ULensFile)', 'LensFIZ',
+    shcCinematicsAudioInput, 478, 'camera calibration ulensfile brown conrady k1 k2 k3 p1 p2 checkerboard intrinsics fiz focus iris zoom encoder lut stmap nodal point offset cinecamera mcp',
+    'ULensFile Brown-Conrady 0.21 px checkerboard calibration, 2D (Focus x Zoom) FIZ LUT & FNodalPointOffset zero-parallax studio (121st MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

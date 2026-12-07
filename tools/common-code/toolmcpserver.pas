@@ -210,7 +210,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
   ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
-  ToolChaosNetworkedPhysics;
+  ToolChaosNetworkedPhysics, ToolCameraLensFileFiz;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1862,6 +1862,12 @@ begin
   AddToolDef('cge_resimulate_networked_physics',
     'Evaluate UE 5.5 Chaos 120Hz Async Physics Tick InputHistory/StateHistory ring-buffer rewind and island-scoped resimulation.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('profile', MakePropSchema('string', 'Lens calibration profile: anamorphic_fiz, spherical_prime, or uncalibrated_pinhole (default anamorphic_fiz).'));
+  AddToolDef('cge_calibrate_ulensfile_fiz',
+    'Calibrate UE 5.5 ULensFile Brown-Conrady distortion STMap, 2D (Focus x Zoom) FIZ encoder LUT, and FNodalPointOffset.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2372,6 +2378,9 @@ var
   NetPhyEv: TChaosNetworkedPhysicsRewinder;
   NetPhyModeStr: String;
   NetPhyRep: TChaosNetworkedPhysicsReport;
+  LnsFizCal: TCameraLensFileFizCalibrator;
+  LnsFizModeStr: String;
+  LnsFizRep: TCameraLensFileFizReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9178,6 +9187,52 @@ begin
       end;
     finally
       FreeAndNil(NetPhyEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_calibrate_ulensfile_fiz' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    LnsFizModeStr := 'anamorphic_fiz';
+    if ArgsObj <> nil then
+      LnsFizModeStr := LowerCase(ArgsObj.Get('profile', 'anamorphic_fiz'));
+
+    LnsFizCal := TCameraLensFileFizCalibrator.Create;
+    try
+      if LnsFizModeStr = 'spherical_prime' then
+        LnsFizCal.Profile := clcSphericalPrime24MmWide
+      else if LnsFizModeStr = 'uncalibrated_pinhole' then
+        LnsFizCal.Profile := clcUncalibratedPinholeParallax
+      else
+        LnsFizCal.Profile := clcAnamorphic35To105FizLut;
+
+      LnsFizRep := LnsFizCal.CalibrateLensFile;
+      LnsFizCal.SpawnCalibrationStageInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Calibrate ULensFile FIZ');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', LnsFizRep.AnamorphicSqueezeFactor >= 1.0);
+        OutPayload.Add('meanReprojectionRmsePx', LnsFizRep.MeanReprojectionRmsePx);
+        OutPayload.Add('cgPlateEdgeParallaxPx', LnsFizRep.CgPlateEdgeParallaxPx);
+        OutPayload.Add('checkerboardCapturesSolved', LnsFizRep.CheckerboardCapturesSolved);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(LnsFizCal);
     end;
     Exit;
   end;

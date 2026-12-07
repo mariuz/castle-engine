@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="428">
+    <Units Count="430">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2222,6 +2222,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormChaosNetworkedPhysics"/>
       </Unit427>
+      <Unit428>
+        <Filename Value="../common-code/toolcameralensfilefiz.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolCameraLensFileFiz"/>
+      </Unit428>
+      <Unit429>
+        <Filename Value="code/formcameralensfilefiz.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormCameraLensFileFiz"/>
+      </Unit429>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

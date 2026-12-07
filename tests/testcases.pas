@@ -305,6 +305,7 @@ uses
   TestToolChaosFleshMuscles,
   TestToolAudioMotorSimRpm,
   TestToolChaosNetworkedPhysics,
+  TestToolCameraLensFileFiz,
   TestCastleVulkanRHI;
 
 implementation
