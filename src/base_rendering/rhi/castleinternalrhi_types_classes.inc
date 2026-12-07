@@ -509,6 +509,7 @@ type
     PushConstantSize: Cardinal;
     PushConstantStages: TRHIShaderStageFlags;
     DebugName: String;
+    procedure InitDefaults;
   end;
 
   { Hardware Query Pool Description (Timestamp / Occlusion Queries) }
@@ -547,6 +548,7 @@ type
     HasDepthAttachment: Boolean;
     DepthAttachment: TRHIRenderingAttachment;
     ContentsSecondaryCommandBuffers: Boolean;
+    procedure InitDefaults;
     class function CreateColorDepth(const ARenderArea: TRectangle;
       const AColorTexture: TRHITexture; const AColorLoadOp: TRHIAttachmentLoadOp;
       const AClearColor: TCastleColor; const ADepthTexture: TRHITexture;

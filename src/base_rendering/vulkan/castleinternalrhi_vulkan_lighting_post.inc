@@ -887,12 +887,9 @@ begin
   PC.StepsPerSlice := Max(Cardinal(1), FStepsPerSlice);
   PC.DenoisePass := 0;
 
+  ACmd.TransitionTexturesBatch([ADepthTexture, ARawGTAOTarget], [rsShaderRead, rsUnorderedAccess]);
   if ADepthTexture <> nil then
-  begin
-    ACmd.TransitionTexture(ADepthTexture, rsShaderRead);
     FGTAODescriptorSet.BindTexture(0, ADepthTexture, FLinearClampSampler);
-  end;
-  ACmd.TransitionTexture(ARawGTAOTarget, rsUnorderedAccess);
   FGTAODescriptorSet.BindTexture(1, ARawGTAOTarget, FLinearClampSampler);
   FGTAODescriptorSet.Update;
 
@@ -929,13 +926,11 @@ begin
   PC.StepsPerSlice := Max(Cardinal(1), FStepsPerSlice);
   PC.DenoisePass := 1;
 
+  ACmd.TransitionTexturesBatch(
+    [ADepthTexture, ARawGTAOTexture, ADenoisedGTAOTarget],
+    [rsShaderRead, rsShaderRead, rsUnorderedAccess]);
   if ADepthTexture <> nil then
-  begin
-    ACmd.TransitionTexture(ADepthTexture, rsShaderRead);
     FDenoiseDescriptorSet.BindTexture(0, ADepthTexture, FLinearClampSampler);
-  end;
-  ACmd.TransitionTexture(ARawGTAOTexture, rsShaderRead);
-  ACmd.TransitionTexture(ADenoisedGTAOTarget, rsUnorderedAccess);
   FDenoiseDescriptorSet.BindTexture(1, ARawGTAOTexture, FLinearClampSampler);
   FDenoiseDescriptorSet.BindTexture(2, ADenoisedGTAOTarget, FLinearClampSampler);
   FDenoiseDescriptorSet.Update;
@@ -1114,17 +1109,13 @@ begin
   PC.HiZMipCount := Max(Cardinal(1), FHiZMipCount);
   PC.Intensity := FIntensity;
 
+  ACmd.TransitionTexturesBatch(
+    [AHDRSceneColor, AHiZPyramid, ASSROutTarget],
+    [rsShaderRead, rsShaderRead, rsUnorderedAccess]);
   if AHDRSceneColor <> nil then
-  begin
-    ACmd.TransitionTexture(AHDRSceneColor, rsShaderRead);
     FSSRDescriptorSet.BindTexture(0, AHDRSceneColor, FLinearClampSampler);
-  end;
   if AHiZPyramid <> nil then
-  begin
-    ACmd.TransitionTexture(AHiZPyramid, rsShaderRead);
     FSSRDescriptorSet.BindTexture(1, AHiZPyramid, FLinearClampSampler);
-  end;
-  ACmd.TransitionTexture(ASSROutTarget, rsUnorderedAccess);
   FSSRDescriptorSet.BindTexture(2, ASSROutTarget, FLinearClampSampler);
   FSSRDescriptorSet.Update;
 
@@ -1395,8 +1386,9 @@ begin
   Inc(Result);
 
   { 2. Front-to-Back Beer-Lambert Froxel Raymarching Integration Pass }
-  ACmd.TransitionTexture(FFroxelScatteringVolume, rsShaderRead);
-  ACmd.TransitionTexture(FIntegratedFroxelLUT, rsUnorderedAccess);
+  ACmd.TransitionTexturesBatch(
+    [FFroxelScatteringVolume, FIntegratedFroxelLUT],
+    [rsShaderRead, rsUnorderedAccess]);
   FRaymarchDescriptorSet.BindTexture(0, FFroxelScatteringVolume, FLinearClampSampler);
   FRaymarchDescriptorSet.BindTexture(1, FIntegratedFroxelLUT, FLinearClampSampler);
   FRaymarchDescriptorSet.Update;
@@ -1527,7 +1519,7 @@ begin
 
   HistDesc := TRHITextureDesc.Create2D(
     FWidth, FHeight, pfRGBA16_Float,
-    [tuSampled, tuStorage, tuColorAttachment], 1, 1);
+    [tuSampled, tuStorage], 1, 1);
   HistDesc.DebugName := 'TAAHistoryTexture0';
   FHistoryTextures[0] := FDevice.CreateTexture(HistDesc) as TVulkanRHITexture;
 
@@ -1579,14 +1571,11 @@ begin
   PC.VelocityWeightScale := FVelocityWeightScale;
   PC.FrameIndex := AFrameIndex;
 
+  ACmd.TransitionTexturesBatch(
+    [ACurrentHDRTexture, PrevHist, FVelocityTexture, ResolvedHist],
+    [rsShaderRead, rsShaderRead, rsShaderRead, rsUnorderedAccess]);
   if ACurrentHDRTexture <> nil then
-  begin
-    ACmd.TransitionTexture(ACurrentHDRTexture, rsShaderRead);
     FTAADescriptorSet.BindTexture(0, ACurrentHDRTexture, FLinearClampSampler);
-  end;
-  ACmd.TransitionTexture(PrevHist, rsShaderRead);
-  ACmd.TransitionTexture(FVelocityTexture, rsShaderRead);
-  ACmd.TransitionTexture(ResolvedHist, rsUnorderedAccess);
   FTAADescriptorSet.BindTexture(1, PrevHist, FLinearClampSampler);
   FTAADescriptorSet.BindTexture(2, FVelocityTexture, FLinearClampSampler);
   FTAADescriptorSet.BindTexture(3, ResolvedHist, FLinearClampSampler);

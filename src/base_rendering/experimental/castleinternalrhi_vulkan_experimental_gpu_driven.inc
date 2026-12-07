@@ -80,13 +80,15 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   GroupsX := (Max(FParticleCount, FConstraintCount) + 63) div 64;
   Steps := Max(Cardinal(1), FSubstepCount);
   for Step := 0 to Steps - 1 do
   begin
     ACommandList.Dispatch(GroupsX, 1, 1);
+    if Step + 1 < Steps then
+      ACommandList.EmitComputeUAVBarrier;
     Inc(FTotalSubstepsDispatched);
   end;
 end;
@@ -307,7 +309,7 @@ begin
   if APipeline <> nil then
     ACommandList.BindComputePipeline(APipeline);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   GroupsX := (FWidth + 7) div 8;
   GroupsY := (FHeight + 7) div 8;
@@ -484,7 +486,7 @@ begin
   if ActivePipe <> nil then
     ACommandList.BindComputePipeline(ActivePipe);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   Workgroups := (AElementCount + 255) div 256;
   ACommandList.Dispatch(Workgroups, 1, 1);
@@ -585,7 +587,7 @@ begin
   if ActivePipe <> nil then
     ACommandList.BindComputePipeline(ActivePipe);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   GroupsX := (AScreenWidth + 7) div 8;
   GroupsY := (AScreenHeight + 7) div 8;
@@ -712,7 +714,7 @@ begin
   if ActivePipe <> nil then
     ACommandList.BindComputePipeline(ActivePipe);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   GroupsX := (AScreenWidth + 7) div 8;
   GroupsY := (AScreenHeight + 7) div 8;
@@ -889,7 +891,7 @@ begin
   if ActivePipe <> nil then
     ACommandList.BindComputePipeline(ActivePipe);
   if ADescriptorSet <> nil then
-    ACommandList.BindDescriptorSet(0, ADescriptorSet, []);
+    ACommandList.BindComputeDescriptorSet(0, ADescriptorSet, []);
 
   GroupsX := (AScreenWidth + 15) div 16;
   GroupsY := (AScreenHeight + 15) div 16;

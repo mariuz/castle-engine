@@ -908,11 +908,7 @@ begin
       HasAttachments := False;
       if (ACmd <> nil) and (Pass.FPassType = rgptGraphics) and (Length(Pass.FTextureWrites) > 0) then
       begin
-        RenderInfo.RenderArea := TRectangle.Empty;
-        SetLength(RenderInfo.ColorAttachments, 0);
-        RenderInfo.HasDepthAttachment := False;
-        FillChar(RenderInfo.DepthAttachment, SizeOf(TRHIRenderingAttachment), 0);
-        RenderInfo.ContentsSecondaryCommandBuffers := False;
+        RenderInfo.InitDefaults;
         ColorCount := 0;
         TargetW := 0;
         TargetH := 0;

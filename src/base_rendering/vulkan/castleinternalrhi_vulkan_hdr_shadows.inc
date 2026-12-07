@@ -429,10 +429,10 @@ begin
     ACmd.BindComputeDescriptorSet(0, FDescriptorSet, []);
     ACmd.Dispatch(GroupCountX, 1, 1);
     if ACmd is TVulkanRHICommandList then
-    begin
-      TVulkanRHICommandList(ACmd).TransitionBuffer(FClusterGridBuffer, rsUnorderedAccess, rsShaderRead);
-      TVulkanRHICommandList(ACmd).TransitionBuffer(FLightIndexBuffer, rsUnorderedAccess, rsShaderRead);
-    end;
+      TVulkanRHICommandList(ACmd).TransitionBuffersBatch(
+        [FClusterGridBuffer, FLightIndexBuffer],
+        [rsUnorderedAccess, rsUnorderedAccess],
+        [rsShaderRead, rsShaderRead]);
   end;
 
   Inc(FTotalDispatches);
@@ -1073,8 +1073,7 @@ function TCastleVulkanHDRPostProcessor.DispatchBloomPyramidFromTexture(
 
     if ACmd <> nil then
     begin
-      ACmd.TransitionTexture(ASrcTex, rsShaderRead);
-      ACmd.TransitionTexture(ADstTex, rsUnorderedAccess);
+      ACmd.TransitionTexturesBatch([ASrcTex, ADstTex], [rsShaderRead, rsUnorderedAccess]);
       ASet.BindTexture(0, ASrcTex, FLinearClampSampler);
       ASet.BindTexture(1, ADstTex, FLinearClampSampler);
       ASet.Update;
@@ -1277,29 +1276,18 @@ end;
 function TCastleVulkanHDRPostProcessor.ReadBackGpuHistogramBins(
   out AOutBins: array of Cardinal): Cardinal;
 var
-  VkBuf: TVulkanRHIBuffer;
-  Mapped: PCardinal;
   I, CopyCount: Integer;
 begin
   Result := 0;
-  if (FDevice = nil) or (FHistogramBuffer = nil) then
+  if not ReadBackMappedGpuBufferRange(
+       FDevice, FHistogramBuffer, 0, SizeOf(FHistogramBins), FHistogramBins[0]) then
     Exit;
-  FDevice.WaitIdle;
-  VkBuf := FHistogramBuffer as TVulkanRHIBuffer;
-  if VkBuf.Allocation.IsValid and (FDevice.MemoryAllocator <> nil) then
-    FDevice.MemoryAllocator.InvalidateAllocation(VkBuf.Allocation, 0, VkBuf.Desc.Size);
-  Mapped := PCardinal(VkBuf.Map);
-  if Mapped <> nil then
-  try
-    Move(Mapped^, FHistogramBins[0], SizeOf(FHistogramBins));
-    CopyCount := Min(Length(AOutBins), Integer(CASTLE_LUMINANCE_HISTOGRAM_BINS));
-    for I := 0 to CopyCount - 1 do
-      AOutBins[I] := FHistogramBins[I];
-    for I := 0 to CASTLE_LUMINANCE_HISTOGRAM_BINS - 1 do
-      Inc(Result, FHistogramBins[I]);
-  finally
-    VkBuf.Unmap;
-  end;
+
+  CopyCount := Min(Length(AOutBins), Integer(CASTLE_LUMINANCE_HISTOGRAM_BINS));
+  for I := 0 to CopyCount - 1 do
+    AOutBins[I] := FHistogramBins[I];
+  for I := 0 to CASTLE_LUMINANCE_HISTOGRAM_BINS - 1 do
+    Inc(Result, FHistogramBins[I]);
 end;
 
 procedure TCastleVulkanHDRPostProcessor.DispatchPostProcessModulate(
@@ -1317,10 +1305,9 @@ begin
   if AGTAOTex <> nil then SafeAO := AGTAOTex else SafeAO := FBlackFallbackTexture;
   if ASSRTex <> nil then SafeSSR := ASSRTex else SafeSSR := FBlackFallbackTexture;
 
-  ACmd.TransitionTexture(ASrcHDR, rsShaderRead);
-  if SafeAO <> nil then ACmd.TransitionTexture(SafeAO, rsShaderRead);
-  if SafeSSR <> nil then ACmd.TransitionTexture(SafeSSR, rsShaderRead);
-  ACmd.TransitionTexture(ADstModulatedHDR, rsUnorderedAccess);
+  ACmd.TransitionTexturesBatch(
+    [ASrcHDR, SafeAO, SafeSSR, ADstModulatedHDR],
+    [rsShaderRead, rsShaderRead, rsShaderRead, rsUnorderedAccess]);
 
   FModulateDescriptorSet.BindTexture(0, ASrcHDR, FLinearClampSampler);
   FModulateDescriptorSet.BindTexture(1, SafeAO, FLinearClampSampler);
@@ -1372,11 +1359,9 @@ begin
 
     if not AInsideRenderGraphPass then
     begin
-      if SafeHDR <> nil then
-        ACmd.TransitionTexture(SafeHDR, rsShaderRead);
-      if SafeBloom <> nil then
-        ACmd.TransitionTexture(SafeBloom, rsShaderRead);
-      ACmd.TransitionTexture(ADstLDRTarget, rsColorAttachment);
+      ACmd.TransitionTexturesBatch(
+        [SafeHDR, SafeBloom, ADstLDRTarget],
+        [rsShaderRead, rsShaderRead, rsColorAttachment]);
 
       RenderInfo := TRHIRenderingInfo.CreateColorDepth(
         Rectangle(0, 0, TargetW, TargetH),
