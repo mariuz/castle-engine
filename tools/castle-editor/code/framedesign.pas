@@ -47,7 +47,8 @@ uses
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
-  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm;
+  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
+  ToolChaosNetworkedPhysics;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1122,6 +1123,8 @@ type
       MenuTreeViewItemChaosFleshMuscles: TMenuItem;
       ButtonAudioMotorSimRpm: TSpeedButton;
       MenuTreeViewItemAudioMotorSimRpm: TMenuItem;
+      ButtonChaosNetworkedPhysics: TSpeedButton;
+      MenuTreeViewItemChaosNetworkedPhysics: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1953,6 +1956,8 @@ type
     procedure MenuTreeViewItemChaosFleshMusclesClick(Sender: TObject);
     procedure ButtonAudioMotorSimRpmClick(Sender: TObject);
     procedure MenuTreeViewItemAudioMotorSimRpmClick(Sender: TObject);
+    procedure ButtonChaosNetworkedPhysicsClick(Sender: TObject);
+    procedure MenuTreeViewItemChaosNetworkedPhysicsClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3596,6 +3601,7 @@ type
     procedure ShowSparseVolumeTexVdbDialog;
     procedure ShowChaosFleshMusclesDialog;
     procedure ShowAudioMotorSimRpmDialog;
+    procedure ShowChaosNetworkedPhysicsDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3624,7 +3630,8 @@ uses
   FormDaySequenceVault, FormMetaHumanAnimatorSolve, FormTextureGraphBaker, FormRewindDebuggerTrace, FormSwitchboardConcert,
   FormNetworkInsightsPushModel, FormPixelInspectorRdg, FormPcgGpuComputeHlsl, FormMaterialAnalyzerVgpr, FormProjectLauncherDlc,
   FormAnimationWarping, FormSkeletalMergeAnimSharing, FormSubstrateGlintLut,
-  FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm, CastleComponentEditorDesigner;
+  FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm,
+  FormChaosNetworkedPhysics, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10548,6 +10555,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonAudioMotorSimRpm,
       PanelMiddleTop.GetControlIndex(ButtonChaosFleshMuscles) + 1);
 
+  ButtonChaosNetworkedPhysics := TSpeedButton.Create(Self);
+  ButtonChaosNetworkedPhysics.Caption := 'NetPhys';
+  ButtonChaosNetworkedPhysics.Hint := 'UE 5.5 Chaos Networked Physics & 120Hz Async Rewind Studio (UNetworkPhysicsComponent)' + NL +
+    '120Hz fixed async tick, StateHistory rollback & island-scoped resimulation (120th MCP)';
+  ButtonChaosNetworkedPhysics.ShowHint := true;
+  ButtonChaosNetworkedPhysics.AutoSize := true;
+  ButtonChaosNetworkedPhysics.Constraints.MinHeight := 30;
+  ButtonChaosNetworkedPhysics.Constraints.MinWidth := 62;
+  ButtonChaosNetworkedPhysics.BorderSpacing.Left := 2;
+  ButtonChaosNetworkedPhysics.OnClick := @ButtonChaosNetworkedPhysicsClick;
+  ButtonChaosNetworkedPhysics.Parent := PanelMiddleTop;
+  if ButtonAudioMotorSimRpm.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonChaosNetworkedPhysics,
+      PanelMiddleTop.GetControlIndex(ButtonAudioMotorSimRpm) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14381,6 +14403,11 @@ begin
   MenuTreeViewItemAudioMotorSimRpm.OnClick := @MenuTreeViewItemAudioMotorSimRpmClick;
   MenuTreeView.Items.Add(MenuTreeViewItemAudioMotorSimRpm);
 
+  MenuTreeViewItemChaosNetworkedPhysics := TMenuItem.Create(Self);
+  MenuTreeViewItemChaosNetworkedPhysics.Caption := 'Chaos Networked Physics & 120Hz Async Rewind Studio (UNetworkPhysicsComponent)...';
+  MenuTreeViewItemChaosNetworkedPhysics.OnClick := @MenuTreeViewItemChaosNetworkedPhysicsClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemChaosNetworkedPhysics);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14427,7 +14454,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (196)';
+    ButtonStudioHub.Caption := 'Studios (197)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60309,6 +60336,7 @@ begin
   else if SameText(AStudioId, 'sparse_volume_texture_vdb_streamer') then ShowSparseVolumeTexVdbDialog
   else if SameText(AStudioId, 'chaos_flesh_muscle_fiber_dmm') then ShowChaosFleshMusclesDialog
   else if SameText(AStudioId, 'audio_motor_sim_granular_rpm') then ShowAudioMotorSimRpmDialog
+  else if SameText(AStudioId, 'chaos_async_networked_physics') then ShowChaosNetworkedPhysicsDialog
   else
     Result := False;
 end;
@@ -65017,6 +65045,35 @@ begin
   ShowAudioMotorSimRpmDialog;
 end;
 
+procedure TDesignFrame.ShowChaosNetworkedPhysicsDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('chaos_async_networked_physics');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('chaos_async_networked_physics');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TChaosNetworkedPhysicsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('chaos_async_networked_physics', Dlg);
+end;
+
+procedure TDesignFrame.ButtonChaosNetworkedPhysicsClick(Sender: TObject);
+begin
+  ShowChaosNetworkedPhysicsDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemChaosNetworkedPhysicsClick(Sender: TObject);
+begin
+  ShowChaosNetworkedPhysicsDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -65298,7 +65355,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  196 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  197 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

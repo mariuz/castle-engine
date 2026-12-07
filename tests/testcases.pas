@@ -304,6 +304,7 @@ uses
   TestToolSparseVolumeTexVdb,
   TestToolChaosFleshMuscles,
   TestToolAudioMotorSimRpm,
+  TestToolChaosNetworkedPhysics,
   TestCastleVulkanRHI;
 
 implementation

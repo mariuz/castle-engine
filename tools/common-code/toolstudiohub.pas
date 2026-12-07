@@ -850,6 +850,9 @@ begin
   Reg('audio_motor_sim_granular_rpm', 'AudioMotorSim & MetaSound 6-Speed RPM Synth Studio (UAudioMotorModelComponent)', 'MotorSm',
     shcCinematicsAudioInput, 476, 'audiomotorsim uaudiomotormodelcomponent fmotorsimentry metasound granular rpm crossfade 6 speed gearbox rev match downshift blip turbo wastegate exhaust crackle mcp',
     'UAudioMotorModelComponent 6-speed RPM curve, +68% heel-toe rev-match blip & 8-band MetaSound granular synth (119th MCP).');
+  Reg('chaos_async_networked_physics', 'Chaos Networked Physics & 120Hz Async Rewind Studio (UNetworkPhysicsComponent)', 'NetPhys',
+    shcPerformanceQaDeploy, 477, 'chaos networked physics async physics tick 120hz uasyncphysicsinputcomponent unetworkphysicscomponent inputhistory statehistory rewind resimulation island rollback deterministic netcode 120 mcp',
+    '120Hz fixed Async Physics Tick, 64-frame InputHistory/StateHistory rollback & 14-body island-scoped resimulation (120th MCP Milestone).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

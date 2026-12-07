@@ -209,7 +209,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolDaySequenceVault, ToolMetaHumanAnimatorSolve, ToolTextureGraphBaker, ToolRewindDebuggerTrace, ToolSwitchboardConcert,
   ToolNetworkInsightsPushModel, ToolPixelInspectorRdg, ToolPcgGpuComputeHlsl, ToolMaterialAnalyzerVgpr, ToolProjectLauncherDlc,
   ToolAnimationWarping, ToolSkeletalMergeAnimSharing, ToolSubstrateGlintLut,
-  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm;
+  ToolSparseVolumeTexVdb, ToolChaosFleshMuscles, ToolAudioMotorSimRpm,
+  ToolChaosNetworkedPhysics;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1855,6 +1856,12 @@ begin
   AddToolDef('cge_synthesize_audio_motor_rpm',
     'Synthesize UE 5.5 UAudioMotorModelComponent 6-speed RPM curve, heel-toe downshift blip, and MetaSound granular crossfade.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Networked physics rewind mode: island_120hz, full_world, or dead_reckon (default island_120hz).'));
+  AddToolDef('cge_resimulate_networked_physics',
+    'Evaluate UE 5.5 Chaos 120Hz Async Physics Tick InputHistory/StateHistory ring-buffer rewind and island-scoped resimulation.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2362,6 +2369,9 @@ var
   MtrSimEv: TAudioMotorSimRpmSynthesizer;
   MtrDriveStr: String;
   MtrSimRep: TAudioMotorSimRpmReport;
+  NetPhyEv: TChaosNetworkedPhysicsRewinder;
+  NetPhyModeStr: String;
+  NetPhyRep: TChaosNetworkedPhysicsReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9122,6 +9132,52 @@ begin
       end;
     finally
       FreeAndNil(MtrSimEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_resimulate_networked_physics' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    NetPhyModeStr := 'island_120hz';
+    if ArgsObj <> nil then
+      NetPhyModeStr := LowerCase(ArgsObj.Get('mode', 'island_120hz'));
+
+    NetPhyEv := TChaosNetworkedPhysicsRewinder.Create;
+    try
+      if NetPhyModeStr = 'full_world' then
+        NetPhyEv.Mode := nprFullWorldNaiveResim
+      else if NetPhyModeStr = 'dead_reckon' then
+        NetPhyEv.Mode := nprExtrapolatedRubberbandSnap
+      else
+        NetPhyEv.Mode := nprIslandScoped120HzResim;
+
+      NetPhyRep := NetPhyEv.EvaluateRewindResimulation;
+      NetPhyEv.SpawnRollbackArenaInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Resimulate Networked Physics');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', NetPhyRep.FixedAsyncTickHz = 120);
+        OutPayload.Add('resimulatedIslandBodies', NetPhyRep.ResimulatedIslandBodies);
+        OutPayload.Add('maxCorrectionSnapCm', NetPhyRep.MaxCorrectionSnapCm);
+        OutPayload.Add('totalResimCpuCostMs', NetPhyRep.TotalResimCpuCostMs);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(NetPhyEv);
     end;
     Exit;
   end;

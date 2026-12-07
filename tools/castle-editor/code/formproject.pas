@@ -790,6 +790,7 @@ type
       MenuItemSparseVolumeTexVdb: TMenuItem;
       MenuItemChaosFleshMuscles: TMenuItem;
       MenuItemAudioMotorSimRpm: TMenuItem;
+      MenuItemChaosNetworkedPhysics: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1000,6 +1001,7 @@ type
     procedure MenuItemSparseVolumeTexVdbClick(Sender: TObject);
     procedure MenuItemChaosFleshMusclesClick(Sender: TObject);
     procedure MenuItemAudioMotorSimRpmClick(Sender: TObject);
+    procedure MenuItemChaosNetworkedPhysicsClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3611,6 +3613,11 @@ begin
   MenuItemAudioMotorSimRpm.Caption := 'AudioMotorSim & MetaSound 6-Speed RPM Synth Studio (UAudioMotorModelComponent)...';
   MenuItemAudioMotorSimRpm.OnClick := @MenuItemAudioMotorSimRpmClick;
   MenuItemDesign.Add(MenuItemAudioMotorSimRpm);
+
+  MenuItemChaosNetworkedPhysics := TMenuItem.Create(MenuItemDesign);
+  MenuItemChaosNetworkedPhysics.Caption := 'Chaos Networked Physics & 120Hz Async Rewind Studio (UNetworkPhysicsComponent)...';
+  MenuItemChaosNetworkedPhysics.OnClick := @MenuItemChaosNetworkedPhysicsClick;
+  MenuItemDesign.Add(MenuItemChaosNetworkedPhysics);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -7836,6 +7843,12 @@ procedure TProjectForm.MenuItemAudioMotorSimRpmClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowAudioMotorSimRpmDialog;
+end;
+
+procedure TProjectForm.MenuItemChaosNetworkedPhysicsClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowChaosNetworkedPhysicsDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

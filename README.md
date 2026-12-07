@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **476+ Completed Phases** (Horizons 1–20 Complete; Horizon 21 Active), **196 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **119-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **477+ Completed Phases** (Horizons 1–20 Complete; Horizon 21 Active), **197 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **120-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -219,6 +219,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Chaos Flesh Muscle-Fiber Contraction & Bulge Studio (UE 5.5 UFleshAsset)](docs/images/chaos_flesh_muscle_fiber_dmm_editor.png)
 
 ![Castle Game Engine — AudioMotorSim & MetaSound 6-Speed RPM Synth Studio (UE 5.5 UAudioMotorModelComponent)](docs/images/audio_motor_sim_granular_rpm_editor.png)
+
+![Castle Game Engine — Chaos Networked Physics & 120Hz Async Rewind Studio (UE 5.5 UNetworkPhysicsComponent — 120th MCP Milestone)](docs/images/chaos_async_networked_physics_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

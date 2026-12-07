@@ -104,7 +104,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(196, TStudioHubManager.StudioCount);
+  AssertEquals(197, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('widget_reflector_slate_insights', Entry));
   AssertEquals(439, Entry.PhaseNumber);
 
@@ -121,7 +121,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(119, ToolsArr.Count);
+      AssertEquals(120, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -136,7 +136,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['paintSavingsPercent'] > 80.0);
-        AssertEquals(196, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(197, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

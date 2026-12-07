@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="426">
+    <Units Count="428">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2212,6 +2212,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormAudioMotorSimRpm"/>
       </Unit425>
+      <Unit426>
+        <Filename Value="../common-code/toolchaosnetworkedphysics.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolChaosNetworkedPhysics"/>
+      </Unit426>
+      <Unit427>
+        <Filename Value="code/formchaosnetworkedphysics.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormChaosNetworkedPhysics"/>
+      </Unit427>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
