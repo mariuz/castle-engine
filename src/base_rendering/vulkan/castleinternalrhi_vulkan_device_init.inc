@@ -1304,6 +1304,20 @@ begin
     FVertexInputLibMap.AddOrSetValue(KeyHash, Result);
 end;
 
+function NormalizeVkGraphicsPipelineDesc(const ADevice: TVulkanRHIDevice;
+  const AInputDesc: TRHIGraphicsPipelineDesc;
+  const ANegotiateDepth: Boolean): TRHIGraphicsPipelineDesc;
+begin
+  if (ADevice <> nil) and ADevice.FPortabilitySubsetCaps.Active then
+    Result := AdaptPipelineDescForPortabilitySubset(AInputDesc, ADevice.FPortabilitySubsetCaps)
+  else
+    Result := AInputDesc;
+  if ANegotiateDepth and (ADevice <> nil) and (ADevice.FDevice <> nil) and
+     (ADevice.FPhysicalDevice <> nil) and (Result.DepthAttachmentFormat <> pfUndefined) then
+    Result.DepthAttachmentFormat := NegotiateOptimalPixelFormat(
+      Result.DepthAttachmentFormat, [tuDepthStencil], ADevice.FPhysicalDevice);
+end;
+
 function TVulkanRHIDevice.GetOrCreatePreRasterizationLibrary(
   const AInputDesc: TRHIGraphicsPipelineDesc;
   const ALayout: VkPipelineLayout;
@@ -1322,10 +1336,7 @@ var
   GplInfo: VkGraphicsPipelineLibraryCreateInfoEXT;
   PipelineInfo: VkGraphicsPipelineCreateInfo;
 begin
-  if FPortabilitySubsetCaps.Active then
-    ADesc := AdaptPipelineDescForPortabilitySubset(AInputDesc, FPortabilitySubsetCaps)
-  else
-    ADesc := AInputDesc;
+  ADesc := NormalizeVkGraphicsPipelineDesc(Self, AInputDesc, False);
   KeyHash := ComputePreRasterizationLibraryKeyHash(ADesc);
   if (FPreRasterLibMap <> nil) and FPreRasterLibMap.TryGetValue(KeyHash, Result) then
   begin
@@ -1415,11 +1426,7 @@ var
   GplInfo: VkGraphicsPipelineLibraryCreateInfoEXT;
   PipelineInfo: VkGraphicsPipelineCreateInfo;
 begin
-  ADesc := AInputDesc;
-  if (FDevice <> nil) and (FPhysicalDevice <> nil) and
-     (ADesc.DepthAttachmentFormat <> pfUndefined) then
-    ADesc.DepthAttachmentFormat := NegotiateOptimalPixelFormat(
-      ADesc.DepthAttachmentFormat, [tuDepthStencil], FPhysicalDevice);
+  ADesc := NormalizeVkGraphicsPipelineDesc(Self, AInputDesc, True);
   KeyHash := ComputeFragmentShaderLibraryKeyHash(ADesc);
   if (FFragmentShaderLibMap <> nil) and FFragmentShaderLibMap.TryGetValue(KeyHash, Result) then
   begin
@@ -1500,14 +1507,7 @@ var
   GplInfo: VkGraphicsPipelineLibraryCreateInfoEXT;
   PipelineInfo: VkGraphicsPipelineCreateInfo;
 begin
-  if FPortabilitySubsetCaps.Active then
-    ADesc := AdaptPipelineDescForPortabilitySubset(AInputDesc, FPortabilitySubsetCaps)
-  else
-    ADesc := AInputDesc;
-  if (FDevice <> nil) and (FPhysicalDevice <> nil) and
-     (ADesc.DepthAttachmentFormat <> pfUndefined) then
-    ADesc.DepthAttachmentFormat := NegotiateOptimalPixelFormat(
-      ADesc.DepthAttachmentFormat, [tuDepthStencil], FPhysicalDevice);
+  ADesc := NormalizeVkGraphicsPipelineDesc(Self, AInputDesc, True);
   KeyHash := ComputeFragmentOutputLibraryKeyHash(ADesc);
   if (FFragmentOutputLibMap <> nil) and FFragmentOutputLibMap.TryGetValue(KeyHash, Result) then
   begin
@@ -1572,26 +1572,6 @@ function TVulkanRHIDevice.GetOrCreateFallbackRenderPass(
   const AColorStoreOp: TRHIAttachmentStoreOp;
   const ADepthStoreOp: TRHIAttachmentStoreOp;
   const AHasColorResolve: Boolean): VkRenderPass;
-
-  function MapLoadOp(const AOp: TRHIAttachmentLoadOp): VkAttachmentLoadOp;
-  begin
-    case AOp of
-      loLoad:     Result := VK_ATTACHMENT_LOAD_OP_LOAD;
-      loClear:    Result := VK_ATTACHMENT_LOAD_OP_CLEAR;
-      loDontCare: Result := VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-      else        Result := VK_ATTACHMENT_LOAD_OP_CLEAR;
-    end;
-  end;
-
-  function MapStoreOp(const AOp: TRHIAttachmentStoreOp): VkAttachmentStoreOp;
-  begin
-    case AOp of
-      soStore:    Result := VK_ATTACHMENT_STORE_OP_STORE;
-      soDontCare: Result := VK_ATTACHMENT_STORE_OP_DONT_CARE;
-      else        Result := VK_ATTACHMENT_STORE_OP_STORE;
-    end;
-  end;
-
 var
   KeyHash: UInt64;
   Attachments: array of VkAttachmentDescription;
@@ -1623,11 +1603,11 @@ begin
     FillChar(Attachments[I], SizeOf(VkAttachmentDescription), 0);
     Attachments[I].format := RHIToVkFormat(AColorFormats[I]);
     Attachments[I].samples := SampleBits;
-    Attachments[I].loadOp := MapLoadOp(AColorLoadOp);
+    Attachments[I].loadOp := RHIToVkAttachmentLoadOp(AColorLoadOp);
     if (ASampleCount > 1) and AHasColorResolve then
       Attachments[I].storeOp := VK_ATTACHMENT_STORE_OP_DONT_CARE
     else
-      Attachments[I].storeOp := MapStoreOp(AColorStoreOp);
+      Attachments[I].storeOp := RHIToVkAttachmentStoreOp(AColorStoreOp);
     Attachments[I].stencilLoadOp := VK_ATTACHMENT_LOAD_OP_DONT_CARE;
     Attachments[I].stencilStoreOp := VK_ATTACHMENT_STORE_OP_DONT_CARE;
     Attachments[I].initialLayout := VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
@@ -1649,12 +1629,12 @@ begin
     FillChar(Attachments[DepthIdx], SizeOf(VkAttachmentDescription), 0);
     Attachments[DepthIdx].format := RHIToVkFormat(ADepthFormat);
     Attachments[DepthIdx].samples := SampleBits;
-    Attachments[DepthIdx].loadOp := MapLoadOp(ADepthLoadOp);
-    Attachments[DepthIdx].storeOp := MapStoreOp(ADepthStoreOp);
+    Attachments[DepthIdx].loadOp := RHIToVkAttachmentLoadOp(ADepthLoadOp);
+    Attachments[DepthIdx].storeOp := RHIToVkAttachmentStoreOp(ADepthStoreOp);
     if ADepthFormat in [pfD24_UNorm_S8_UInt, pfD32_Float_S8_UInt] then
     begin
-      Attachments[DepthIdx].stencilLoadOp := MapLoadOp(ADepthLoadOp);
-      Attachments[DepthIdx].stencilStoreOp := MapStoreOp(ADepthStoreOp);
+      Attachments[DepthIdx].stencilLoadOp := RHIToVkAttachmentLoadOp(ADepthLoadOp);
+      Attachments[DepthIdx].stencilStoreOp := RHIToVkAttachmentStoreOp(ADepthStoreOp);
     end else
     begin
       Attachments[DepthIdx].stencilLoadOp := VK_ATTACHMENT_LOAD_OP_DONT_CARE;
@@ -2016,15 +1996,7 @@ begin
      (not Assigned(vkCmdCopyBufferToImage)) then
     Exit;
 
-  case ASwapchainTex.Desc.Format of
-    pfRGBA32_Float: Bpp := 16;
-    pfRGBA16_Float: Bpp := 8;
-    pfRG16_Float, pfR32_Float: Bpp := 4;
-    pfR16_Float, pfRG8_UNorm: Bpp := 2;
-    pfR8_UNorm: Bpp := 1;
-  else
-    Bpp := 4;
-  end;
+  Bpp := GetVkReadbackBytesPerPixel(ASwapchainTex.Desc.Format, False);
   ByteSize := PtrUInt(ASwapchainTex.Desc.Width) * PtrUInt(ASwapchainTex.Desc.Height) * Bpp;
 
   if (ASwapchainTex.FPresentReadbackShadow = nil) or
@@ -2049,7 +2021,9 @@ begin
     ASwapchainTex.FPresentReadbackStaging := TVulkanRHIBuffer.Create(Self, StagingDesc, nil);
   end;
 
-  ACmdList.TransitionTexture(ASwapchainTex, rsTransferSrc);
+  ACmdList.TransitionTexturesBatch(
+    [ASwapchainTex, ASwapchainTex.FPresentReadbackShadow],
+    [rsTransferSrc, rsTransferDst]);
   FillChar(Region, SizeOf(Region), 0);
   Region.imageSubresource.aspectMask := VK_IMAGE_ASPECT_COLOR_BIT;
   Region.imageSubresource.layerCount := 1;
@@ -2062,7 +2036,6 @@ begin
 
   ACmdList.TransitionBuffer(ASwapchainTex.FPresentReadbackStaging, rsTransferDst, rsTransferSrc);
 
-  ACmdList.TransitionTexture(ASwapchainTex.FPresentReadbackShadow, rsTransferDst);
   vkCmdCopyBufferToImage(ACmdList.Handle, ASwapchainTex.FPresentReadbackStaging.Handle,
     ASwapchainTex.FPresentReadbackShadow.Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, @Region);
   ASwapchainTex.FPresentReadbackShadow.FRenderedLayerMask := ASwapchainTex.FRenderedLayerMask;

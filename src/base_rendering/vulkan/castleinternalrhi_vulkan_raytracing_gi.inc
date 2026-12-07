@@ -1344,13 +1344,8 @@ begin
   FSBTPopulated := True;
 end;
 
-function TCastleVulkanShaderBindingTable.DispatchHardwareTraceRaysOrFallback(
-  const ACommandList: TVulkanRHICommandList;
-  const AASManager: TCastleVulkanAccelerationStructureManager;
-  const AOutputImage: TVulkanRHITexture;
-  const AOriginXYScale, ARayDirAndOriginZ: TVector4): Boolean;
 type
-  TRTDispatchPC = packed record
+  TVulkanRTDispatchPushConstants = packed record
     OriginXYScale: TVector4;
     RayDirAndOriginZ: TVector4;
     Width: Cardinal;
@@ -1358,8 +1353,14 @@ type
     NodeCount: Cardinal;
     TriCount: Cardinal;
   end;
+
+function TCastleVulkanShaderBindingTable.DispatchHardwareTraceRaysOrFallback(
+  const ACommandList: TVulkanRHICommandList;
+  const AASManager: TCastleVulkanAccelerationStructureManager;
+  const AOutputImage: TVulkanRHITexture;
+  const AOriginXYScale, ARayDirAndOriginZ: TVector4): Boolean;
 var
-  PC: TRTDispatchPC;
+  PC: TVulkanRTDispatchPushConstants;
   BaseAddr: UInt64;
   RgenRegion, MissRegion, HitRegion, CallRegion: VkStridedDeviceAddressRegionKHR;
   SetHandle: VkDescriptorSet;
@@ -1528,6 +1529,46 @@ begin
   end;
 end;
 
+procedure EmitVkAccelerationStructureReadBarrier(const ADevice: TVulkanRHIDevice;
+  const ACmd: VkCommandBuffer);
+var
+  MemBarrier2: VkMemoryBarrier2;
+  DepInfo: VkDependencyInfo;
+  MemBarrier: VkMemoryBarrier;
+begin
+  if (ADevice <> nil) and ADevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2) then
+  begin
+    FillChar(MemBarrier2, SizeOf(MemBarrier2), 0);
+    MemBarrier2.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+    MemBarrier2.srcStageMask := VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR;
+    MemBarrier2.srcAccessMask := VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
+    MemBarrier2.dstStageMask := VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR or
+      VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT or VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR;
+    MemBarrier2.dstAccessMask := VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR or
+      VK_ACCESS_2_SHADER_READ_BIT;
+
+    FillChar(DepInfo, SizeOf(DepInfo), 0);
+    DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    DepInfo.memoryBarrierCount := 1;
+    DepInfo.pMemoryBarriers := @MemBarrier2;
+    vkCmdPipelineBarrier2(ACmd, @DepInfo);
+    Inc(ADevice.FSync2BarrierCount);
+    Exit;
+  end;
+  if Assigned(vkCmdPipelineBarrier) then
+  begin
+    FillChar(MemBarrier, SizeOf(MemBarrier), 0);
+    MemBarrier.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+    MemBarrier.srcAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
+    MemBarrier.dstAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_READ_BIT_KHR or VK_ACCESS_SHADER_READ_BIT;
+    vkCmdPipelineBarrier(ACmd,
+      VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
+      VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR or
+      VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT or VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR,
+      0, 1, @MemBarrier, 0, nil, 0, nil);
+  end;
+end;
+
 procedure BuildAndSubmitVkAccelerationStructure(const ADevice: TVulkanRHIDevice;
   var ABuildInfo: VkAccelerationStructureBuildGeometryInfoKHR;
   const APrimitiveCount: Cardinal;
@@ -1543,9 +1584,6 @@ var
   RangeInfo: VkAccelerationStructureBuildRangeInfoKHR;
   PRangeInfo: PVkAccelerationStructureBuildRangeInfoKHR;
   Cmd: VkCommandBuffer;
-  MemBarrier2: VkMemoryBarrier2;
-  DepInfo: VkDependencyInfo;
-  MemBarrier: VkMemoryBarrier;
   PrimCountLocal: Cardinal;
 begin
   PrimCountLocal := APrimitiveCount;
@@ -1581,36 +1619,7 @@ begin
 
     Cmd := ADevice.BeginSingleTimeCommands;
     vkCmdBuildAccelerationStructuresKHR(Cmd, 1, @ABuildInfo, @PRangeInfo);
-    if ADevice.SupportsSynchronization2 and Assigned(vkCmdPipelineBarrier2) then
-    begin
-      FillChar(MemBarrier2, SizeOf(MemBarrier2), 0);
-      MemBarrier2.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
-      MemBarrier2.srcStageMask := VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR;
-      MemBarrier2.srcAccessMask := VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
-      MemBarrier2.dstStageMask := VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR or
-        VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT or VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR;
-      MemBarrier2.dstAccessMask := VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR or
-        VK_ACCESS_2_SHADER_READ_BIT;
-
-      FillChar(DepInfo, SizeOf(DepInfo), 0);
-      DepInfo.sType := VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-      DepInfo.memoryBarrierCount := 1;
-      DepInfo.pMemoryBarriers := @MemBarrier2;
-      vkCmdPipelineBarrier2(Cmd, @DepInfo);
-      Inc(ADevice.FSync2BarrierCount);
-    end else
-    if Assigned(vkCmdPipelineBarrier) then
-    begin
-      FillChar(MemBarrier, SizeOf(MemBarrier), 0);
-      MemBarrier.sType := VK_STRUCTURE_TYPE_MEMORY_BARRIER;
-      MemBarrier.srcAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
-      MemBarrier.dstAccessMask := VK_ACCESS_ACCELERATION_STRUCTURE_READ_BIT_KHR or VK_ACCESS_SHADER_READ_BIT;
-      vkCmdPipelineBarrier(Cmd,
-        VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
-        VK_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR or
-        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT or VK_PIPELINE_STAGE_RAY_TRACING_SHADER_BIT_KHR,
-        0, 1, @MemBarrier, 0, nil, 0, nil);
-    end;
+    EmitVkAccelerationStructureReadBarrier(ADevice, Cmd);
     ADevice.EndSingleTimeCommands(Cmd);
   finally
     FreeAndNil(ScratchBuf);
@@ -1809,6 +1818,7 @@ begin
 
       Cmd := FDevice.BeginSingleTimeCommands;
       vkCmdCopyAccelerationStructureKHR(Cmd, @CopyInfo);
+      EmitVkAccelerationStructureReadBarrier(FDevice, Cmd);
       FDevice.EndSingleTimeCommands(Cmd);
 
       OldHandle := FBLASEntries[I].Handle;
@@ -2141,17 +2151,8 @@ function TCastleVulkanAccelerationStructureManager.DispatchRayQueryOrFallback(
   const ACommandList: TVulkanRHICommandList;
   const AOutputImage: TVulkanRHITexture;
   const AOriginXYScale, ARayDirAndOriginZ: TVector4): Boolean;
-type
-  TRTDispatchPC = packed record
-    OriginXYScale: TVector4;
-    RayDirAndOriginZ: TVector4;
-    Width: Cardinal;
-    Height: Cardinal;
-    NodeCount: Cardinal;
-    TriCount: Cardinal;
-  end;
 var
-  PC: TRTDispatchPC;
+  PC: TVulkanRTDispatchPushConstants;
   GroupsX, GroupsY: Cardinal;
 begin
   Result := False;

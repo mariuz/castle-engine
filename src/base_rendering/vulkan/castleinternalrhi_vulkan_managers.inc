@@ -758,6 +758,7 @@ function CreateSingleSetComputePSO(const ADevice: TRHIDevice;
 var
   CompDesc: TRHIComputePipelineDesc;
 begin
+  CompDesc.InitDefaults;
   CompDesc.ComputeShader := AComputeShader;
   SetLength(CompDesc.DescriptorSetLayouts, 1);
   CompDesc.DescriptorSetLayouts[0] := ALayout;
@@ -1858,6 +1859,67 @@ begin
   end;
 end;
 
+procedure ResolveUploadedBufferConsumerAccess2(const ADstBuffer: TVulkanRHIBuffer;
+  const AIncludeComputeStage: Boolean;
+  out ADstStages2: VkPipelineStageFlags2;
+  out ADstAccess2: VkAccessFlags2);
+const
+  ShaderStages2 =
+    VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT or
+    VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT or
+    VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+var
+  Usage: TRHIBufferUsageFlags;
+begin
+  ADstStages2 := 0;
+  ADstAccess2 := 0;
+  if ADstBuffer <> nil then
+  begin
+    Usage := ADstBuffer.Desc.Usage;
+    if buVertex in Usage then
+    begin
+      ADstStages2 := ADstStages2 or VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT;
+      ADstAccess2 := ADstAccess2 or VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT;
+    end;
+    if buIndex in Usage then
+    begin
+      ADstStages2 := ADstStages2 or VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT;
+      ADstAccess2 := ADstAccess2 or VK_ACCESS_2_INDEX_READ_BIT;
+    end;
+    if buIndirect in Usage then
+    begin
+      ADstStages2 := ADstStages2 or VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT;
+      ADstAccess2 := ADstAccess2 or VK_ACCESS_2_INDIRECT_COMMAND_READ_BIT;
+    end;
+    if buUniform in Usage then
+    begin
+      ADstStages2 := ADstStages2 or ShaderStages2;
+      ADstAccess2 := ADstAccess2 or VK_ACCESS_2_UNIFORM_READ_BIT;
+    end;
+    if buStorage in Usage then
+    begin
+      ADstStages2 := ADstStages2 or ShaderStages2;
+      ADstAccess2 := ADstAccess2 or VK_ACCESS_2_SHADER_STORAGE_READ_BIT or
+        VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
+    end;
+  end;
+
+  if (ADstStages2 = 0) or (ADstAccess2 = 0) then
+  begin
+    ADstStages2 := VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT or
+      VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT or
+      VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT or
+      VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
+    if AIncludeComputeStage then
+      ADstStages2 := ADstStages2 or VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+    ADstAccess2 := VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT or
+      VK_ACCESS_2_INDEX_READ_BIT or
+      VK_ACCESS_2_INDIRECT_COMMAND_READ_BIT or
+      VK_ACCESS_2_UNIFORM_READ_BIT or
+      VK_ACCESS_2_SHADER_READ_BIT;
+  end;
+end;
+
 procedure TCastleVulkanStagingUploader.EmitBatchedBufferBarriers(
   const ACmd: VkCommandBuffer;
   const ACommandList: TVulkanRHICommandList;
@@ -1865,12 +1927,10 @@ procedure TCastleVulkanStagingUploader.EmitBatchedBufferBarriers(
   const AIsAsyncRelease, AIsAsyncAcquire, AIncludeComputeStage: Boolean);
 var
   Count, I: Integer;
-  UseSync2, CountOwnership, UseQueueOwnershipFields: Boolean;
+  UseSync2, CountOwnership, UseQueueOwnershipFields, AnyShaderStorageOrUniform: Boolean;
   BufBarriers2: array of VkBufferMemoryBarrier2;
   DepInfo: VkDependencyInfo;
   BufBarriers: array of VkBufferMemoryBarrier;
-  ConsumerStages2: VkPipelineStageFlags2;
-  ConsumerAccess2: VkAccessFlags2;
   SrcStages, DstStages: VkPipelineStageFlags;
   ConsumerAccess: VkAccessFlags;
   SrcQF, DstQF: Cardinal;
@@ -1902,16 +1962,6 @@ begin
 
   if UseSync2 then
   begin
-    ConsumerStages2 := VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT or
-      VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT or
-      VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
-    if AIncludeComputeStage then
-      ConsumerStages2 := ConsumerStages2 or VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
-    ConsumerAccess2 := VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT or
-      VK_ACCESS_2_INDEX_READ_BIT or
-      VK_ACCESS_2_UNIFORM_READ_BIT or
-      VK_ACCESS_2_SHADER_READ_BIT;
-
     SetLength(BufBarriers2, Count);
     for I := 0 to Count - 1 do
     begin
@@ -1933,10 +1983,10 @@ begin
         BufBarriers2[I].dstStageMask := VK_PIPELINE_STAGE_2_NONE;
         BufBarriers2[I].dstAccessMask := VK_ACCESS_2_NONE;
       end else
-      begin
-        BufBarriers2[I].dstStageMask := ConsumerStages2;
-        BufBarriers2[I].dstAccessMask := ConsumerAccess2;
-      end;
+        { AMD RDNA & NVIDIA Best Practice: scope per-buffer dstStageMask/dstAccessMask
+          to actual buffer usage so VBO/IBO uploads do not flush shader constant/storage L1. }
+        ResolveUploadedBufferConsumerAccess2(AItems[I].DstBuffer, AIncludeComputeStage,
+          BufBarriers2[I].dstStageMask, BufBarriers2[I].dstAccessMask);
       BufBarriers2[I].srcQueueFamilyIndex := SrcQF;
       BufBarriers2[I].dstQueueFamilyIndex := DstQF;
       if AItems[I].DstBuffer <> nil then
@@ -1966,8 +2016,10 @@ begin
   begin
     ConsumerAccess := VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT or
       VK_ACCESS_INDEX_READ_BIT or
+      VK_ACCESS_INDIRECT_COMMAND_READ_BIT or
       VK_ACCESS_UNIFORM_READ_BIT or
       VK_ACCESS_SHADER_READ_BIT;
+    AnyShaderStorageOrUniform := False;
     SetLength(BufBarriers, Count);
     for I := 0 to Count - 1 do
     begin
@@ -1988,6 +2040,8 @@ begin
         BufBarriers[I].buffer := AItems[I].DstBuffer.Handle;
         BufBarriers[I].offset := AItems[I].Region.dstOffset;
         BufBarriers[I].size := AItems[I].Region.size;
+        if ([buStorage, buUniform] * AItems[I].DstBuffer.Desc.Usage) <> [] then
+          AnyShaderStorageOrUniform := True;
       end;
     end;
 
@@ -2000,9 +2054,10 @@ begin
     else
     begin
       DstStages := VK_PIPELINE_STAGE_VERTEX_INPUT_BIT or
+        VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT or
         VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
         VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-      if AIncludeComputeStage then
+      if AIncludeComputeStage or AnyShaderStorageOrUniform then
         DstStages := DstStages or VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
     end;
     vkCmdPipelineBarrier(ACmd, SrcStages, DstStages, 0,
@@ -2131,7 +2186,9 @@ begin
           ImgBarriers2[OutCount].dstAccessMask := VK_ACCESS_2_TRANSFER_READ_BIT or VK_ACCESS_2_TRANSFER_WRITE_BIT;
         end else
         begin
-          ImgBarriers2[OutCount].dstStageMask := VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT or
+          ImgBarriers2[OutCount].dstStageMask :=
+            VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT or
+            VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT or
             VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
           ImgBarriers2[OutCount].dstAccessMask := VK_ACCESS_2_SHADER_READ_BIT;
         end;
@@ -2177,7 +2234,8 @@ begin
         end else
         begin
           ImgBarriers[OutCount].dstAccessMask := VK_ACCESS_SHADER_READ_BIT;
-          DstStages := DstStages or VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
+          DstStages := DstStages or VK_PIPELINE_STAGE_VERTEX_SHADER_BIT or
+            VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT or VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
         end;
       end;
       ImgBarriers[OutCount].srcQueueFamilyIndex := SrcQF;
@@ -4459,11 +4517,21 @@ begin
     if (SrcVkTex.Desc.MipLevels > 1) and
        (SrcVkTex.MaxUploadedMipLevel + 1 < SrcVkTex.Desc.MipLevels) then
       SrcVkTex.GenerateMipmaps;
+
+    { AMD RDNA & NVIDIA Compute Overlap + Barrier Batching: transition both independent
+      output cubemaps (plus ASourceEnvCubemap if needed) in one Sync2 packet, dispatch
+      Specular GGX prefiltering and Diffuse Irradiance back-to-back without a mid-compute
+      pipeline drain, then transition both outputs to rsShaderRead in one Sync2 packet. }
     if SrcVkTex.CurrentState <> rsShaderRead then
-      ACmd.TransitionTexture(ASourceEnvCubemap, rsShaderRead);
+      ACmd.TransitionTexturesBatch(
+        [ASourceEnvCubemap, FPrefilteredEnvCubemap, FIrradianceEnvCubemap],
+        [rsShaderRead, rsUnorderedAccess, rsUnorderedAccess])
+    else
+      ACmd.TransitionTexturesBatch(
+        [FPrefilteredEnvCubemap, FIrradianceEnvCubemap],
+        [rsUnorderedAccess, rsUnorderedAccess]);
 
     { 1. Specular GGX importance-sampled prefiltered environment mip chain }
-    ACmd.TransitionTexture(FPrefilteredEnvCubemap, rsUnorderedAccess);
     ACmd.BindComputePipeline(FPrefilterComputePipeline);
     for Mip := 0 to MipCount - 1 do
     begin
@@ -4486,10 +4554,8 @@ begin
       end;
       Inc(FTotalEnvPrefilterPasses);
     end;
-    ACmd.TransitionTexture(FPrefilteredEnvCubemap, rsShaderRead);
 
     { 2. Cosine-weighted Lambertian diffuse irradiance cubemap }
-    ACmd.TransitionTexture(FIrradianceEnvCubemap, rsUnorderedAccess);
     ACmd.BindComputePipeline(FIrradianceComputePipeline);
     GroupCount := (EffectiveIrrSize + 7) div 8;
     for FaceIdx := 0 to 5 do
@@ -4503,7 +4569,10 @@ begin
       ACmd.Dispatch(GroupCount, GroupCount, 1);
       Inc(FTotalIrradianceDispatches);
     end;
-    ACmd.TransitionTexture(FIrradianceEnvCubemap, rsShaderRead);
+
+    ACmd.TransitionTexturesBatch(
+      [FPrefilteredEnvCubemap, FIrradianceEnvCubemap],
+      [rsShaderRead, rsShaderRead]);
   end else
   begin
     Inc(FTotalEnvPrefilterPasses, MipCount);

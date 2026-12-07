@@ -964,7 +964,7 @@ begin
 
     {$warnings off}
     Scene.PrepareResources([prRenderSelf, prBackground], PrepareParams);
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
 
     ImgRes := TImageTextureResource(ImgTex.InternalRendererResource);
     MovieRes := TMovieTextureResource(MovieTex.InternalRendererResource);
@@ -1734,7 +1734,7 @@ begin
     { 5. Verify assigning deprecated Items.MainScene := ChildScene1 does not double-count ChildScene1 }
     {$warnings off}
     Viewport.Items.MainScene := ChildScene1;
-    {$warnings on}
+    {$warnings on} {$I ../../../src/common_includes/castle_disable_false_warnings.inc}
     AssertEquals('Setting MainScene := ChildScene1 must not double-count ChildScene1 screen effects',
       2, TTestViewportScreenEffectAccess(Viewport).InternalExtraScreenEffectsCount);
 
