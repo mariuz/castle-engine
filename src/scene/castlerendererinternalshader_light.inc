@@ -26,6 +26,7 @@
     found once. }
   TLightCustomField = class
     Value: TX3DField;
+    FieldName: String;
     UniformName: String;
     Uniform: TGLSLUniform;
     destructor Destroy; override;
@@ -67,6 +68,11 @@
       Owned copies of the fields, to compare with new values. }
     CustomFields: {$ifdef FPC}specialize{$endif} TObjectDictionary<String, TLightCustomField>;
 
+    { The custom fields (not owned) in the order they were passed the last
+      time: lights sharing a program usually have the same fields in the
+      same order, so they are found without hashing their names. }
+    CustomFieldsOrder: array of TLightCustomField;
+
     { Initialized by @link(FindUniforms). }
     UniformCastle_LightSourcePosition,
     UniformCastle_LightSourceRadius,
@@ -86,9 +92,10 @@
     destructor Destroy; override;
 
     { Set uniform Field.X3DName + Number from the Field value,
-      unless it already has this value. }
+      unless it already has this value.
+      Order is the number of the field among the light's fields. }
     procedure SetCustomFieldUniform(const AProgram: TX3DShaderProgram;
-      const Field: TX3DField);
+      const Field: TX3DField; const Order: Integer);
 
     { Initialize all UniformCastle_Xxx.
       Call this exactly once after creating the TLightUniforms instance
@@ -185,19 +192,43 @@ begin
 end;
 
 procedure TLightUniforms.SetCustomFieldUniform(const AProgram: TX3DShaderProgram;
-  const Field: TX3DField);
+  const Field: TX3DField; const Order: Integer);
 var
   Current: TLightCustomField;
 begin
-  if not CustomFields.TryGetValue(Field.X3DName, Current) then
+  Current := nil;
+  if Order < Length(CustomFieldsOrder) then
   begin
-    { The uniform is missing when the light's effects don't use it,
-      or the shader doesn't use the light's effects (like unlit shapes). }
-    Current := TLightCustomField.Create;
-    Current.UniformName := Field.X3DName + IntToStr(Number);
-    Current.Uniform := AProgram.Uniform(Current.UniformName, umIgnore);
-    CustomFields.Add(Field.X3DName, Current);
+    Current := CustomFieldsOrder[Order];
+    if (Current <> nil) and (Current.FieldName <> Field.X3DName) then
+      Current := nil;
   end;
+  if Current = nil then
+  begin
+    { Node (texture) fields are not supported as per-light uniforms
+      (a texture unit would have to be reserved in every shader program
+      using the effect). }
+    if (Field is TSFNode) or (Field is TMFNode) then
+      Exit;
+    if not CustomFields.TryGetValue(Field.X3DName, Current) then
+    begin
+      { The uniform is missing when the light's effects don't use it,
+        or the shader doesn't use the light's effects (like unlit shapes). }
+      Current := TLightCustomField.Create;
+      Current.FieldName := Field.X3DName;
+      Current.UniformName := Field.X3DName + IntToStr(Number);
+      Current.Uniform := AProgram.Uniform(Current.UniformName, umIgnore);
+      CustomFields.Add(Field.X3DName, Current);
+    end;
+    if Order >= Length(CustomFieldsOrder) then
+      SetLength(CustomFieldsOrder, Order + 1);
+    CustomFieldsOrder[Order] := Current;
+  end;
+
+  { not in this program: nothing to set }
+  if Current.Uniform.Location = GLUniformLocationNone then
+    Exit;
+
   if (Current.Value <> nil) and
      (Current.Value.ClassType = Field.ClassType) and
      Current.Value.FastEqualsValue(Field) then
@@ -539,13 +570,9 @@ procedure TLightShader.SetDynamicUniforms(AProgram: TX3DShaderProgram);
     for I := 0 to Node.InterfaceDeclarations.Count - 1 do
     begin
       Field := Node.InterfaceDeclarations[I].Field;
-      { Events have no value. Node (texture) fields are not supported
-        as per-light uniforms (a texture unit would have to be reserved
-        in every shader program using the effect). }
-      if (Field <> nil) and
-         (not (Field is TSFNode)) and
-         (not (Field is TMFNode)) then
-        Uniforms.SetCustomFieldUniform(AProgram, Field);
+      { Events have no value. }
+      if Field <> nil then
+        Uniforms.SetCustomFieldUniform(AProgram, Field, I);
     end;
   end;
 
