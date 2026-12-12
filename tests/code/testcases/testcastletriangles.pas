@@ -26,6 +26,7 @@ type
   TTestCastleTriangles = class(TCastleTestCase)
   published
     procedure TestIsValid;
+    procedure TestTangentHandedness;
   end;
 
 implementation
@@ -104,6 +105,51 @@ begin
   T[1] := Vector3(10, 0, 0);
   T[2] := Vector3(10, 0.00000001, 0);
   AssertTrue('42', T.IsValid);
+end;
+
+procedure TTestCastleTriangles.TestTangentHandedness;
+
+  { The bitangent, calculated like shaders do it, must point
+    where the texture T coordinate grows. }
+  procedure TestOne(const Coord: TTriangle3; const TexCoord: TTriangle2;
+    const ExpectedTDirection: TVector3; const ExpectedW: Single);
+  var
+    Normal, TDirection, Bitangent: TVector3;
+    Tangent: TVector4;
+    SwappedCoord: TTriangle3;
+    SwappedTexCoord: TTriangle2;
+  begin
+    Normal := Coord.Normal;
+    SwappedCoord := Coord;
+    SwappedTexCoord := TexCoord;
+    AssertTrue(CalculateTangent(true, Tangent, SwappedCoord, SwappedTexCoord));
+    TDirection := TriangleTexCoordTDirection(Coord, TexCoord);
+    AssertVectorEquals(ExpectedTDirection, TDirection.Normalize);
+    { vertexes swapped by CalculateTangent do not matter }
+    AssertVectorEquals(TDirection, TriangleTexCoordTDirection(SwappedCoord, SwappedTexCoord));
+    Tangent.W := TangentHandedness(Normal, Tangent.XYZ, TDirection);
+    AssertSameValue(ExpectedW, Tangent.W);
+    Bitangent := TVector3.CrossProduct(Normal, Tangent.XYZ) * Tangent.W;
+    AssertVectorEquals(ExpectedTDirection, Bitangent);
+  end;
+
+var
+  Coord: TTriangle3;
+begin
+  Coord := Triangle3(Vector3(0, 0, 0), Vector3(2, 0, 0), Vector3(0, 2, 0));
+  { normal }
+  TestOne(Coord, Triangle2(Vector2(0, 0), Vector2(1, 0), Vector2(0, 1)), Vector3(0, 1, 0), 1);
+  { mirrored along S }
+  TestOne(Coord, Triangle2(Vector2(1, 0), Vector2(0, 0), Vector2(1, 1)), Vector3(0, 1, 0), -1);
+  { mirrored along T }
+  TestOne(Coord, Triangle2(Vector2(0, 1), Vector2(1, 1), Vector2(0, 0)), Vector3(0, -1, 0), -1);
+  { mirrored along both: just rotated }
+  TestOne(Coord, Triangle2(Vector2(1, 1), Vector2(0, 1), Vector2(1, 0)), Vector3(0, -1, 0), 1);
+
+  { degenerate texture coordinates }
+  AssertTrue(TriangleTexCoordTDirection(Coord,
+    Triangle2(Vector2(0, 0), Vector2(1, 1), Vector2(2, 2))).IsZero);
+  AssertSameValue(1, TangentHandedness(Vector3(0, 0, 1), Vector3(1, 0, 0), TVector3.Zero));
 end;
 
 initialization

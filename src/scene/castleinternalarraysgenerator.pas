@@ -804,6 +804,9 @@ type
   strict private
     Tangent: TVector4;
     CalculateTangents: Boolean;
+    { Direction of the growing texture T coordinate on the current face,
+      calculated along with Tangent, to calculate Tangent.W. }
+    TangentTDirection: TVector3;
   protected
     { If tangents are provided in the TAbstractComposedGeometryNode.Tangent,
       descendants should set them here. }
@@ -2415,7 +2418,9 @@ procedure TAbstractBumpMappingGenerator.GenerateVertex(IndexNum: Integer);
   begin
     if NormalsFlat then
     begin
-      Arrays.Tangent(ArrayIndexNum)^ := Tangent;
+      GetNormal(IndexNum, CurrentRangeNumber, Normal);
+      Arrays.Tangent(ArrayIndexNum)^ := Vector4(Tangent.XYZ,
+        TangentHandedness(Normal, Tangent.XYZ, TangentTDirection));
     end else
     begin
       { If NormalsFlat = false,
@@ -2432,11 +2437,8 @@ procedure TAbstractBumpMappingGenerator.GenerateVertex(IndexNum: Integer);
       GetNormal(IndexNum, CurrentRangeNumber, Normal);
       Arrays.Tangent(ArrayIndexNum)^ :=
         Vector4(MakeVectorOrthogonal(Tangent.XYZ, Normal),
-          { tangent W is always 1.0 in this case,
-            this is simple and correct, because this code executes only
-            when CalculateTangents = true, and then Tangent.W is 1.0
-            because we always calculate right-handed tangents. }
-          1.0);
+          { -1 where the texture is mirrored on the surface }
+          TangentHandedness(Normal, Tangent.XYZ, TangentTDirection));
     end;
   end;
 
@@ -2473,7 +2475,10 @@ begin
         should work for all normal cases, and exceptional cases should
         provide explicit Tangent vectors by the Tangent node. }
       Tangent := Vector4(1, 0, 0, 1);
-    end;
+      TangentTDirection := TVector3.Zero;
+    end else
+      { CalculateTangent may have swapped vertexes, the same way in both triangles }
+      TangentTDirection := TriangleTexCoordTDirection(TriangleCoord, TriangleTexCoord);
 
     { It *is* possible that we'll get somewhat incorrect tangents in practice,
       but it's not really useful to check it (at least in non-debug builds)

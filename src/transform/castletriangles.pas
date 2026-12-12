@@ -587,6 +587,8 @@ function TriangleToNiceStr(const T: TTriangle3): string; deprecated 'use T.ToStr
   but with 4th component (W) set always to 1.0.
   This indicates, following glTF and X3D 4.1 Tangent conventions,
   that the tangent coordinate space is right-handed.
+  That is not true when the texture on the triangle is mirrored:
+  use @link(TangentHandedness) to calculate the correct W.
 
   This procedure can change Triangle* parameters,
   but only by swapping some vertexes,
@@ -600,6 +602,22 @@ function CalculateTangent(const IsTangent: boolean; out Tangent: TVector3;
 function CalculateTangent(const IsTangent: boolean; out Tangent: TVector4;
   var TriangleCoord: TTriangle3;
   var TriangleTexCoord: TTriangle2): Boolean; overload;
+
+{ Direction in which the texture T coordinate grows on the triangle.
+  Not normalized. Zero when it cannot be calculated (degenerate texture
+  coordinates). Use this with @link(TangentHandedness). }
+function TriangleTexCoordTDirection(const TriangleCoord: TTriangle3;
+  const TriangleTexCoord: TTriangle2): TVector3;
+
+{ The W component of a tangent, following glTF and X3D 4.1 conventions:
+  the bitangent is @code(cross(Normal, Tangent) * W).
+
+  This is 1.0 when the tangent space is right-handed, and -1.0 when the texture
+  is mirrored on the surface (which is common: e.g. both sides of a symmetric
+  model often use the same part of the texture).
+
+  @param(TDirection Result of @link(TriangleTexCoordTDirection).) }
+function TangentHandedness(const Normal, Tangent, TDirection: TVector3): Single;
 
 implementation
 
@@ -1742,6 +1760,30 @@ begin
   { Set Tangent.W regardless of Result, no point wasting time on testing
     and Result is almost always = true. }
   Tangent.W := 1.0;
+end;
+
+function TriangleTexCoordTDirection(const TriangleCoord: TTriangle3;
+  const TriangleTexCoord: TTriangle2): TVector3;
+var
+  Edge1, Edge2: TVector3;
+  TexEdge1, TexEdge2: TVector2;
+begin
+  Edge1 := TriangleCoord.Data[1] - TriangleCoord.Data[0];
+  Edge2 := TriangleCoord.Data[2] - TriangleCoord.Data[0];
+  TexEdge1 := TriangleTexCoord.Data[1] - TriangleTexCoord.Data[0];
+  TexEdge2 := TriangleTexCoord.Data[2] - TriangleTexCoord.Data[0];
+  { Edge1 = S * TexEdge1.X + T * TexEdge1.Y, the same for Edge2,
+    solved for T, with only the sign of the determinant. }
+  Result := (Edge2 * TexEdge1.X - Edge1 * TexEdge2.X) *
+    Sign(TexEdge1.X * TexEdge2.Y - TexEdge2.X * TexEdge1.Y);
+end;
+
+function TangentHandedness(const Normal, Tangent, TDirection: TVector3): Single;
+begin
+  if TVector3.DotProduct(TVector3.CrossProduct(Normal, Tangent), TDirection) < 0 then
+    Result := -1.0
+  else
+    Result := 1.0;
 end;
 
 end.
