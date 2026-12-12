@@ -1127,6 +1127,7 @@ procedure TShapeNode.GenerateTangents;
   var
     TriangleIndexes: TInt32List;
     Tangent: TVector4;
+    TDirection: TVector3;
     I, Index0, Index1, Index2: Integer;
     TriangleCoord: TTriangle3;
     TriangleTexCoord: TTriangle2;
@@ -1174,13 +1175,15 @@ procedure TShapeNode.GenerateTangents;
       if not CalculateTangent(true, Tangent, TriangleCoord, TriangleTexCoord) then
         Tangent := Vector4(1, 0, 0, 1);
 
-      { Tangent W is always 1.0 in this case,
-        this is simple and correct, because CalculateTangent always
-        calculates right-handed tangents. }
+      { Tangent W is -1 where the texture is mirrored on the surface }
+      TDirection := TriangleTexCoordTDirection(TriangleCoord, TriangleTexCoord);
 
-      Tangents.L[Index0] := Vector4(MakeVectorOrthogonal(Tangent.XYZ, Normals.L[Index0]), 1.0);
-      Tangents.L[Index1] := Vector4(MakeVectorOrthogonal(Tangent.XYZ, Normals.L[Index1]), 1.0);
-      Tangents.L[Index2] := Vector4(MakeVectorOrthogonal(Tangent.XYZ, Normals.L[Index2]), 1.0);
+      Tangents.L[Index0] := Vector4(MakeVectorOrthogonal(Tangent.XYZ, Normals.L[Index0]),
+        TangentHandedness(Normals.L[Index0], Tangent.XYZ, TDirection));
+      Tangents.L[Index1] := Vector4(MakeVectorOrthogonal(Tangent.XYZ, Normals.L[Index1]),
+        TangentHandedness(Normals.L[Index1], Tangent.XYZ, TDirection));
+      Tangents.L[Index2] := Vector4(MakeVectorOrthogonal(Tangent.XYZ, Normals.L[Index2]),
+        TangentHandedness(Normals.L[Index2], Tangent.XYZ, TDirection));
 
       Inc(I, 3);
     end;
