@@ -55,7 +55,7 @@ uses
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
   ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit,
-  ToolSlatePostBufferBlur, ToolTaskGraphSchedulerProf;
+  ToolSlatePostBufferBlur, ToolTaskGraphSchedulerProf, ToolIoStoreOnDemandHttp;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1176,6 +1176,8 @@ type
       MenuTreeViewItemSlatePostBufferBlur: TMenuItem;
       ButtonTaskGraphSchedulerProf: TSpeedButton;
       MenuTreeViewItemTaskGraphSchedulerProf: TMenuItem;
+      ButtonIoStoreOnDemandHttp: TSpeedButton;
+      MenuTreeViewItemIoStoreOnDemandHttp: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2053,6 +2055,8 @@ type
     procedure MenuTreeViewItemSlatePostBufferBlurClick(Sender: TObject);
     procedure ButtonTaskGraphSchedulerProfClick(Sender: TObject);
     procedure MenuTreeViewItemTaskGraphSchedulerProfClick(Sender: TObject);
+    procedure ButtonIoStoreOnDemandHttpClick(Sender: TObject);
+    procedure MenuTreeViewItemIoStoreOnDemandHttpClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3719,6 +3723,7 @@ type
     procedure ShowEnhancedInputComboAuditDialog;
     procedure ShowSlatePostBufferBlurDialog;
     procedure ShowTaskGraphSchedulerProfDialog;
+    procedure ShowIoStoreOnDemandHttpDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3755,7 +3760,8 @@ uses
   FormChaosVehicleAeroTherm, FormAutomationDriverSlate, FormMovieRenderGraph,
   FormLiveLinkHubRouter, FormCharacterTrajectoryPred, FormMetaSoundBuilderGraph,
   FormLandscapePatchStack, FormNiagaraVectorVmSimd, FormEnhancedInputComboAudit,
-  FormSlatePostBufferBlur, FormTaskGraphSchedulerProf, CastleComponentEditorDesigner;
+  FormSlatePostBufferBlur, FormTaskGraphSchedulerProf, FormIoStoreOnDemandHttp,
+  CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -11024,6 +11030,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonTaskGraphSchedulerProf,
       PanelMiddleTop.GetControlIndex(ButtonSlatePostBufferBlur) + 1);
 
+  ButtonIoStoreOnDemandHttp := TSpeedButton.Create(Self);
+  ButtonIoStoreOnDemandHttp.Caption := 'IoHttp';
+  ButtonIoStoreOnDemandHttp.Hint := 'UE 5.5 IoStore On-Demand HTTP Chunk Streamer Studio (UIoStoreOnDemandSubsystem)' + NL +
+    'HTTP/2 .iochunktoc range streamer & NVMe LRU (Historic Phase 500 — 220 Studios!)';
+  ButtonIoStoreOnDemandHttp.ShowHint := true;
+  ButtonIoStoreOnDemandHttp.AutoSize := true;
+  ButtonIoStoreOnDemandHttp.Constraints.MinHeight := 30;
+  ButtonIoStoreOnDemandHttp.Constraints.MinWidth := 62;
+  ButtonIoStoreOnDemandHttp.BorderSpacing.Left := 2;
+  ButtonIoStoreOnDemandHttp.OnClick := @ButtonIoStoreOnDemandHttpClick;
+  ButtonIoStoreOnDemandHttp.Parent := PanelMiddleTop;
+  if ButtonTaskGraphSchedulerProf.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonIoStoreOnDemandHttp,
+      PanelMiddleTop.GetControlIndex(ButtonTaskGraphSchedulerProf) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14972,6 +14993,11 @@ begin
   MenuTreeViewItemTaskGraphSchedulerProf.OnClick := @MenuTreeViewItemTaskGraphSchedulerProfClick;
   MenuTreeView.Items.Add(MenuTreeViewItemTaskGraphSchedulerProf);
 
+  MenuTreeViewItemIoStoreOnDemandHttp := TMenuItem.Create(Self);
+  MenuTreeViewItemIoStoreOnDemandHttp.Caption := 'IoStore On-Demand HTTP Chunk Streamer Studio (UIoStoreOnDemandSubsystem)...';
+  MenuTreeViewItemIoStoreOnDemandHttp.OnClick := @MenuTreeViewItemIoStoreOnDemandHttpClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemIoStoreOnDemandHttp);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -15018,7 +15044,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (219)';
+    ButtonStudioHub.Caption := 'Studios (220)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60923,6 +60949,7 @@ begin
   else if SameText(AStudioId, 'enhanced_input_combo_keybind_auditor') then ShowEnhancedInputComboAuditDialog
   else if SameText(AStudioId, 'slate_postbuffer_ui_blur_mask') then ShowSlatePostBufferBlurDialog
   else if SameText(AStudioId, 'taskgraph_lowlevel_scheduler_insights') then ShowTaskGraphSchedulerProfDialog
+  else if SameText(AStudioId, 'iostore_ondemand_http_chunk_streamer') then ShowIoStoreOnDemandHttpDialog
   else
     Result := False;
 end;
@@ -66298,6 +66325,35 @@ begin
   ShowTaskGraphSchedulerProfDialog;
 end;
 
+procedure TDesignFrame.ShowIoStoreOnDemandHttpDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('iostore_ondemand_http_chunk_streamer');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('iostore_ondemand_http_chunk_streamer');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TIoStoreOnDemandHttpForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('iostore_ondemand_http_chunk_streamer', Dlg);
+end;
+
+procedure TDesignFrame.ButtonIoStoreOnDemandHttpClick(Sender: TObject);
+begin
+  ShowIoStoreOnDemandHttpDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemIoStoreOnDemandHttpClick(Sender: TObject);
+begin
+  ShowIoStoreOnDemandHttpDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -66579,7 +66635,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  219 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  220 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

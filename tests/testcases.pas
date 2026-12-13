@@ -327,6 +327,7 @@ uses
   TestToolEnhancedInputComboAudit,
   TestToolSlatePostBufferBlur,
   TestToolTaskGraphSchedulerProf,
+  TestToolIoStoreOnDemandHttp,
   TestCastleVulkanRHI;
 
 implementation

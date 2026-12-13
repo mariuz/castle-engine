@@ -217,7 +217,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
   ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit,
-  ToolSlatePostBufferBlur, ToolTaskGraphSchedulerProf;
+  ToolSlatePostBufferBlur, ToolTaskGraphSchedulerProf, ToolIoStoreOnDemandHttp;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -2001,6 +2001,12 @@ begin
   AddToolDef('cge_profile_taskgraph_scheduler',
     'Profile UE 5.5 LowLevelTasks::FScheduler local-deque work-stealing, BusyWait task retraction, and frame critical-path DAG.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'IoStore On-Demand mode: http2_lru, cold_cdn, or monolithic_install (default http2_lru).'));
+  AddToolDef('cge_stream_iostore_ondemand_chunks',
+    'Stream UE 5.5 UIoStoreOnDemandSubsystem HTTP/2 .iochunktoc range-coalesced Oodle Kraken chunks with NVMe Host LRU caching.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2577,6 +2583,9 @@ var
   TskSchEv: TTaskGraphSchedulerProfiler;
   TskSchModeStr: String;
   TskSchRep: TTaskGraphSchedulerReport;
+  IoOndEv: TIoStoreOnDemandHttpStreamer;
+  IoOndModeStr: String;
+  IoOndRep: TIoStoreOnDemandReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -10398,6 +10407,52 @@ begin
       end;
     finally
       FreeAndNil(TskSchEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_stream_iostore_ondemand_chunks' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    IoOndModeStr := 'http2_lru';
+    if ArgsObj <> nil then
+      IoOndModeStr := LowerCase(ArgsObj.Get('mode', 'http2_lru'));
+
+    IoOndEv := TIoStoreOnDemandHttpStreamer.Create;
+    try
+      if IoOndModeStr = 'cold_cdn' then
+        IoOndEv.Mode := iodColdCdnNoLocalDiskCache
+      else if IoOndModeStr = 'monolithic_install' then
+        IoOndEv.Mode := iodMonolithicFullDownloadInstallGate
+      else
+        IoOndEv.Mode := iodHttp2CoalescedRangeAndHostLru;
+
+      IoOndRep := IoOndEv.EvaluateOnDemandStream;
+      IoOndEv.SpawnCdnChunkCacheTowerInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Stream IoStore On-Demand Chunks');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', IoOndRep.InitialBootDownloadGb > 0.0);
+        OutPayload.Add('instantBootPlayable', IoOndRep.InstantBootPlayable);
+        OutPayload.Add('installFootprintSavedPct', IoOndRep.InstallFootprintSavedPct);
+        OutPayload.Add('p95ChunkDecodeLatencyMs', IoOndRep.P95ChunkDecodeLatencyMs);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(IoOndEv);
     end;
     Exit;
   end;

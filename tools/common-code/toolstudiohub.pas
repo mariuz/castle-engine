@@ -921,6 +921,9 @@ begin
   Reg('taskgraph_lowlevel_scheduler_insights', 'TaskGraph & LowLevelTasks Critical-Path Profiler Studio (FScheduler)', 'TskGrph',
     shcPerformanceQaDeploy, 499, 'taskgraph lowleveltasks fscheduler uetasks ftaskevent critical path dag work stealing local deque busy wait oversubscription insights profiler mcp',
     'LowLevelTasks::FScheduler LIFO/FIFO work-stealing & BusyWait inline task retraction (2.14 ms critical path, 94.6% util — 142nd MCP).');
+  Reg('iostore_ondemand_http_chunk_streamer', 'IoStore On-Demand HTTP Chunk Streamer Studio (UIoStoreOnDemandSubsystem)', 'IoHttp',
+    shcPerformanceQaDeploy, 500, 'iostoreondemand uiostoreondemandsubsystem fiostoreondemandchunkloader utoc ucas cdn http range byte request oodle kraken host disk lru cache 500 phases 220 studios 143 mcp',
+    'UIoStoreOnDemandSubsystem HTTP/2 .iochunktoc range streamer & NVMe LRU cutting initial install by 82.6% (Historic Phase 500 — 220 Studios / 143rd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

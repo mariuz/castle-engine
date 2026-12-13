@@ -813,6 +813,7 @@ type
       MenuItemEnhancedInputComboAudit: TMenuItem;
       MenuItemSlatePostBufferBlur: TMenuItem;
       MenuItemTaskGraphSchedulerProf: TMenuItem;
+      MenuItemIoStoreOnDemandHttp: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1046,6 +1047,7 @@ type
     procedure MenuItemEnhancedInputComboAuditClick(Sender: TObject);
     procedure MenuItemSlatePostBufferBlurClick(Sender: TObject);
     procedure MenuItemTaskGraphSchedulerProfClick(Sender: TObject);
+    procedure MenuItemIoStoreOnDemandHttpClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3772,6 +3774,11 @@ begin
   MenuItemTaskGraphSchedulerProf.Caption := 'TaskGraph & LowLevelTasks Critical-Path Profiler Studio (FScheduler)...';
   MenuItemTaskGraphSchedulerProf.OnClick := @MenuItemTaskGraphSchedulerProfClick;
   MenuItemDesign.Add(MenuItemTaskGraphSchedulerProf);
+
+  MenuItemIoStoreOnDemandHttp := TMenuItem.Create(MenuItemDesign);
+  MenuItemIoStoreOnDemandHttp.Caption := 'IoStore On-Demand HTTP Chunk Streamer Studio (UIoStoreOnDemandSubsystem)...';
+  MenuItemIoStoreOnDemandHttp.OnClick := @MenuItemIoStoreOnDemandHttpClick;
+  MenuItemDesign.Add(MenuItemIoStoreOnDemandHttp);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8135,6 +8142,12 @@ procedure TProjectForm.MenuItemTaskGraphSchedulerProfClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowTaskGraphSchedulerProfDialog;
+end;
+
+procedure TProjectForm.MenuItemIoStoreOnDemandHttpClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowIoStoreOnDemandHttpDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

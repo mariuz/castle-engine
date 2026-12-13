@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="472">
+    <Units Count="474">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2442,6 +2442,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormTaskGraphSchedulerProf"/>
       </Unit471>
+      <Unit472>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/tooliostoreondemandhttp.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolIoStoreOnDemandHttp"/>
+      </Unit472>
+      <Unit473>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formiostoreondemandhttp.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormIoStoreOnDemandHttp"/>
+      </Unit473>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
