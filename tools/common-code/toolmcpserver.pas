@@ -216,7 +216,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
-  ToolLandscapePatchStack;
+  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1976,6 +1976,12 @@ begin
   AddToolDef('cge_apply_landscape_patch_stack',
     'Composite UE 5.5 ULandscapePatchManager non-destructive actor-attached heightmap and weightmap patches.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'VectorVM compiler mode: fma_coalesced, standard_4wide, or legacy_scalar (default fma_coalesced).'));
+  AddToolDef('cge_vectorize_niagara_vectorvm',
+    'Compile and benchmark UE 5.5 Niagara VectorVM 4-wide SIMD bytecode with FMA fusion and SSA temp-register coloring.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2540,6 +2546,9 @@ var
   LndPtcEv: TLandscapePatchStackEvaluator;
   LndPtcModeStr: String;
   LndPtcRep: TLandscapePatchStackReport;
+  VecVmEv: TNiagaraVectorVmSimdOptimizer;
+  VecVmModeStr: String;
+  VecVmRep: TNiagaraVectorVmReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -10177,6 +10186,52 @@ begin
       end;
     finally
       FreeAndNil(LndPtcEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_vectorize_niagara_vectorvm' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    VecVmModeStr := 'fma_coalesced';
+    if ArgsObj <> nil then
+      VecVmModeStr := LowerCase(ArgsObj.Get('mode', 'fma_coalesced'));
+
+    VecVmEv := TNiagaraVectorVmSimdOptimizer.Create;
+    try
+      if VecVmModeStr = 'standard_4wide' then
+        VecVmEv.Mode := vvmStandard4WideNoFmaFusion
+      else if VecVmModeStr = 'legacy_scalar' then
+        VecVmEv.Mode := vvmLegacyScalarUnoptimizedSpill
+      else
+        VecVmEv.Mode := vvmNewExperimental4WideFmaCoalesced;
+
+      VecVmRep := VecVmEv.EvaluateVectorVm;
+      VecVmEv.SpawnSimdParticleLanesInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Vectorize Niagara VectorVM');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', VecVmRep.TotalCpuParticles > 0);
+        OutPayload.Add('zeroL1RegisterSpill', VecVmRep.ZeroL1RegisterSpill);
+        OutPayload.Add('peakTempRegisters', VecVmRep.PeakTempRegisters);
+        OutPayload.Add('totalSimStepMs', VecVmRep.TotalSimStepMs);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(VecVmEv);
     end;
     Exit;
   end;

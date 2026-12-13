@@ -809,6 +809,7 @@ type
       MenuItemCharacterTrajectoryPred: TMenuItem;
       MenuItemMetaSoundBuilderGraph: TMenuItem;
       MenuItemLandscapePatchStack: TMenuItem;
+      MenuItemNiagaraVectorVmSimd: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1038,6 +1039,7 @@ type
     procedure MenuItemCharacterTrajectoryPredClick(Sender: TObject);
     procedure MenuItemMetaSoundBuilderGraphClick(Sender: TObject);
     procedure MenuItemLandscapePatchStackClick(Sender: TObject);
+    procedure MenuItemNiagaraVectorVmSimdClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3744,6 +3746,11 @@ begin
   MenuItemLandscapePatchStack.Caption := 'Landscape Patch Non-Destructive Blueprint Stack Studio (ULandscapePatchManager)...';
   MenuItemLandscapePatchStack.OnClick := @MenuItemLandscapePatchStackClick;
   MenuItemDesign.Add(MenuItemLandscapePatchStack);
+
+  MenuItemNiagaraVectorVmSimd := TMenuItem.Create(MenuItemDesign);
+  MenuItemNiagaraVectorVmSimd.Caption := 'Niagara VectorVM 4-Wide SIMD Optimizer Studio (FVectorVMOptimizeContext)...';
+  MenuItemNiagaraVectorVmSimd.OnClick := @MenuItemNiagaraVectorVmSimdClick;
+  MenuItemDesign.Add(MenuItemNiagaraVectorVmSimd);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8083,6 +8090,12 @@ procedure TProjectForm.MenuItemLandscapePatchStackClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowLandscapePatchStackDialog;
+end;
+
+procedure TProjectForm.MenuItemNiagaraVectorVmSimdClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowNiagaraVectorVmSimdDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -323,6 +323,7 @@ uses
   TestToolCharacterTrajectoryPred,
   TestToolMetaSoundBuilderGraph,
   TestToolLandscapePatchStack,
+  TestToolNiagaraVectorVmSimd,
   TestCastleVulkanRHI;
 
 implementation

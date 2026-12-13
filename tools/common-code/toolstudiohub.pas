@@ -909,6 +909,9 @@ begin
   Reg('landscape_patch_nondestructive_stack', 'Landscape Patch Non-Destructive Blueprint Stack Studio (ULandscapePatchManager)', 'LndPtch',
     shcWorldEnvironment, 495, 'landscapepatch ulandscapepatchmanager ulandscapetexturepatch ulandscapecircleheightpatch nondestructive actor attached heightmap weightmap falloff blend priority stack mcp',
     'ULandscapePatchManager actor-attached height/weightmap superposition stack (0.38 ms GPU, 0.0 cm foundation gap — 138th MCP).');
+  Reg('niagara_vectorvm_simd_optimizer', 'Niagara VectorVM 4-Wide SIMD Optimizer Studio (FVectorVMOptimizeContext)', 'VecVM',
+    shcMaterialsVfxLighting, 496, 'vectorvm fvectorvmoptimizecontext niagara cpu emitter bytecode 4wide sse avx neon simd fma fuse temp register liveness coalescing mcp',
+    'FVectorVMOptimizeContext 4-wide SSE/AVX/NEON FMA fusion & L1 register coloring (32,768 pts in 0.28 ms, 18 regs — 139th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

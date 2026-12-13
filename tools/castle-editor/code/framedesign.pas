@@ -54,7 +54,7 @@ uses
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
-  ToolLandscapePatchStack;
+  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1167,6 +1167,8 @@ type
       MenuTreeViewItemMetaSoundBuilderGraph: TMenuItem;
       ButtonLandscapePatchStack: TSpeedButton;
       MenuTreeViewItemLandscapePatchStack: TMenuItem;
+      ButtonNiagaraVectorVmSimd: TSpeedButton;
+      MenuTreeViewItemNiagaraVectorVmSimd: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2036,6 +2038,8 @@ type
     procedure MenuTreeViewItemMetaSoundBuilderGraphClick(Sender: TObject);
     procedure ButtonLandscapePatchStackClick(Sender: TObject);
     procedure MenuTreeViewItemLandscapePatchStackClick(Sender: TObject);
+    procedure ButtonNiagaraVectorVmSimdClick(Sender: TObject);
+    procedure MenuTreeViewItemNiagaraVectorVmSimdClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3698,6 +3702,7 @@ type
     procedure ShowCharacterTrajectoryPredDialog;
     procedure ShowMetaSoundBuilderGraphDialog;
     procedure ShowLandscapePatchStackDialog;
+    procedure ShowNiagaraVectorVmSimdDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3733,7 +3738,7 @@ uses
   FormCommonLoadingScreen, FormMassReplicationBubble, FormDynamicMeshBvhSculpt,
   FormChaosVehicleAeroTherm, FormAutomationDriverSlate, FormMovieRenderGraph,
   FormLiveLinkHubRouter, FormCharacterTrajectoryPred, FormMetaSoundBuilderGraph,
-  FormLandscapePatchStack, CastleComponentEditorDesigner;
+  FormLandscapePatchStack, FormNiagaraVectorVmSimd, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10942,6 +10947,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonLandscapePatchStack,
       PanelMiddleTop.GetControlIndex(ButtonMetaSoundBuilderGraph) + 1);
 
+  ButtonNiagaraVectorVmSimd := TSpeedButton.Create(Self);
+  ButtonNiagaraVectorVmSimd.Caption := 'VecVM';
+  ButtonNiagaraVectorVmSimd.Hint := 'UE 5.5 Niagara VectorVM 4-Wide SIMD Optimizer Studio (FVectorVMOptimizeContext)' + NL +
+    '4-wide SSE/AVX/NEON FMA fusion & L1 temp-register coloring (0.28 ms)';
+  ButtonNiagaraVectorVmSimd.ShowHint := true;
+  ButtonNiagaraVectorVmSimd.AutoSize := true;
+  ButtonNiagaraVectorVmSimd.Constraints.MinHeight := 30;
+  ButtonNiagaraVectorVmSimd.Constraints.MinWidth := 62;
+  ButtonNiagaraVectorVmSimd.BorderSpacing.Left := 2;
+  ButtonNiagaraVectorVmSimd.OnClick := @ButtonNiagaraVectorVmSimdClick;
+  ButtonNiagaraVectorVmSimd.Parent := PanelMiddleTop;
+  if ButtonLandscapePatchStack.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonNiagaraVectorVmSimd,
+      PanelMiddleTop.GetControlIndex(ButtonLandscapePatchStack) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14870,6 +14890,11 @@ begin
   MenuTreeViewItemLandscapePatchStack.OnClick := @MenuTreeViewItemLandscapePatchStackClick;
   MenuTreeView.Items.Add(MenuTreeViewItemLandscapePatchStack);
 
+  MenuTreeViewItemNiagaraVectorVmSimd := TMenuItem.Create(Self);
+  MenuTreeViewItemNiagaraVectorVmSimd.Caption := 'Niagara VectorVM 4-Wide SIMD Optimizer Studio (FVectorVMOptimizeContext)...';
+  MenuTreeViewItemNiagaraVectorVmSimd.OnClick := @MenuTreeViewItemNiagaraVectorVmSimdClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemNiagaraVectorVmSimd);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14916,7 +14941,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (215)';
+    ButtonStudioHub.Caption := 'Studios (216)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60817,6 +60842,7 @@ begin
   else if SameText(AStudioId, 'motion_trajectory_character_predictor') then ShowCharacterTrajectoryPredDialog
   else if SameText(AStudioId, 'metasound_builder_dynamic_patch') then ShowMetaSoundBuilderGraphDialog
   else if SameText(AStudioId, 'landscape_patch_nondestructive_stack') then ShowLandscapePatchStackDialog
+  else if SameText(AStudioId, 'niagara_vectorvm_simd_optimizer') then ShowNiagaraVectorVmSimdDialog
   else
     Result := False;
 end;
@@ -66076,6 +66102,35 @@ begin
   ShowLandscapePatchStackDialog;
 end;
 
+procedure TDesignFrame.ShowNiagaraVectorVmSimdDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('niagara_vectorvm_simd_optimizer');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('niagara_vectorvm_simd_optimizer');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TNiagaraVectorVmSimdForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('niagara_vectorvm_simd_optimizer', Dlg);
+end;
+
+procedure TDesignFrame.ButtonNiagaraVectorVmSimdClick(Sender: TObject);
+begin
+  ShowNiagaraVectorVmSimdDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemNiagaraVectorVmSimdClick(Sender: TObject);
+begin
+  ShowNiagaraVectorVmSimdDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -66357,7 +66412,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  215 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  216 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

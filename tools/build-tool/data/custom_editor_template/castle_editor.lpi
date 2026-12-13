@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="464">
+    <Units Count="466">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2402,6 +2402,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormLandscapePatchStack"/>
       </Unit463>
+      <Unit464>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolniagaravectorvmsimd.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolNiagaraVectorVmSimd"/>
+      </Unit464>
+      <Unit465>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formniagaravectorvmsimd.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormNiagaraVectorVmSimd"/>
+      </Unit465>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
