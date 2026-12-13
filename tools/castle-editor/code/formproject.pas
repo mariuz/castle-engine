@@ -806,6 +806,7 @@ type
       MenuItemAutomationDriverSlate: TMenuItem;
       MenuItemMovieRenderGraph: TMenuItem;
       MenuItemLiveLinkHubRouter: TMenuItem;
+      MenuItemCharacterTrajectoryPred: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1032,6 +1033,7 @@ type
     procedure MenuItemAutomationDriverSlateClick(Sender: TObject);
     procedure MenuItemMovieRenderGraphClick(Sender: TObject);
     procedure MenuItemLiveLinkHubRouterClick(Sender: TObject);
+    procedure MenuItemCharacterTrajectoryPredClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3723,6 +3725,11 @@ begin
   MenuItemLiveLinkHubRouter.Caption := 'Live Link Hub Timecode Subject Router Studio (FLiveLinkHubModule)...';
   MenuItemLiveLinkHubRouter.OnClick := @MenuItemLiveLinkHubRouterClick;
   MenuItemDesign.Add(MenuItemLiveLinkHubRouter);
+
+  MenuItemCharacterTrajectoryPred := TMenuItem.Create(MenuItemDesign);
+  MenuItemCharacterTrajectoryPred.Caption := 'Character Trajectory Past/Future Predictor Studio (UCharacterTrajectoryComponent)...';
+  MenuItemCharacterTrajectoryPred.OnClick := @MenuItemCharacterTrajectoryPredClick;
+  MenuItemDesign.Add(MenuItemCharacterTrajectoryPred);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8044,6 +8051,12 @@ procedure TProjectForm.MenuItemLiveLinkHubRouterClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowLiveLinkHubRouterDialog;
+end;
+
+procedure TProjectForm.MenuItemCharacterTrajectoryPredClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowCharacterTrajectoryPredDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

@@ -215,7 +215,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
-  ToolLiveLinkHubRouter;
+  ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1957,6 +1957,12 @@ begin
   AddToolDef('cge_route_livelink_hub_subjects',
     'Route UE 5.5 Live Link Hub (FLiveLinkHubModule) multi-rate 120/60Hz mocap, face, FreeD, and FIZ streams via SMPTE timecode.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Character trajectory mode: spring_damper, strafe_lock, or linear_overshoot (default spring_damper).'));
+  AddToolDef('cge_predict_character_trajectory',
+    'Predict UE 5.5 UCharacterTrajectoryComponent -1.0s past history and +1.2s spring-damper velocity/facing trajectory.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2512,6 +2518,9 @@ var
   LlhRtrEv: TLiveLinkHubTimecodeRouter;
   LlhRtrModeStr: String;
   LlhRtrRep: TLiveLinkHubRouterReport;
+  ChrTrjEv: TCharacterTrajectoryPredictor;
+  ChrTrjModeStr: String;
+  ChrTrjRep: TCharacterTrajectoryReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -10011,6 +10020,52 @@ begin
       end;
     finally
       FreeAndNil(LlhRtrEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_predict_character_trajectory' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    ChrTrjModeStr := 'spring_damper';
+    if ArgsObj <> nil then
+      ChrTrjModeStr := LowerCase(ArgsObj.Get('mode', 'spring_damper'));
+
+    ChrTrjEv := TCharacterTrajectoryPredictor.Create;
+    try
+      if ChrTrjModeStr = 'strafe_lock' then
+        ChrTrjEv.Mode := ctpStrafeLockTargetFacing
+      else if ChrTrjModeStr = 'linear_overshoot' then
+        ChrTrjEv.Mode := ctpLinearExtrapolationOvershoot
+      else
+        ChrTrjEv.Mode := ctpSpringDamperBankingArc;
+
+      ChrTrjRep := ChrTrjEv.EvaluateTrajectory;
+      ChrTrjEv.SpawnTrajectoryRibbonInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Predict Character Trajectory');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', ChrTrjRep.TotalTrajectorySamples > 0);
+        OutPayload.Add('trajectoryArcSmooth', ChrTrjRep.TrajectoryArcSmooth);
+        OutPayload.Add('apexTurnOvershootCm', ChrTrjRep.ApexTurnOvershootCm);
+        OutPayload.Add('totalTrajectorySamples', ChrTrjRep.TotalTrajectorySamples);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(ChrTrjEv);
     end;
     Exit;
   end;

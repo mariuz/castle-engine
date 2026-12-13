@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="458">
+    <Units Count="460">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2372,6 +2372,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormLiveLinkHubRouter"/>
       </Unit457>
+      <Unit458>
+        <Filename Value="../common-code/toolcharactertrajectorypred.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolCharacterTrajectoryPred"/>
+      </Unit458>
+      <Unit459>
+        <Filename Value="code/formcharactertrajectorypred.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormCharacterTrajectoryPred"/>
+      </Unit459>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

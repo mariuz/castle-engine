@@ -900,6 +900,9 @@ begin
   Reg('live_link_hub_timecode_router', 'Live Link Hub Timecode Subject Router Studio (FLiveLinkHubModule)', 'LLHub',
     shcCinematicsAudioInput, 492, 'livelinkhub flivelinkhubmodule ulivelinkvirtualsubject smpte fqualifiedframetime genlock timecode buffer optitrack hmc freed fiz unicast udp fanout mcp',
     'FLiveLinkHubModule 120/60Hz SMPTE timecode ring-buffer & VirtualSubject router (0.12 ms skew -> 4 UE clients — 135th MCP).');
+  Reg('motion_trajectory_character_predictor', 'Character Trajectory Past/Future Predictor Studio (UCharacterTrajectoryComponent)', 'MotTraj',
+    shcCharactersAiGas, 493, 'motiontrajectory ucharactertrajectorycomponent fposesearchquerytrajectory past history future spring damper velocity yaw facing arc plant pivot predictor mcp',
+    'UCharacterTrajectoryComponent -1.0s..+1.2s critically-damped spring-damper velocity/facing predictor (1.4 cm apex error — 136th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

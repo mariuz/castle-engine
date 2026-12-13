@@ -320,6 +320,7 @@ uses
   TestToolAutomationDriverSlate,
   TestToolMovieRenderGraph,
   TestToolLiveLinkHubRouter,
+  TestToolCharacterTrajectoryPred,
   TestCastleVulkanRHI;
 
 implementation
