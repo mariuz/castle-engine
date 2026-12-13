@@ -1661,6 +1661,10 @@ begin
         if EffectiveWholeSceneManifold or
            SVRenderer.CasterShadowPossiblyVisible then
         begin
+          { A whole scene casts together, it always has self-shadows. }
+          if Shape.ShadowCaster and
+             not SVRenderer.CasterWanted((not EffectiveWholeSceneManifold) and Shape.NoSelfShadow) then
+            Continue;
           ShapeWorldTransform := Params.Transformation^.Transform *
             Shape.State.Transformation.Transform;
           Shape.InternalShadowVolumes.RenderSilhouetteShadowVolume(

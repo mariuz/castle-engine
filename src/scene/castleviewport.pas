@@ -2908,7 +2908,8 @@ begin
 
   FilteredShapesCollector.Clear;
   FilteredShapesCollector.AddFiltered(AllShapesCollector,
-    [PassParams.UsingBlending], PassParams.FilterShadowVolumesReceivers);
+    [PassParams.UsingBlending], PassParams.FilterShadowVolumesReceivers,
+    PassParams.FilterNoSelfShadow);
 
   ShapesRenderer.OcclusionSort := EffectiveOcclusionSort;
   ShapesRenderer.BlendingSort := EffectiveBlendingSort;

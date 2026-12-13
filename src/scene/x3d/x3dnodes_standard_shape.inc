@@ -172,7 +172,18 @@
       FMaterialInfo: TAppearanceFallbacktMaterialInfo;
   protected
     function DirectEnumerateActive(Func: TEnumerateChildrenFunction): Pointer; override;
+    function DeepCopyCore(CopyState: TX3DNodeDeepCopyState): TX3DNode; override;
   public
+    { Shadow volumes of shapes with this do not darken shapes with this
+      (neither the shape itself, nor the others):
+      they are only visible on the other shapes.
+      Works when the shadow casting lights are rendered one by one
+      (TGLShadowVolumeRenderer.RenderSeveralLights).
+      Like "noSelfShadow" of Doom 3 materials: hides the jagged edges of
+      the shadows that characters cast on themselves.
+      @exclude }
+    InternalNoSelfShadow: Boolean;
+
     destructor Destroy; override;
 
     { Find a suitable CommonSurfaceShader to be used when rendering this shape,
@@ -771,6 +782,12 @@ begin
 
   Result := FFdTextureTransform.Enumerate(Func);
   if Result <> nil then Exit;
+end;
+
+function TAppearanceNode.DeepCopyCore(CopyState: TX3DNodeDeepCopyState): TX3DNode;
+begin
+  Result := inherited DeepCopyCore(CopyState);
+  (Result as TAppearanceNode).InternalNoSelfShadow := InternalNoSelfShadow;
 end;
 
 function TAppearanceNode.InternalCommonSurfaceShader: TCommonSurfaceShaderNode;

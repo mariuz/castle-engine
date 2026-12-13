@@ -51,7 +51,8 @@ type
       Also add all collected render events (added to Source by AddRenderEvent). }
     procedure AddFiltered(const Source: TShapesCollector;
       const FilterTransparent: TBooleanSet;
-      const FilterShadowVolumesReceivers: TBooleanSet);
+      const FilterShadowVolumesReceivers: TBooleanSet;
+      const FilterNoSelfShadow: TBooleanSet);
 
     { Clear shapes to render. }
     procedure Clear;
@@ -287,14 +288,17 @@ end;
 
 procedure TShapesCollector.AddFiltered(const Source: TShapesCollector;
   const FilterTransparent: TBooleanSet;
-  const FilterShadowVolumesReceivers: TBooleanSet);
+  const FilterShadowVolumesReceivers: TBooleanSet;
+  const FilterNoSelfShadow: TBooleanSet);
 var
   CollectedShape: TCollectedShape;
 begin
   for CollectedShape in Source.FCollected do
     if CollectedShape.UseBlending in FilterTransparent then
       if CollectedShape.ShadowVolumesReceiver in FilterShadowVolumesReceivers then
-        FCollected.Add(CollectedShape);
+        if (FilterNoSelfShadow = [false, true]) or
+           (CollectedShape.Shape.NoSelfShadow in FilterNoSelfShadow) then
+          FCollected.Add(CollectedShape);
 
   if Source.FRenderEvents <> nil then
   begin

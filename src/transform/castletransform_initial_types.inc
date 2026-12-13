@@ -73,7 +73,23 @@
   TBaseShadowVolumeRenderer = class
   strict private
     FCurrentLight: TObject;
+    FFilterNoSelfShadow: TBooleanSet;
+    FCastersSkipped: Boolean;
   public
+    constructor Create;
+
+    { Which casters to render now, by their TAppearanceNode.InternalNoSelfShadow.
+      By default all. }
+    property FilterNoSelfShadow: TBooleanSet read FFilterNoSelfShadow write FFilterNoSelfShadow;
+
+    { Some caster was not rendered because of FilterNoSelfShadow
+      (CasterWanted returned @false). }
+    property CastersSkipped: Boolean read FCastersSkipped write FCastersSkipped;
+
+    { Should a caster be rendered now (see FilterNoSelfShadow).
+      Call it only for casters that would be rendered otherwise. }
+    function CasterWanted(const NoSelfShadow: Boolean): Boolean;
+
     { The light (a light node, TAbstractLightNode) whose shadow volumes
       are rendered now, when several lights cast shadow volumes
       and TCastleViewport renders the lights one by one. @nil when rendering the single

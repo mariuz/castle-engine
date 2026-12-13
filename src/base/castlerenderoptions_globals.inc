@@ -535,6 +535,11 @@ const
     @code($if declared(LightEffectsSharedUniforms)). }
   LightEffectsSharedUniforms = true;
 
+  { Defined when this engine version has TAppearanceNode.InternalNoSelfShadow
+    and TBaseShadowVolumeRenderer.CasterWanted:
+    @code($if declared(ShadowVolumesNoSelfShadow)). }
+  ShadowVolumesNoSelfShadow = true;
+
   BumpMappingNames: array [TBumpMapping] of string = (
     'None',
     'Basic',

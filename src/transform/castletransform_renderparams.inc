@@ -231,6 +231,10 @@
       (to render only stuff that is never in shadow). }
     FilterShadowVolumesReceivers: TBooleanSet;
 
+    { Render only shapes with TAppearanceNode.InternalNoSelfShadow in this set.
+      Default value (after @link(Init)) is [false, true]. }
+    FilterNoSelfShadow: TBooleanSet;
+
     { If @true, means that we're using multi-pass shadowing technique
       (like shadow volumes) and currently doing the "shadowed" pass.
 
@@ -594,6 +598,22 @@ procedure TRenderOnePassParams.Init;
 begin
   FillChar(Self, SizeOf(Self), 0);
   FilterShadowVolumesReceivers := [false, true];
+  FilterNoSelfShadow := [false, true];
+end;
+
+{ TBaseShadowVolumeRenderer -------------------------------------------------- }
+
+constructor TBaseShadowVolumeRenderer.Create;
+begin
+  inherited;
+  FFilterNoSelfShadow := [false, true];
+end;
+
+function TBaseShadowVolumeRenderer.CasterWanted(const NoSelfShadow: Boolean): Boolean;
+begin
+  Result := NoSelfShadow in FFilterNoSelfShadow;
+  if not Result then
+    FCastersSkipped := true;
 end;
 
 {$endif read_implementation}

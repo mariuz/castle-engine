@@ -905,6 +905,71 @@ var
   PassParams: TRenderOnePassParams;
   I: Integer;
   SumCasters, SumShadowsNotVisible, SumZPass, SumZFailNoLightCap, SumZFailAndLightCap: Cardinal;
+
+  { Shadow volumes of CurrentLight to the stencil buffer
+    (adds to what is there), only of casters in FilterNoSelfShadow. }
+  procedure ShadowVolumesPass;
+  begin
+    glEnable(GL_STENCIL_TEST);
+      SavedCullFace := RenderContext.CullFace;
+      SavedDepthTest := RenderContext.DepthTest;
+      SavedDepthBufferUpdate := RenderContext.DepthBufferUpdate;
+      SavedColorChannels := RenderContext.ColorChannels;
+
+      RenderContext.DepthTest := true;
+      RenderContext.DepthBufferUpdate := false;
+      RenderContext.ColorChannels := [];
+
+        glStencilFunc(GL_ALWAYS, 0, 0);
+        RenderShadowVolumes(Params);
+
+      RenderContext.DepthBufferUpdate := SavedDepthBufferUpdate;
+      RenderContext.ColorChannels := SavedColorChannels;
+      RenderContext.CullFace := SavedCullFace;
+      RenderContext.DepthTest := SavedDepthTest;
+    glDisable(GL_STENCIL_TEST);
+  end;
+
+  { Add light I's contribution to the shapes in FilterReceivers
+    (by their TAppearanceNode.InternalNoSelfShadow) where not in its shadow. }
+  procedure LightPass(const I: Integer; const FilterReceivers: TBooleanSet);
+  begin
+    { Depth "less or equal" draws over the same surfaces rendered before
+      (see the long comment in TGLShadowVolumeRenderer.Render),
+      the depth buffer is already complete. }
+    SavedDepthFunc := RenderContext.DepthFunc;
+    SavedDepthBufferUpdate := RenderContext.DepthBufferUpdate;
+    RenderContext.DepthFunc := dfLessEqual;
+    RenderContext.DepthBufferUpdate := false;
+    RenderContext.BlendingEnable(bsOne, bdOne);
+
+      glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+      glStencilFunc(GL_EQUAL, 0, StencilShadowBits);
+      glEnable(GL_STENCIL_TEST);
+
+        { each light's pass its own InternalPass: the shapes keep a shader
+          program per pass, and each light needs other shaders (its type,
+          its effects), so with a shared pass every shape would change (and
+          link again) its program for every light, every frame }
+        if I + 1 < High(TInternalRenderingPass) then
+          Params.InternalPass := I + 1
+        else
+          Params.InternalPass := High(TInternalRenderingPass);
+        PassParams.Init;
+        PassParams.UsingBlending := false;
+        PassParams.FilterShadowVolumesReceivers := [true];
+        PassParams.FilterNoSelfShadow := FilterReceivers;
+        PassParams.LightContributionOnly := Lights[I];
+        PassParams.InsideStencilTest := true;
+        RenderOnePass(Params, PassParams);
+
+      glDisable(GL_STENCIL_TEST);
+
+    RenderContext.BlendingDisable;
+    RenderContext.DepthBufferUpdate := SavedDepthBufferUpdate;
+    RenderContext.DepthFunc := SavedDepthFunc;
+  end;
+
 begin
   Assert(GLFeatures.ShadowVolumesPossible);
   Assert(Lights.Count = LightPositions.Count);
@@ -977,67 +1042,29 @@ begin
     { InitFrustumAndLight resets counters, so sum them ourselves }
     InitFrustumAndLight(FFrustum, LightPositions[I]);
 
-    { Shadow volumes of this light to the stencil buffer. }
     glClear(GL_STENCIL_BUFFER_BIT);
-    glEnable(GL_STENCIL_TEST);
-      SavedCullFace := RenderContext.CullFace;
-      SavedDepthTest := RenderContext.DepthTest;
-      SavedDepthBufferUpdate := RenderContext.DepthBufferUpdate;
-      SavedColorChannels := RenderContext.ColorChannels;
-
-      RenderContext.DepthTest := true;
-      RenderContext.DepthBufferUpdate := false;
-      RenderContext.ColorChannels := [];
-
-        glStencilFunc(GL_ALWAYS, 0, 0);
-        RenderShadowVolumes(Params);
-
-      RenderContext.DepthBufferUpdate := SavedDepthBufferUpdate;
-      RenderContext.ColorChannels := SavedColorChannels;
-      RenderContext.CullFace := SavedCullFace;
-      RenderContext.DepthTest := SavedDepthTest;
-    glDisable(GL_STENCIL_TEST);
+    { First only the casters with self-shadows.
+      When there are others (TAppearanceNode.InternalNoSelfShadow),
+      then shapes without self-shadows must be lit before the shadow volumes
+      of the others are rendered. }
+    CastersSkipped := false;
+    FilterNoSelfShadow := [false];
+    ShadowVolumesPass;
+    if CastersSkipped then
+    begin
+      LightPass(I, [true]);
+      FilterNoSelfShadow := [true];
+      ShadowVolumesPass;
+      LightPass(I, [false]);
+    end else
+      LightPass(I, [false, true]);
+    FilterNoSelfShadow := [false, true];
 
     Inc(SumCasters, CountCasters);
     Inc(SumShadowsNotVisible, CountShadowsNotVisible);
     Inc(SumZPass, CountZPass);
     Inc(SumZFailNoLightCap, CountZFailNoLightCap);
     Inc(SumZFailAndLightCap, CountZFailAndLightCap);
-
-    { Add this light's contribution where not in its shadow.
-      Depth "less or equal" draws over the same surfaces rendered before
-      (see the long comment in TGLShadowVolumeRenderer.Render),
-      the depth buffer is already complete. }
-    SavedDepthFunc := RenderContext.DepthFunc;
-    SavedDepthBufferUpdate := RenderContext.DepthBufferUpdate;
-    RenderContext.DepthFunc := dfLessEqual;
-    RenderContext.DepthBufferUpdate := false;
-    RenderContext.BlendingEnable(bsOne, bdOne);
-
-      glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-      glStencilFunc(GL_EQUAL, 0, StencilShadowBits);
-      glEnable(GL_STENCIL_TEST);
-
-        { each light's pass its own InternalPass: the shapes keep a shader
-          program per pass, and each light needs other shaders (its type,
-          its effects), so with a shared pass every shape would change (and
-          link again) its program for every light, every frame }
-        if I + 1 < High(TInternalRenderingPass) then
-          Params.InternalPass := I + 1
-        else
-          Params.InternalPass := High(TInternalRenderingPass);
-        PassParams.Init;
-        PassParams.UsingBlending := false;
-        PassParams.FilterShadowVolumesReceivers := [true];
-        PassParams.LightContributionOnly := Lights[I];
-        PassParams.InsideStencilTest := true;
-        RenderOnePass(Params, PassParams);
-
-      glDisable(GL_STENCIL_TEST);
-
-    RenderContext.BlendingDisable;
-    RenderContext.DepthBufferUpdate := SavedDepthBufferUpdate;
-    RenderContext.DepthFunc := SavedDepthFunc;
 
     if FLightScissor <> nil then
       FLightScissor.Enabled := false;

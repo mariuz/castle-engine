@@ -262,7 +262,8 @@ procedure TBackgroundScene.Render(const RenderingCamera: TRenderingCamera;
       PassParams.UsingBlending := UsingBlending;
       FilteredShapesCollector.Clear;
       FilteredShapesCollector.AddFiltered(AllShapesCollector,
-        [PassParams.UsingBlending], PassParams.FilterShadowVolumesReceivers);
+        [PassParams.UsingBlending], PassParams.FilterShadowVolumesReceivers,
+        PassParams.FilterNoSelfShadow);
       ShapesRenderer.Render(FilteredShapesCollector, Params, PassParams);
     end;
 
