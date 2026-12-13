@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="468">
+    <Units Count="470">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2422,6 +2422,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormEnhancedInputComboAudit"/>
       </Unit467>
+      <Unit468>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolslatepostbufferblur.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolSlatePostBufferBlur"/>
+      </Unit468>
+      <Unit469>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formslatepostbufferblur.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormSlatePostBufferBlur"/>
+      </Unit469>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

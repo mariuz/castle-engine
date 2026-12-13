@@ -811,6 +811,7 @@ type
       MenuItemLandscapePatchStack: TMenuItem;
       MenuItemNiagaraVectorVmSimd: TMenuItem;
       MenuItemEnhancedInputComboAudit: TMenuItem;
+      MenuItemSlatePostBufferBlur: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1042,6 +1043,7 @@ type
     procedure MenuItemLandscapePatchStackClick(Sender: TObject);
     procedure MenuItemNiagaraVectorVmSimdClick(Sender: TObject);
     procedure MenuItemEnhancedInputComboAuditClick(Sender: TObject);
+    procedure MenuItemSlatePostBufferBlurClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3758,6 +3760,11 @@ begin
   MenuItemEnhancedInputComboAudit.Caption := 'Enhanced Input Combo & Keybind Conflict Auditor Studio (UInputTriggerCombo)...';
   MenuItemEnhancedInputComboAudit.OnClick := @MenuItemEnhancedInputComboAuditClick;
   MenuItemDesign.Add(MenuItemEnhancedInputComboAudit);
+
+  MenuItemSlatePostBufferBlur := TMenuItem.Create(MenuItemDesign);
+  MenuItemSlatePostBufferBlur.Caption := 'Slate PostBuffer Backbuffer Blur & UI Mask Studio (USlateFXSubsystem)...';
+  MenuItemSlatePostBufferBlur.OnClick := @MenuItemSlatePostBufferBlurClick;
+  MenuItemDesign.Add(MenuItemSlatePostBufferBlur);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8109,6 +8116,12 @@ procedure TProjectForm.MenuItemEnhancedInputComboAuditClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowEnhancedInputComboAuditDialog;
+end;
+
+procedure TProjectForm.MenuItemSlatePostBufferBlurClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowSlatePostBufferBlurDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

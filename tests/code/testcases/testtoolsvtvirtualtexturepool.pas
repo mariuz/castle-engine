@@ -104,7 +104,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(217, TStudioHubManager.StudioCount);
+  AssertEquals(218, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('virtual_texture_streaming_mip_pool', Entry));
   AssertEquals(451, Entry.PhaseNumber);
 
@@ -121,7 +121,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(140, ToolsArr.Count);
+      AssertEquals(141, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -137,7 +137,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['vramSavedPct'] > 90.0);
         AssertEquals(0, PayloadObj.Integers['mipDropThrashCount']);
-        AssertEquals(217, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(218, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

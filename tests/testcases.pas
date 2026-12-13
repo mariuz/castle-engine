@@ -325,6 +325,7 @@ uses
   TestToolLandscapePatchStack,
   TestToolNiagaraVectorVmSimd,
   TestToolEnhancedInputComboAudit,
+  TestToolSlatePostBufferBlur,
   TestCastleVulkanRHI;
 
 implementation

@@ -915,6 +915,9 @@ begin
   Reg('enhanced_input_combo_keybind_auditor', 'Enhanced Input Combo & Keybind Conflict Auditor Studio (UInputTriggerCombo)', 'InpComb',
     shcCinematicsAudioInput, 497, 'enhancedinput uinputtriggercombo uinputtriggerchordaction uplayermappablekeysettings uenhancedinputusersettings combo step cancel window keybind conflict auditor 140 mcp',
     'UInputTriggerCombo 5-step chord/cancel windows & UEnhancedInputUserSettings 48-slot collision gate (140th MCP Milestone).');
+  Reg('slate_postbuffer_ui_blur_mask', 'Slate PostBuffer Backbuffer Blur & UI Mask Studio (USlateFXSubsystem)', 'SltBlur',
+    shcCinematicsAudioInput, 498, 'slatepostbuffer uslatefxsubsystem uslatepostbufferblur fslatepostprocessor dual kawase downsample frosted glass hud backbuffer hdr lut stencil ui mask mcp',
+    'USlateFXSubsystem ESlatePostRT_0..4 Dual-Kawase frosted-glass HUD & stencil mask (0.24 ms, 6.2 MB RDG — 141st MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

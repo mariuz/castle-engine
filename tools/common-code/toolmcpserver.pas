@@ -216,7 +216,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
-  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit;
+  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit,
+  ToolSlatePostBufferBlur;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1988,6 +1989,12 @@ begin
   AddToolDef('cge_audit_enhanced_input_combos',
     'Audit UE 5.5 Enhanced Input UInputTriggerCombo timing windows, ChordAction gates, and UEnhancedInputUserSettings keybind collisions.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Slate PostBuffer mode: dual_kawase, quarter_res, or legacy_gaussian (default dual_kawase).'));
+  AddToolDef('cge_composite_slate_postbuffer',
+    'Composite UE 5.5 USlateFXSubsystem ESlatePostRT_0..4 Dual-Kawase frosted-glass backbuffer blurs and stencil UI masks.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2558,6 +2565,9 @@ var
   EnhCmbEv: TEnhancedInputComboAuditor;
   EnhCmbModeStr: String;
   EnhCmbRep: TEnhancedInputComboReport;
+  SltPbfEv: TSlatePostBufferCompositor;
+  SltPbfModeStr: String;
+  SltPbfRep: TSlatePostBufferReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -10287,6 +10297,52 @@ begin
       end;
     finally
       FreeAndNil(EnhCmbEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_composite_slate_postbuffer' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    SltPbfModeStr := 'dual_kawase';
+    if ArgsObj <> nil then
+      SltPbfModeStr := LowerCase(ArgsObj.Get('mode', 'dual_kawase'));
+
+    SltPbfEv := TSlatePostBufferCompositor.Create;
+    try
+      if SltPbfModeStr = 'quarter_res' then
+        SltPbfEv.Mode := spbQuarterResFastHudFrost
+      else if SltPbfModeStr = 'legacy_gaussian' then
+        SltPbfEv.Mode := spbLegacyFullResGaussianBoxStall
+      else
+        SltPbfEv.Mode := spbDualKawasePyramidStencilMasked;
+
+      SltPbfRep := SltPbfEv.EvaluatePostBuffer;
+      SltPbfEv.SpawnFrostedHudLayersInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Composite Slate PostBuffer');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', SltPbfRep.ActivePostBuffers > 0);
+        OutPayload.Add('zeroBackbufferReadHazard', SltPbfRep.ZeroBackbufferReadHazard);
+        OutPayload.Add('totalCompositeGpuMs', SltPbfRep.TotalCompositeGpuMs);
+        OutPayload.Add('totalScratchVramMb', SltPbfRep.TotalScratchVramMb);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(SltPbfEv);
     end;
     Exit;
   end;

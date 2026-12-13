@@ -54,7 +54,8 @@ uses
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
-  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit;
+  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit,
+  ToolSlatePostBufferBlur;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1171,6 +1172,8 @@ type
       MenuTreeViewItemNiagaraVectorVmSimd: TMenuItem;
       ButtonEnhancedInputComboAudit: TSpeedButton;
       MenuTreeViewItemEnhancedInputComboAudit: TMenuItem;
+      ButtonSlatePostBufferBlur: TSpeedButton;
+      MenuTreeViewItemSlatePostBufferBlur: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2044,6 +2047,8 @@ type
     procedure MenuTreeViewItemNiagaraVectorVmSimdClick(Sender: TObject);
     procedure ButtonEnhancedInputComboAuditClick(Sender: TObject);
     procedure MenuTreeViewItemEnhancedInputComboAuditClick(Sender: TObject);
+    procedure ButtonSlatePostBufferBlurClick(Sender: TObject);
+    procedure MenuTreeViewItemSlatePostBufferBlurClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3708,6 +3713,7 @@ type
     procedure ShowLandscapePatchStackDialog;
     procedure ShowNiagaraVectorVmSimdDialog;
     procedure ShowEnhancedInputComboAuditDialog;
+    procedure ShowSlatePostBufferBlurDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3744,7 +3750,7 @@ uses
   FormChaosVehicleAeroTherm, FormAutomationDriverSlate, FormMovieRenderGraph,
   FormLiveLinkHubRouter, FormCharacterTrajectoryPred, FormMetaSoundBuilderGraph,
   FormLandscapePatchStack, FormNiagaraVectorVmSimd, FormEnhancedInputComboAudit,
-  CastleComponentEditorDesigner;
+  FormSlatePostBufferBlur, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10983,6 +10989,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonEnhancedInputComboAudit,
       PanelMiddleTop.GetControlIndex(ButtonNiagaraVectorVmSimd) + 1);
 
+  ButtonSlatePostBufferBlur := TSpeedButton.Create(Self);
+  ButtonSlatePostBufferBlur.Caption := 'SltBlur';
+  ButtonSlatePostBufferBlur.Hint := 'UE 5.5 Slate PostBuffer Backbuffer Blur & UI Mask Studio (USlateFXSubsystem)' + NL +
+    'ESlatePostRT_0..4 Dual-Kawase frosted-glass HUD & stencil mask (0.24 ms)';
+  ButtonSlatePostBufferBlur.ShowHint := true;
+  ButtonSlatePostBufferBlur.AutoSize := true;
+  ButtonSlatePostBufferBlur.Constraints.MinHeight := 30;
+  ButtonSlatePostBufferBlur.Constraints.MinWidth := 62;
+  ButtonSlatePostBufferBlur.BorderSpacing.Left := 2;
+  ButtonSlatePostBufferBlur.OnClick := @ButtonSlatePostBufferBlurClick;
+  ButtonSlatePostBufferBlur.Parent := PanelMiddleTop;
+  if ButtonEnhancedInputComboAudit.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonSlatePostBufferBlur,
+      PanelMiddleTop.GetControlIndex(ButtonEnhancedInputComboAudit) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14921,6 +14942,11 @@ begin
   MenuTreeViewItemEnhancedInputComboAudit.OnClick := @MenuTreeViewItemEnhancedInputComboAuditClick;
   MenuTreeView.Items.Add(MenuTreeViewItemEnhancedInputComboAudit);
 
+  MenuTreeViewItemSlatePostBufferBlur := TMenuItem.Create(Self);
+  MenuTreeViewItemSlatePostBufferBlur.Caption := 'Slate PostBuffer Backbuffer Blur & UI Mask Studio (USlateFXSubsystem)...';
+  MenuTreeViewItemSlatePostBufferBlur.OnClick := @MenuTreeViewItemSlatePostBufferBlurClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemSlatePostBufferBlur);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14967,7 +14993,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (217)';
+    ButtonStudioHub.Caption := 'Studios (218)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60870,6 +60896,7 @@ begin
   else if SameText(AStudioId, 'landscape_patch_nondestructive_stack') then ShowLandscapePatchStackDialog
   else if SameText(AStudioId, 'niagara_vectorvm_simd_optimizer') then ShowNiagaraVectorVmSimdDialog
   else if SameText(AStudioId, 'enhanced_input_combo_keybind_auditor') then ShowEnhancedInputComboAuditDialog
+  else if SameText(AStudioId, 'slate_postbuffer_ui_blur_mask') then ShowSlatePostBufferBlurDialog
   else
     Result := False;
 end;
@@ -66187,6 +66214,35 @@ begin
   ShowEnhancedInputComboAuditDialog;
 end;
 
+procedure TDesignFrame.ShowSlatePostBufferBlurDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('slate_postbuffer_ui_blur_mask');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('slate_postbuffer_ui_blur_mask');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TSlatePostBufferBlurForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('slate_postbuffer_ui_blur_mask', Dlg);
+end;
+
+procedure TDesignFrame.ButtonSlatePostBufferBlurClick(Sender: TObject);
+begin
+  ShowSlatePostBufferBlurDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemSlatePostBufferBlurClick(Sender: TObject);
+begin
+  ShowSlatePostBufferBlurDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -66468,7 +66524,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  217 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  218 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

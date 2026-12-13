@@ -103,7 +103,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(217, TStudioHubManager.StudioCount);
+  AssertEquals(218, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('enhanced_input_combo_keybind_auditor', Entry));
   AssertEquals(497, Entry.PhaseNumber);
 
@@ -120,7 +120,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(140, ToolsArr.Count);
+      AssertEquals(141, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -136,7 +136,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Booleans['keymapShipReady']);
         AssertEquals(0, PayloadObj.Integers['detectedBindingCollisions']);
-        AssertEquals(217, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(218, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;
