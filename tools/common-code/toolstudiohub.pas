@@ -894,6 +894,9 @@ begin
   Reg('unreal_automation_driver_slate_uitest', 'Automation Driver Slate UI Locator & WCAG Crawler Studio (IAutomationDriver)', 'AutoDrv',
     shcPerformanceQaDeploy, 490, 'automationdriver iautomationdriver fautomationdrivermodule by::id by::path by::cursor slate headless ui locator chord sequence focus trap wcag contrast accessibility crawler 210 studios 133 mcp',
     'IAutomationDriver By::Id headless Slate locator, gamepad focus-trap detector & WCAG 2.1 AA 7.8:1 gate (210 UE Studios Milestone — 133rd MCP).');
+  Reg('movie_render_graph_layers_cryptomatte', 'Movie Render Graph Layers & Cryptomatte EXR Studio (UMovieGraphConfig)', 'MovGrph',
+    shcCinematicsAudioInput, 491, 'movie render graph mrg umoviegraphconfig umoviegraphcollectionnode bholdout indirect gi matte cryptomatte murmur3 rank6 dwaa multipart exr aov nuke comp mcp',
+    'UMovieGraphConfig 5-layer collections, bHoldout GI alpha mattes & rank-6 Cryptomatte EXR (-48.4 dB halo — 134th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

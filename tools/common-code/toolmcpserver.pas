@@ -214,7 +214,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
-  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate;
+  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1944,6 +1944,12 @@ begin
   AddToolDef('cge_drive_slate_automation_spec',
     'Run UE 5.5 IAutomationDriver headless Slate By::Id / By::Path UI locator, focus-trap, and WCAG 2.1 AA contrast crawler.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Movie Render Graph mode: multilayer_holdout, single_beauty, or legacy_monolithic (default multilayer_holdout).'));
+  AddToolDef('cge_execute_movie_render_graph',
+    'Execute UE 5.5 Movie Render Graph (UMovieGraphConfig) node collections, bHoldout GI mattes, and rank-6 Cryptomatte EXR.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2493,6 +2499,9 @@ var
   AutDrvEv: TSlateAutomationDriverRunner;
   AutDrvSpecStr: String;
   AutDrvRep: TSlateAutomationDriverReport;
+  MrgLayEv: TMovieRenderGraphEvaluator;
+  MrgLayModeStr: String;
+  MrgLayRep: TMovieRenderGraphReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9899,6 +9908,53 @@ begin
       end;
     finally
       FreeAndNil(AutDrvEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_execute_movie_render_graph' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MrgLayModeStr := 'multilayer_holdout';
+    if ArgsObj <> nil then
+      MrgLayModeStr := LowerCase(ArgsObj.Get('mode', 'multilayer_holdout'));
+
+    MrgLayEv := TMovieRenderGraphEvaluator.Create;
+    try
+      if MrgLayModeStr = 'single_beauty' then
+        MrgLayEv.Mode := mrgSingleLayerBeautyWithObjectIds
+      else if MrgLayModeStr = 'legacy_monolithic' then
+        MrgLayEv.Mode := mrgLegacyMonolithicNoHoldoutBleed
+      else
+        MrgLayEv.Mode := mrgMultiLayerHoldoutCryptomatteExr;
+
+      MrgLayRep := MrgLayEv.EvaluateMovieGraph;
+      MrgLayEv.SpawnRenderLayerStageInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Execute Movie Render Graph');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MrgLayRep.ActiveLayerCount > 0);
+        OutPayload.Add('frameCompositeClean', MrgLayRep.FrameCompositeClean);
+        OutPayload.Add('activeLayerCount', MrgLayRep.ActiveLayerCount);
+        OutPayload.Add('cryptomatteUniqueHashes', MrgLayRep.CryptomatteUniqueHashes);
+        OutPayload.Add('holdoutEdgeHaloErrorDb', MrgLayRep.HoldoutEdgeHaloErrorDb);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MrgLayEv);
     end;
     Exit;
   end;

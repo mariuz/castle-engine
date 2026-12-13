@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="454">
+    <Units Count="456">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2352,6 +2352,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormAutomationDriverSlate"/>
       </Unit453>
+      <Unit454>
+        <Filename Value="../common-code/toolmovierendergraph.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolMovieRenderGraph"/>
+      </Unit454>
+      <Unit455>
+        <Filename Value="code/formmovierendergraph.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormMovieRenderGraph"/>
+      </Unit455>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

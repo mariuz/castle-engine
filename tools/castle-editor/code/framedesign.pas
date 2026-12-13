@@ -52,7 +52,7 @@ uses
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
-  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate;
+  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1155,6 +1155,8 @@ type
       MenuTreeViewItemChaosVehicleAeroTherm: TMenuItem;
       ButtonAutomationDriverSlate: TSpeedButton;
       MenuTreeViewItemAutomationDriverSlate: TMenuItem;
+      ButtonMovieRenderGraph: TSpeedButton;
+      MenuTreeViewItemMovieRenderGraph: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2014,6 +2016,8 @@ type
     procedure MenuTreeViewItemChaosVehicleAeroThermClick(Sender: TObject);
     procedure ButtonAutomationDriverSlateClick(Sender: TObject);
     procedure MenuTreeViewItemAutomationDriverSlateClick(Sender: TObject);
+    procedure ButtonMovieRenderGraphClick(Sender: TObject);
+    procedure MenuTreeViewItemMovieRenderGraphClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3671,6 +3675,7 @@ type
     procedure ShowDynamicMeshBvhSculptDialog;
     procedure ShowChaosVehicleAeroThermDialog;
     procedure ShowAutomationDriverSlateDialog;
+    procedure ShowMovieRenderGraphDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3704,7 +3709,8 @@ uses
   FormCsvProfilerPerfReport, FormTemporalSuperRes, FormFastGeoStreaming,
   FormLumenHwrtHitLighting, FormGasPredictionKey, FormControlRigPhysics,
   FormCommonLoadingScreen, FormMassReplicationBubble, FormDynamicMeshBvhSculpt,
-  FormChaosVehicleAeroTherm, FormAutomationDriverSlate, CastleComponentEditorDesigner;
+  FormChaosVehicleAeroTherm, FormAutomationDriverSlate, FormMovieRenderGraph,
+  CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10838,6 +10844,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonAutomationDriverSlate,
       PanelMiddleTop.GetControlIndex(ButtonChaosVehicleAeroTherm) + 1);
 
+  ButtonMovieRenderGraph := TSpeedButton.Create(Self);
+  ButtonMovieRenderGraph.Caption := 'MovGrph';
+  ButtonMovieRenderGraph.Hint := 'UE 5.5 Movie Render Graph Layers & Cryptomatte EXR Studio (UMovieGraphConfig)' + NL +
+    '5-layer collections, bHoldout GI alpha mattes & rank-6 Cryptomatte EXR';
+  ButtonMovieRenderGraph.ShowHint := true;
+  ButtonMovieRenderGraph.AutoSize := true;
+  ButtonMovieRenderGraph.Constraints.MinHeight := 30;
+  ButtonMovieRenderGraph.Constraints.MinWidth := 62;
+  ButtonMovieRenderGraph.BorderSpacing.Left := 2;
+  ButtonMovieRenderGraph.OnClick := @ButtonMovieRenderGraphClick;
+  ButtonMovieRenderGraph.Parent := PanelMiddleTop;
+  if ButtonAutomationDriverSlate.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonMovieRenderGraph,
+      PanelMiddleTop.GetControlIndex(ButtonAutomationDriverSlate) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14741,6 +14762,11 @@ begin
   MenuTreeViewItemAutomationDriverSlate.OnClick := @MenuTreeViewItemAutomationDriverSlateClick;
   MenuTreeView.Items.Add(MenuTreeViewItemAutomationDriverSlate);
 
+  MenuTreeViewItemMovieRenderGraph := TMenuItem.Create(Self);
+  MenuTreeViewItemMovieRenderGraph.Caption := 'Movie Render Graph Layers & Cryptomatte EXR Studio (UMovieGraphConfig)...';
+  MenuTreeViewItemMovieRenderGraph.OnClick := @MenuTreeViewItemMovieRenderGraphClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemMovieRenderGraph);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14787,7 +14813,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (210)';
+    ButtonStudioHub.Caption := 'Studios (211)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60683,6 +60709,7 @@ begin
   else if SameText(AStudioId, 'dynamic_mesh_bvh_boolean_sculpt') then ShowDynamicMeshBvhSculptDialog
   else if SameText(AStudioId, 'chaos_vehicles_aerodynamics_downforce') then ShowChaosVehicleAeroThermDialog
   else if SameText(AStudioId, 'unreal_automation_driver_slate_uitest') then ShowAutomationDriverSlateDialog
+  else if SameText(AStudioId, 'movie_render_graph_layers_cryptomatte') then ShowMovieRenderGraphDialog
   else
     Result := False;
 end;
@@ -65797,6 +65824,35 @@ begin
   ShowAutomationDriverSlateDialog;
 end;
 
+procedure TDesignFrame.ShowMovieRenderGraphDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('movie_render_graph_layers_cryptomatte');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('movie_render_graph_layers_cryptomatte');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TMovieRenderGraphForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('movie_render_graph_layers_cryptomatte', Dlg);
+end;
+
+procedure TDesignFrame.ButtonMovieRenderGraphClick(Sender: TObject);
+begin
+  ShowMovieRenderGraphDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemMovieRenderGraphClick(Sender: TObject);
+begin
+  ShowMovieRenderGraphDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -66078,7 +66134,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  210 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  211 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

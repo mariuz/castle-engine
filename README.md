@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **490+ Completed Phases** (Horizons 1–22 Complete), **210 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **133-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **491+ Completed Phases** (Horizons 1–22 Complete; Horizon 23 Active), **211 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **134-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -247,6 +247,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Chaos Vehicles Aerofoil Downforce, DRS & Tire Thermal Studio (UE 5.5 FVehicleAerofoilConfig)](docs/images/chaos_vehicles_aerodynamics_downforce_editor.png)
 
 ![Castle Game Engine — Automation Driver Slate UI Locator & WCAG Crawler Studio (UE 5.5 IAutomationDriver — 210 UE Studios Milestone)](docs/images/unreal_automation_driver_slate_uitest_editor.png)
+
+![Castle Game Engine — Movie Render Graph Layers & Cryptomatte EXR Studio (UE 5.5 UMovieGraphConfig)](docs/images/movie_render_graph_layers_cryptomatte_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

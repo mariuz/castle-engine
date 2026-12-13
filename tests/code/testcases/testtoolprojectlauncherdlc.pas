@@ -103,7 +103,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(210, TStudioHubManager.StudioCount);
+  AssertEquals(211, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('project_launcher_dlc_cook_matrix', Entry));
   AssertEquals(470, Entry.PhaseNumber);
 
@@ -120,7 +120,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(133, ToolsArr.Count);
+      AssertEquals(134, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -135,7 +135,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['patchSizeReductionPct'] > 94.0);
-        AssertEquals(210, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(211, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

@@ -318,6 +318,7 @@ uses
   TestToolDynamicMeshBvhSculpt,
   TestToolChaosVehicleAeroTherm,
   TestToolAutomationDriverSlate,
+  TestToolMovieRenderGraph,
   TestCastleVulkanRHI;
 
 implementation

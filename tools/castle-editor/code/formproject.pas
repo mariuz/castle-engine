@@ -804,6 +804,7 @@ type
       MenuItemDynamicMeshBvhSculpt: TMenuItem;
       MenuItemChaosVehicleAeroTherm: TMenuItem;
       MenuItemAutomationDriverSlate: TMenuItem;
+      MenuItemMovieRenderGraph: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1028,6 +1029,7 @@ type
     procedure MenuItemDynamicMeshBvhSculptClick(Sender: TObject);
     procedure MenuItemChaosVehicleAeroThermClick(Sender: TObject);
     procedure MenuItemAutomationDriverSlateClick(Sender: TObject);
+    procedure MenuItemMovieRenderGraphClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3709,6 +3711,11 @@ begin
   MenuItemAutomationDriverSlate.Caption := 'Automation Driver Slate UI Locator & WCAG Crawler Studio (IAutomationDriver)...';
   MenuItemAutomationDriverSlate.OnClick := @MenuItemAutomationDriverSlateClick;
   MenuItemDesign.Add(MenuItemAutomationDriverSlate);
+
+  MenuItemMovieRenderGraph := TMenuItem.Create(MenuItemDesign);
+  MenuItemMovieRenderGraph.Caption := 'Movie Render Graph Layers & Cryptomatte EXR Studio (UMovieGraphConfig)...';
+  MenuItemMovieRenderGraph.OnClick := @MenuItemMovieRenderGraphClick;
+  MenuItemDesign.Add(MenuItemMovieRenderGraph);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8018,6 +8025,12 @@ procedure TProjectForm.MenuItemAutomationDriverSlateClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowAutomationDriverSlateDialog;
+end;
+
+procedure TProjectForm.MenuItemMovieRenderGraphClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMovieRenderGraphDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
