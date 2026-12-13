@@ -103,7 +103,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(218, TStudioHubManager.StudioCount);
+  AssertEquals(219, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('slate_postbuffer_ui_blur_mask', Entry));
   AssertEquals(498, Entry.PhaseNumber);
 
@@ -120,7 +120,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(141, ToolsArr.Count);
+      AssertEquals(142, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -135,7 +135,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Booleans['zeroBackbufferReadHazard']);
-        AssertEquals(218, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(219, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

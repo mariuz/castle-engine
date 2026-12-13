@@ -326,6 +326,7 @@ uses
   TestToolNiagaraVectorVmSimd,
   TestToolEnhancedInputComboAudit,
   TestToolSlatePostBufferBlur,
+  TestToolTaskGraphSchedulerProf,
   TestCastleVulkanRHI;
 
 implementation

@@ -217,7 +217,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
   ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit,
-  ToolSlatePostBufferBlur;
+  ToolSlatePostBufferBlur, ToolTaskGraphSchedulerProf;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1995,6 +1995,12 @@ begin
   AddToolDef('cge_composite_slate_postbuffer',
     'Composite UE 5.5 USlateFXSubsystem ESlatePostRT_0..4 Dual-Kawase frosted-glass backbuffer blurs and stencil UI masks.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'TaskGraph scheduler mode: work_stealing, no_retraction, or legacy_mutex (default work_stealing).'));
+  AddToolDef('cge_profile_taskgraph_scheduler',
+    'Profile UE 5.5 LowLevelTasks::FScheduler local-deque work-stealing, BusyWait task retraction, and frame critical-path DAG.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2568,6 +2574,9 @@ var
   SltPbfEv: TSlatePostBufferCompositor;
   SltPbfModeStr: String;
   SltPbfRep: TSlatePostBufferReport;
+  TskSchEv: TTaskGraphSchedulerProfiler;
+  TskSchModeStr: String;
+  TskSchRep: TTaskGraphSchedulerReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -10343,6 +10352,52 @@ begin
       end;
     finally
       FreeAndNil(SltPbfEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_profile_taskgraph_scheduler' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    TskSchModeStr := 'work_stealing';
+    if ArgsObj <> nil then
+      TskSchModeStr := LowerCase(ArgsObj.Get('mode', 'work_stealing'));
+
+    TskSchEv := TTaskGraphSchedulerProfiler.Create;
+    try
+      if TskSchModeStr = 'no_retraction' then
+        TskSchEv.Mode := tgsStandardWorkerPoolNoInline
+      else if TskSchModeStr = 'legacy_mutex' then
+        TskSchEv.Mode := tgsLegacyGlobalQueueMutexContention
+      else
+        TskSchEv.Mode := tgsLowLevelTasksWorkStealingInline;
+
+      TskSchRep := TskSchEv.EvaluateScheduler;
+      TskSchEv.SpawnWorkerGanttDagInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Profile TaskGraph Scheduler');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', TskSchRep.TotalDispatchedTasks > 0);
+        OutPayload.Add('busyWaitContentionFree', TskSchRep.BusyWaitContentionFree);
+        OutPayload.Add('frameCriticalPathMs', TskSchRep.FrameCriticalPathMs);
+        OutPayload.Add('workerUtilizationPct', TskSchRep.WorkerUtilizationPct);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(TskSchEv);
     end;
     Exit;
   end;

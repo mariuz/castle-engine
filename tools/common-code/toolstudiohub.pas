@@ -918,6 +918,9 @@ begin
   Reg('slate_postbuffer_ui_blur_mask', 'Slate PostBuffer Backbuffer Blur & UI Mask Studio (USlateFXSubsystem)', 'SltBlur',
     shcCinematicsAudioInput, 498, 'slatepostbuffer uslatefxsubsystem uslatepostbufferblur fslatepostprocessor dual kawase downsample frosted glass hud backbuffer hdr lut stencil ui mask mcp',
     'USlateFXSubsystem ESlatePostRT_0..4 Dual-Kawase frosted-glass HUD & stencil mask (0.24 ms, 6.2 MB RDG — 141st MCP).');
+  Reg('taskgraph_lowlevel_scheduler_insights', 'TaskGraph & LowLevelTasks Critical-Path Profiler Studio (FScheduler)', 'TskGrph',
+    shcPerformanceQaDeploy, 499, 'taskgraph lowleveltasks fscheduler uetasks ftaskevent critical path dag work stealing local deque busy wait oversubscription insights profiler mcp',
+    'LowLevelTasks::FScheduler LIFO/FIFO work-stealing & BusyWait inline task retraction (2.14 ms critical path, 94.6% util — 142nd MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

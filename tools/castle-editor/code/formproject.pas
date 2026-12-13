@@ -812,6 +812,7 @@ type
       MenuItemNiagaraVectorVmSimd: TMenuItem;
       MenuItemEnhancedInputComboAudit: TMenuItem;
       MenuItemSlatePostBufferBlur: TMenuItem;
+      MenuItemTaskGraphSchedulerProf: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1044,6 +1045,7 @@ type
     procedure MenuItemNiagaraVectorVmSimdClick(Sender: TObject);
     procedure MenuItemEnhancedInputComboAuditClick(Sender: TObject);
     procedure MenuItemSlatePostBufferBlurClick(Sender: TObject);
+    procedure MenuItemTaskGraphSchedulerProfClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3765,6 +3767,11 @@ begin
   MenuItemSlatePostBufferBlur.Caption := 'Slate PostBuffer Backbuffer Blur & UI Mask Studio (USlateFXSubsystem)...';
   MenuItemSlatePostBufferBlur.OnClick := @MenuItemSlatePostBufferBlurClick;
   MenuItemDesign.Add(MenuItemSlatePostBufferBlur);
+
+  MenuItemTaskGraphSchedulerProf := TMenuItem.Create(MenuItemDesign);
+  MenuItemTaskGraphSchedulerProf.Caption := 'TaskGraph & LowLevelTasks Critical-Path Profiler Studio (FScheduler)...';
+  MenuItemTaskGraphSchedulerProf.OnClick := @MenuItemTaskGraphSchedulerProfClick;
+  MenuItemDesign.Add(MenuItemTaskGraphSchedulerProf);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8122,6 +8129,12 @@ procedure TProjectForm.MenuItemSlatePostBufferBlurClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowSlatePostBufferBlurDialog;
+end;
+
+procedure TProjectForm.MenuItemTaskGraphSchedulerProfClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowTaskGraphSchedulerProfDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

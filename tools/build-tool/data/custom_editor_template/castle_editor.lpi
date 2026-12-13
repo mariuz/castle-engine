@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="470">
+    <Units Count="472">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2432,6 +2432,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormSlatePostBufferBlur"/>
       </Unit469>
+      <Unit470>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/tooltaskgraphschedulerprof.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolTaskGraphSchedulerProf"/>
+      </Unit470>
+      <Unit471>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formtaskgraphschedulerprof.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormTaskGraphSchedulerProf"/>
+      </Unit471>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

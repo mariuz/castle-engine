@@ -55,7 +55,7 @@ uses
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
   ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit,
-  ToolSlatePostBufferBlur;
+  ToolSlatePostBufferBlur, ToolTaskGraphSchedulerProf;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1174,6 +1174,8 @@ type
       MenuTreeViewItemEnhancedInputComboAudit: TMenuItem;
       ButtonSlatePostBufferBlur: TSpeedButton;
       MenuTreeViewItemSlatePostBufferBlur: TMenuItem;
+      ButtonTaskGraphSchedulerProf: TSpeedButton;
+      MenuTreeViewItemTaskGraphSchedulerProf: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2049,6 +2051,8 @@ type
     procedure MenuTreeViewItemEnhancedInputComboAuditClick(Sender: TObject);
     procedure ButtonSlatePostBufferBlurClick(Sender: TObject);
     procedure MenuTreeViewItemSlatePostBufferBlurClick(Sender: TObject);
+    procedure ButtonTaskGraphSchedulerProfClick(Sender: TObject);
+    procedure MenuTreeViewItemTaskGraphSchedulerProfClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3714,6 +3718,7 @@ type
     procedure ShowNiagaraVectorVmSimdDialog;
     procedure ShowEnhancedInputComboAuditDialog;
     procedure ShowSlatePostBufferBlurDialog;
+    procedure ShowTaskGraphSchedulerProfDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3750,7 +3755,7 @@ uses
   FormChaosVehicleAeroTherm, FormAutomationDriverSlate, FormMovieRenderGraph,
   FormLiveLinkHubRouter, FormCharacterTrajectoryPred, FormMetaSoundBuilderGraph,
   FormLandscapePatchStack, FormNiagaraVectorVmSimd, FormEnhancedInputComboAudit,
-  FormSlatePostBufferBlur, CastleComponentEditorDesigner;
+  FormSlatePostBufferBlur, FormTaskGraphSchedulerProf, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -11004,6 +11009,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonSlatePostBufferBlur,
       PanelMiddleTop.GetControlIndex(ButtonEnhancedInputComboAudit) + 1);
 
+  ButtonTaskGraphSchedulerProf := TSpeedButton.Create(Self);
+  ButtonTaskGraphSchedulerProf.Caption := 'TskGrph';
+  ButtonTaskGraphSchedulerProf.Hint := 'UE 5.5 TaskGraph & LowLevelTasks Critical-Path Profiler Studio (FScheduler)' + NL +
+    'Local-deque work-stealing & BusyWait task retraction (2.14 ms, 94.6% util)';
+  ButtonTaskGraphSchedulerProf.ShowHint := true;
+  ButtonTaskGraphSchedulerProf.AutoSize := true;
+  ButtonTaskGraphSchedulerProf.Constraints.MinHeight := 30;
+  ButtonTaskGraphSchedulerProf.Constraints.MinWidth := 62;
+  ButtonTaskGraphSchedulerProf.BorderSpacing.Left := 2;
+  ButtonTaskGraphSchedulerProf.OnClick := @ButtonTaskGraphSchedulerProfClick;
+  ButtonTaskGraphSchedulerProf.Parent := PanelMiddleTop;
+  if ButtonSlatePostBufferBlur.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonTaskGraphSchedulerProf,
+      PanelMiddleTop.GetControlIndex(ButtonSlatePostBufferBlur) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14947,6 +14967,11 @@ begin
   MenuTreeViewItemSlatePostBufferBlur.OnClick := @MenuTreeViewItemSlatePostBufferBlurClick;
   MenuTreeView.Items.Add(MenuTreeViewItemSlatePostBufferBlur);
 
+  MenuTreeViewItemTaskGraphSchedulerProf := TMenuItem.Create(Self);
+  MenuTreeViewItemTaskGraphSchedulerProf.Caption := 'TaskGraph & LowLevelTasks Critical-Path Profiler Studio (FScheduler)...';
+  MenuTreeViewItemTaskGraphSchedulerProf.OnClick := @MenuTreeViewItemTaskGraphSchedulerProfClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemTaskGraphSchedulerProf);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14993,7 +15018,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (218)';
+    ButtonStudioHub.Caption := 'Studios (219)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60897,6 +60922,7 @@ begin
   else if SameText(AStudioId, 'niagara_vectorvm_simd_optimizer') then ShowNiagaraVectorVmSimdDialog
   else if SameText(AStudioId, 'enhanced_input_combo_keybind_auditor') then ShowEnhancedInputComboAuditDialog
   else if SameText(AStudioId, 'slate_postbuffer_ui_blur_mask') then ShowSlatePostBufferBlurDialog
+  else if SameText(AStudioId, 'taskgraph_lowlevel_scheduler_insights') then ShowTaskGraphSchedulerProfDialog
   else
     Result := False;
 end;
@@ -66243,6 +66269,35 @@ begin
   ShowSlatePostBufferBlurDialog;
 end;
 
+procedure TDesignFrame.ShowTaskGraphSchedulerProfDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('taskgraph_lowlevel_scheduler_insights');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('taskgraph_lowlevel_scheduler_insights');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TTaskGraphSchedulerProfForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('taskgraph_lowlevel_scheduler_insights', Dlg);
+end;
+
+procedure TDesignFrame.ButtonTaskGraphSchedulerProfClick(Sender: TObject);
+begin
+  ShowTaskGraphSchedulerProfDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemTaskGraphSchedulerProfClick(Sender: TObject);
+begin
+  ShowTaskGraphSchedulerProfDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -66524,7 +66579,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  218 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  219 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;
