@@ -2258,7 +2258,11 @@ end;
   to choose the default font for X3D Text nodes. }
 procedure InitializeTextMaxTextureSize;
 begin
-  TFontStyleNode.InternalMaxTextureSize := GLFeatures.MaxTextureSize;
+  if RHIDevice <> nil then
+    TFontStyleNode.InternalMaxTextureSize := RHIDevice.Capabilities.MaxTextureSize
+  else
+  if GLFeatures <> nil then
+    TFontStyleNode.InternalMaxTextureSize := GLFeatures.MaxTextureSize;
 end;
 
 initialization

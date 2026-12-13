@@ -1519,6 +1519,20 @@ begin
   end;
 end;
 
+function NormalizeVkGraphicsPipelineDesc(const ADevice: TVulkanRHIDevice;
+  const AInputDesc: TRHIGraphicsPipelineDesc;
+  const ANegotiateDepth: Boolean): TRHIGraphicsPipelineDesc;
+begin
+  if (ADevice <> nil) and ADevice.PortabilitySubsetCaps.Active then
+    Result := AdaptPipelineDescForPortabilitySubset(AInputDesc, ADevice.PortabilitySubsetCaps)
+  else
+    Result := AInputDesc;
+  if ANegotiateDepth and (ADevice <> nil) and (ADevice.Handle <> nil) and
+     (ADevice.PhysicalDevice <> nil) and (Result.DepthAttachmentFormat <> pfUndefined) then
+    Result.DepthAttachmentFormat := NegotiateOptimalPixelFormat(
+      Result.DepthAttachmentFormat, [tuDepthStencil], ADevice.PhysicalDevice);
+end;
+
 procedure RHIStateToVkLayoutAndAccess(const State: TRHIResourceState;
   out Layout: VkImageLayout; out Access: VkAccessFlags; out Stage: VkPipelineStageFlags);
 begin

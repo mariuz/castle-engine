@@ -449,6 +449,15 @@
     FLastNativeDepthCompare: TRHICompareOp;
     FHasNativeTopology: Boolean;
     FLastNativeTopology: TRHIPrimitiveTopology;
+    FHasNativeViewport: Boolean;
+    FLastNativeViewport: VkViewport;
+    FHasNativeScissor: Boolean;
+    FLastNativeScissor: VkRect2D;
+    FHasNativeDepthBias: Boolean;
+    FLastNativeDepthBiasConstant: Single;
+    FLastNativeDepthBiasSlope: Single;
+    FHasNativeBlendConstants: Boolean;
+    FLastNativeBlendConstants: TVector4;
     procedure InvalidateNativeBoundState;
     procedure ResetCommandPoolOrBuffer(const AContext: String);
     procedure EmitPrePassAttachmentBarriers(const AInfo: TRHIRenderingInfo);
@@ -3199,14 +3208,7 @@ var
   LibHandles: array[0..3] of VkPipeline;
   LinkInfo: VkPipelineLibraryCreateInfoKHR;
 begin
-  if (ADevice <> nil) and ADevice.PortabilitySubsetCaps.Active then
-    ADesc := AdaptPipelineDescForPortabilitySubset(AInputDesc, ADevice.PortabilitySubsetCaps)
-  else
-    ADesc := AInputDesc;
-  if (ADevice <> nil) and (ADevice.Handle <> nil) and
-     (ADevice.PhysicalDevice <> nil) and (ADesc.DepthAttachmentFormat <> pfUndefined) then
-    ADesc.DepthAttachmentFormat := NegotiateOptimalPixelFormat(
-      ADesc.DepthAttachmentFormat, [tuDepthStencil], ADevice.PhysicalDevice);
+  ADesc := NormalizeVkGraphicsPipelineDesc(ADevice, AInputDesc, True);
   inherited Create(ADevice, ADesc);
   if (ADevice <> nil) and (not ADevice.SupportsDynamicRendering) then
     FRenderPass := ADevice.GetOrCreateFallbackRenderPass(

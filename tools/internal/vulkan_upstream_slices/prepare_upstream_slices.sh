@@ -19,7 +19,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 MANIFEST_FILE="${SCRIPT_DIR}/slice_manifest.tsv"
-DEFAULT_MERGE_BASE="75a58eb4b39799eb9e0cdbcab806a3f51c21e6e9"
+DEFAULT_MERGE_BASE="f126d6356d07ebcb37a4f45c960cae8c2eeef937"
 
 DO_VERIFY=0
 DO_SUMMARY=0

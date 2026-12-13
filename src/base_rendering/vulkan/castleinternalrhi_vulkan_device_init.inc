@@ -1238,6 +1238,17 @@ begin
   end;
 end;
 
+function GetVkGPLLibraryCreateFlags(const ADevice: TVulkanRHIDevice): VkFlags; inline;
+begin
+  Result := VK_PIPELINE_CREATE_LIBRARY_BIT_KHR;
+  { NVIDIA & Khronos VK_EXT_graphics_pipeline_library Best Practice: omit
+    VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT when fast-linking
+    (graphicsPipelineLibraryFastLinking) is used so drivers do not retain unlinked
+    LTO IR inside every cached GPL stage library. }
+  if (ADevice = nil) or (not ADevice.FSupportsGPLFastLinking) then
+    Result := Result or VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT;
+end;
+
 function TVulkanRHIDevice.GetOrCreateVertexInputLibrary(
   const AInputDesc: TRHIGraphicsPipelineDesc): VkPipeline;
 var
@@ -1252,10 +1263,7 @@ var
   GplInfo: VkGraphicsPipelineLibraryCreateInfoEXT;
   PipelineInfo: VkGraphicsPipelineCreateInfo;
 begin
-  if FPortabilitySubsetCaps.Active then
-    ADesc := AdaptPipelineDescForPortabilitySubset(AInputDesc, FPortabilitySubsetCaps)
-  else
-    ADesc := AInputDesc;
+  ADesc := NormalizeVkGraphicsPipelineDesc(Self, AInputDesc, False);
   KeyHash := ComputeVertexInputLibraryKeyHash(ADesc);
   if (FVertexInputLibMap <> nil) and FVertexInputLibMap.TryGetValue(KeyHash, Result) then
   begin
@@ -1278,8 +1286,7 @@ begin
   FillChar(PipelineInfo, SizeOf(PipelineInfo), 0);
   PipelineInfo.sType := VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
   PipelineInfo.pNext := @GplInfo;
-  PipelineInfo.flags := VK_PIPELINE_CREATE_LIBRARY_BIT_KHR or
-    VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT;
+  PipelineInfo.flags := GetVkGPLLibraryCreateFlags(Self);
   PipelineInfo.pVertexInputState := @VertexInputInfo;
   PipelineInfo.pInputAssemblyState := @InputAssembly;
   if FSupportsExtendedDynamicState then
@@ -1302,20 +1309,6 @@ begin
 
   if FVertexInputLibMap <> nil then
     FVertexInputLibMap.AddOrSetValue(KeyHash, Result);
-end;
-
-function NormalizeVkGraphicsPipelineDesc(const ADevice: TVulkanRHIDevice;
-  const AInputDesc: TRHIGraphicsPipelineDesc;
-  const ANegotiateDepth: Boolean): TRHIGraphicsPipelineDesc;
-begin
-  if (ADevice <> nil) and ADevice.FPortabilitySubsetCaps.Active then
-    Result := AdaptPipelineDescForPortabilitySubset(AInputDesc, ADevice.FPortabilitySubsetCaps)
-  else
-    Result := AInputDesc;
-  if ANegotiateDepth and (ADevice <> nil) and (ADevice.FDevice <> nil) and
-     (ADevice.FPhysicalDevice <> nil) and (Result.DepthAttachmentFormat <> pfUndefined) then
-    Result.DepthAttachmentFormat := NegotiateOptimalPixelFormat(
-      Result.DepthAttachmentFormat, [tuDepthStencil], ADevice.FPhysicalDevice);
 end;
 
 function TVulkanRHIDevice.GetOrCreatePreRasterizationLibrary(
@@ -1384,8 +1377,7 @@ begin
   FillChar(PipelineInfo, SizeOf(PipelineInfo), 0);
   PipelineInfo.sType := VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
   PipelineInfo.pNext := @GplInfo;
-  PipelineInfo.flags := VK_PIPELINE_CREATE_LIBRARY_BIT_KHR or
-    VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT;
+  PipelineInfo.flags := GetVkGPLLibraryCreateFlags(Self);
   PipelineInfo.stageCount := StageCount;
   if StageCount > 0 then
     PipelineInfo.pStages := @Stages[0];
@@ -1456,8 +1448,7 @@ begin
   FillChar(PipelineInfo, SizeOf(PipelineInfo), 0);
   PipelineInfo.sType := VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
   PipelineInfo.pNext := @GplInfo;
-  PipelineInfo.flags := VK_PIPELINE_CREATE_LIBRARY_BIT_KHR or
-    VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT;
+  PipelineInfo.flags := GetVkGPLLibraryCreateFlags(Self);
   PipelineInfo.stageCount := StageCount;
   if StageCount > 0 then
     PipelineInfo.pStages := @Stages[0];
@@ -1543,8 +1534,7 @@ begin
   FillChar(PipelineInfo, SizeOf(PipelineInfo), 0);
   PipelineInfo.sType := VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
   PipelineInfo.pNext := @GplInfo;
-  PipelineInfo.flags := VK_PIPELINE_CREATE_LIBRARY_BIT_KHR or
-    VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT;
+  PipelineInfo.flags := GetVkGPLLibraryCreateFlags(Self);
   PipelineInfo.pColorBlendState := @ColorBlending;
   PipelineInfo.pMultisampleState := @Multisampling;
   PipelineInfo.pDynamicState := @DynamicStateInfo;

@@ -277,6 +277,56 @@ begin
   CheckVk(vkQueueSubmit(ADevice.FGraphicsQueue, 1, @SubmitInfo, AInFlightFence), ASubmitLabel);
 end;
 
+function PresentVkSwapchainImage(const ADevice: TVulkanRHIDevice;
+  const ASwapchain: VkSwapchainKHR;
+  const AImageIndex: Cardinal;
+  const AWaitSemaphore: VkSemaphore;
+  var ASuboptimalFlag: Boolean;
+  const APresentLabel: String): Boolean;
+var
+  PresentInfo: VkPresentInfoKHR;
+  PresentRes: VkResult;
+  LocalSwapchain: VkSwapchainKHR;
+  LocalImageIndex: Cardinal;
+  LocalWaitSem: VkSemaphore;
+begin
+  Result := False;
+  if (ADevice.FDevice = nil) or not Assigned(vkQueuePresentKHR) then
+    Exit;
+  LocalSwapchain := ASwapchain;
+  LocalImageIndex := AImageIndex;
+  LocalWaitSem := AWaitSemaphore;
+
+  FillChar(PresentInfo, SizeOf(PresentInfo), 0);
+  PresentInfo.sType := VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+  PresentInfo.waitSemaphoreCount := 1;
+  PresentInfo.pWaitSemaphores := @LocalWaitSem;
+  PresentInfo.swapchainCount := 1;
+  PresentInfo.pSwapchains := @LocalSwapchain;
+  PresentInfo.pImageIndices := @LocalImageIndex;
+
+  PresentRes := vkQueuePresentKHR(ADevice.FPresentQueue, @PresentInfo);
+  if (PresentRes = VK_ERROR_OUT_OF_DATE_KHR) or (PresentRes = VK_SUBOPTIMAL_KHR) or
+     ASuboptimalFlag then
+  begin
+    ASuboptimalFlag := False;
+    Result := True;
+  end else
+    CheckVk(PresentRes, APresentLabel);
+end;
+
+function SelectRenderFinishedSemaphoreForImage(
+  const ASemaphores: TVulkanSemaphoreArray;
+  const AImageIndex: Cardinal;
+  const AFallbackSemaphore: VkSemaphore): VkSemaphore; inline;
+begin
+  if (AImageIndex < Cardinal(Length(ASemaphores))) and
+     (ASemaphores[AImageIndex] <> VK_NULL_HANDLE) then
+    Result := ASemaphores[AImageIndex]
+  else
+    Result := AFallbackSemaphore;
+end;
+
 function TVulkanRHIDevice.BeginFrame: TRHICommandList;
 var
   Frame: TVulkanFrameContext;
@@ -341,8 +391,6 @@ end;
 procedure TVulkanRHIDevice.EndFrameAndPresent;
 var
   Frame: TVulkanFrameContext;
-  PresentInfo: VkPresentInfoKHR;
-  PresentRes: VkResult;
   SignalSem: VkSemaphore;
 begin
   if not FinalizeFrameCommandListBeforeSubmit(Self, Frame) then
@@ -363,36 +411,19 @@ begin
   begin
     { Index RenderFinishedSemaphore by acquired swapchain image index (not frame-in-flight slot)
       per VUID-vkQueueSubmit-pSignalSemaphores-00067 when SwapchainImageCount > MaxFramesInFlight. }
-    if (FCurrentSwapchainImageIndex < Cardinal(Length(FSwapchainRenderFinishedSemaphores))) and
-       (FSwapchainRenderFinishedSemaphores[FCurrentSwapchainImageIndex] <> VK_NULL_HANDLE) then
-      SignalSem := FSwapchainRenderFinishedSemaphores[FCurrentSwapchainImageIndex]
-    else
-      SignalSem := Frame.RenderFinishedSemaphore;
+    SignalSem := SelectRenderFinishedSemaphoreForImage(
+      FSwapchainRenderFinishedSemaphores, FCurrentSwapchainImageIndex, Frame.RenderFinishedSemaphore);
 
     SubmitFrameCommandListToGraphicsQueue(Self, Frame.CommandList.Handle,
       Frame.InFlightFence, Frame.ImageAvailableSemaphore, SignalSem, 'vkQueueSubmit');
 
-    if (FDevice <> nil) and Assigned(vkQueuePresentKHR) then
+    if PresentVkSwapchainImage(Self, FSwapchain, FCurrentSwapchainImageIndex,
+         SignalSem, FSwapchainSuboptimal, 'vkQueuePresentKHR') then
     begin
-      FillChar(PresentInfo, SizeOf(PresentInfo), 0);
-      PresentInfo.sType := VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
-      PresentInfo.waitSemaphoreCount := 1;
-      PresentInfo.pWaitSemaphores := @SignalSem;
-      PresentInfo.swapchainCount := 1;
-      PresentInfo.pSwapchains := @FSwapchain;
-      PresentInfo.pImageIndices := @FCurrentSwapchainImageIndex;
-
-      PresentRes := vkQueuePresentKHR(FPresentQueue, @PresentInfo);
-      if (PresentRes = VK_ERROR_OUT_OF_DATE_KHR) or (PresentRes = VK_SUBOPTIMAL_KHR) or
-         FSwapchainSuboptimal then
-      begin
-        FSwapchainSuboptimal := False;
-        Inc(FSwapchainRecreateCount);
-        ResizeSwapchain(
-          Max(Cardinal(1), Max(FRequestedSwapchainWidth, FSwapchainExtent.width)),
-          Max(Cardinal(1), Max(FRequestedSwapchainHeight, FSwapchainExtent.height)));
-      end else
-        CheckVk(PresentRes, 'vkQueuePresentKHR');
+      Inc(FSwapchainRecreateCount);
+      ResizeSwapchain(
+        Max(Cardinal(1), Max(FRequestedSwapchainWidth, FSwapchainExtent.width)),
+        Max(Cardinal(1), Max(FRequestedSwapchainHeight, FSwapchainExtent.height)));
     end;
   end else
     SubmitFrameCommandListToGraphicsQueue(Self, Frame.CommandList.Handle,
@@ -625,8 +656,6 @@ procedure TVulkanRHIDevice.EndSurfaceFrameAndPresent(
   const ASurface: TCastleVulkanSwapchainSurface);
 var
   Frame: TVulkanFrameContext;
-  PresentInfo: VkPresentInfoKHR;
-  PresentRes: VkResult;
   AcquireSem, SignalSem: VkSemaphore;
   CurColorTex: TVulkanRHITexture;
 begin
@@ -650,36 +679,17 @@ begin
     AcquireSem := ASurface.FImageAvailableSemaphores[FFrameIndex];
     if AcquireSem = VK_NULL_HANDLE then
       AcquireSem := Frame.ImageAvailableSemaphore;
-    if (ASurface.FCurrentImageIndex < Cardinal(Length(ASurface.FRenderFinishedSemaphores))) and
-       (ASurface.FRenderFinishedSemaphores[ASurface.FCurrentImageIndex] <> VK_NULL_HANDLE) then
-      SignalSem := ASurface.FRenderFinishedSemaphores[ASurface.FCurrentImageIndex]
-    else
-      SignalSem := Frame.RenderFinishedSemaphore;
+    SignalSem := SelectRenderFinishedSemaphoreForImage(
+      ASurface.FRenderFinishedSemaphores, ASurface.FCurrentImageIndex, Frame.RenderFinishedSemaphore);
 
     SubmitFrameCommandListToGraphicsQueue(Self, Frame.CommandList.Handle,
       Frame.InFlightFence, AcquireSem, SignalSem, 'vkQueueSubmit(SurfaceFrame)');
 
-    if (FDevice <> nil) and Assigned(vkQueuePresentKHR) then
-    begin
-      FillChar(PresentInfo, SizeOf(PresentInfo), 0);
-      PresentInfo.sType := VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
-      PresentInfo.waitSemaphoreCount := 1;
-      PresentInfo.pWaitSemaphores := @SignalSem;
-      PresentInfo.swapchainCount := 1;
-      PresentInfo.pSwapchains := @ASurface.FSwapchain;
-      PresentInfo.pImageIndices := @ASurface.FCurrentImageIndex;
-
-      PresentRes := vkQueuePresentKHR(FPresentQueue, @PresentInfo);
-      if (PresentRes = VK_ERROR_OUT_OF_DATE_KHR) or (PresentRes = VK_SUBOPTIMAL_KHR) or
-         ASurface.FSwapchainSuboptimal then
-      begin
-        ASurface.FSwapchainSuboptimal := False;
-        ASurface.Resize(
-          Max(Cardinal(1), Max(ASurface.FRequestedWidth, ASurface.FSwapchainExtent.width)),
-          Max(Cardinal(1), Max(ASurface.FRequestedHeight, ASurface.FSwapchainExtent.height)));
-      end else
-        CheckVk(PresentRes, 'vkQueuePresentKHR(SurfaceFrame)');
-    end;
+    if PresentVkSwapchainImage(Self, ASurface.FSwapchain, ASurface.FCurrentImageIndex,
+         SignalSem, ASurface.FSwapchainSuboptimal, 'vkQueuePresentKHR(SurfaceFrame)') then
+      ASurface.Resize(
+        Max(Cardinal(1), Max(ASurface.FRequestedWidth, ASurface.FSwapchainExtent.width)),
+        Max(Cardinal(1), Max(ASurface.FRequestedHeight, ASurface.FSwapchainExtent.height)));
   end else
     SubmitFrameCommandListToGraphicsQueue(Self, Frame.CommandList.Handle,
       Frame.InFlightFence, VK_NULL_HANDLE, VK_NULL_HANDLE, 'vkQueueSubmit(SimulatedSurfaceFrame)');

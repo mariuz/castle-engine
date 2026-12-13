@@ -106,6 +106,10 @@ begin
   FHasNativeDepthWrite := False;
   FHasNativeDepthCompare := False;
   FHasNativeTopology := False;
+  FHasNativeViewport := False;
+  FHasNativeScissor := False;
+  FHasNativeDepthBias := False;
+  FHasNativeBlendConstants := False;
 end;
 
 procedure TVulkanRHICommandList.ResetCommandTrackingState;
@@ -1431,7 +1435,19 @@ begin
   VkVP.minDepth := MinDepth;
   VkVP.maxDepth := MaxDepth;
   if (FHandle <> nil) and Assigned(vkCmdSetViewport) then
+  begin
+    if FHasNativeViewport and
+       (FLastNativeViewport.x = VkVP.x) and
+       (FLastNativeViewport.y = VkVP.y) and
+       (FLastNativeViewport.width = VkVP.width) and
+       (FLastNativeViewport.height = VkVP.height) and
+       (FLastNativeViewport.minDepth = VkVP.minDepth) and
+       (FLastNativeViewport.maxDepth = VkVP.maxDepth) then
+      Exit;
+    FHasNativeViewport := True;
+    FLastNativeViewport := VkVP;
     vkCmdSetViewport(FHandle, 0, 1, @VkVP);
+  end;
 end;
 
 procedure TVulkanRHICommandList.SetScissor(const ScissorRect: TRectangle);
@@ -1443,7 +1459,17 @@ begin
   FLastVkScissorOffsetY := VkRect.offset.y;
   FScissorPendingReapply := not FIsRendering;
   if (FHandle <> nil) and Assigned(vkCmdSetScissor) then
+  begin
+    if FHasNativeScissor and
+       (FLastNativeScissor.offset.x = VkRect.offset.x) and
+       (FLastNativeScissor.offset.y = VkRect.offset.y) and
+       (FLastNativeScissor.extent.width = VkRect.extent.width) and
+       (FLastNativeScissor.extent.height = VkRect.extent.height) then
+      Exit;
+    FHasNativeScissor := True;
+    FLastNativeScissor := VkRect;
     vkCmdSetScissor(FHandle, 0, 1, @VkRect);
+  end;
 end;
 
 procedure TVulkanRHICommandList.SetDepthBias(const ConstantFactor, SlopeFactor: Single);
@@ -1451,7 +1477,16 @@ begin
   FDynamicDepthBiasConstant := ConstantFactor;
   FDynamicDepthBiasSlope := SlopeFactor;
   if (FHandle <> nil) and Assigned(vkCmdSetDepthBias) then
+  begin
+    if FHasNativeDepthBias and
+       (FLastNativeDepthBiasConstant = ConstantFactor) and
+       (FLastNativeDepthBiasSlope = SlopeFactor) then
+      Exit;
+    FHasNativeDepthBias := True;
+    FLastNativeDepthBiasConstant := ConstantFactor;
+    FLastNativeDepthBiasSlope := SlopeFactor;
     vkCmdSetDepthBias(FHandle, ConstantFactor, 0.0, SlopeFactor);
+  end;
 end;
 
 procedure TVulkanRHICommandList.SetLineWidth(const LineWidth: Single);
@@ -1466,7 +1501,14 @@ begin
   Inc(FBlendConstantsUpdateCount);
   Inc(FDynamicStateChangeCount);
   if (FHandle <> nil) and Assigned(vkCmdSetBlendConstants) then
+  begin
+    if FHasNativeBlendConstants and
+       TVector4.PerfectlyEquals(FLastNativeBlendConstants, ABlendConstants) then
+      Exit;
+    FHasNativeBlendConstants := True;
+    FLastNativeBlendConstants := ABlendConstants;
     vkCmdSetBlendConstants(FHandle, @ABlendConstants.Data[0]);
+  end;
 end;
 
 procedure TVulkanRHICommandList.SetCullMode(const CullMode: TRHICullMode);

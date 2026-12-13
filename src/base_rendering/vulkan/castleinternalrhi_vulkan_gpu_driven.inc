@@ -798,6 +798,8 @@ begin
     GroupsX := (MipW + 7) div 8;
     GroupsY := (MipH + 7) div 8;
     ACommandList.Dispatch(Max(Cardinal(1), GroupsX), Max(Cardinal(1), GroupsY), 1);
+    if MipIdx + 1 < FMipLevelCount then
+      ACommandList.EmitComputeUAVBarrier;
     MipW := Max(Cardinal(1), MipW shr 1);
     MipH := Max(Cardinal(1), MipH shr 1);
   end;

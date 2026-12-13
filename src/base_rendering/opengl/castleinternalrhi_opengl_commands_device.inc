@@ -1098,6 +1098,15 @@ begin
     glDrawElementsInstanced(FCurrentPrimitiveMode, IndexCount, FCurrentIndexType, IndexPtr, InstanceCount);
 end;
 
+procedure RecordOpenGLIndirectDrawStats(var ADrawCallCount, AIndirectDrawCallCount: Cardinal;
+  const ADevice: TOpenGLRHIDevice); inline;
+begin
+  Inc(ADrawCallCount);
+  Inc(AIndirectDrawCallCount);
+  if ADevice <> nil then
+    Inc(ADevice.FIndirectDrawCallCount);
+end;
+
 procedure TOpenGLRHICommandList.DrawIndirect(const IndirectBuffer: TRHIBuffer;
   const Offset: PtrUInt; const DrawCount, Stride: Cardinal);
 var
@@ -1108,20 +1117,13 @@ begin
   if (IndirectBuffer = nil) or (DrawCount = 0) or (FCurrentPipeline = nil) then
     Exit;
   FCurrentPassHasCommands := True;
-
-  Inc(FDrawCallCount);
-  Inc(FIndirectDrawCallCount);
-  if FDevice <> nil then
-    Inc(FDevice.FIndirectDrawCallCount);
+  RecordOpenGLIndirectDrawStats(FDrawCallCount, FIndirectDrawCallCount, FDevice);
 
   if (FDevice = nil) or (not FDevice.HasLiveGLContext) then
     Exit;
 
   GLBuf := IndirectBuffer as TOpenGLRHIBuffer;
-  if Stride = 0 then
-    EffStride := SizeOf(TRHIDrawIndirectCommand)
-  else
-    EffStride := Stride;
+  EffStride := IfThen(Stride = 0, SizeOf(TRHIDrawIndirectCommand), Integer(Stride));
 
   glUseProgram(FCurrentPipeline.ProgramHandle);
   glBindVertexArray(FCurrentPipeline.VAOHandle);
@@ -1165,20 +1167,13 @@ begin
   if (IndirectBuffer = nil) or (DrawCount = 0) or (FCurrentPipeline = nil) then
     Exit;
   FCurrentPassHasCommands := True;
-
-  Inc(FDrawCallCount);
-  Inc(FIndirectDrawCallCount);
-  if FDevice <> nil then
-    Inc(FDevice.FIndirectDrawCallCount);
+  RecordOpenGLIndirectDrawStats(FDrawCallCount, FIndirectDrawCallCount, FDevice);
 
   if (FDevice = nil) or (not FDevice.HasLiveGLContext) then
     Exit;
 
   GLBuf := IndirectBuffer as TOpenGLRHIBuffer;
-  if Stride = 0 then
-    EffStride := SizeOf(TRHIDrawIndexedIndirectCommand)
-  else
-    EffStride := Stride;
+  EffStride := IfThen(Stride = 0, SizeOf(TRHIDrawIndexedIndirectCommand), Integer(Stride));
 
   glUseProgram(FCurrentPipeline.ProgramHandle);
   glBindVertexArray(FCurrentPipeline.VAOHandle);
@@ -1229,28 +1224,18 @@ begin
 
   if (FDevice = nil) or (not FDevice.HasLiveGLContext) then
   begin
-    Inc(FDrawCallCount);
-    Inc(FIndirectDrawCallCount);
-    if FDevice <> nil then
-      Inc(FDevice.FIndirectDrawCallCount);
+    RecordOpenGLIndirectDrawStats(FDrawCallCount, FIndirectDrawCallCount, FDevice);
     Exit;
   end;
 
   GLIndBuf := IndirectBuffer as TOpenGLRHIBuffer;
   GLCountBuf := CountBuffer as TOpenGLRHIBuffer;
-  if Stride = 0 then
-    EffStride := SizeOf(TRHIDrawIndirectCommand)
-  else
-    EffStride := Stride;
+  EffStride := IfThen(Stride = 0, SizeOf(TRHIDrawIndirectCommand), Integer(Stride));
 
   {$ifndef OpenGLES}
   if Assigned(glMultiDrawArraysIndirectCount) then
   begin
-    Inc(FDrawCallCount);
-    Inc(FIndirectDrawCallCount);
-    if FDevice <> nil then
-      Inc(FDevice.FIndirectDrawCallCount);
-
+    RecordOpenGLIndirectDrawStats(FDrawCallCount, FIndirectDrawCallCount, FDevice);
     glUseProgram(FCurrentPipeline.ProgramHandle);
     glBindVertexArray(FCurrentPipeline.VAOHandle);
     glBindBuffer(GL_DRAW_INDIRECT_BUFFER, GLIndBuf.Handle);
@@ -1283,28 +1268,18 @@ begin
 
   if (FDevice = nil) or (not FDevice.HasLiveGLContext) then
   begin
-    Inc(FDrawCallCount);
-    Inc(FIndirectDrawCallCount);
-    if FDevice <> nil then
-      Inc(FDevice.FIndirectDrawCallCount);
+    RecordOpenGLIndirectDrawStats(FDrawCallCount, FIndirectDrawCallCount, FDevice);
     Exit;
   end;
 
   GLIndBuf := IndirectBuffer as TOpenGLRHIBuffer;
   GLCountBuf := CountBuffer as TOpenGLRHIBuffer;
-  if Stride = 0 then
-    EffStride := SizeOf(TRHIDrawIndexedIndirectCommand)
-  else
-    EffStride := Stride;
+  EffStride := IfThen(Stride = 0, SizeOf(TRHIDrawIndexedIndirectCommand), Integer(Stride));
 
   {$ifndef OpenGLES}
   if (FCurrentIndexOffset = 0) and Assigned(glMultiDrawElementsIndirectCount) then
   begin
-    Inc(FDrawCallCount);
-    Inc(FIndirectDrawCallCount);
-    if FDevice <> nil then
-      Inc(FDevice.FIndirectDrawCallCount);
-
+    RecordOpenGLIndirectDrawStats(FDrawCallCount, FIndirectDrawCallCount, FDevice);
     glUseProgram(FCurrentPipeline.ProgramHandle);
     glBindVertexArray(FCurrentPipeline.VAOHandle);
     if FCurrentIndexBuffer <> nil then
