@@ -226,7 +226,7 @@ var
   PayloadObj: TJSONObject;
 begin
   { 1. Verify 102 UE Studios in Studio Hub (Phase 382 pcg_graph) }
-  AssertEquals(211, TStudioHubManager.StudioCount);
+  AssertEquals(212, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('pcg_graph', Entry));
   AssertEquals(382, Entry.PhaseNumber);
 
@@ -246,7 +246,7 @@ begin
     try
       ToolsArr := OuterJson.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(134, ToolsArr.Count);
+      AssertEquals(135, ToolsArr.Count);
     finally
       FreeAndNil(OuterJson);
     end;
@@ -262,7 +262,7 @@ begin
         AssertEquals(1, PayloadObj.Integers['graphCount']);
         AssertEquals(1, PayloadObj.Integers['validGraphCount']);
         AssertTrue(PayloadObj.Integers['totalSpawnedInstances'] > 0);
-        AssertEquals(211, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(212, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(InnerJson);
       end;

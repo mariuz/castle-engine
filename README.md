@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **491+ Completed Phases** (Horizons 1–22 Complete; Horizon 23 Active), **211 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **134-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **492+ Completed Phases** (Horizons 1–22 Complete; Horizon 23 Active), **212 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **135-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -249,6 +249,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Automation Driver Slate UI Locator & WCAG Crawler Studio (UE 5.5 IAutomationDriver — 210 UE Studios Milestone)](docs/images/unreal_automation_driver_slate_uitest_editor.png)
 
 ![Castle Game Engine — Movie Render Graph Layers & Cryptomatte EXR Studio (UE 5.5 UMovieGraphConfig)](docs/images/movie_render_graph_layers_cryptomatte_editor.png)
+
+![Castle Game Engine — Live Link Hub Timecode Subject Router Studio (UE 5.5 FLiveLinkHubModule)](docs/images/live_link_hub_timecode_router_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

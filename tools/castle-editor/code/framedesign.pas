@@ -52,7 +52,8 @@ uses
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
-  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph;
+  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
+  ToolLiveLinkHubRouter;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1157,6 +1158,8 @@ type
       MenuTreeViewItemAutomationDriverSlate: TMenuItem;
       ButtonMovieRenderGraph: TSpeedButton;
       MenuTreeViewItemMovieRenderGraph: TMenuItem;
+      ButtonLiveLinkHubRouter: TSpeedButton;
+      MenuTreeViewItemLiveLinkHubRouter: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2018,6 +2021,8 @@ type
     procedure MenuTreeViewItemAutomationDriverSlateClick(Sender: TObject);
     procedure ButtonMovieRenderGraphClick(Sender: TObject);
     procedure MenuTreeViewItemMovieRenderGraphClick(Sender: TObject);
+    procedure ButtonLiveLinkHubRouterClick(Sender: TObject);
+    procedure MenuTreeViewItemLiveLinkHubRouterClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3676,6 +3681,7 @@ type
     procedure ShowChaosVehicleAeroThermDialog;
     procedure ShowAutomationDriverSlateDialog;
     procedure ShowMovieRenderGraphDialog;
+    procedure ShowLiveLinkHubRouterDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3710,7 +3716,7 @@ uses
   FormLumenHwrtHitLighting, FormGasPredictionKey, FormControlRigPhysics,
   FormCommonLoadingScreen, FormMassReplicationBubble, FormDynamicMeshBvhSculpt,
   FormChaosVehicleAeroTherm, FormAutomationDriverSlate, FormMovieRenderGraph,
-  CastleComponentEditorDesigner;
+  FormLiveLinkHubRouter, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10859,6 +10865,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonMovieRenderGraph,
       PanelMiddleTop.GetControlIndex(ButtonAutomationDriverSlate) + 1);
 
+  ButtonLiveLinkHubRouter := TSpeedButton.Create(Self);
+  ButtonLiveLinkHubRouter.Caption := 'LLHub';
+  ButtonLiveLinkHubRouter.Hint := 'UE 5.5 Live Link Hub Timecode Subject Router Studio (FLiveLinkHubModule)' + NL +
+    '120/60Hz SMPTE timecode ring-buffer & VirtualSubject router (0.12 ms skew)';
+  ButtonLiveLinkHubRouter.ShowHint := true;
+  ButtonLiveLinkHubRouter.AutoSize := true;
+  ButtonLiveLinkHubRouter.Constraints.MinHeight := 30;
+  ButtonLiveLinkHubRouter.Constraints.MinWidth := 62;
+  ButtonLiveLinkHubRouter.BorderSpacing.Left := 2;
+  ButtonLiveLinkHubRouter.OnClick := @ButtonLiveLinkHubRouterClick;
+  ButtonLiveLinkHubRouter.Parent := PanelMiddleTop;
+  if ButtonMovieRenderGraph.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonLiveLinkHubRouter,
+      PanelMiddleTop.GetControlIndex(ButtonMovieRenderGraph) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14767,6 +14788,11 @@ begin
   MenuTreeViewItemMovieRenderGraph.OnClick := @MenuTreeViewItemMovieRenderGraphClick;
   MenuTreeView.Items.Add(MenuTreeViewItemMovieRenderGraph);
 
+  MenuTreeViewItemLiveLinkHubRouter := TMenuItem.Create(Self);
+  MenuTreeViewItemLiveLinkHubRouter.Caption := 'Live Link Hub Timecode Subject Router Studio (FLiveLinkHubModule)...';
+  MenuTreeViewItemLiveLinkHubRouter.OnClick := @MenuTreeViewItemLiveLinkHubRouterClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemLiveLinkHubRouter);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14813,7 +14839,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (211)';
+    ButtonStudioHub.Caption := 'Studios (212)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60710,6 +60736,7 @@ begin
   else if SameText(AStudioId, 'chaos_vehicles_aerodynamics_downforce') then ShowChaosVehicleAeroThermDialog
   else if SameText(AStudioId, 'unreal_automation_driver_slate_uitest') then ShowAutomationDriverSlateDialog
   else if SameText(AStudioId, 'movie_render_graph_layers_cryptomatte') then ShowMovieRenderGraphDialog
+  else if SameText(AStudioId, 'live_link_hub_timecode_router') then ShowLiveLinkHubRouterDialog
   else
     Result := False;
 end;
@@ -65853,6 +65880,35 @@ begin
   ShowMovieRenderGraphDialog;
 end;
 
+procedure TDesignFrame.ShowLiveLinkHubRouterDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('live_link_hub_timecode_router');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('live_link_hub_timecode_router');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TLiveLinkHubRouterForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('live_link_hub_timecode_router', Dlg);
+end;
+
+procedure TDesignFrame.ButtonLiveLinkHubRouterClick(Sender: TObject);
+begin
+  ShowLiveLinkHubRouterDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemLiveLinkHubRouterClick(Sender: TObject);
+begin
+  ShowLiveLinkHubRouterDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -66134,7 +66190,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  211 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  212 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

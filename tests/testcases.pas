@@ -319,6 +319,7 @@ uses
   TestToolChaosVehicleAeroTherm,
   TestToolAutomationDriverSlate,
   TestToolMovieRenderGraph,
+  TestToolLiveLinkHubRouter,
   TestCastleVulkanRHI;
 
 implementation

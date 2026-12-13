@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="456">
+    <Units Count="458">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2362,6 +2362,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMovieRenderGraph"/>
       </Unit455>
+      <Unit456>
+        <Filename Value="../common-code/toollivelinkhubrouter.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolLiveLinkHubRouter"/>
+      </Unit456>
+      <Unit457>
+        <Filename Value="code/formlivelinkhubrouter.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormLiveLinkHubRouter"/>
+      </Unit457>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

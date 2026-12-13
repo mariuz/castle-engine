@@ -897,6 +897,9 @@ begin
   Reg('movie_render_graph_layers_cryptomatte', 'Movie Render Graph Layers & Cryptomatte EXR Studio (UMovieGraphConfig)', 'MovGrph',
     shcCinematicsAudioInput, 491, 'movie render graph mrg umoviegraphconfig umoviegraphcollectionnode bholdout indirect gi matte cryptomatte murmur3 rank6 dwaa multipart exr aov nuke comp mcp',
     'UMovieGraphConfig 5-layer collections, bHoldout GI alpha mattes & rank-6 Cryptomatte EXR (-48.4 dB halo — 134th MCP).');
+  Reg('live_link_hub_timecode_router', 'Live Link Hub Timecode Subject Router Studio (FLiveLinkHubModule)', 'LLHub',
+    shcCinematicsAudioInput, 492, 'livelinkhub flivelinkhubmodule ulivelinkvirtualsubject smpte fqualifiedframetime genlock timecode buffer optitrack hmc freed fiz unicast udp fanout mcp',
+    'FLiveLinkHubModule 120/60Hz SMPTE timecode ring-buffer & VirtualSubject router (0.12 ms skew -> 4 UE clients — 135th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

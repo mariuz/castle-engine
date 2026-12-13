@@ -104,7 +104,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(211, TStudioHubManager.StudioCount);
+  AssertEquals(212, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('functional_test_frontend', Entry));
   AssertEquals(420, Entry.PhaseNumber);
 
@@ -121,7 +121,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(134, ToolsArr.Count);
+      AssertEquals(135, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -137,7 +137,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(8, PayloadObj.Integers['passedSpecCount']);
         AssertTrue(PayloadObj.Floats['imageSsim01'] > 0.99);
-        AssertEquals(211, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(212, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

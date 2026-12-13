@@ -214,7 +214,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolCsvProfilerPerfReport, ToolTemporalSuperRes, ToolFastGeoStreaming,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
-  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph;
+  ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
+  ToolLiveLinkHubRouter;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1950,6 +1951,12 @@ begin
   AddToolDef('cge_execute_movie_render_graph',
     'Execute UE 5.5 Movie Render Graph (UMovieGraphConfig) node collections, bHoldout GI mattes, and rank-6 Cryptomatte EXR.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Live Link Hub sync mode: genlock_timecode, latest_frame, or wallclock_desync (default genlock_timecode).'));
+  AddToolDef('cge_route_livelink_hub_subjects',
+    'Route UE 5.5 Live Link Hub (FLiveLinkHubModule) multi-rate 120/60Hz mocap, face, FreeD, and FIZ streams via SMPTE timecode.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2502,6 +2509,9 @@ var
   MrgLayEv: TMovieRenderGraphEvaluator;
   MrgLayModeStr: String;
   MrgLayRep: TMovieRenderGraphReport;
+  LlhRtrEv: TLiveLinkHubTimecodeRouter;
+  LlhRtrModeStr: String;
+  LlhRtrRep: TLiveLinkHubRouterReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -9955,6 +9965,52 @@ begin
       end;
     finally
       FreeAndNil(MrgLayEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_route_livelink_hub_subjects' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    LlhRtrModeStr := 'genlock_timecode';
+    if ArgsObj <> nil then
+      LlhRtrModeStr := LowerCase(ArgsObj.Get('mode', 'genlock_timecode'));
+
+    LlhRtrEv := TLiveLinkHubTimecodeRouter.Create;
+    try
+      if LlhRtrModeStr = 'latest_frame' then
+        LlhRtrEv.Mode := llhLatestFrameLowLatencyBypass
+      else if LlhRtrModeStr = 'wallclock_desync' then
+        LlhRtrEv.Mode := llhUnsyncedWallClockDriftDesync
+      else
+        LlhRtrEv.Mode := llhGenlockedTimecodeBufferAligned;
+
+      LlhRtrRep := LlhRtrEv.EvaluateHubRouting;
+      LlhRtrEv.SpawnMocapStageHubInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Route Live Link Hub Subjects');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', LlhRtrRep.ActiveSubjectStreams > 0);
+        OutPayload.Add('allStreamsTimecodeLocked', LlhRtrRep.AllStreamsTimecodeLocked);
+        OutPayload.Add('maxInterStreamSkewMs', LlhRtrRep.MaxInterStreamSkewMs);
+        OutPayload.Add('connectedEditorClients', LlhRtrRep.ConnectedEditorClients);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(LlhRtrEv);
     end;
     Exit;
   end;

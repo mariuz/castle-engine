@@ -805,6 +805,7 @@ type
       MenuItemChaosVehicleAeroTherm: TMenuItem;
       MenuItemAutomationDriverSlate: TMenuItem;
       MenuItemMovieRenderGraph: TMenuItem;
+      MenuItemLiveLinkHubRouter: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1030,6 +1031,7 @@ type
     procedure MenuItemChaosVehicleAeroThermClick(Sender: TObject);
     procedure MenuItemAutomationDriverSlateClick(Sender: TObject);
     procedure MenuItemMovieRenderGraphClick(Sender: TObject);
+    procedure MenuItemLiveLinkHubRouterClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3716,6 +3718,11 @@ begin
   MenuItemMovieRenderGraph.Caption := 'Movie Render Graph Layers & Cryptomatte EXR Studio (UMovieGraphConfig)...';
   MenuItemMovieRenderGraph.OnClick := @MenuItemMovieRenderGraphClick;
   MenuItemDesign.Add(MenuItemMovieRenderGraph);
+
+  MenuItemLiveLinkHubRouter := TMenuItem.Create(MenuItemDesign);
+  MenuItemLiveLinkHubRouter.Caption := 'Live Link Hub Timecode Subject Router Studio (FLiveLinkHubModule)...';
+  MenuItemLiveLinkHubRouter.OnClick := @MenuItemLiveLinkHubRouterClick;
+  MenuItemDesign.Add(MenuItemLiveLinkHubRouter);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8031,6 +8038,12 @@ procedure TProjectForm.MenuItemMovieRenderGraphClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMovieRenderGraphDialog;
+end;
+
+procedure TProjectForm.MenuItemLiveLinkHubRouterClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowLiveLinkHubRouterDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);
