@@ -384,6 +384,51 @@ begin
   Result.DepthOrArrayLayers := 6;
 end;
 
+{ TRHISamplerDesc }
+
+class function TRHISamplerDesc.DefaultLinearClamp(const AMaxLod: Single;
+  const AMipFilter: TRHISamplerFilter): TRHISamplerDesc;
+begin
+  FillChar(Result, SizeOf(Result), 0);
+  Result.MinFilter := sfLinear;
+  Result.MagFilter := sfLinear;
+  Result.MipFilter := AMipFilter;
+  Result.AddressModeU := amClampToEdge;
+  Result.AddressModeV := amClampToEdge;
+  Result.AddressModeW := amClampToEdge;
+  Result.MaxAnisotropy := 1.0;
+  Result.MaxLod := AMaxLod;
+end;
+
+class function TRHISamplerDesc.DefaultNearestClamp(const AMaxLod: Single): TRHISamplerDesc;
+begin
+  FillChar(Result, SizeOf(Result), 0);
+  Result.MinFilter := sfNearest;
+  Result.MagFilter := sfNearest;
+  Result.MipFilter := sfNearest;
+  Result.AddressModeU := amClampToEdge;
+  Result.AddressModeV := amClampToEdge;
+  Result.AddressModeW := amClampToEdge;
+  Result.MaxAnisotropy := 1.0;
+  Result.MaxLod := AMaxLod;
+end;
+
+{ TRHIDescriptorBindingDesc }
+
+class function TRHIDescriptorBindingDesc.Create(const ABinding: Cardinal;
+  const ADescriptorType: TRHIDescriptorType;
+  const AStageFlags: TRHIShaderStageFlags;
+  const ACount: Cardinal;
+  const ABindingFlags: TRHIDescriptorBindingFlags): TRHIDescriptorBindingDesc;
+begin
+  FillChar(Result, SizeOf(Result), 0);
+  Result.Binding := ABinding;
+  Result.DescriptorType := ADescriptorType;
+  Result.Count := ACount;
+  Result.StageFlags := AStageFlags;
+  Result.BindingFlags := ABindingFlags;
+end;
+
 { TRHIQueryPoolDesc }
 
 procedure TRHIGraphicsPipelineDesc.InitDefaults;

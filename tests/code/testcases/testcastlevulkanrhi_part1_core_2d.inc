@@ -3054,7 +3054,6 @@ const
 var
   VkDev: TVulkanRHIDevice;
   CompShader: TRHIShaderModule;
-  LayoutDesc: array[0..1] of TRHIDescriptorBindingDesc;
   SetLayout: TRHIDescriptorSetLayout;
   DescSet: TRHIDescriptorSet;
   SSBODesc, IndirectDesc: TRHIBufferDesc;
@@ -3074,15 +3073,9 @@ begin
   try
     CompShader := VkDev.CreateShaderModuleFromSPIRV(ssCompute, @MinimalComputeSPIRV[0],
       SizeOf(MinimalComputeSPIRV), 'TestComputeCS');
-    LayoutDesc[0].Binding := 0;
-    LayoutDesc[0].DescriptorType := dtStorageBuffer;
-    LayoutDesc[0].Count := 1;
-    LayoutDesc[0].StageFlags := [ssCompute];
-    LayoutDesc[1].Binding := 1;
-    LayoutDesc[1].DescriptorType := dtStorageImage;
-    LayoutDesc[1].Count := 1;
-    LayoutDesc[1].StageFlags := [ssCompute];
-    SetLayout := VkDev.CreateDescriptorSetLayout(LayoutDesc);
+    SetLayout := VkDev.CreateDescriptorSetLayout([
+      TRHIDescriptorBindingDesc.Create(0, dtStorageBuffer, [ssCompute]),
+      TRHIDescriptorBindingDesc.Create(1, dtStorageImage, [ssCompute])]);
     DescSet := VkDev.CreateDescriptorSet(SetLayout);
 
     SSBODesc := TRHIBufferDesc.Create(1024, [buStorage], muGpuOnly, 'ParticleSSBO');

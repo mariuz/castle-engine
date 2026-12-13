@@ -498,10 +498,7 @@ const
   QuadIndices: packed array[0..5] of UInt16 = (0, 1, 2, 0, 2, 3);
 var
   TexDesc: TRHITextureDesc;
-  SampDesc: TRHISamplerDesc;
   BufDesc: TRHIBufferDesc;
-  BindingsColorOnly: array[0..0] of TRHIDescriptorBindingDesc;
-  BindingsColorDepth: array[0..1] of TRHIDescriptorBindingDesc;
   PipeDesc: TRHIGraphicsPipelineDesc;
 begin
   if (RHIDevice = nil) or (AWidth = 0) or (AHeight = 0) then
@@ -546,18 +543,7 @@ begin
   end;
 
   if FRHIScreenSampler = nil then
-  begin
-    FillChar(SampDesc, SizeOf(SampDesc), 0);
-    SampDesc.MinFilter := sfLinear;
-    SampDesc.MagFilter := sfLinear;
-    SampDesc.MipFilter := sfNearest;
-    SampDesc.AddressModeU := amClampToEdge;
-    SampDesc.AddressModeV := amClampToEdge;
-    SampDesc.AddressModeW := amClampToEdge;
-    SampDesc.MaxAnisotropy := 1.0;
-    SampDesc.MaxLod := 1.0;
-    FRHIScreenSampler := RHIDevice.CreateSampler(SampDesc);
-  end;
+    FRHIScreenSampler := RHIDevice.CreateSampler(TRHISamplerDesc.DefaultLinearClamp(1.0, sfNearest));
 
   if FRHIScreenQuadVBO = nil then
   begin
@@ -583,28 +569,13 @@ begin
   end;
 
   if FRHIScreenLayoutColorOnly = nil then
-  begin
-    FillChar(BindingsColorOnly, SizeOf(BindingsColorOnly), 0);
-    BindingsColorOnly[0].Binding := 0;
-    BindingsColorOnly[0].DescriptorType := dtCombinedImageSampler;
-    BindingsColorOnly[0].Count := 1;
-    BindingsColorOnly[0].StageFlags := [ssFragment];
-    FRHIScreenLayoutColorOnly := RHIDevice.CreateDescriptorSetLayout(BindingsColorOnly);
-  end;
+    FRHIScreenLayoutColorOnly := RHIDevice.CreateDescriptorSetLayout([
+      TRHIDescriptorBindingDesc.Create(0, dtCombinedImageSampler, [ssFragment])]);
 
   if FRHIScreenLayoutColorAndDepth = nil then
-  begin
-    FillChar(BindingsColorDepth, SizeOf(BindingsColorDepth), 0);
-    BindingsColorDepth[0].Binding := 0;
-    BindingsColorDepth[0].DescriptorType := dtCombinedImageSampler;
-    BindingsColorDepth[0].Count := 1;
-    BindingsColorDepth[0].StageFlags := [ssFragment];
-    BindingsColorDepth[1].Binding := 1;
-    BindingsColorDepth[1].DescriptorType := dtCombinedImageSampler;
-    BindingsColorDepth[1].Count := 1;
-    BindingsColorDepth[1].StageFlags := [ssFragment];
-    FRHIScreenLayoutColorAndDepth := RHIDevice.CreateDescriptorSetLayout(BindingsColorDepth);
-  end;
+    FRHIScreenLayoutColorAndDepth := RHIDevice.CreateDescriptorSetLayout([
+      TRHIDescriptorBindingDesc.Create(0, dtCombinedImageSampler, [ssFragment]),
+      TRHIDescriptorBindingDesc.Create(1, dtCombinedImageSampler, [ssFragment])]);
 
   if FRHIScreenDefaultVS = nil then
     FRHIScreenDefaultVS := RHIDevice.CreateShaderModuleFromGLSL(ssVertex,

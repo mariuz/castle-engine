@@ -448,6 +448,8 @@ var
   RawDesc, AdaptedDesc: TRHIGraphicsPipelineDesc;
   HeadlessDev: TVulkanRHIDevice;
   Pipe: TRHIPipeline;
+  Batch2D: TCastleBatch2DRenderer;
+  BindDesc: TRHIDescriptorBindingDesc;
 begin
   { 1. Verify Khronos vk.xml sType & driver constants for MoltenVK portability_subset }
   AssertEquals('VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR (ext 164, offset 0)',
@@ -528,6 +530,35 @@ begin
       Ord(pmFill), Ord(Pipe.Desc.Rasterizer.PolygonMode));
     AssertEquals('Cached PSO must store 4-byte aligned stride 12',
       Cardinal(12), Pipe.Desc.VertexInput.Bindings[0].Stride);
+
+    BindDesc := TRHIDescriptorBindingDesc.Create(0, dtCombinedImageSampler, [ssFragment]);
+    AssertTrue('TRHIDescriptorBindingDesc.Create must zero BindingFlags by default',
+      BindDesc.BindingFlags = []);
+    Batch2D := TCastleBatch2DRenderer.Create(HeadlessDev);
+    try
+      AssertEquals('CastleBatch2D TextureSetLayout must expose 1 binding',
+        1, TVulkanRHIDescriptorSetLayout(Batch2D.TextureSetLayout).BindingCount);
+      AssertFalse('CastleBatch2D TextureSetLayout must never set dbfVariableDescriptorCount (MoltenVK VUID-03014)',
+        dbfVariableDescriptorCount in TVulkanRHIDescriptorSetLayout(Batch2D.TextureSetLayout).GetBinding(0).BindingFlags);
+    finally
+      FreeAndNil(Batch2D);
+    end;
+
+    HeadlessDev.ResetValidationCounters;
+    HeadlessDev.RecordValidationCallbackMessage(
+      VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT,
+      VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT,
+      'mvk-warn',
+      'VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support disabling primitive restart.');
+    AssertEquals('Benign MoltenVK primitive-restart mvk-warn must be suppressed',
+      Cardinal(0), HeadlessDev.ValidationWarningCount);
+    HeadlessDev.RecordValidationCallbackMessage(
+      VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT,
+      VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT,
+      'mvk-warn',
+      'Metal validation error must never be suppressed');
+    AssertEquals('Error-severity mvk-warn messages must still increment ValidationErrorCount',
+      Cardinal(1), HeadlessDev.ValidationErrorCount);
   finally
     FreeAndNil(HeadlessDev);
   end;
@@ -780,7 +811,7 @@ begin
       TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssVertex, '', 'Primitive2D_VS', MinVertSpv));
     AssertTrue('TryGetBuiltInSPIRV Primitive2D_FS',
       TCastleShaderCompiler.Instance.TryGetBuiltInSPIRV(ssFragment, '', 'Primitive2D_FS', MinFragSpv));
-    PortDesc := Default(TRHIGraphicsPipelineDesc);
+    PortDesc.InitDefaults;
     PortDesc.VertexShader := RealDev.CreateShaderModuleFromSPIRV(
       ssVertex, @MinVertSpv[0], Length(MinVertSpv), 'Phase120PortVS');
     PortDesc.FragmentShader := RealDev.CreateShaderModuleFromSPIRV(
@@ -872,18 +903,10 @@ begin
     try
       RealDev.ActiveColorTarget := ColorTarget;
       RealDev.ActiveDepthTarget := DepthTarget;
-      PassInfo := Default(TRHIRenderingInfo);
-      PassInfo.RenderArea := Rectangle(0, 0, 1280, 720);
-      SetLength(PassInfo.ColorAttachments, 1);
-      PassInfo.ColorAttachments[0].Texture := ColorTarget;
-      PassInfo.ColorAttachments[0].LoadOp := loClear;
-      PassInfo.ColorAttachments[0].StoreOp := soStore;
-      PassInfo.ColorAttachments[0].ClearColor := Vector4(0.05, 0.08, 0.14, 1.0);
-      PassInfo.HasDepthAttachment := True;
-      PassInfo.DepthAttachment.Texture := DepthTarget;
-      PassInfo.DepthAttachment.LoadOp := loClear;
+      PassInfo := TRHIRenderingInfo.CreateColorDepth(
+        Rectangle(0, 0, 1280, 720), ColorTarget, loClear, Vector4(0.05, 0.08, 0.14, 1.0),
+        DepthTarget, loClear, 1.0);
       PassInfo.DepthAttachment.StoreOp := soDontCare;
-      PassInfo.DepthAttachment.ClearDepth := 1.0;
 
       Cmd.BeginRendering(PassInfo);
       Cmd.SetViewport(FloatRectangle(0, 0, 1280, 720), 0.0, 1.0);
@@ -1422,19 +1445,9 @@ begin
       try
         RealDev.ActiveColorTarget := ColorTarget;
         RealDev.ActiveDepthTarget := DepthTarget;
-        PassInfo := Default(TRHIRenderingInfo);
-        PassInfo.RenderArea := Rectangle(0, 0, 240, 160);
-        SetLength(PassInfo.ColorAttachments, 1);
-        PassInfo.ColorAttachments[0].Texture := ColorTarget;
-        PassInfo.ColorAttachments[0].LoadOp := loClear;
-        PassInfo.ColorAttachments[0].StoreOp := soStore;
-        PassInfo.ColorAttachments[0].ClearColor := Vector4(0.05, 0.05, 0.08, 1.0);
-        PassInfo.HasDepthAttachment := True;
-        PassInfo.DepthAttachment.Texture := DepthTarget;
-        PassInfo.DepthAttachment.LoadOp := loClear;
-        PassInfo.DepthAttachment.StoreOp := soStore;
-        PassInfo.DepthAttachment.ClearDepth := 1.0;
-        PassInfo.DepthAttachment.ClearStencil := 0;
+        PassInfo := TRHIRenderingInfo.CreateColorDepth(
+          Rectangle(0, 0, 240, 160), ColorTarget, loClear, Vector4(0.05, 0.05, 0.08, 1.0),
+          DepthTarget, loClear, 1.0);
         Cmd.BeginRendering(PassInfo);
         Cmd.SetViewport(FloatRectangle(0, 0, 240, 160), 0.0, 1.0);
         Cmd.SetScissor(Rectangle(0, 0, 240, 160));
@@ -1917,19 +1930,9 @@ begin
           try
             RealDev.ActiveColorTarget := ColorTarget;
             RealDev.ActiveDepthTarget := DepthTarget;
-            PassInfo := Default(TRHIRenderingInfo);
-            PassInfo.RenderArea := Rectangle(0, 0, 192, 144);
-            SetLength(PassInfo.ColorAttachments, 1);
-            PassInfo.ColorAttachments[0].Texture := ColorTarget;
-            PassInfo.ColorAttachments[0].LoadOp := loClear;
-            PassInfo.ColorAttachments[0].StoreOp := soStore;
-            PassInfo.ColorAttachments[0].ClearColor := Vector4(0.04, 0.05, 0.08, 1.0);
-            PassInfo.HasDepthAttachment := True;
-            PassInfo.DepthAttachment.Texture := DepthTarget;
-            PassInfo.DepthAttachment.LoadOp := loClear;
-            PassInfo.DepthAttachment.StoreOp := soStore;
-            PassInfo.DepthAttachment.ClearDepth := 1.0;
-            PassInfo.DepthAttachment.ClearStencil := 0;
+            PassInfo := TRHIRenderingInfo.CreateColorDepth(
+              Rectangle(0, 0, 192, 144), ColorTarget, loClear, Vector4(0.04, 0.05, 0.08, 1.0),
+              DepthTarget, loClear, 1.0);
             Cmd.BeginRendering(PassInfo);
             Cmd.SetViewport(FloatRectangle(0, 0, 192, 144), 0.0, 1.0);
             Cmd.SetScissor(Rectangle(0, 0, 192, 144));
@@ -2709,18 +2712,9 @@ var
   procedure RenderOffscreenViewportFrame;
   begin
     RealCmd := RealDev.BeginOffscreenFrame as TVulkanRHICommandList;
-    PassInfo := Default(TRHIRenderingInfo);
-    PassInfo.RenderArea := Rectangle(0, 0, 128, 128);
-    SetLength(PassInfo.ColorAttachments, 1);
-    PassInfo.ColorAttachments[0].Texture := ColorTex;
-    PassInfo.ColorAttachments[0].LoadOp := loClear;
-    PassInfo.ColorAttachments[0].StoreOp := soStore;
-    PassInfo.ColorAttachments[0].ClearColor := Viewport.BackgroundColor;
-    PassInfo.HasDepthAttachment := True;
-    PassInfo.DepthAttachment.Texture := DepthTex;
-    PassInfo.DepthAttachment.LoadOp := loClear;
-    PassInfo.DepthAttachment.StoreOp := soStore;
-    PassInfo.DepthAttachment.ClearDepth := 1.0;
+    PassInfo := TRHIRenderingInfo.CreateColorDepth(
+      Rectangle(0, 0, 128, 128), ColorTex, loClear, Viewport.BackgroundColor,
+      DepthTex, loClear, 1.0);
 
     RealCmd.BeginRendering(PassInfo);
     Container.EventRender;

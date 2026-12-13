@@ -393,7 +393,6 @@ procedure TCastleBatch2DRenderer.CreateShadersAndPipelines;
 var
   Gen: TCastleShaderGeneratorRHI;
   VertSrc, FragSrc: String;
-  BindingDesc: TRHIDescriptorBindingDesc;
   PipeDesc: TRHIGraphicsPipelineDesc;
   BM: TCastle2DBlendMode;
 begin
@@ -433,11 +432,8 @@ begin
   end;
 
   { 2. Descriptor Set Layout (Set 0, Binding 0 = Combined Image Sampler) }
-  BindingDesc.Binding := 0;
-  BindingDesc.DescriptorType := dtCombinedImageSampler;
-  BindingDesc.Count := 1;
-  BindingDesc.StageFlags := [ssFragment];
-  FTextureSetLayout := FDevice.CreateDescriptorSetLayout([BindingDesc]);
+  FTextureSetLayout := FDevice.CreateDescriptorSetLayout([
+    TRHIDescriptorBindingDesc.Create(0, dtCombinedImageSampler, [ssFragment])]);
 
   { 3. Build PSOs for each 2D Blend Mode }
   PipeDesc.InitDefaults;

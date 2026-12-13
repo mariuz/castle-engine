@@ -4219,7 +4219,7 @@ begin
     FS := HeadlessDev.CreateShaderModuleFromGLSL(ssFragment,
       'void main() { viewport_size; out_Color = pc.color; }', 'Primitive2D_FS');
 
-    PipeDesc := Default(TRHIGraphicsPipelineDesc);
+    PipeDesc.InitDefaults;
     PipeDesc.VertexShader := VS;
     PipeDesc.FragmentShader := FS;
     SetLength(PipeDesc.VertexInput.Bindings, 1);
@@ -4324,7 +4324,7 @@ begin
     FS := RealDev.CreateShaderModuleFromGLSL(ssFragment,
       'void main() { viewport_size; out_Color = pc.color; }', 'Primitive2D_FS');
 
-    PipeDesc := Default(TRHIGraphicsPipelineDesc);
+    PipeDesc.InitDefaults;
     PipeDesc.VertexShader := VS;
     PipeDesc.FragmentShader := FS;
     SetLength(PipeDesc.VertexInput.Bindings, 1);

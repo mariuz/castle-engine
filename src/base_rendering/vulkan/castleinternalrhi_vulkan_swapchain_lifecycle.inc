@@ -2470,15 +2470,10 @@ var
 begin
   if FDefaultSampler = nil then
   begin
-    FillChar(SampDesc, SizeOf(SampDesc), 0);
-    SampDesc.MinFilter := sfLinear;
-    SampDesc.MagFilter := sfLinear;
-    SampDesc.MipFilter := sfLinear;
+    SampDesc := TRHISamplerDesc.DefaultLinearClamp(1000.0);
     SampDesc.AddressModeU := amRepeat;
     SampDesc.AddressModeV := amRepeat;
     SampDesc.AddressModeW := amRepeat;
-    SampDesc.MaxAnisotropy := 1.0;
-    SampDesc.MaxLod := 1000.0;
     FDefaultSampler := CreateSampler(SampDesc) as TVulkanRHISampler;
   end;
   Result := FDefaultSampler;
@@ -2490,15 +2485,7 @@ var
 begin
   if FDefaultShadowSampler = nil then
   begin
-    FillChar(SampDesc, SizeOf(SampDesc), 0);
-    SampDesc.MinFilter := sfLinear;
-    SampDesc.MagFilter := sfLinear;
-    SampDesc.MipFilter := sfNearest;
-    SampDesc.AddressModeU := amClampToEdge;
-    SampDesc.AddressModeV := amClampToEdge;
-    SampDesc.AddressModeW := amClampToEdge;
-    SampDesc.MaxAnisotropy := 1.0;
-    SampDesc.MaxLod := 0.0;
+    SampDesc := TRHISamplerDesc.DefaultLinearClamp(0.0, sfNearest);
     SampDesc.CompareEnable := True;
     SampDesc.CompareOp := coLessOrEqual;
     FDefaultShadowSampler := CreateSampler(SampDesc) as TVulkanRHISampler;

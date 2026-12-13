@@ -2242,13 +2242,10 @@ begin
       '#version 450' + LineEnding + 'layout(location=0) out vec4 o; void main() { o = vec4(1.0); }', 'HeadlessFS');
     CS := GLDev.CreateShaderModuleFromGLSL(ssCompute, VkSrc, 'HeadlessCS');
 
-    GraphPipeDesc := Default(TRHIGraphicsPipelineDesc);
+    GraphPipeDesc.InitDefaults;
     GraphPipeDesc.VertexShader := VS;
     GraphPipeDesc.FragmentShader := FS;
-    GraphPipeDesc.Topology := ptTriangleList;
-    GraphPipeDesc.Rasterizer := TRHIRasterizerStateDesc.DefaultCullBack;
     GraphPipeDesc.DepthStencil := TRHIDepthStencilStateDesc.DefaultDepthTestWrite;
-    GraphPipeDesc.BlendState := TRHIBlendStateDesc.DefaultOpaque;
     GraphPipeDesc.PushConstantSize := 16;
     GraphPipe1 := GLDev.GetOrCreatePipeline(GraphPipeDesc);
     GraphPipe2 := GLDev.GetOrCreatePipeline(GraphPipeDesc);
@@ -2256,7 +2253,7 @@ begin
     AssertEquals('Graphics PipelineCacheHits = 1', Cardinal(1), GLDev.PipelineCacheHits);
     AssertEquals('Graphics PipelineCacheMisses = 1', Cardinal(1), GLDev.PipelineCacheMisses);
 
-    CompPipeDesc := Default(TRHIComputePipelineDesc);
+    CompPipeDesc.InitDefaults;
     CompPipeDesc.ComputeShader := CS;
     CompPipeDesc.PushConstantSize := 16;
     CompPipeDesc.PushConstantStages := [ssCompute];
@@ -2533,7 +2530,7 @@ begin
     CullSet.BindStorageBuffer(3, VisOutBuf);
     CullSet.Update;
 
-    CullPipeDesc := Default(TRHIComputePipelineDesc);
+    CullPipeDesc.InitDefaults;
     CullPipeDesc.ComputeShader := CullCS;
     CullPipeDesc.DebugName := 'GLCullPipe';
     CullPipe := GLDev.GetOrCreateComputePipeline(CullPipeDesc);
@@ -2552,7 +2549,7 @@ begin
     HdrSet.BindStorageImage(0, HdrTex, 0, 0);
     HdrSet.Update;
 
-    HdrPipeDesc := Default(TRHIComputePipelineDesc);
+    HdrPipeDesc.InitDefaults;
     HdrPipeDesc.ComputeShader := HdrCS;
     HdrPipeDesc.PushConstantSize := SizeOf(TVector4);
     HdrPipeDesc.PushConstantStages := [ssCompute];
@@ -2595,10 +2592,9 @@ begin
     VS := GLDev.CreateShaderModuleFromGLSL(ssVertex, QuadVS, 'GLQuadVS');
     FS := GLDev.CreateShaderModuleFromGLSL(ssFragment, QuadFS, 'GLQuadFS');
 
-    GraphPipeDesc := Default(TRHIGraphicsPipelineDesc);
+    GraphPipeDesc.InitDefaults;
     GraphPipeDesc.VertexShader := VS;
     GraphPipeDesc.FragmentShader := FS;
-    GraphPipeDesc.Topology := ptTriangleList;
     SetLength(GraphPipeDesc.VertexInput.Bindings, 1);
     GraphPipeDesc.VertexInput.Bindings[0].Binding := 0;
     GraphPipeDesc.VertexInput.Bindings[0].Stride := SizeOf(TColoredQuadVertex);
@@ -2879,7 +2875,7 @@ procedure TTestCastleVulkanRHI.TestUnifiedRenderGraphOpenGLVsVulkanComputeAndGra
       LutLayout := ADev.CreateDescriptorSetLayout(LutBind);
       Runner.LutSet := ADev.CreateDescriptorSet(LutLayout);
 
-      LutPipeDesc := Default(TRHIComputePipelineDesc);
+      LutPipeDesc.InitDefaults;
       LutPipeDesc.ComputeShader := LutCS;
       LutPipeDesc.DescriptorSetLayouts := [LutLayout];
       LutPipeDesc.PushConstantSize := 16;
@@ -3168,13 +3164,8 @@ begin
         Cmd, Device.AccelerationStructureManager, OutImg, Vector4(-1, -1, 2, 2), Vector4(0, 0, -1, 2.5)));
 
     Device.MeshletCuller.PrepareSoftwareMeshletCulling(Cmd, Vector3(0, 0, 5), 20.0, True);
-    RInfo := Default(TRHIRenderingInfo);
-    RInfo.RenderArea := Rectangle(0, 0, 32, 32);
-    SetLength(RInfo.ColorAttachments, 1);
-    RInfo.ColorAttachments[0].Texture := ColorTex;
-    RInfo.ColorAttachments[0].LoadOp := loClear;
-    RInfo.ColorAttachments[0].StoreOp := soStore;
-    RInfo.ColorAttachments[0].ClearColor := Vector4(0, 0, 0, 1);
+    RInfo := TRHIRenderingInfo.CreateColorDepth(
+      Rectangle(0, 0, 32, 32), ColorTex, loClear, Vector4(0, 0, 0, 1), nil, loDontCare);
     Cmd.BeginRendering(RInfo);
     Cmd.SetViewport(FloatRectangle(0, 0, 32, 32));
     Cmd.SetScissor(Rectangle(0, 0, 32, 32));
@@ -3400,13 +3391,8 @@ var
     if AForceSW or (not VkDev.Capabilities.SupportsMeshShaders) then
       VkDev.MeshletCuller.PrepareSoftwareMeshletCulling(Cmd, Vector3(0, 0, 5), 20.0, True);
 
-    RInfo := Default(TRHIRenderingInfo);
-    RInfo.RenderArea := Rectangle(0, 0, 64, 64);
-    SetLength(RInfo.ColorAttachments, 1);
-    RInfo.ColorAttachments[0].Texture := ATarget;
-    RInfo.ColorAttachments[0].LoadOp := loClear;
-    RInfo.ColorAttachments[0].StoreOp := soStore;
-    RInfo.ColorAttachments[0].ClearColor := Vector4(0.06, 0.07, 0.10, 1.0);
+    RInfo := TRHIRenderingInfo.CreateColorDepth(
+      Rectangle(0, 0, 64, 64), ATarget, loClear, Vector4(0.06, 0.07, 0.10, 1.0), nil, loDontCare);
 
     Cmd.BeginRendering(RInfo);
     Cmd.SetViewport(FloatRectangle(0, 0, 64, 64));

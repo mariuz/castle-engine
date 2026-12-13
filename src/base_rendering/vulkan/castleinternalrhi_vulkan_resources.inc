@@ -179,6 +179,8 @@
     destructor Destroy; override;
     function TryGetBindingType(const ABinding: Cardinal;
       out ADescriptorType: TRHIDescriptorType): Boolean;
+    function BindingCount: Integer;
+    function GetBinding(const AIndex: Integer): TRHIDescriptorBindingDesc;
     property Handle: VkDescriptorSetLayout read FHandle;
     property UsesUpdateAfterBind: Boolean read FUsesUpdateAfterBind;
     property AllBindingsUpdateAfterBind: Boolean read FAllBindingsUpdateAfterBind;
@@ -2314,6 +2316,7 @@ var
   VkBindingFlags: array of VkDescriptorBindingFlags;
   BindingFlagsInfo: VkDescriptorSetLayoutBindingFlagsCreateInfo;
   HasAnyBindingFlags, HasSamplerBinding, HasDynamicBuffer, AutoPromoteSamplersToUAB: Boolean;
+  CanUsePartiallyBound, CanUseUpdateAfterBind, CanUseVariableCount: Boolean;
   LayoutInfo: VkDescriptorSetLayoutCreateInfo;
   I: Integer;
 begin
@@ -2337,6 +2340,11 @@ begin
   AutoPromoteSamplersToUAB := (ADevice <> nil) and
     ADevice.NeedsUpdateAfterBindSamplerLayouts and
     HasSamplerBinding and (not HasDynamicBuffer);
+  CanUsePartiallyBound := (ADevice = nil) or (ADevice.Handle = nil) or ADevice.SupportsBindlessTextures;
+  CanUseUpdateAfterBind := (ADevice = nil) or (ADevice.Handle = nil) or ADevice.SupportsBindlessUpdateAfterBind;
+  { Live VkDevice creation does not enable descriptorBindingVariableDescriptorCount (VUID-03014);
+    only mock/headless devices permit testing variable-count binding flags. }
+  CanUseVariableCount := (ADevice = nil) or (ADevice.Handle = nil);
 
   SetLength(FBindings, Length(Bindings));
   SetLength(VkBindings, Length(Bindings));
@@ -2363,10 +2371,16 @@ begin
        (Bindings[I].DescriptorType in [dtCombinedImageSampler, dtSampler]) then
       Include(FBindings[I].BindingFlags, dbfUpdateAfterBind);
 
+    if not CanUsePartiallyBound then
+      FBindings[I].BindingFlags := FBindings[I].BindingFlags - [dbfPartiallyBound, dbfUpdateUnusedWhilePending];
+    if not CanUseUpdateAfterBind then
+      Exclude(FBindings[I].BindingFlags, dbfUpdateAfterBind);
+    if not CanUseVariableCount then
+      Exclude(FBindings[I].BindingFlags, dbfVariableDescriptorCount);
+
     VkBindingFlags[I] := 0;
     if FBindings[I].BindingFlags <> [] then
     begin
-      HasAnyBindingFlags := True;
       if dbfPartiallyBound in FBindings[I].BindingFlags then
         VkBindingFlags[I] := VkBindingFlags[I] or VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT;
       if dbfUpdateUnusedWhilePending in FBindings[I].BindingFlags then
@@ -2379,6 +2393,8 @@ begin
         FAllBindingsUpdateAfterBind := False;
       if dbfVariableDescriptorCount in FBindings[I].BindingFlags then
         VkBindingFlags[I] := VkBindingFlags[I] or VK_DESCRIPTOR_BINDING_VARIABLE_DESCRIPTOR_COUNT_BIT;
+      if VkBindingFlags[I] <> 0 then
+        HasAnyBindingFlags := True;
     end else
       FAllBindingsUpdateAfterBind := False;
   end;
@@ -2418,6 +2434,16 @@ destructor TVulkanRHIDescriptorSetLayout.Destroy;
 begin
   SetLength(FBindings, 0);
   inherited;
+end;
+
+function TVulkanRHIDescriptorSetLayout.BindingCount: Integer;
+begin
+  Result := Length(FBindings);
+end;
+
+function TVulkanRHIDescriptorSetLayout.GetBinding(const AIndex: Integer): TRHIDescriptorBindingDesc;
+begin
+  Result := FBindings[AIndex];
 end;
 
 function TVulkanRHIDescriptorSetLayout.TryGetBindingType(const ABinding: Cardinal;

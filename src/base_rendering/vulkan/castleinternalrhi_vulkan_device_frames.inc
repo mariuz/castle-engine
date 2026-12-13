@@ -2002,6 +2002,15 @@ var
   SeverityTag, TypeTag, FormattedEntry: String;
   Idx: Integer;
 begin
+  { MoltenVK emits a benign non-error 'mvk-warn' on every TRIANGLE_LIST PSO creation because
+    Apple Metal hardware always leaves index-cut primitive restart enabled while Vulkan mandates
+    primitiveRestartEnable = VK_FALSE on list topologies (VUID-00428). Ignore it so macOS
+    validation counters and logs reflect actionable diagnostics only. }
+  if ((ASeverity and VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) = 0) and
+     (AMessageIdName = 'mvk-warn') and
+     (Pos('Metal does not support disabling primitive restart', AMessage) > 0) then
+    Exit;
+
   if (ASeverity and VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) <> 0 then
     SeverityTag := 'ERROR'
   else if (ASeverity and VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) <> 0 then

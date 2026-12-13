@@ -365,6 +365,9 @@ type
     CompareOp: TRHICompareOp;
     MinLod: Single;
     MaxLod: Single;
+    class function DefaultLinearClamp(const AMaxLod: Single = 0.0;
+      const AMipFilter: TRHISamplerFilter = sfLinear): TRHISamplerDesc; static;
+    class function DefaultNearestClamp(const AMaxLod: Single = 0.0): TRHISamplerDesc; static;
   end;
 
   { Vertex Input Layout }
@@ -417,6 +420,11 @@ type
     Count: Cardinal;
     StageFlags: TRHIShaderStageFlags;
     BindingFlags: TRHIDescriptorBindingFlags;
+    class function Create(const ABinding: Cardinal;
+      const ADescriptorType: TRHIDescriptorType;
+      const AStageFlags: TRHIShaderStageFlags;
+      const ACount: Cardinal = 1;
+      const ABindingFlags: TRHIDescriptorBindingFlags = []): TRHIDescriptorBindingDesc; static;
   end;
 
   { Graphics Pipeline State Object (PSO) Description }

@@ -738,13 +738,7 @@ var
 begin
   SetLength(Bindings, Length(ATypes));
   for I := 0 to High(ATypes) do
-  begin
-    FillChar(Bindings[I], SizeOf(TRHIDescriptorBindingDesc), 0);
-    Bindings[I].Binding := Cardinal(I);
-    Bindings[I].DescriptorType := ATypes[I];
-    Bindings[I].Count := 1;
-    Bindings[I].StageFlags := AStageFlags;
-  end;
+    Bindings[I] := TRHIDescriptorBindingDesc.Create(Cardinal(I), ATypes[I], AStageFlags);
   Result := ADevice.CreateDescriptorSetLayout(Bindings);
 end;
 
@@ -776,21 +770,10 @@ end;
 
 function CreateLinearClampSampler(const ADevice: TRHIDevice;
   const AMaxLod: Single = 0.0): TRHISampler;
-var
-  SamplerDesc: TRHISamplerDesc;
 begin
   if ADevice = nil then
     Exit(nil);
-  FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-  SamplerDesc.MinFilter := sfLinear;
-  SamplerDesc.MagFilter := sfLinear;
-  SamplerDesc.MipFilter := sfLinear;
-  SamplerDesc.AddressModeU := amClampToEdge;
-  SamplerDesc.AddressModeV := amClampToEdge;
-  SamplerDesc.AddressModeW := amClampToEdge;
-  SamplerDesc.MaxAnisotropy := 1.0;
-  SamplerDesc.MaxLod := AMaxLod;
-  Result := ADevice.CreateSampler(SamplerDesc);
+  Result := ADevice.CreateSampler(TRHISamplerDesc.DefaultLinearClamp(AMaxLod));
 end;
 
 procedure InitGraphicsPipelineDescDefaults(out ADesc: TRHIGraphicsPipelineDesc);
@@ -1103,12 +1086,9 @@ begin
   UseBindlessFlags := (FDevice = nil) or FDevice.SupportsBindlessTextures;
   EffectiveUpdateAfterBind := UseBindlessFlags and FSupportsUpdateAfterBind;
 
-  FillChar(Bindings, SizeOf(Bindings), 0);
   { Binding 0: Bindless Combined Image Sampler Array }
-  Bindings[0].Binding := 0;
-  Bindings[0].DescriptorType := dtCombinedImageSampler;
-  Bindings[0].Count := FCapacity;
-  Bindings[0].StageFlags := [ssVertex, ssFragment, ssCompute];
+  Bindings[0] := TRHIDescriptorBindingDesc.Create(
+    0, dtCombinedImageSampler, [ssVertex, ssFragment, ssCompute], FCapacity);
   if UseBindlessFlags then
   begin
     Bindings[0].BindingFlags := [dbfPartiallyBound, dbfUpdateUnusedWhilePending];
@@ -1117,10 +1097,8 @@ begin
   end;
 
   { Binding 1: Multi-Material Storage Buffer (CastleBindlessMaterialsBlock) }
-  Bindings[1].Binding := 1;
-  Bindings[1].DescriptorType := dtStorageBuffer;
-  Bindings[1].Count := 1;
-  Bindings[1].StageFlags := [ssVertex, ssFragment, ssCompute];
+  Bindings[1] := TRHIDescriptorBindingDesc.Create(
+    1, dtStorageBuffer, [ssVertex, ssFragment, ssCompute]);
   if UseBindlessFlags then
     Bindings[1].BindingFlags := [dbfPartiallyBound];
 
@@ -3363,23 +3341,13 @@ end;
 
 procedure TCastleVulkanComputeCuller.EnsureHiZPipelineCreated;
 var
-  SamplerDesc: TRHISamplerDesc;
   ShaderGen: TCastleShaderGeneratorRHI;
   HiZGLSL: String;
 begin
   if (FDevice = nil) or (FHiZDownsamplePipeline <> nil) then
     Exit;
 
-  FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-  SamplerDesc.MinFilter := sfNearest;
-  SamplerDesc.MagFilter := sfNearest;
-  SamplerDesc.MipFilter := sfNearest;
-  SamplerDesc.AddressModeU := amClampToEdge;
-  SamplerDesc.AddressModeV := amClampToEdge;
-  SamplerDesc.AddressModeW := amClampToEdge;
-  SamplerDesc.MaxAnisotropy := 1.0;
-  SamplerDesc.MaxLod := 1000.0;
-  FHiZSampler := FDevice.CreateSampler(SamplerDesc);
+  FHiZSampler := FDevice.CreateSampler(TRHISamplerDesc.DefaultNearestClamp(1000.0));
 
   FHiZDescriptorLayout := CreateDescriptorLayoutFromTypes(FDevice, [ssCompute],
     [dtCombinedImageSampler, dtStorageImage]);

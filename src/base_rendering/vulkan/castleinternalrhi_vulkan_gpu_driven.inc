@@ -415,7 +415,6 @@ const
     '  outColor = vec4(rgb + m.EmissiveColor.rgb, col.a);' + LineEnding +
     '}';
 var
-  Bindings: array[0..1] of TRHIDescriptorBindingDesc;
   Cap: Cardinal;
   NeedRebind: Boolean;
 begin
@@ -451,18 +450,9 @@ begin
   end;
 
   if FSceneLayout = nil then
-  begin
-    FillChar(Bindings, SizeOf(Bindings), 0);
-    Bindings[0].Binding := 0;
-    Bindings[0].DescriptorType := dtUniformBuffer;
-    Bindings[0].Count := 1;
-    Bindings[0].StageFlags := [ssVertex, ssFragment];
-    Bindings[1].Binding := 1;
-    Bindings[1].DescriptorType := dtStorageBuffer;
-    Bindings[1].Count := 1;
-    Bindings[1].StageFlags := [ssVertex];
-    FSceneLayout := FDevice.CreateDescriptorSetLayout(Bindings);
-  end;
+    FSceneLayout := FDevice.CreateDescriptorSetLayout([
+      TRHIDescriptorBindingDesc.Create(0, dtUniformBuffer, [ssVertex, ssFragment]),
+      TRHIDescriptorBindingDesc.Create(1, dtStorageBuffer, [ssVertex])]);
 
   if FSceneDescriptorSet = nil then
   begin

@@ -490,7 +490,6 @@ end;
 procedure TCastleVulkanShadowAtlas.EnsureAtlasResourcesCreated;
 var
   TexDesc: TRHITextureDesc;
-  SamplerDesc: TRHISamplerDesc;
 begin
   if FDevice = nil then Exit;
 
@@ -506,18 +505,7 @@ begin
   end;
 
   if FShadowAtlasSampler = nil then
-  begin
-    FillChar(SamplerDesc, SizeOf(SamplerDesc), 0);
-    SamplerDesc.MinFilter := sfLinear;
-    SamplerDesc.MagFilter := sfLinear;
-    SamplerDesc.MipFilter := sfNearest;
-    SamplerDesc.AddressModeU := amClampToEdge;
-    SamplerDesc.AddressModeV := amClampToEdge;
-    SamplerDesc.AddressModeW := amClampToEdge;
-    SamplerDesc.MaxAnisotropy := 1.0;
-    SamplerDesc.MaxLod := 0.0;
-    FShadowAtlasSampler := FDevice.CreateSampler(SamplerDesc);
-  end;
+    FShadowAtlasSampler := FDevice.CreateSampler(TRHISamplerDesc.DefaultLinearClamp(0.0, sfNearest));
 
   if FCascadeUniformBuffer = nil then
     FCascadeUniformBuffer := FDevice.CreateBuffer(TRHIBufferDesc.Create(
