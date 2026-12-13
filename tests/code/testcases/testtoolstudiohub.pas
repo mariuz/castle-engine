@@ -44,11 +44,30 @@ uses
 procedure TTestToolStudioHub.TestFullStudioCatalogCategoriesMultiTokenSearchAndPhaseLookup;
 var
   Cat: TStudioHubCategory;
-  Matches: TStudioCatalogEntryArray;
+  AllEntries, Matches: TStudioCatalogEntryArray;
   Entry: TStudioCatalogEntry;
+  SeenIds: TStringList;
+  I: Integer;
 begin
-  { Verify all 96 Horizon 2-11 studios are indexed across all 6 domain categories }
+  { Verify all 220 registered studios have unique IDs and populate all 6 domain categories }
+  AllEntries := TStudioHubManager.AllStudios;
+  AssertEquals(220, Length(AllEntries));
   AssertEquals(220, TStudioHubManager.StudioCount);
+
+  SeenIds := TStringList.Create;
+  try
+    SeenIds.Sorted := True;
+    SeenIds.Duplicates := dupError;
+    for I := 0 to High(AllEntries) do
+    begin
+      AssertTrue(AllEntries[I].StudioId <> '');
+      AssertTrue(AllEntries[I].Title <> '');
+      SeenIds.Add(LowerCase(AllEntries[I].StudioId));
+    end;
+    AssertEquals(220, SeenIds.Count);
+  finally
+    FreeAndNil(SeenIds);
+  end;
 
   for Cat in TStudioHubCategory do
   begin

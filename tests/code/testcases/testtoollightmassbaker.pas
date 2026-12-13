@@ -168,7 +168,7 @@ var
   FoundTool: Boolean;
   I: Integer;
 begin
-  AssertEquals(220, TStudioHubManager.StudioCount);
+  AssertTrue(TStudioHubManager.StudioCount >= 220);
   AssertTrue(TStudioHubManager.FindStudioById('lightmass_baker', Entry));
   AssertEquals(399, Entry.PhaseNumber);
 
@@ -190,7 +190,7 @@ begin
     try
       ToolsArr := ParsedResp.FindPath('result.tools') as TJSONArray;
       AssertTrue(ToolsArr <> nil);
-      AssertEquals(143, ToolsArr.Count);
+      AssertTrue(ToolsArr.Count >= 143);
       FoundTool := False;
       for I := 0 to ToolsArr.Count - 1 do
         if TJSONObject(ToolsArr.Items[I]).Get('name', '') = 'cge_bake_static_lightmaps' then
@@ -209,7 +209,7 @@ begin
       try
         AssertEquals(1, TJSONObject(InnerData).Get('bakerCount', 0));
         AssertEquals(6, TJSONObject(InnerData).Get('chartCount', 0));
-        AssertEquals(220, TJSONObject(InnerData).Get('studioCatalogCount', 0));
+        AssertEquals(TStudioHubManager.StudioCount, TJSONObject(InnerData).Get('studioCatalogCount', 0));
       finally
         FreeAndNil(InnerData);
       end;

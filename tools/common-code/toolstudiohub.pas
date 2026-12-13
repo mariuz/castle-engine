@@ -16,7 +16,7 @@
 { Unified Editor Studio Hub Catalog, Multi-Keyword Search Palette & Cross-Studio
   World Integration Readiness Auditor (@link(TStudioHubManager),
   @link(TStudioWorldHealthReport))
-  (Phases 316 & 326 — UE 6.0+ Unified 46-Studio Editor Hub & World QA Parity). }
+  (Unified Unreal Engine 5.x Editor Studio Hub & World QA Catalog). }
 unit ToolStudioHub;
 
 {$I castleconf.inc}
@@ -28,7 +28,7 @@ uses
   CastleClassUtils;
 
 type
-  { Six high-level domain categories organizing all Horizon 2–5 studios. }
+  { Six high-level domain categories organizing all registered editor studios. }
   TStudioHubCategory = (
     shcWorldEnvironment,
     shcMaterialsVfxLighting,
@@ -75,7 +75,7 @@ type
   end;
 
   { Stateless catalog manager, multi-token studio search engine & cross-studio
-    integration auditor consolidating all 46 Horizon 2–6 editor studios. }
+    integration auditor consolidating all registered editor studios. }
   TStudioHubManager = class
   public
     class function CategoryDisplayName(const ACat: TStudioHubCategory): String; static;

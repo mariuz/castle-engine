@@ -733,8 +733,6 @@ type
       MenuTreeViewItemDrop3DReviewPin: TMenuItem;
       ButtonReviewPins: TSpeedButton;
       FShowAnnotationPinsOverlay: Boolean;
-      MenuTreeViewItemPrefabOverrides: TMenuItem;
-      ButtonPrefabOverrides: TSpeedButton;
       { Phase 286: Inline TCastleBehavior Inspector Cards & World Partition Minimap }
       PanelAttachedBehaviors: TPanel;
       PanelAttachedBehaviorsHeader: TPanel;
@@ -748,436 +746,9 @@ type
       FQuickBehaviorClasses: TRegisteredBehaviorEntryArray;
       FAttachedBehaviorCardObjects: array of TCastleBehavior;
       ButtonWorldMinimap: TSpeedButton;
-      MenuTreeViewItemWorldMinimap: TMenuItem;
       FShowStreamingZonesOverlay: Boolean;
-      ButtonSequencer: TSpeedButton;
-      MenuTreeViewItemSequencer: TMenuItem;
-      ButtonStateGraph: TSpeedButton;
-      MenuTreeViewItemStateGraph: TMenuItem;
-      ButtonParticleStudio: TSpeedButton;
-      MenuTreeViewItemParticleStudio: TMenuItem;
-      ButtonNavNetwork: TSpeedButton;
-      MenuTreeViewItemNavNetwork: TMenuItem;
-      ButtonAudioMixer: TSpeedButton;
-      MenuTreeViewItemAudioMixer: TMenuItem;
-      ButtonAssetGraph: TSpeedButton;
-      MenuTreeViewItemAssetGraph: TMenuItem;
-      ButtonPostProcess: TSpeedButton;
-      MenuTreeViewItemPostProcess: TMenuItem;
-      ButtonLocalization: TSpeedButton;
-      MenuTreeViewItemLocalization: TMenuItem;
-      ButtonResponsiveSim: TSpeedButton;
-      MenuTreeViewItemResponsiveSim: TMenuItem;
-      ButtonVariantManager: TSpeedButton;
-      MenuTreeViewItemVariantManager: TMenuItem;
-      ButtonSplineStudio: TSpeedButton;
-      MenuTreeViewItemSplineStudio: TMenuItem;
-      ButtonDecalStudio: TSpeedButton;
-      MenuTreeViewItemDecalStudio: TMenuItem;
-      ButtonTimeOfDayStudio: TSpeedButton;
-      MenuTreeViewItemTimeOfDayStudio: TMenuItem;
-      ButtonDataTableStudio: TSpeedButton;
-      MenuTreeViewItemDataTableStudio: TMenuItem;
-      ButtonModularSnap: TSpeedButton;
-      MenuTreeViewItemModularSnap: TMenuItem;
-      ButtonDialogueQuest: TSpeedButton;
-      MenuTreeViewItemDialogueQuest: TMenuItem;
-      ButtonFoliageBiome: TSpeedButton;
-      MenuTreeViewItemFoliageBiome: TMenuItem;
-      ButtonIkRig: TSpeedButton;
-      MenuTreeViewItemIkRig: TMenuItem;
-      ButtonDestructible: TSpeedButton;
-      MenuTreeViewItemDestructible: TMenuItem;
-      ButtonFrameProfiler: TSpeedButton;
-      MenuTreeViewItemFrameProfiler: TMenuItem;
-      ButtonMaterialGraph: TSpeedButton;
-      MenuTreeViewItemMaterialGraph: TMenuItem;
-      ButtonWaterStudio: TSpeedButton;
-      MenuTreeViewItemWaterStudio: TMenuItem;
-      ButtonCsgStudio: TSpeedButton;
-      MenuTreeViewItemCsgStudio: TMenuItem;
-      ButtonAbilityStudio: TSpeedButton;
-      MenuTreeViewItemAbilityStudio: TMenuItem;
-      ButtonInputStudio: TSpeedButton;
-      MenuTreeViewItemInputStudio: TMenuItem;
-      ButtonVirtualCamera: TSpeedButton;
-      MenuTreeViewItemVirtualCamera: TMenuItem;
-      ButtonClothStudio: TSpeedButton;
-      MenuTreeViewItemClothStudio: TMenuItem;
-      ButtonUtilityAi: TSpeedButton;
-      MenuTreeViewItemUtilityAi: TMenuItem;
-      ButtonSaveReplay: TSpeedButton;
-      MenuTreeViewItemSaveReplay: TMenuItem;
       ButtonStudioHub: TSpeedButton;
-      MenuTreeViewItemStudioHub: TMenuItem;
-      ButtonVehicleStudio: TSpeedButton;
-      MenuTreeViewItemVehicleStudio: TMenuItem;
-      ButtonBlendMontage: TSpeedButton;
-      MenuTreeViewItemBlendMontage: TMenuItem;
-      ButtonEqsStudio: TSpeedButton;
-      MenuTreeViewItemEqsStudio: TMenuItem;
-      ButtonInventoryStudio: TSpeedButton;
-      MenuTreeViewItemInventoryStudio: TMenuItem;
-      ButtonNetcodeStudio: TSpeedButton;
-      MenuTreeViewItemNetcodeStudio: TMenuItem;
-      ButtonMetaSoundStudio: TSpeedButton;
-      MenuTreeViewItemMetaSoundStudio: TMenuItem;
-      ButtonTilemapStudio: TSpeedButton;
-      MenuTreeViewItemTilemapStudio: TMenuItem;
-      ButtonVolumetricStudio: TSpeedButton;
-      MenuTreeViewItemVolumetricStudio: TMenuItem;
-      ButtonGeometryScript: TSpeedButton;
-      MenuTreeViewItemGeometryScript: TMenuItem;
-      ButtonPlaytestGauntlet: TSpeedButton;
-      MenuTreeViewItemPlaytestGauntlet: TMenuItem;
-      ButtonMotionMatching: TSpeedButton;
-      MenuTreeViewItemMotionMatching: TMenuItem;
-      ButtonMassEntity: TSpeedButton;
-      MenuTreeViewItemMassEntity: TMenuItem;
-      ButtonVoxelStudio: TSpeedButton;
-      MenuTreeViewItemVoxelStudio: TMenuItem;
-      ButtonFluidStudio: TSpeedButton;
-      MenuTreeViewItemFluidStudio: TMenuItem;
-      ButtonRagdollStudio: TSpeedButton;
-      MenuTreeViewItemRagdollStudio: TMenuItem;
-      ButtonCommonUiStudio: TSpeedButton;
-      MenuTreeViewItemCommonUiStudio: TMenuItem;
-      ButtonHlodStudio: TSpeedButton;
-      MenuTreeViewItemHlodStudio: TMenuItem;
-      ButtonRibbonStudio: TSpeedButton;
-      MenuTreeViewItemRibbonStudio: TMenuItem;
-      ButtonSettlementStudio: TSpeedButton;
-      MenuTreeViewItemSettlementStudio: TMenuItem;
-      ButtonTelemetryInsights: TSpeedButton;
-      MenuTreeViewItemTelemetryInsights: TMenuItem;
-      ButtonStateTree: TSpeedButton;
-      MenuTreeViewItemStateTree: TMenuItem;
-      ButtonControlRig: TSpeedButton;
-      MenuTreeViewItemControlRig: TMenuItem;
-      ButtonSpringArm: TSpeedButton;
-      MenuTreeViewItemSpringArm: TMenuItem;
-      ButtonErosionStudio: TSpeedButton;
-      MenuTreeViewItemErosionStudio: TMenuItem;
-      ButtonMegaLights: TSpeedButton;
-      MenuTreeViewItemMegaLights: TMenuItem;
-      ButtonGameplayCue: TSpeedButton;
-      MenuTreeViewItemGameplayCue: TMenuItem;
-      ButtonDataLayers: TSpeedButton;
-      MenuTreeViewItemDataLayers: TMenuItem;
-      ButtonJiggleBone: TSpeedButton;
-      MenuTreeViewItemJiggleBone: TMenuItem;
-      ButtonSoundscape: TSpeedButton;
-      MenuTreeViewItemSoundscape: TMenuItem;
-      ButtonRegressionHarness: TSpeedButton;
-      MenuTreeViewItemRegressionHarness: TMenuItem;
-      ButtonChooserTable: TSpeedButton;
-      MenuTreeViewItemChooserTable: TMenuItem;
-      ButtonGroomStudio: TSpeedButton;
-      MenuTreeViewItemGroomStudio: TMenuItem;
-      ButtonTraversalStudio: TSpeedButton;
-      MenuTreeViewItemTraversalStudio: TMenuItem;
-      ButtonRvtStudio: TSpeedButton;
-      MenuTreeViewItemRvtStudio: TMenuItem;
-      ButtonMoverStudio: TSpeedButton;
-      MenuTreeViewItemMoverStudio: TMenuItem;
-      ButtonCameraRail: TSpeedButton;
-      MenuTreeViewItemCameraRail: TMenuItem;
-      ButtonMeshletStudio: TSpeedButton;
-      MenuTreeViewItemMeshletStudio: TMenuItem;
-      ButtonTetSoftBody: TSpeedButton;
-      MenuTreeViewItemTetSoftBody: TMenuItem;
-      ButtonMassTraffic: TSpeedButton;
-      MenuTreeViewItemMassTraffic: TMenuItem;
-      ButtonLiveCookAuditor: TSpeedButton;
-      MenuTreeViewItemLiveCookAuditor: TMenuItem;
-      ButtonSurfaceGiStudio: TSpeedButton;
-      MenuTreeViewItemSurfaceGiStudio: TMenuItem;
-      ButtonContextualAnim: TSpeedButton;
-      MenuTreeViewItemContextualAnim: TMenuItem;
-      ButtonTargetingStudio: TSpeedButton;
-      MenuTreeViewItemTargetingStudio: TMenuItem;
-      ButtonMutableStudio: TSpeedButton;
-      MenuTreeViewItemMutableStudio: TMenuItem;
-      ButtonRiverStudio: TSpeedButton;
-      MenuTreeViewItemRiverStudio: TMenuItem;
-      ButtonOccluderFader: TSpeedButton;
-      MenuTreeViewItemOccluderFader: TMenuItem;
-      ButtonGameplayDebugger: TSpeedButton;
-      MenuTreeViewItemGameplayDebugger: TMenuItem;
-      ButtonWindStudio: TSpeedButton;
-      MenuTreeViewItemWindStudio: TMenuItem;
-      ButtonPreloadStudio: TSpeedButton;
-      MenuTreeViewItemPreloadStudio: TMenuItem;
-      ButtonCollabPresence: TSpeedButton;
-      MenuTreeViewItemCollabPresence: TMenuItem;
-      ButtonSubstrateStudio: TSpeedButton;
-      MenuTreeViewItemSubstrateStudio: TMenuItem;
-      ButtonFireGrid2D: TSpeedButton;
-      MenuTreeViewItemFireGrid2D: TMenuItem;
-      ButtonGameplayMessenger: TSpeedButton;
-      MenuTreeViewItemGameplayMessenger: TMenuItem;
-      ButtonOctahedralImpostor: TSpeedButton;
-      MenuTreeViewItemOctahedralImpostor: TMenuItem;
-      ButtonPoseSnapshot: TSpeedButton;
-      MenuTreeViewItemPoseSnapshot: TMenuItem;
-      ButtonMacroRecorder: TSpeedButton;
-      MenuTreeViewItemMacroRecorder: TMenuItem;
-      ButtonGravityField: TSpeedButton;
-      MenuTreeViewItemGravityField: TMenuItem;
-      ButtonCloudShadows: TSpeedButton;
-      MenuTreeViewItemCloudShadows: TMenuItem;
-      ButtonPrefabDiffMerge: TSpeedButton;
-      MenuTreeViewItemPrefabDiffMerge: TMenuItem;
-      ButtonBallisticStudio: TSpeedButton;
-      MenuTreeViewItemBallisticStudio: TMenuItem;
-      ButtonAcousticSpace: TSpeedButton;
-      MenuTreeViewItemAcousticSpace: TMenuItem;
-      ButtonBudgetTreemap: TSpeedButton;
-      MenuTreeViewItemBudgetTreemap: TMenuItem;
-      ButtonLodInstancing: TSpeedButton;
-      MenuTreeViewItemLodInstancing: TMenuItem;
-      ButtonShaderComplexity: TSpeedButton;
-      MenuTreeViewItemShaderComplexity: TMenuItem;
-      ButtonBlueprintEditor: TSpeedButton;
-      MenuTreeViewItemBlueprintEditor: TMenuItem;
-      ButtonPcgGraph: TSpeedButton;
-      MenuTreeViewItemPcgGraph: TMenuItem;
-      ButtonAnimBlueprint: TSpeedButton;
-      MenuTreeViewItemAnimBlueprint: TMenuItem;
-      ButtonBehaviorTree: TSpeedButton;
-      MenuTreeViewItemBehaviorTree: TMenuItem;
-      ButtonNiagaraStack: TSpeedButton;
-      MenuTreeViewItemNiagaraStack: TMenuItem;
-      ButtonWidgetAnim: TSpeedButton;
-      MenuTreeViewItemWidgetAnim: TMenuItem;
-      ButtonIkRetargeter: TSpeedButton;
-      MenuTreeViewItemIkRetargeter: TMenuItem;
-      ButtonPhysicsAsset: TSpeedButton;
-      MenuTreeViewItemPhysicsAsset: TMenuItem;
-      ButtonUvEditor: TSpeedButton;
-      MenuTreeViewItemUvEditor: TMenuItem;
-      ButtonLevelInstance: TSpeedButton;
-      MenuTreeViewItemLevelInstance: TMenuItem;
-      ButtonMaterialInstance: TSpeedButton;
-      MenuTreeViewItemMaterialInstance: TMenuItem;
-      ButtonMeshEditor: TSpeedButton;
-      MenuTreeViewItemMeshEditor: TMenuItem;
-      ButtonRecastNavMesh: TSpeedButton;
-      MenuTreeViewItemRecastNavMesh: TMenuItem;
-      ButtonLandscapeLayers: TSpeedButton;
-      MenuTreeViewItemLandscapeLayers: TMenuItem;
-      ButtonBlueprintScs: TSpeedButton;
-      MenuTreeViewItemBlueprintScs: TMenuItem;
-      ButtonVertexPaint: TSpeedButton;
-      MenuTreeViewItemVertexPaint: TMenuItem;
-      ButtonTakeRecorder: TSpeedButton;
-      MenuTreeViewItemTakeRecorder: TMenuItem;
-      ButtonInterchange: TSpeedButton;
-      MenuTreeViewItemInterchange: TMenuItem;
-      ButtonLightmassBaker: TSpeedButton;
-      MenuTreeViewItemLightmassBaker: TMenuItem;
-      ButtonRemoteControl: TSpeedButton;
-      MenuTreeViewItemRemoteControl: TMenuItem;
-      ButtonDockableWorkspace: TSpeedButton;
-      MenuTreeViewItemDockableWorkspace: TMenuItem;
-      ButtonSubEditorViewport: TSpeedButton;
-      MenuTreeViewItemSubEditorViewport: TMenuItem;
-      ButtonGltfSkinBinding: TSpeedButton;
-      MenuTreeViewItemGltfSkinBinding: TMenuItem;
-      ButtonX3DMeshBufferBinding: TSpeedButton;
-      MenuTreeViewItemX3DMeshBufferBinding: TMenuItem;
-      ButtonGlslEffectCodegen: TSpeedButton;
-      MenuTreeViewItemGlslEffectCodegen: TMenuItem;
       ButtonPieLiveGraphDebugger: TSpeedButton;
-      MenuTreeViewItemPieLiveGraphDebugger: TMenuItem;
-      ButtonGpuInstancedBatches: TSpeedButton;
-      MenuTreeViewItemGpuInstancedBatches: TMenuItem;
-      ButtonGpuNiagaraRenderer: TSpeedButton;
-      MenuTreeViewItemGpuNiagaraRenderer: TMenuItem;
-      ButtonAssetReferenceViewer: TSpeedButton;
-      MenuTreeViewItemAssetReferenceViewer: TMenuItem;
-      ButtonRhiComputeBridge: TSpeedButton;
-      MenuTreeViewItemRhiComputeBridge: TMenuItem;
-      ButtonMovieRenderQueue: TSpeedButton;
-      MenuTreeViewItemMovieRenderQueue: TMenuItem;
-      ButtonVirtualShadowMaps: TSpeedButton;
-      MenuTreeViewItemVirtualShadowMaps: TMenuItem;
-      ButtonPcgBiomeCore: TSpeedButton;
-      MenuTreeViewItemPcgBiomeCore: TMenuItem;
-      ButtonChaosVisualDebugger: TSpeedButton;
-      MenuTreeViewItemChaosVisualDebugger: TMenuItem;
-      ButtonMetaHumanRigLogic: TSpeedButton;
-      MenuTreeViewItemMetaHumanRigLogic: TMenuItem;
-      ButtonModularControlRig: TSpeedButton;
-      MenuTreeViewItemModularControlRig: TMenuItem;
-      ButtonGameplayCameraSystem: TSpeedButton;
-      MenuTreeViewItemGameplayCameraSystem: TMenuItem;
-      ButtonZenDdcIoStore: TSpeedButton;
-      MenuTreeViewItemZenDdcIoStore: TMenuItem;
-      ButtonPixelStreaming2: TSpeedButton;
-      MenuTreeViewItemPixelStreaming2: TMenuItem;
-      ButtonFunctionalTestFrontend: TSpeedButton;
-      MenuTreeViewItemFunctionalTestFrontend: TMenuItem;
-      ButtonDataflowFracture: TSpeedButton;
-      MenuTreeViewItemDataflowFracture: TMenuItem;
-      ButtonChaosClothPanel: TSpeedButton;
-      MenuTreeViewItemChaosClothPanel: TMenuItem;
-      ButtonNaniteTessellation: TSpeedButton;
-      MenuTreeViewItemNaniteTessellation: TMenuItem;
-      ButtonHeterogeneousVolumes: TSpeedButton;
-      MenuTreeViewItemHeterogeneousVolumes: TMenuItem;
-      ButtonSkeletalDeformerMl: TSpeedButton;
-      MenuTreeViewItemSkeletalDeformerMl: TMenuItem;
-      ButtonNDisplayIcvfx: TSpeedButton;
-      MenuTreeViewItemNDisplayIcvfx: TMenuItem;
-      ButtonDmxLightingConsole: TSpeedButton;
-      MenuTreeViewItemDmxLightingConsole: TMenuItem;
-      ButtonZoneGraphSmartObjects: TSpeedButton;
-      MenuTreeViewItemZoneGraphSmartObjects: TMenuItem;
-      ButtonWorldPartition2dGrid: TSpeedButton;
-      MenuTreeViewItemWorldPartition2dGrid: TMenuItem;
-      ButtonUnrealHordeUba: TSpeedButton;
-      MenuTreeViewItemUnrealHordeUba: TMenuItem;
-      ButtonUsdStageLayer: TSpeedButton;
-      MenuTreeViewItemUsdStageLayer: TMenuItem;
-      ButtonComposurePlate: TSpeedButton;
-      MenuTreeViewItemComposurePlate: TMenuItem;
-      ButtonMotionDesignCloner: TSpeedButton;
-      MenuTreeViewItemMotionDesignCloner: TMenuItem;
-      ButtonChaosModularVehicle: TSpeedButton;
-      MenuTreeViewItemChaosModularVehicle: TMenuItem;
-      ButtonWaterBuoyancyPontoons: TSpeedButton;
-      MenuTreeViewItemWaterBuoyancyPontoons: TMenuItem;
-      ButtonNiagaraFluidsGrid3d: TSpeedButton;
-      MenuTreeViewItemNiagaraFluidsGrid3d: TMenuItem;
-      ButtonMassAvoidanceLod: TSpeedButton;
-      MenuTreeViewItemMassAvoidanceLod: TMenuItem;
-      ButtonMotionWarpingWindows: TSpeedButton;
-      MenuTreeViewItemMotionWarpingWindows: TMenuItem;
-      ButtonWidgetReflectorSlate: TSpeedButton;
-      MenuTreeViewItemWidgetReflectorSlate: TMenuItem;
-      ButtonZenCookOnTheFly: TSpeedButton;
-      MenuTreeViewItemZenCookOnTheFly: TMenuItem;
-      ButtonPathTracerReference: TSpeedButton;
-      MenuTreeViewItemPathTracerReference: TMenuItem;
-      ButtonLandscapeGrassWpo: TSpeedButton;
-      MenuTreeViewItemLandscapeGrassWpo: TMenuItem;
-      ButtonRbfPoseDriver: TSpeedButton;
-      MenuTreeViewItemRbfPoseDriver: TMenuItem;
-      ButtonAudioInsightsModulation: TSpeedButton;
-      MenuTreeViewItemAudioInsightsModulation: TMenuItem;
-      ButtonNavMeshInvokerPool: TSpeedButton;
-      MenuTreeViewItemNavMeshInvokerPool: TMenuItem;
-      ButtonDataValidationGate: TSpeedButton;
-      MenuTreeViewItemDataValidationGate: TMenuItem;
-      ButtonPcgSubdivisionGrammar: TSpeedButton;
-      MenuTreeViewItemPcgSubdivisionGrammar: TMenuItem;
-      ButtonSequencerTimeWarpLayers: TSpeedButton;
-      MenuTreeViewItemSequencerTimeWarpLayers: TMenuItem;
-      ButtonLumenCardAtlas: TSpeedButton;
-      MenuTreeViewItemLumenCardAtlas: TMenuItem;
-      ButtonMemoryInsightsLlm: TSpeedButton;
-      MenuTreeViewItemMemoryInsightsLlm: TMenuItem;
-      ButtonSvtVirtualTexturePool: TSpeedButton;
-      MenuTreeViewItemSvtVirtualTexturePool: TMenuItem;
-      ButtonChaosCachePlayer: TSpeedButton;
-      MenuTreeViewItemChaosCachePlayer: TMenuItem;
-      ButtonNaniteSkeletalSkinning: TSpeedButton;
-      MenuTreeViewItemNaniteSkeletalSkinning: TMenuItem;
-      ButtonPsoPrecacheBundling: TSpeedButton;
-      MenuTreeViewItemPsoPrecacheBundling: TMenuItem;
-      ButtonInstancedStructBag: TSpeedButton;
-      MenuTreeViewItemInstancedStructBag: TMenuItem;
-      ButtonModelingCageBaker: TSpeedButton;
-      MenuTreeViewItemModelingCageBaker: TMenuItem;
-      ButtonAnimNextSchedule: TSpeedButton;
-      MenuTreeViewItemAnimNextSchedule: TMenuItem;
-      ButtonColorCorrectRegions: TSpeedButton;
-      MenuTreeViewItemColorCorrectRegions: TMenuItem;
-      ButtonElectraImgMediaExr: TSpeedButton;
-      MenuTreeViewItemElectraImgMediaExr: TMenuItem;
-      ButtonAssetAuditPakchunk: TSpeedButton;
-      MenuTreeViewItemAssetAuditPakchunk: TMenuItem;
-      ButtonDaySequenceVault: TSpeedButton;
-      MenuTreeViewItemDaySequenceVault: TMenuItem;
-      ButtonMetaHumanAnimatorSolve: TSpeedButton;
-      MenuTreeViewItemMetaHumanAnimatorSolve: TMenuItem;
-      ButtonTextureGraphBaker: TSpeedButton;
-      MenuTreeViewItemTextureGraphBaker: TMenuItem;
-      ButtonRewindDebuggerTrace: TSpeedButton;
-      MenuTreeViewItemRewindDebuggerTrace: TMenuItem;
-      ButtonSwitchboardConcert: TSpeedButton;
-      MenuTreeViewItemSwitchboardConcert: TMenuItem;
-      ButtonNetworkInsightsPushModel: TSpeedButton;
-      MenuTreeViewItemNetworkInsightsPushModel: TMenuItem;
-      ButtonPixelInspectorRdg: TSpeedButton;
-      MenuTreeViewItemPixelInspectorRdg: TMenuItem;
-      ButtonPcgGpuComputeHlsl: TSpeedButton;
-      MenuTreeViewItemPcgGpuComputeHlsl: TMenuItem;
-      ButtonMaterialAnalyzerVgpr: TSpeedButton;
-      MenuTreeViewItemMaterialAnalyzerVgpr: TMenuItem;
-      ButtonProjectLauncherDlc: TSpeedButton;
-      MenuTreeViewItemProjectLauncherDlc: TMenuItem;
-      ButtonAnimationWarping: TSpeedButton;
-      MenuTreeViewItemAnimationWarping: TMenuItem;
-      ButtonSkeletalMergeAnimSharing: TSpeedButton;
-      MenuTreeViewItemSkeletalMergeAnimSharing: TMenuItem;
-      ButtonSubstrateGlintLut: TSpeedButton;
-      MenuTreeViewItemSubstrateGlintLut: TMenuItem;
-      ButtonSparseVolumeTexVdb: TSpeedButton;
-      MenuTreeViewItemSparseVolumeTexVdb: TMenuItem;
-      ButtonChaosFleshMuscles: TSpeedButton;
-      MenuTreeViewItemChaosFleshMuscles: TMenuItem;
-      ButtonAudioMotorSimRpm: TSpeedButton;
-      MenuTreeViewItemAudioMotorSimRpm: TMenuItem;
-      ButtonChaosNetworkedPhysics: TSpeedButton;
-      MenuTreeViewItemChaosNetworkedPhysics: TMenuItem;
-      ButtonCameraLensFileFiz: TSpeedButton;
-      MenuTreeViewItemCameraLensFileFiz: TMenuItem;
-      ButtonRigVmBytecodeOpt: TSpeedButton;
-      MenuTreeViewItemRigVmBytecodeOpt: TMenuItem;
-      ButtonCsvProfilerPerfReport: TSpeedButton;
-      MenuTreeViewItemCsvProfilerPerfReport: TMenuItem;
-      ButtonTemporalSuperRes: TSpeedButton;
-      MenuTreeViewItemTemporalSuperRes: TMenuItem;
-      ButtonFastGeoStreaming: TSpeedButton;
-      MenuTreeViewItemFastGeoStreaming: TMenuItem;
-      ButtonLumenHwrtHitLighting: TSpeedButton;
-      MenuTreeViewItemLumenHwrtHitLighting: TMenuItem;
-      ButtonGasPredictionKey: TSpeedButton;
-      MenuTreeViewItemGasPredictionKey: TMenuItem;
-      ButtonControlRigPhysics: TSpeedButton;
-      MenuTreeViewItemControlRigPhysics: TMenuItem;
-      ButtonCommonLoadingScreen: TSpeedButton;
-      MenuTreeViewItemCommonLoadingScreen: TMenuItem;
-      ButtonMassReplicationBubble: TSpeedButton;
-      MenuTreeViewItemMassReplicationBubble: TMenuItem;
-      ButtonDynamicMeshBvhSculpt: TSpeedButton;
-      MenuTreeViewItemDynamicMeshBvhSculpt: TMenuItem;
-      ButtonChaosVehicleAeroTherm: TSpeedButton;
-      MenuTreeViewItemChaosVehicleAeroTherm: TMenuItem;
-      ButtonAutomationDriverSlate: TSpeedButton;
-      MenuTreeViewItemAutomationDriverSlate: TMenuItem;
-      ButtonMovieRenderGraph: TSpeedButton;
-      MenuTreeViewItemMovieRenderGraph: TMenuItem;
-      ButtonLiveLinkHubRouter: TSpeedButton;
-      MenuTreeViewItemLiveLinkHubRouter: TMenuItem;
-      ButtonCharacterTrajectoryPred: TSpeedButton;
-      MenuTreeViewItemCharacterTrajectoryPred: TMenuItem;
-      ButtonMetaSoundBuilderGraph: TSpeedButton;
-      MenuTreeViewItemMetaSoundBuilderGraph: TMenuItem;
-      ButtonLandscapePatchStack: TSpeedButton;
-      MenuTreeViewItemLandscapePatchStack: TMenuItem;
-      ButtonNiagaraVectorVmSimd: TSpeedButton;
-      MenuTreeViewItemNiagaraVectorVmSimd: TMenuItem;
-      ButtonEnhancedInputComboAudit: TSpeedButton;
-      MenuTreeViewItemEnhancedInputComboAudit: TMenuItem;
-      ButtonSlatePostBufferBlur: TSpeedButton;
-      MenuTreeViewItemSlatePostBufferBlur: TMenuItem;
-      ButtonTaskGraphSchedulerProf: TSpeedButton;
-      MenuTreeViewItemTaskGraphSchedulerProf: TMenuItem;
-      ButtonIoStoreOnDemandHttp: TSpeedButton;
-      MenuTreeViewItemIoStoreOnDemandHttp: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -1616,8 +1187,6 @@ type
     procedure MenuTreeViewItemDrop3DReviewPinClick(Sender: TObject);
     procedure ButtonReviewPinsClick(Sender: TObject);
     procedure ReviewPinsToggleOverlayCallback(const AVisible: Boolean);
-    procedure MenuTreeViewItemPrefabOverridesClick(Sender: TObject);
-    procedure ButtonPrefabOverridesClick(Sender: TObject);
     procedure RefreshAttachedBehaviorCards(const Selected: TComponentList; const SelectedCount: Integer);
     procedure RebuildQuickAddBehaviorPopup;
     procedure ButtonToggleBehaviorCardsClick(Sender: TObject);
@@ -1627,436 +1196,9 @@ type
     procedure ButtonInspectBehaviorCardClick(Sender: TObject);
     procedure ButtonRemoveBehaviorCardClick(Sender: TObject);
     procedure ButtonWorldMinimapClick(Sender: TObject);
-    procedure MenuTreeViewItemWorldMinimapClick(Sender: TObject);
-    procedure ButtonSequencerClick(Sender: TObject);
-    procedure MenuTreeViewItemSequencerClick(Sender: TObject);
     procedure SequencerRefreshViewportCallback;
-    procedure ButtonStateGraphClick(Sender: TObject);
-    procedure MenuTreeViewItemStateGraphClick(Sender: TObject);
-    procedure ButtonParticleStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemParticleStudioClick(Sender: TObject);
-    procedure ButtonNavNetworkClick(Sender: TObject);
-    procedure MenuTreeViewItemNavNetworkClick(Sender: TObject);
-    procedure ButtonAudioMixerClick(Sender: TObject);
-    procedure MenuTreeViewItemAudioMixerClick(Sender: TObject);
-    procedure ButtonAssetGraphClick(Sender: TObject);
-    procedure MenuTreeViewItemAssetGraphClick(Sender: TObject);
-    procedure ButtonPostProcessClick(Sender: TObject);
-    procedure MenuTreeViewItemPostProcessClick(Sender: TObject);
-    procedure ButtonLocalizationClick(Sender: TObject);
-    procedure MenuTreeViewItemLocalizationClick(Sender: TObject);
-    procedure ButtonResponsiveSimClick(Sender: TObject);
-    procedure MenuTreeViewItemResponsiveSimClick(Sender: TObject);
-    procedure ButtonVariantManagerClick(Sender: TObject);
-    procedure MenuTreeViewItemVariantManagerClick(Sender: TObject);
-    procedure ButtonSplineStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemSplineStudioClick(Sender: TObject);
-    procedure ButtonDecalStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemDecalStudioClick(Sender: TObject);
-    procedure ButtonTimeOfDayStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemTimeOfDayStudioClick(Sender: TObject);
-    procedure ButtonDataTableStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemDataTableStudioClick(Sender: TObject);
-    procedure ButtonModularSnapClick(Sender: TObject);
-    procedure MenuTreeViewItemModularSnapClick(Sender: TObject);
-    procedure ButtonDialogueQuestClick(Sender: TObject);
-    procedure MenuTreeViewItemDialogueQuestClick(Sender: TObject);
-    procedure ButtonFoliageBiomeClick(Sender: TObject);
-    procedure MenuTreeViewItemFoliageBiomeClick(Sender: TObject);
-    procedure ButtonIkRigClick(Sender: TObject);
-    procedure MenuTreeViewItemIkRigClick(Sender: TObject);
-    procedure ButtonDestructibleClick(Sender: TObject);
-    procedure MenuTreeViewItemDestructibleClick(Sender: TObject);
-    procedure ButtonFrameProfilerClick(Sender: TObject);
-    procedure MenuTreeViewItemFrameProfilerClick(Sender: TObject);
-    procedure ButtonMaterialGraphClick(Sender: TObject);
-    procedure MenuTreeViewItemMaterialGraphClick(Sender: TObject);
-    procedure ButtonWaterStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemWaterStudioClick(Sender: TObject);
-    procedure ButtonCsgStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemCsgStudioClick(Sender: TObject);
-    procedure ButtonAbilityStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemAbilityStudioClick(Sender: TObject);
-    procedure ButtonInputStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemInputStudioClick(Sender: TObject);
-    procedure ButtonVirtualCameraClick(Sender: TObject);
-    procedure MenuTreeViewItemVirtualCameraClick(Sender: TObject);
-    procedure ButtonClothStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemClothStudioClick(Sender: TObject);
-    procedure ButtonUtilityAiClick(Sender: TObject);
-    procedure MenuTreeViewItemUtilityAiClick(Sender: TObject);
-    procedure ButtonSaveReplayClick(Sender: TObject);
-    procedure MenuTreeViewItemSaveReplayClick(Sender: TObject);
     procedure ButtonStudioHubClick(Sender: TObject);
-    procedure MenuTreeViewItemStudioHubClick(Sender: TObject);
-    procedure ButtonVehicleStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemVehicleStudioClick(Sender: TObject);
-    procedure ButtonBlendMontageClick(Sender: TObject);
-    procedure MenuTreeViewItemBlendMontageClick(Sender: TObject);
-    procedure ButtonEqsStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemEqsStudioClick(Sender: TObject);
-    procedure ButtonInventoryStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemInventoryStudioClick(Sender: TObject);
-    procedure ButtonNetcodeStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemNetcodeStudioClick(Sender: TObject);
-    procedure ButtonMetaSoundStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemMetaSoundStudioClick(Sender: TObject);
-    procedure ButtonTilemapStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemTilemapStudioClick(Sender: TObject);
-    procedure ButtonVolumetricStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemVolumetricStudioClick(Sender: TObject);
-    procedure ButtonGeometryScriptClick(Sender: TObject);
-    procedure MenuTreeViewItemGeometryScriptClick(Sender: TObject);
-    procedure ButtonPlaytestGauntletClick(Sender: TObject);
-    procedure MenuTreeViewItemPlaytestGauntletClick(Sender: TObject);
-    procedure ButtonMotionMatchingClick(Sender: TObject);
-    procedure MenuTreeViewItemMotionMatchingClick(Sender: TObject);
-    procedure ButtonMassEntityClick(Sender: TObject);
-    procedure MenuTreeViewItemMassEntityClick(Sender: TObject);
-    procedure ButtonVoxelStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemVoxelStudioClick(Sender: TObject);
-    procedure ButtonFluidStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemFluidStudioClick(Sender: TObject);
-    procedure ButtonRagdollStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemRagdollStudioClick(Sender: TObject);
-    procedure ButtonCommonUiStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemCommonUiStudioClick(Sender: TObject);
-    procedure ButtonHlodStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemHlodStudioClick(Sender: TObject);
-    procedure ButtonRibbonStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemRibbonStudioClick(Sender: TObject);
-    procedure ButtonSettlementStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemSettlementStudioClick(Sender: TObject);
-    procedure ButtonTelemetryInsightsClick(Sender: TObject);
-    procedure MenuTreeViewItemTelemetryInsightsClick(Sender: TObject);
-    procedure ButtonStateTreeClick(Sender: TObject);
-    procedure MenuTreeViewItemStateTreeClick(Sender: TObject);
-    procedure ButtonControlRigClick(Sender: TObject);
-    procedure MenuTreeViewItemControlRigClick(Sender: TObject);
-    procedure ButtonSpringArmClick(Sender: TObject);
-    procedure MenuTreeViewItemSpringArmClick(Sender: TObject);
-    procedure ButtonErosionStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemErosionStudioClick(Sender: TObject);
-    procedure ButtonMegaLightsClick(Sender: TObject);
-    procedure MenuTreeViewItemMegaLightsClick(Sender: TObject);
-    procedure ButtonGameplayCueClick(Sender: TObject);
-    procedure MenuTreeViewItemGameplayCueClick(Sender: TObject);
-    procedure ButtonDataLayersClick(Sender: TObject);
-    procedure MenuTreeViewItemDataLayersClick(Sender: TObject);
-    procedure ButtonJiggleBoneClick(Sender: TObject);
-    procedure MenuTreeViewItemJiggleBoneClick(Sender: TObject);
-    procedure ButtonSoundscapeClick(Sender: TObject);
-    procedure MenuTreeViewItemSoundscapeClick(Sender: TObject);
-    procedure ButtonRegressionHarnessClick(Sender: TObject);
-    procedure MenuTreeViewItemRegressionHarnessClick(Sender: TObject);
-    procedure ButtonChooserTableClick(Sender: TObject);
-    procedure MenuTreeViewItemChooserTableClick(Sender: TObject);
-    procedure ButtonGroomStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemGroomStudioClick(Sender: TObject);
-    procedure ButtonTraversalStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemTraversalStudioClick(Sender: TObject);
-    procedure ButtonRvtStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemRvtStudioClick(Sender: TObject);
-    procedure ButtonMoverStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemMoverStudioClick(Sender: TObject);
-    procedure ButtonCameraRailClick(Sender: TObject);
-    procedure MenuTreeViewItemCameraRailClick(Sender: TObject);
-    procedure ButtonMeshletStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemMeshletStudioClick(Sender: TObject);
-    procedure ButtonTetSoftBodyClick(Sender: TObject);
-    procedure MenuTreeViewItemTetSoftBodyClick(Sender: TObject);
-    procedure ButtonMassTrafficClick(Sender: TObject);
-    procedure MenuTreeViewItemMassTrafficClick(Sender: TObject);
-    procedure ButtonLiveCookAuditorClick(Sender: TObject);
-    procedure MenuTreeViewItemLiveCookAuditorClick(Sender: TObject);
-    procedure ButtonSurfaceGiStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemSurfaceGiStudioClick(Sender: TObject);
-    procedure ButtonContextualAnimClick(Sender: TObject);
-    procedure MenuTreeViewItemContextualAnimClick(Sender: TObject);
-    procedure ButtonTargetingStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemTargetingStudioClick(Sender: TObject);
-    procedure ButtonMutableStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemMutableStudioClick(Sender: TObject);
-    procedure ButtonRiverStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemRiverStudioClick(Sender: TObject);
-    procedure ButtonOccluderFaderClick(Sender: TObject);
-    procedure MenuTreeViewItemOccluderFaderClick(Sender: TObject);
-    procedure ButtonGameplayDebuggerClick(Sender: TObject);
-    procedure MenuTreeViewItemGameplayDebuggerClick(Sender: TObject);
-    procedure ButtonWindStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemWindStudioClick(Sender: TObject);
-    procedure ButtonPreloadStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemPreloadStudioClick(Sender: TObject);
-    procedure ButtonCollabPresenceClick(Sender: TObject);
-    procedure MenuTreeViewItemCollabPresenceClick(Sender: TObject);
-    procedure ButtonSubstrateStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemSubstrateStudioClick(Sender: TObject);
-    procedure ButtonFireGrid2DClick(Sender: TObject);
-    procedure MenuTreeViewItemFireGrid2DClick(Sender: TObject);
-    procedure ButtonGameplayMessengerClick(Sender: TObject);
-    procedure MenuTreeViewItemGameplayMessengerClick(Sender: TObject);
-    procedure ButtonOctahedralImpostorClick(Sender: TObject);
-    procedure MenuTreeViewItemOctahedralImpostorClick(Sender: TObject);
-    procedure ButtonPoseSnapshotClick(Sender: TObject);
-    procedure MenuTreeViewItemPoseSnapshotClick(Sender: TObject);
-    procedure ButtonMacroRecorderClick(Sender: TObject);
-    procedure MenuTreeViewItemMacroRecorderClick(Sender: TObject);
-    procedure ButtonGravityFieldClick(Sender: TObject);
-    procedure MenuTreeViewItemGravityFieldClick(Sender: TObject);
-    procedure ButtonCloudShadowsClick(Sender: TObject);
-    procedure MenuTreeViewItemCloudShadowsClick(Sender: TObject);
-    procedure ButtonPrefabDiffMergeClick(Sender: TObject);
-    procedure MenuTreeViewItemPrefabDiffMergeClick(Sender: TObject);
-    procedure ButtonBallisticStudioClick(Sender: TObject);
-    procedure MenuTreeViewItemBallisticStudioClick(Sender: TObject);
-    procedure ButtonAcousticSpaceClick(Sender: TObject);
-    procedure MenuTreeViewItemAcousticSpaceClick(Sender: TObject);
-    procedure ButtonBudgetTreemapClick(Sender: TObject);
-    procedure MenuTreeViewItemBudgetTreemapClick(Sender: TObject);
-    procedure ButtonLodInstancingClick(Sender: TObject);
-    procedure MenuTreeViewItemLodInstancingClick(Sender: TObject);
-    procedure ButtonShaderComplexityClick(Sender: TObject);
-    procedure MenuTreeViewItemShaderComplexityClick(Sender: TObject);
-    procedure ButtonBlueprintEditorClick(Sender: TObject);
-    procedure MenuTreeViewItemBlueprintEditorClick(Sender: TObject);
-    procedure ButtonPcgGraphClick(Sender: TObject);
-    procedure MenuTreeViewItemPcgGraphClick(Sender: TObject);
-    procedure ButtonAnimBlueprintClick(Sender: TObject);
-    procedure MenuTreeViewItemAnimBlueprintClick(Sender: TObject);
-    procedure ButtonBehaviorTreeClick(Sender: TObject);
-    procedure MenuTreeViewItemBehaviorTreeClick(Sender: TObject);
-    procedure ButtonNiagaraStackClick(Sender: TObject);
-    procedure MenuTreeViewItemNiagaraStackClick(Sender: TObject);
-    procedure ButtonWidgetAnimClick(Sender: TObject);
-    procedure MenuTreeViewItemWidgetAnimClick(Sender: TObject);
-    procedure ButtonIkRetargeterClick(Sender: TObject);
-    procedure MenuTreeViewItemIkRetargeterClick(Sender: TObject);
-    procedure ButtonPhysicsAssetClick(Sender: TObject);
-    procedure MenuTreeViewItemPhysicsAssetClick(Sender: TObject);
-    procedure ButtonUvEditorClick(Sender: TObject);
-    procedure MenuTreeViewItemUvEditorClick(Sender: TObject);
-    procedure ButtonLevelInstanceClick(Sender: TObject);
-    procedure MenuTreeViewItemLevelInstanceClick(Sender: TObject);
-    procedure ButtonMaterialInstanceClick(Sender: TObject);
-    procedure MenuTreeViewItemMaterialInstanceClick(Sender: TObject);
-    procedure ButtonMeshEditorClick(Sender: TObject);
-    procedure MenuTreeViewItemMeshEditorClick(Sender: TObject);
-    procedure ButtonRecastNavMeshClick(Sender: TObject);
-    procedure MenuTreeViewItemRecastNavMeshClick(Sender: TObject);
-    procedure ButtonLandscapeLayersClick(Sender: TObject);
-    procedure MenuTreeViewItemLandscapeLayersClick(Sender: TObject);
-    procedure ButtonBlueprintScsClick(Sender: TObject);
-    procedure MenuTreeViewItemBlueprintScsClick(Sender: TObject);
-    procedure ButtonVertexPaintClick(Sender: TObject);
-    procedure MenuTreeViewItemVertexPaintClick(Sender: TObject);
-    procedure ButtonTakeRecorderClick(Sender: TObject);
-    procedure MenuTreeViewItemTakeRecorderClick(Sender: TObject);
-    procedure ButtonInterchangeClick(Sender: TObject);
-    procedure MenuTreeViewItemInterchangeClick(Sender: TObject);
-    procedure ButtonLightmassBakerClick(Sender: TObject);
-    procedure MenuTreeViewItemLightmassBakerClick(Sender: TObject);
-    procedure ButtonRemoteControlClick(Sender: TObject);
-    procedure MenuTreeViewItemRemoteControlClick(Sender: TObject);
-    procedure ButtonDockableWorkspaceClick(Sender: TObject);
-    procedure MenuTreeViewItemDockableWorkspaceClick(Sender: TObject);
-    procedure ButtonSubEditorViewportClick(Sender: TObject);
-    procedure MenuTreeViewItemSubEditorViewportClick(Sender: TObject);
-    procedure ButtonGltfSkinBindingClick(Sender: TObject);
-    procedure MenuTreeViewItemGltfSkinBindingClick(Sender: TObject);
-    procedure ButtonX3DMeshBufferBindingClick(Sender: TObject);
-    procedure MenuTreeViewItemX3DMeshBufferBindingClick(Sender: TObject);
-    procedure ButtonGlslEffectCodegenClick(Sender: TObject);
-    procedure MenuTreeViewItemGlslEffectCodegenClick(Sender: TObject);
     procedure ButtonPieLiveGraphDebuggerClick(Sender: TObject);
-    procedure MenuTreeViewItemPieLiveGraphDebuggerClick(Sender: TObject);
-    procedure ButtonGpuInstancedBatchesClick(Sender: TObject);
-    procedure MenuTreeViewItemGpuInstancedBatchesClick(Sender: TObject);
-    procedure ButtonGpuNiagaraRendererClick(Sender: TObject);
-    procedure MenuTreeViewItemGpuNiagaraRendererClick(Sender: TObject);
-    procedure ButtonAssetReferenceViewerClick(Sender: TObject);
-    procedure MenuTreeViewItemAssetReferenceViewerClick(Sender: TObject);
-    procedure ButtonRhiComputeBridgeClick(Sender: TObject);
-    procedure MenuTreeViewItemRhiComputeBridgeClick(Sender: TObject);
-    procedure ButtonMovieRenderQueueClick(Sender: TObject);
-    procedure MenuTreeViewItemMovieRenderQueueClick(Sender: TObject);
-    procedure ButtonVirtualShadowMapsClick(Sender: TObject);
-    procedure MenuTreeViewItemVirtualShadowMapsClick(Sender: TObject);
-    procedure ButtonPcgBiomeCoreClick(Sender: TObject);
-    procedure MenuTreeViewItemPcgBiomeCoreClick(Sender: TObject);
-    procedure ButtonChaosVisualDebuggerClick(Sender: TObject);
-    procedure MenuTreeViewItemChaosVisualDebuggerClick(Sender: TObject);
-    procedure ButtonMetaHumanRigLogicClick(Sender: TObject);
-    procedure MenuTreeViewItemMetaHumanRigLogicClick(Sender: TObject);
-    procedure ButtonModularControlRigClick(Sender: TObject);
-    procedure MenuTreeViewItemModularControlRigClick(Sender: TObject);
-    procedure ButtonGameplayCameraSystemClick(Sender: TObject);
-    procedure MenuTreeViewItemGameplayCameraSystemClick(Sender: TObject);
-    procedure ButtonZenDdcIoStoreClick(Sender: TObject);
-    procedure MenuTreeViewItemZenDdcIoStoreClick(Sender: TObject);
-    procedure ButtonPixelStreaming2Click(Sender: TObject);
-    procedure MenuTreeViewItemPixelStreaming2Click(Sender: TObject);
-    procedure ButtonFunctionalTestFrontendClick(Sender: TObject);
-    procedure MenuTreeViewItemFunctionalTestFrontendClick(Sender: TObject);
-    procedure ButtonDataflowFractureClick(Sender: TObject);
-    procedure MenuTreeViewItemDataflowFractureClick(Sender: TObject);
-    procedure ButtonChaosClothPanelClick(Sender: TObject);
-    procedure MenuTreeViewItemChaosClothPanelClick(Sender: TObject);
-    procedure ButtonNaniteTessellationClick(Sender: TObject);
-    procedure MenuTreeViewItemNaniteTessellationClick(Sender: TObject);
-    procedure ButtonHeterogeneousVolumesClick(Sender: TObject);
-    procedure MenuTreeViewItemHeterogeneousVolumesClick(Sender: TObject);
-    procedure ButtonSkeletalDeformerMlClick(Sender: TObject);
-    procedure MenuTreeViewItemSkeletalDeformerMlClick(Sender: TObject);
-    procedure ButtonNDisplayIcvfxClick(Sender: TObject);
-    procedure MenuTreeViewItemNDisplayIcvfxClick(Sender: TObject);
-    procedure ButtonDmxLightingConsoleClick(Sender: TObject);
-    procedure MenuTreeViewItemDmxLightingConsoleClick(Sender: TObject);
-    procedure ButtonZoneGraphSmartObjectsClick(Sender: TObject);
-    procedure MenuTreeViewItemZoneGraphSmartObjectsClick(Sender: TObject);
-    procedure ButtonWorldPartition2dGridClick(Sender: TObject);
-    procedure MenuTreeViewItemWorldPartition2dGridClick(Sender: TObject);
-    procedure ButtonUnrealHordeUbaClick(Sender: TObject);
-    procedure MenuTreeViewItemUnrealHordeUbaClick(Sender: TObject);
-    procedure ButtonUsdStageLayerClick(Sender: TObject);
-    procedure MenuTreeViewItemUsdStageLayerClick(Sender: TObject);
-    procedure ButtonComposurePlateClick(Sender: TObject);
-    procedure MenuTreeViewItemComposurePlateClick(Sender: TObject);
-    procedure ButtonMotionDesignClonerClick(Sender: TObject);
-    procedure MenuTreeViewItemMotionDesignClonerClick(Sender: TObject);
-    procedure ButtonChaosModularVehicleClick(Sender: TObject);
-    procedure MenuTreeViewItemChaosModularVehicleClick(Sender: TObject);
-    procedure ButtonWaterBuoyancyPontoonsClick(Sender: TObject);
-    procedure MenuTreeViewItemWaterBuoyancyPontoonsClick(Sender: TObject);
-    procedure ButtonNiagaraFluidsGrid3dClick(Sender: TObject);
-    procedure MenuTreeViewItemNiagaraFluidsGrid3dClick(Sender: TObject);
-    procedure ButtonMassAvoidanceLodClick(Sender: TObject);
-    procedure MenuTreeViewItemMassAvoidanceLodClick(Sender: TObject);
-    procedure ButtonMotionWarpingWindowsClick(Sender: TObject);
-    procedure MenuTreeViewItemMotionWarpingWindowsClick(Sender: TObject);
-    procedure ButtonWidgetReflectorSlateClick(Sender: TObject);
-    procedure MenuTreeViewItemWidgetReflectorSlateClick(Sender: TObject);
-    procedure ButtonZenCookOnTheFlyClick(Sender: TObject);
-    procedure MenuTreeViewItemZenCookOnTheFlyClick(Sender: TObject);
-    procedure ButtonPathTracerReferenceClick(Sender: TObject);
-    procedure MenuTreeViewItemPathTracerReferenceClick(Sender: TObject);
-    procedure ButtonLandscapeGrassWpoClick(Sender: TObject);
-    procedure MenuTreeViewItemLandscapeGrassWpoClick(Sender: TObject);
-    procedure ButtonRbfPoseDriverClick(Sender: TObject);
-    procedure MenuTreeViewItemRbfPoseDriverClick(Sender: TObject);
-    procedure ButtonAudioInsightsModulationClick(Sender: TObject);
-    procedure MenuTreeViewItemAudioInsightsModulationClick(Sender: TObject);
-    procedure ButtonNavMeshInvokerPoolClick(Sender: TObject);
-    procedure MenuTreeViewItemNavMeshInvokerPoolClick(Sender: TObject);
-    procedure ButtonDataValidationGateClick(Sender: TObject);
-    procedure MenuTreeViewItemDataValidationGateClick(Sender: TObject);
-    procedure ButtonPcgSubdivisionGrammarClick(Sender: TObject);
-    procedure MenuTreeViewItemPcgSubdivisionGrammarClick(Sender: TObject);
-    procedure ButtonSequencerTimeWarpLayersClick(Sender: TObject);
-    procedure MenuTreeViewItemSequencerTimeWarpLayersClick(Sender: TObject);
-    procedure ButtonLumenCardAtlasClick(Sender: TObject);
-    procedure MenuTreeViewItemLumenCardAtlasClick(Sender: TObject);
-    procedure ButtonMemoryInsightsLlmClick(Sender: TObject);
-    procedure MenuTreeViewItemMemoryInsightsLlmClick(Sender: TObject);
-    procedure ButtonSvtVirtualTexturePoolClick(Sender: TObject);
-    procedure MenuTreeViewItemSvtVirtualTexturePoolClick(Sender: TObject);
-    procedure ButtonChaosCachePlayerClick(Sender: TObject);
-    procedure MenuTreeViewItemChaosCachePlayerClick(Sender: TObject);
-    procedure ButtonNaniteSkeletalSkinningClick(Sender: TObject);
-    procedure MenuTreeViewItemNaniteSkeletalSkinningClick(Sender: TObject);
-    procedure ButtonPsoPrecacheBundlingClick(Sender: TObject);
-    procedure MenuTreeViewItemPsoPrecacheBundlingClick(Sender: TObject);
-    procedure ButtonInstancedStructBagClick(Sender: TObject);
-    procedure MenuTreeViewItemInstancedStructBagClick(Sender: TObject);
-    procedure ButtonModelingCageBakerClick(Sender: TObject);
-    procedure MenuTreeViewItemModelingCageBakerClick(Sender: TObject);
-    procedure ButtonAnimNextScheduleClick(Sender: TObject);
-    procedure MenuTreeViewItemAnimNextScheduleClick(Sender: TObject);
-    procedure ButtonColorCorrectRegionsClick(Sender: TObject);
-    procedure MenuTreeViewItemColorCorrectRegionsClick(Sender: TObject);
-    procedure ButtonElectraImgMediaExrClick(Sender: TObject);
-    procedure MenuTreeViewItemElectraImgMediaExrClick(Sender: TObject);
-    procedure ButtonAssetAuditPakchunkClick(Sender: TObject);
-    procedure MenuTreeViewItemAssetAuditPakchunkClick(Sender: TObject);
-    procedure ButtonDaySequenceVaultClick(Sender: TObject);
-    procedure MenuTreeViewItemDaySequenceVaultClick(Sender: TObject);
-    procedure ButtonMetaHumanAnimatorSolveClick(Sender: TObject);
-    procedure MenuTreeViewItemMetaHumanAnimatorSolveClick(Sender: TObject);
-    procedure ButtonTextureGraphBakerClick(Sender: TObject);
-    procedure MenuTreeViewItemTextureGraphBakerClick(Sender: TObject);
-    procedure ButtonRewindDebuggerTraceClick(Sender: TObject);
-    procedure MenuTreeViewItemRewindDebuggerTraceClick(Sender: TObject);
-    procedure ButtonSwitchboardConcertClick(Sender: TObject);
-    procedure MenuTreeViewItemSwitchboardConcertClick(Sender: TObject);
-    procedure ButtonNetworkInsightsPushModelClick(Sender: TObject);
-    procedure MenuTreeViewItemNetworkInsightsPushModelClick(Sender: TObject);
-    procedure ButtonPixelInspectorRdgClick(Sender: TObject);
-    procedure MenuTreeViewItemPixelInspectorRdgClick(Sender: TObject);
-    procedure ButtonPcgGpuComputeHlslClick(Sender: TObject);
-    procedure MenuTreeViewItemPcgGpuComputeHlslClick(Sender: TObject);
-    procedure ButtonMaterialAnalyzerVgprClick(Sender: TObject);
-    procedure MenuTreeViewItemMaterialAnalyzerVgprClick(Sender: TObject);
-    procedure ButtonProjectLauncherDlcClick(Sender: TObject);
-    procedure MenuTreeViewItemProjectLauncherDlcClick(Sender: TObject);
-    procedure ButtonAnimationWarpingClick(Sender: TObject);
-    procedure MenuTreeViewItemAnimationWarpingClick(Sender: TObject);
-    procedure ButtonSkeletalMergeAnimSharingClick(Sender: TObject);
-    procedure MenuTreeViewItemSkeletalMergeAnimSharingClick(Sender: TObject);
-    procedure ButtonSubstrateGlintLutClick(Sender: TObject);
-    procedure MenuTreeViewItemSubstrateGlintLutClick(Sender: TObject);
-    procedure ButtonSparseVolumeTexVdbClick(Sender: TObject);
-    procedure MenuTreeViewItemSparseVolumeTexVdbClick(Sender: TObject);
-    procedure ButtonChaosFleshMusclesClick(Sender: TObject);
-    procedure MenuTreeViewItemChaosFleshMusclesClick(Sender: TObject);
-    procedure ButtonAudioMotorSimRpmClick(Sender: TObject);
-    procedure MenuTreeViewItemAudioMotorSimRpmClick(Sender: TObject);
-    procedure ButtonChaosNetworkedPhysicsClick(Sender: TObject);
-    procedure MenuTreeViewItemChaosNetworkedPhysicsClick(Sender: TObject);
-    procedure ButtonCameraLensFileFizClick(Sender: TObject);
-    procedure MenuTreeViewItemCameraLensFileFizClick(Sender: TObject);
-    procedure ButtonRigVmBytecodeOptClick(Sender: TObject);
-    procedure MenuTreeViewItemRigVmBytecodeOptClick(Sender: TObject);
-    procedure ButtonCsvProfilerPerfReportClick(Sender: TObject);
-    procedure MenuTreeViewItemCsvProfilerPerfReportClick(Sender: TObject);
-    procedure ButtonTemporalSuperResClick(Sender: TObject);
-    procedure MenuTreeViewItemTemporalSuperResClick(Sender: TObject);
-    procedure ButtonFastGeoStreamingClick(Sender: TObject);
-    procedure MenuTreeViewItemFastGeoStreamingClick(Sender: TObject);
-    procedure ButtonLumenHwrtHitLightingClick(Sender: TObject);
-    procedure MenuTreeViewItemLumenHwrtHitLightingClick(Sender: TObject);
-    procedure ButtonGasPredictionKeyClick(Sender: TObject);
-    procedure MenuTreeViewItemGasPredictionKeyClick(Sender: TObject);
-    procedure ButtonControlRigPhysicsClick(Sender: TObject);
-    procedure MenuTreeViewItemControlRigPhysicsClick(Sender: TObject);
-    procedure ButtonCommonLoadingScreenClick(Sender: TObject);
-    procedure MenuTreeViewItemCommonLoadingScreenClick(Sender: TObject);
-    procedure ButtonMassReplicationBubbleClick(Sender: TObject);
-    procedure MenuTreeViewItemMassReplicationBubbleClick(Sender: TObject);
-    procedure ButtonDynamicMeshBvhSculptClick(Sender: TObject);
-    procedure MenuTreeViewItemDynamicMeshBvhSculptClick(Sender: TObject);
-    procedure ButtonChaosVehicleAeroThermClick(Sender: TObject);
-    procedure MenuTreeViewItemChaosVehicleAeroThermClick(Sender: TObject);
-    procedure ButtonAutomationDriverSlateClick(Sender: TObject);
-    procedure MenuTreeViewItemAutomationDriverSlateClick(Sender: TObject);
-    procedure ButtonMovieRenderGraphClick(Sender: TObject);
-    procedure MenuTreeViewItemMovieRenderGraphClick(Sender: TObject);
-    procedure ButtonLiveLinkHubRouterClick(Sender: TObject);
-    procedure MenuTreeViewItemLiveLinkHubRouterClick(Sender: TObject);
-    procedure ButtonCharacterTrajectoryPredClick(Sender: TObject);
-    procedure MenuTreeViewItemCharacterTrajectoryPredClick(Sender: TObject);
-    procedure ButtonMetaSoundBuilderGraphClick(Sender: TObject);
-    procedure MenuTreeViewItemMetaSoundBuilderGraphClick(Sender: TObject);
-    procedure ButtonLandscapePatchStackClick(Sender: TObject);
-    procedure MenuTreeViewItemLandscapePatchStackClick(Sender: TObject);
-    procedure ButtonNiagaraVectorVmSimdClick(Sender: TObject);
-    procedure MenuTreeViewItemNiagaraVectorVmSimdClick(Sender: TObject);
-    procedure ButtonEnhancedInputComboAuditClick(Sender: TObject);
-    procedure MenuTreeViewItemEnhancedInputComboAuditClick(Sender: TObject);
-    procedure ButtonSlatePostBufferBlurClick(Sender: TObject);
-    procedure MenuTreeViewItemSlatePostBufferBlurClick(Sender: TObject);
-    procedure ButtonTaskGraphSchedulerProfClick(Sender: TObject);
-    procedure MenuTreeViewItemTaskGraphSchedulerProfClick(Sender: TObject);
-    procedure ButtonIoStoreOnDemandHttpClick(Sender: TObject);
-    procedure MenuTreeViewItemIoStoreOnDemandHttpClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -2071,6 +1213,7 @@ type
     procedure BindNonModalCloseButtons(const ARoot: TWinControl);
     procedure NonModalStudioCloseBtnClick(Sender: TObject);
     procedure NonModalStudioFormClose(Sender: TObject; var CloseAction: TCloseAction);
+    function CanCreateNonModalStudio(const AStudioId: String): Boolean;
     procedure PresentStudioForm(const AStudioId: String; var Dlg: TForm);
     procedure CloseAllOpenNonModalStudios;
     procedure ResponsiveToggleGuidesCallback(const AEnabled: Boolean; const AProfile: TResponsiveDeviceProfileKind);
@@ -3387,6 +2530,7 @@ type
       const ExportSelectedSubtreeOnly, ZeroRootOrigin: Boolean);
     procedure CopySelectedEventStubToClipboard;
     procedure OrganizeHierarchyContextMenuSubmenus;
+    procedure BuildHierarchyStudioCatalogSubmenu;
     procedure SaveCameraBookmark(const Slot: Integer);
     procedure RecallCameraBookmark(const Slot: Integer);
     procedure AdjustCameraSpeed(const Factor: Single);
@@ -7700,7 +6844,7 @@ begin
   ButtonStudioHub.Caption := 'Studios';
   ButtonStudioHub.Font.Style := [Graphics.fsBold];
   ButtonStudioHub.Hint := 'Open Unified Editor Studio Hub & World Readiness Dashboard.' + NL +
-    'Search and quick-launch all 46 Horizon 2-6 studios across 6 domains or audit cross-studio integration health.';
+    Format('Search and quick-launch all %d Unreal Studios across 6 domains or audit cross-studio integration health.', [TStudioHubManager.StudioCount]);
   ButtonStudioHub.ShowHint := true;
   ButtonStudioHub.AutoSize := true;
   ButtonStudioHub.Constraints.MinHeight := 33;
@@ -7780,24 +6924,6 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonReviewPins,
       PanelMiddleTop.GetControlIndex(ButtonNprShaderStudio) + 1);
 
-  ButtonPrefabOverrides := TSpeedButton.Create(Self);
-  ButtonPrefabOverrides.Caption := 'Overrides';
-  ButtonPrefabOverrides.Hint := 'Open Scene-Graph Non-Destructive Prefab Property Overrides Studio.' + NL +
-    'Override child properties inside TCastleTransformDesign & TCastleDesign instances without unlinking Url, revert individual properties, or apply overrides back to the source prefab.';
-  ButtonPrefabOverrides.ShowHint := true;
-  ButtonPrefabOverrides.AutoSize := true;
-  ButtonPrefabOverrides.Constraints.MinHeight := 33;
-  ButtonPrefabOverrides.Constraints.MinWidth := 62;
-  ButtonPrefabOverrides.BorderSpacing.Left := 2;
-  ButtonPrefabOverrides.OnClick := @ButtonPrefabOverridesClick;
-  ButtonPrefabOverrides.Parent := PanelMiddleTop;
-  if ButtonReviewPins.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPrefabOverrides,
-      PanelMiddleTop.GetControlIndex(ButtonReviewPins) + 1);
-
-  FShowStreamingZonesOverlay := true;
-  FAttachedBehaviorCardsExpanded := true;
-
   ButtonWorldMinimap := TSpeedButton.Create(Self);
   ButtonWorldMinimap.Caption := 'Minimap';
   ButtonWorldMinimap.Hint := 'Open World Partition 2D Minimap & Streaming Zones Studio.' + NL +
@@ -7809,1816 +6935,9 @@ begin
   ButtonWorldMinimap.BorderSpacing.Left := 2;
   ButtonWorldMinimap.OnClick := @ButtonWorldMinimapClick;
   ButtonWorldMinimap.Parent := PanelMiddleTop;
-  if ButtonPrefabOverrides.Parent = PanelMiddleTop then
+  if ButtonReviewPins.Parent = PanelMiddleTop then
     PanelMiddleTop.SetControlIndex(ButtonWorldMinimap,
-      PanelMiddleTop.GetControlIndex(ButtonPrefabOverrides) + 1);
-
-  ButtonSequencer := TSpeedButton.Create(Self);
-  ButtonSequencer.Caption := 'Sequencer';
-  ButtonSequencer.Hint := 'Open Non-Linear Cinematic Sequencer & Multi-Track Dope-Sheet Studio.' + NL +
-    'Scrub and keyframe 3D transforms, lights, UI properties, camera cuts, and event cues.';
-  ButtonSequencer.ShowHint := true;
-  ButtonSequencer.AutoSize := true;
-  ButtonSequencer.Constraints.MinHeight := 33;
-  ButtonSequencer.Constraints.MinWidth := 64;
-  ButtonSequencer.BorderSpacing.Left := 2;
-  ButtonSequencer.OnClick := @ButtonSequencerClick;
-  ButtonSequencer.Parent := PanelMiddleTop;
-  if ButtonWorldMinimap.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSequencer,
-      PanelMiddleTop.GetControlIndex(ButtonWorldMinimap) + 1);
-
-  ButtonStateGraph := TSpeedButton.Create(Self);
-  ButtonStateGraph.Caption := 'StateGraph';
-  ButtonStateGraph.Hint := 'Open Visual State Machine & Behavior Tree Graph Studio (StateTree).' + NL +
-    'Author 2D Bézier state graphs, blackboard variables, timer/condition transitions, and gameplay templates.';
-  ButtonStateGraph.ShowHint := true;
-  ButtonStateGraph.AutoSize := true;
-  ButtonStateGraph.Constraints.MinHeight := 33;
-  ButtonStateGraph.Constraints.MinWidth := 68;
-  ButtonStateGraph.BorderSpacing.Left := 2;
-  ButtonStateGraph.OnClick := @ButtonStateGraphClick;
-  ButtonStateGraph.Parent := PanelMiddleTop;
-  if ButtonSequencer.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonStateGraph,
-      PanelMiddleTop.GetControlIndex(ButtonSequencer) + 1);
-
-  ButtonParticleStudio := TSpeedButton.Create(Self);
-  ButtonParticleStudio.Caption := 'Particles';
-  ButtonParticleStudio.Hint := 'Open Real-Time 3D VFX Particle Emitter & Preset Studio (Niagara Parity).' + NL +
-    'Spawn Fire, Smoke, Sparks, Magic Portal, Snow/Rain & Explosion emitters and inspect particle budgets.';
-  ButtonParticleStudio.ShowHint := true;
-  ButtonParticleStudio.AutoSize := true;
-  ButtonParticleStudio.Constraints.MinHeight := 33;
-  ButtonParticleStudio.Constraints.MinWidth := 64;
-  ButtonParticleStudio.BorderSpacing.Left := 2;
-  ButtonParticleStudio.OnClick := @ButtonParticleStudioClick;
-  ButtonParticleStudio.Parent := PanelMiddleTop;
-  if ButtonStateGraph.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonParticleStudio,
-      PanelMiddleTop.GetControlIndex(ButtonStateGraph) + 1);
-
-  ButtonNavNetwork := TSpeedButton.Create(Self);
-  ButtonNavNetwork.Caption := 'AI Nav';
-  ButtonNavNetwork.Hint := 'Open AI Waypoint Patrol Networks, A* NavGrid & Perception Studio.' + NL +
-    'Bake 3D world obstacles into an A* grid, link patrol waypoints, and visualize AI sight/hearing cones.';
-  ButtonNavNetwork.ShowHint := true;
-  ButtonNavNetwork.AutoSize := true;
-  ButtonNavNetwork.Constraints.MinHeight := 33;
-  ButtonNavNetwork.Constraints.MinWidth := 56;
-  ButtonNavNetwork.BorderSpacing.Left := 2;
-  ButtonNavNetwork.OnClick := @ButtonNavNetworkClick;
-  ButtonNavNetwork.Parent := PanelMiddleTop;
-  if ButtonParticleStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNavNetwork,
-      PanelMiddleTop.GetControlIndex(ButtonParticleStudio) + 1);
-
-  ButtonAudioMixer := TSpeedButton.Create(Self);
-  ButtonAudioMixer.Caption := 'Audio Mix';
-  ButtonAudioMixer.Hint := 'Open Spatial Audio Soundscape Mixer, Buses & Reverb Zones Studio.' + NL +
-    'Route SoundSources onto Master/Music/SFX/Voice/Ambient buses, configure voice ducking, and edit 3D acoustic zones.';
-  ButtonAudioMixer.ShowHint := true;
-  ButtonAudioMixer.AutoSize := true;
-  ButtonAudioMixer.Constraints.MinHeight := 33;
-  ButtonAudioMixer.Constraints.MinWidth := 68;
-  ButtonAudioMixer.BorderSpacing.Left := 2;
-  ButtonAudioMixer.OnClick := @ButtonAudioMixerClick;
-  ButtonAudioMixer.Parent := PanelMiddleTop;
-  if ButtonNavNetwork.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAudioMixer,
-      PanelMiddleTop.GetControlIndex(ButtonNavNetwork) + 1);
-
-  ButtonAssetGraph := TSpeedButton.Create(Self);
-  ButtonAssetGraph.Caption := 'Asset Graph';
-  ButtonAssetGraph.Hint := 'Open Bidirectional Asset Reference Graph, Orphan Sweeper & Broken-URL Auto-Repair Studio.' + NL +
-    'Inspect Referencers <-> Dependencies across data/, repair moved castle-data:/ URLs, and quarantine orphans.';
-  ButtonAssetGraph.ShowHint := true;
-  ButtonAssetGraph.AutoSize := true;
-  ButtonAssetGraph.Constraints.MinHeight := 33;
-  ButtonAssetGraph.Constraints.MinWidth := 76;
-  ButtonAssetGraph.BorderSpacing.Left := 2;
-  ButtonAssetGraph.OnClick := @ButtonAssetGraphClick;
-  ButtonAssetGraph.Parent := PanelMiddleTop;
-  if ButtonAudioMixer.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAssetGraph,
-      PanelMiddleTop.GetControlIndex(ButtonAudioMixer) + 1);
-
-  ButtonPostProcess := TSpeedButton.Create(Self);
-  ButtonPostProcess.Caption := 'Look-Dev';
-  ButtonPostProcess.Hint := 'Open Priority-Blended Post-Processing Volumes & Cinematic Look-Dev Studio.' + NL +
-    'Author global/bounded post-process volumes, apply 6 filmic presets, and drive live X3D ScreenEffect GLSL shaders.';
-  ButtonPostProcess.ShowHint := true;
-  ButtonPostProcess.AutoSize := true;
-  ButtonPostProcess.Constraints.MinHeight := 33;
-  ButtonPostProcess.Constraints.MinWidth := 68;
-  ButtonPostProcess.BorderSpacing.Left := 2;
-  ButtonPostProcess.OnClick := @ButtonPostProcessClick;
-  ButtonPostProcess.Parent := PanelMiddleTop;
-  if ButtonAssetGraph.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPostProcess,
-      PanelMiddleTop.GetControlIndex(ButtonAssetGraph) + 1);
-
-  ButtonLocalization := TSpeedButton.Create(Self);
-  ButtonLocalization.Caption := 'i18n';
-  ButtonLocalization.Hint := 'Open Localization (i18n) String Extractor, Live Viewport Locale Switcher & Pseudo-L10n Auditor.' + NL +
-    'Extract UI/3D strings, switch live viewport locales (en/de/ja/es/pseudo), export/import CSV, and audit fixed-width overflows.';
-  ButtonLocalization.ShowHint := true;
-  ButtonLocalization.AutoSize := true;
-  ButtonLocalization.Constraints.MinHeight := 33;
-  ButtonLocalization.Constraints.MinWidth := 56;
-  ButtonLocalization.BorderSpacing.Left := 2;
-  ButtonLocalization.OnClick := @ButtonLocalizationClick;
-  ButtonLocalization.Parent := PanelMiddleTop;
-  if ButtonPostProcess.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLocalization,
-      PanelMiddleTop.GetControlIndex(ButtonPostProcess) + 1);
-
-  FActiveResponsiveProfile := rdpMobileNotch195x9;
-  ButtonResponsiveSim := TSpeedButton.Create(Self);
-  ButtonResponsiveSim.Caption := 'Safe Area';
-  ButtonResponsiveSim.Hint := 'Open Multi-Resolution Responsive UI Safe-Area, Notch & Touch-Target Simulator.' + NL +
-    'Audit 2D UI layouts across 16:9, 21:9, 16:10, 19.5:9 Mobile Notch, and 4:3 Tablet for clipping, overlaps, and < 44px touch targets.';
-  ButtonResponsiveSim.ShowHint := true;
-  ButtonResponsiveSim.AutoSize := true;
-  ButtonResponsiveSim.Constraints.MinHeight := 33;
-  ButtonResponsiveSim.Constraints.MinWidth := 68;
-  ButtonResponsiveSim.BorderSpacing.Left := 2;
-  ButtonResponsiveSim.OnClick := @ButtonResponsiveSimClick;
-  ButtonResponsiveSim.Parent := PanelMiddleTop;
-  if ButtonLocalization.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonResponsiveSim,
-      PanelMiddleTop.GetControlIndex(ButtonLocalization) + 1);
-
-  ButtonVariantManager := TSpeedButton.Create(Self);
-  ButtonVariantManager.Caption := 'Variants';
-  ButtonVariantManager.Hint := 'Open Variant Manager / Scene Configuration Sets & Live Preset Switcher.' + NL +
-    'Capture live property differences into named Variant Sets (Lighting, Quality, Props) and switch atomically in 1 click.';
-  ButtonVariantManager.ShowHint := true;
-  ButtonVariantManager.AutoSize := true;
-  ButtonVariantManager.Constraints.MinHeight := 33;
-  ButtonVariantManager.Constraints.MinWidth := 66;
-  ButtonVariantManager.BorderSpacing.Left := 2;
-  ButtonVariantManager.OnClick := @ButtonVariantManagerClick;
-  ButtonVariantManager.Parent := PanelMiddleTop;
-  if ButtonResponsiveSim.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonVariantManager,
-      PanelMiddleTop.GetControlIndex(ButtonResponsiveSim) + 1);
-
-  ButtonSplineStudio := TSpeedButton.Create(Self);
-  ButtonSplineStudio.Caption := 'Splines';
-  ButtonSplineStudio.Hint := 'Open 3D Catmull-Rom Spline Paths, Ribbon Road/River Extruder & Scatter Studio.' + NL +
-    'Author roads, rivers, cables, closed race tracks, terrain-snapped knots, fence/prop scatter, and spline followers.';
-  ButtonSplineStudio.ShowHint := true;
-  ButtonSplineStudio.AutoSize := true;
-  ButtonSplineStudio.Constraints.MinHeight := 33;
-  ButtonSplineStudio.Constraints.MinWidth := 62;
-  ButtonSplineStudio.BorderSpacing.Left := 2;
-  ButtonSplineStudio.OnClick := @ButtonSplineStudioClick;
-  ButtonSplineStudio.Parent := PanelMiddleTop;
-  if ButtonVariantManager.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSplineStudio,
-      PanelMiddleTop.GetControlIndex(ButtonVariantManager) + 1);
-
-  ButtonDecalStudio := TSpeedButton.Create(Self);
-  ButtonDecalStudio.Caption := 'Decals';
-  ButtonDecalStudio.Hint := 'Open Projected Surface Decals & Weathering Stamp Studio.' + NL +
-    'Stamp conformal puddles, scorch marks, bullet impacts, moss, hazard stripes, and glowing runes onto world geometry.';
-  ButtonDecalStudio.ShowHint := true;
-  ButtonDecalStudio.AutoSize := true;
-  ButtonDecalStudio.Constraints.MinHeight := 33;
-  ButtonDecalStudio.Constraints.MinWidth := 58;
-  ButtonDecalStudio.BorderSpacing.Left := 2;
-  ButtonDecalStudio.OnClick := @ButtonDecalStudioClick;
-  ButtonDecalStudio.Parent := PanelMiddleTop;
-  if ButtonSplineStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDecalStudio,
-      PanelMiddleTop.GetControlIndex(ButtonSplineStudio) + 1);
-
-  ButtonTimeOfDayStudio := TSpeedButton.Create(Self);
-  ButtonTimeOfDayStudio.Caption := 'Sky / ToD';
-  ButtonTimeOfDayStudio.Hint := 'Open Dynamic Time-of-Day, Solar Ephemeris & Weather Studio.' + NL +
-    'Scrub 24-hour sun/moon elevation & azimuth, sky dome gradients, fog range, wind, and weather presets.';
-  ButtonTimeOfDayStudio.ShowHint := true;
-  ButtonTimeOfDayStudio.AutoSize := true;
-  ButtonTimeOfDayStudio.Constraints.MinHeight := 33;
-  ButtonTimeOfDayStudio.Constraints.MinWidth := 68;
-  ButtonTimeOfDayStudio.BorderSpacing.Left := 2;
-  ButtonTimeOfDayStudio.OnClick := @ButtonTimeOfDayStudioClick;
-  ButtonTimeOfDayStudio.Parent := PanelMiddleTop;
-  if ButtonDecalStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTimeOfDayStudio,
-      PanelMiddleTop.GetControlIndex(ButtonDecalStudio) + 1);
-
-  ButtonDataTableStudio := TSpeedButton.Create(Self);
-  ButtonDataTableStudio.Caption := 'DataTables';
-  ButtonDataTableStudio.Hint := 'Open DataTables, Hierarchical Gameplay Tags & Progression Curve Studio.' + NL +
-    'Edit typed balance spreadsheets, import/export RFC-4180 CSV, query Enemy.Boss.* tags, and plot progression curves.';
-  ButtonDataTableStudio.ShowHint := true;
-  ButtonDataTableStudio.AutoSize := true;
-  ButtonDataTableStudio.Constraints.MinHeight := 33;
-  ButtonDataTableStudio.Constraints.MinWidth := 74;
-  ButtonDataTableStudio.BorderSpacing.Left := 2;
-  ButtonDataTableStudio.OnClick := @ButtonDataTableStudioClick;
-  ButtonDataTableStudio.Parent := PanelMiddleTop;
-  if ButtonTimeOfDayStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDataTableStudio,
-      PanelMiddleTop.GetControlIndex(ButtonTimeOfDayStudio) + 1);
-
-  ButtonModularSnap := TSpeedButton.Create(Self);
-  ButtonModularSnap.Caption := 'Mod Snap';
-  ButtonModularSnap.Hint := 'Open Modular Socket Snapping, Room/Dungeon Grammar & Kitbash Studio.' + NL +
-    'Snap modular doorways/corridors with 180-deg opposing sockets or generate seeded zero-overlap dungeons.';
-  ButtonModularSnap.ShowHint := true;
-  ButtonModularSnap.AutoSize := true;
-  ButtonModularSnap.Constraints.MinHeight := 33;
-  ButtonModularSnap.Constraints.MinWidth := 68;
-  ButtonModularSnap.BorderSpacing.Left := 2;
-  ButtonModularSnap.OnClick := @ButtonModularSnapClick;
-  ButtonModularSnap.Parent := PanelMiddleTop;
-  if ButtonDataTableStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonModularSnap,
-      PanelMiddleTop.GetControlIndex(ButtonDataTableStudio) + 1);
-
-  ButtonDialogueQuest := TSpeedButton.Create(Self);
-  ButtonDialogueQuest.Caption := 'Dialogue';
-  ButtonDialogueQuest.Hint := 'Open Branching Dialogue, Quest Objectives & Narrative Graph Studio.' + NL +
-    'Author directed speaker graphs, quest objective trackers, and playtest branching conversations live.';
-  ButtonDialogueQuest.ShowHint := true;
-  ButtonDialogueQuest.AutoSize := true;
-  ButtonDialogueQuest.Constraints.MinHeight := 33;
-  ButtonDialogueQuest.Constraints.MinWidth := 66;
-  ButtonDialogueQuest.BorderSpacing.Left := 2;
-  ButtonDialogueQuest.OnClick := @ButtonDialogueQuestClick;
-  ButtonDialogueQuest.Parent := PanelMiddleTop;
-  if ButtonModularSnap.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDialogueQuest,
-      PanelMiddleTop.GetControlIndex(ButtonModularSnap) + 1);
-
-  ButtonFoliageBiome := TSpeedButton.Create(Self);
-  ButtonFoliageBiome.Caption := 'Foliage';
-  ButtonFoliageBiome.Hint := 'Open Procedural Foliage Ecosystems, Biome Masks & Multi-LOD Proxy Studio.' + NL +
-    'Scatter seeded Halton/Poisson forests with elevation, slope, and road exclusion masks.';
-  ButtonFoliageBiome.ShowHint := true;
-  ButtonFoliageBiome.AutoSize := true;
-  ButtonFoliageBiome.Constraints.MinHeight := 33;
-  ButtonFoliageBiome.Constraints.MinWidth := 62;
-  ButtonFoliageBiome.BorderSpacing.Left := 2;
-  ButtonFoliageBiome.OnClick := @ButtonFoliageBiomeClick;
-  ButtonFoliageBiome.Parent := PanelMiddleTop;
-  if ButtonDialogueQuest.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonFoliageBiome,
-      PanelMiddleTop.GetControlIndex(ButtonDialogueQuest) + 1);
-
-  ButtonIkRig := TSpeedButton.Create(Self);
-  ButtonIkRig.Caption := 'IK Rig';
-  ButtonIkRig.Hint := 'Open Analytical Two-Bone IK, Foot Ground-Planting & Look-At Motion Rig Studio.' + NL +
-    'Configure closed-form Two-Bone IK chains, pole vectors, raycast foot planting, and Look-At cones.';
-  ButtonIkRig.ShowHint := true;
-  ButtonIkRig.AutoSize := true;
-  ButtonIkRig.Constraints.MinHeight := 33;
-  ButtonIkRig.Constraints.MinWidth := 58;
-  ButtonIkRig.BorderSpacing.Left := 2;
-  ButtonIkRig.OnClick := @ButtonIkRigClick;
-  ButtonIkRig.Parent := PanelMiddleTop;
-  if ButtonFoliageBiome.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonIkRig,
-      PanelMiddleTop.GetControlIndex(ButtonFoliageBiome) + 1);
-
-  ButtonDestructible := TSpeedButton.Create(Self);
-  ButtonDestructible.Caption := 'Fracture';
-  ButtonDestructible.Hint := 'Open Destructible Voronoi Fracture, Radial Blast Impulse & Debris Lifecycle Studio.' + NL +
-    'Configure seeded 3D Voronoi cells, health/damage thresholds, radial blasts, and debris cleanup.';
-  ButtonDestructible.ShowHint := true;
-  ButtonDestructible.AutoSize := true;
-  ButtonDestructible.Constraints.MinHeight := 33;
-  ButtonDestructible.Constraints.MinWidth := 64;
-  ButtonDestructible.BorderSpacing.Left := 2;
-  ButtonDestructible.OnClick := @ButtonDestructibleClick;
-  ButtonDestructible.Parent := PanelMiddleTop;
-  if ButtonIkRig.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDestructible,
-      PanelMiddleTop.GetControlIndex(ButtonIkRig) + 1);
-
-  ButtonFrameProfiler := TSpeedButton.Create(Self);
-  ButtonFrameProfiler.Caption := 'Profiler';
-  ButtonFrameProfiler.Hint := 'Open Real-Time Frame Budget Profiler, Draw-Call / VRAM Analyzer & 5-Tier Scalability Studio.' + NL +
-    'Audit 60 Hz Mobile/Handheld/Desktop/WebAssembly budgets and switch Low..Cinematic tiers.';
-  ButtonFrameProfiler.ShowHint := true;
-  ButtonFrameProfiler.AutoSize := true;
-  ButtonFrameProfiler.Constraints.MinHeight := 33;
-  ButtonFrameProfiler.Constraints.MinWidth := 62;
-  ButtonFrameProfiler.BorderSpacing.Left := 2;
-  ButtonFrameProfiler.OnClick := @ButtonFrameProfilerClick;
-  ButtonFrameProfiler.Parent := PanelMiddleTop;
-  if ButtonDestructible.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonFrameProfiler,
-      PanelMiddleTop.GetControlIndex(ButtonDestructible) + 1);
-
-  ButtonMaterialGraph := TSpeedButton.Create(Self);
-  ButtonMaterialGraph.Caption := 'MatGraph';
-  ButtonMaterialGraph.Hint := 'Open Visual Node-Based PBR Material & X3D Shader Effect Graph Studio.' + NL +
-    'Compile directed acyclic shader graphs into CGE PLUG_* GLSL Vertex & Fragment shaders.';
-  ButtonMaterialGraph.ShowHint := true;
-  ButtonMaterialGraph.AutoSize := true;
-  ButtonMaterialGraph.Constraints.MinHeight := 33;
-  ButtonMaterialGraph.Constraints.MinWidth := 68;
-  ButtonMaterialGraph.BorderSpacing.Left := 2;
-  ButtonMaterialGraph.OnClick := @ButtonMaterialGraphClick;
-  ButtonMaterialGraph.Parent := PanelMiddleTop;
-  if ButtonFrameProfiler.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMaterialGraph,
-      PanelMiddleTop.GetControlIndex(ButtonFrameProfiler) + 1);
-
-  ButtonWaterStudio := TSpeedButton.Create(Self);
-  ButtonWaterStudio.Caption := 'Water';
-  ButtonWaterStudio.Hint := 'Open Gerstner Ocean / River Water System & 4-Pontoon Buoyancy Studio.' + NL +
-    'Spawn animated Gerstner wave & current volumes and attach 4-pontoon Archimedes buoyancy hulls.';
-  ButtonWaterStudio.ShowHint := true;
-  ButtonWaterStudio.AutoSize := true;
-  ButtonWaterStudio.Constraints.MinHeight := 33;
-  ButtonWaterStudio.Constraints.MinWidth := 56;
-  ButtonWaterStudio.BorderSpacing.Left := 2;
-  ButtonWaterStudio.OnClick := @ButtonWaterStudioClick;
-  ButtonWaterStudio.Parent := PanelMiddleTop;
-  if ButtonMaterialGraph.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonWaterStudio,
-      PanelMiddleTop.GetControlIndex(ButtonMaterialGraph) + 1);
-
-  ButtonCsgStudio := TSpeedButton.Create(Self);
-  ButtonCsgStudio.Caption := 'CSG';
-  ButtonCsgStudio.Hint := 'Open CSG / Boolean Greybox Architecture & Procedural Mesh Modeler Studio.' + NL +
-    'Stack additive/subtractive Box, Cylinder, ArchCorridor, RampWedge & Stairwell brushes with triplanar UVs.';
-  ButtonCsgStudio.ShowHint := true;
-  ButtonCsgStudio.AutoSize := true;
-  ButtonCsgStudio.Constraints.MinHeight := 33;
-  ButtonCsgStudio.Constraints.MinWidth := 50;
-  ButtonCsgStudio.BorderSpacing.Left := 2;
-  ButtonCsgStudio.OnClick := @ButtonCsgStudioClick;
-  ButtonCsgStudio.Parent := PanelMiddleTop;
-  if ButtonWaterStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonCsgStudio,
-      PanelMiddleTop.GetControlIndex(ButtonWaterStudio) + 1);
-
-  ButtonAbilityStudio := TSpeedButton.Create(Self);
-  ButtonAbilityStudio.Caption := 'Abilities';
-  ButtonAbilityStudio.Hint := 'Open Gameplay Ability, Cooldown, Status Buff/Debuff & Attribute System (GAS) Studio.' + NL +
-    'Configure UE GAS-style derived attributes, mana/stamina cooldown abilities, stacking DoT/HoT effects & tag immunities.';
-  ButtonAbilityStudio.ShowHint := true;
-  ButtonAbilityStudio.AutoSize := true;
-  ButtonAbilityStudio.Constraints.MinHeight := 33;
-  ButtonAbilityStudio.Constraints.MinWidth := 62;
-  ButtonAbilityStudio.BorderSpacing.Left := 2;
-  ButtonAbilityStudio.OnClick := @ButtonAbilityStudioClick;
-  ButtonAbilityStudio.Parent := PanelMiddleTop;
-  if ButtonCsgStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAbilityStudio,
-      PanelMiddleTop.GetControlIndex(ButtonCsgStudio) + 1);
-
-  ButtonInputStudio := TSpeedButton.Create(Self);
-  ButtonInputStudio.Caption := 'Input';
-  ButtonInputStudio.Hint := 'Open Enhanced Input Action Mapping, Chord/Combo Triggers & Rebinding Studio.' + NL +
-    'Author priority-layered contexts, Tap/Hold/Chord triggers, radial 2D deadzones & JSON player rebinds.';
-  ButtonInputStudio.ShowHint := true;
-  ButtonInputStudio.AutoSize := true;
-  ButtonInputStudio.Constraints.MinHeight := 33;
-  ButtonInputStudio.Constraints.MinWidth := 54;
-  ButtonInputStudio.BorderSpacing.Left := 2;
-  ButtonInputStudio.OnClick := @ButtonInputStudioClick;
-  ButtonInputStudio.Parent := PanelMiddleTop;
-  if ButtonAbilityStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonInputStudio,
-      PanelMiddleTop.GetControlIndex(ButtonAbilityStudio) + 1);
-
-  ButtonVirtualCamera := TSpeedButton.Create(Self);
-  ButtonVirtualCamera.Caption := 'VCam';
-  ButtonVirtualCamera.Hint := 'Open Virtual Camera Priority Blending, Dolly Rail, Deadzone & Trauma Shake Studio.' + NL +
-    'Arbitrate priority rigs, SmoothStep FOV/pose blends, spline dolly rails & Perlin trauma shake.';
-  ButtonVirtualCamera.ShowHint := true;
-  ButtonVirtualCamera.AutoSize := true;
-  ButtonVirtualCamera.Constraints.MinHeight := 33;
-  ButtonVirtualCamera.Constraints.MinWidth := 54;
-  ButtonVirtualCamera.BorderSpacing.Left := 2;
-  ButtonVirtualCamera.OnClick := @ButtonVirtualCameraClick;
-  ButtonVirtualCamera.Parent := PanelMiddleTop;
-  if ButtonInputStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonVirtualCamera,
-      PanelMiddleTop.GetControlIndex(ButtonInputStudio) + 1);
-
-  ButtonClothStudio := TSpeedButton.Create(Self);
-  ButtonClothStudio.Caption := 'Cloth';
-  ButtonClothStudio.Hint := 'Open Verlet Cloth / Cape / Banner & Catenary Rope Soft-Body Wind Studio.' + NL +
-    'Author pinned banners, hero capes, wind flags, catenary ropes & sphere collider repulsion.';
-  ButtonClothStudio.ShowHint := true;
-  ButtonClothStudio.AutoSize := true;
-  ButtonClothStudio.Constraints.MinHeight := 33;
-  ButtonClothStudio.Constraints.MinWidth := 54;
-  ButtonClothStudio.BorderSpacing.Left := 2;
-  ButtonClothStudio.OnClick := @ButtonClothStudioClick;
-  ButtonClothStudio.Parent := PanelMiddleTop;
-  if ButtonVirtualCamera.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonClothStudio,
-      PanelMiddleTop.GetControlIndex(ButtonVirtualCamera) + 1);
-
-  ButtonUtilityAi := TSpeedButton.Create(Self);
-  ButtonUtilityAi.Caption := 'UtilAI';
-  ButtonUtilityAi.Hint := 'Open Smart Objects, RVO Crowd Separation & Response-Curve Utility AI Studio.' + NL +
-    'Author claimable world stations, homeostatic NPC needs, response curves & crowd avoidance.';
-  ButtonUtilityAi.ShowHint := true;
-  ButtonUtilityAi.AutoSize := true;
-  ButtonUtilityAi.Constraints.MinHeight := 33;
-  ButtonUtilityAi.Constraints.MinWidth := 54;
-  ButtonUtilityAi.BorderSpacing.Left := 2;
-  ButtonUtilityAi.OnClick := @ButtonUtilityAiClick;
-  ButtonUtilityAi.Parent := PanelMiddleTop;
-  if ButtonClothStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonUtilityAi,
-      PanelMiddleTop.GetControlIndex(ButtonClothStudio) + 1);
-
-  ButtonSaveReplay := TSpeedButton.Create(Self);
-  ButtonSaveReplay.Caption := 'Replay';
-  ButtonSaveReplay.Hint := 'Open SaveGame Slot Manager, Versioned Checkpoint & Deterministic Replay Studio.' + NL +
-    'Capture/restore multi-system world snapshots and scrub deterministic transform/cue timelines.';
-  ButtonSaveReplay.ShowHint := true;
-  ButtonSaveReplay.AutoSize := true;
-  ButtonSaveReplay.Constraints.MinHeight := 33;
-  ButtonSaveReplay.Constraints.MinWidth := 54;
-  ButtonSaveReplay.BorderSpacing.Left := 2;
-  ButtonSaveReplay.OnClick := @ButtonSaveReplayClick;
-  ButtonSaveReplay.Parent := PanelMiddleTop;
-  if ButtonUtilityAi.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSaveReplay,
-      PanelMiddleTop.GetControlIndex(ButtonUtilityAi) + 1);
-
-  ButtonVehicleStudio := TSpeedButton.Create(Self);
-  ButtonVehicleStudio.Caption := 'Vehicle';
-  ButtonVehicleStudio.Hint := 'Open Chaos Wheeled Vehicle, Raycast Suspension & Drivetrain Studio.' + NL +
-    'Tune 4-wheel spring-damper suspension, Ackermann steering, multi-gear torque & Pacejka drift.';
-  ButtonVehicleStudio.ShowHint := true;
-  ButtonVehicleStudio.AutoSize := true;
-  ButtonVehicleStudio.Constraints.MinHeight := 33;
-  ButtonVehicleStudio.Constraints.MinWidth := 56;
-  ButtonVehicleStudio.BorderSpacing.Left := 2;
-  ButtonVehicleStudio.OnClick := @ButtonVehicleStudioClick;
-  ButtonVehicleStudio.Parent := PanelMiddleTop;
-  if ButtonSaveReplay.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonVehicleStudio,
-      PanelMiddleTop.GetControlIndex(ButtonSaveReplay) + 1);
-
-  ButtonBlendMontage := TSpeedButton.Create(Self);
-  ButtonBlendMontage.Caption := 'Blend2D';
-  ButtonBlendMontage.Hint := 'Open 2D Locomotion Blend Space, Motion Warping & Anim Montage Studio.' + NL +
-    'Evaluate Gradient-Band 2D animation weights, combo branching & Hermite lunge warping.';
-  ButtonBlendMontage.ShowHint := true;
-  ButtonBlendMontage.AutoSize := true;
-  ButtonBlendMontage.Constraints.MinHeight := 33;
-  ButtonBlendMontage.Constraints.MinWidth := 58;
-  ButtonBlendMontage.BorderSpacing.Left := 2;
-  ButtonBlendMontage.OnClick := @ButtonBlendMontageClick;
-  ButtonBlendMontage.Parent := PanelMiddleTop;
-  if ButtonVehicleStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonBlendMontage,
-      PanelMiddleTop.GetControlIndex(ButtonVehicleStudio) + 1);
-
-  ButtonEqsStudio := TSpeedButton.Create(Self);
-  ButtonEqsStudio.Caption := 'EQS';
-  ButtonEqsStudio.Hint := 'Open Environment Query System (EQS) Tactical Cover, Vantage & Flank Studio.' + NL +
-    'Score 3D candidate rings/grids by WorldRay LoS occlusion, sniper elevation & rear flank arc.';
-  ButtonEqsStudio.ShowHint := true;
-  ButtonEqsStudio.AutoSize := true;
-  ButtonEqsStudio.Constraints.MinHeight := 33;
-  ButtonEqsStudio.Constraints.MinWidth := 48;
-  ButtonEqsStudio.BorderSpacing.Left := 2;
-  ButtonEqsStudio.OnClick := @ButtonEqsStudioClick;
-  ButtonEqsStudio.Parent := PanelMiddleTop;
-  if ButtonBlendMontage.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonEqsStudio,
-      PanelMiddleTop.GetControlIndex(ButtonBlendMontage) + 1);
-
-  ButtonInventoryStudio := TSpeedButton.Create(Self);
-  ButtonInventoryStudio.Caption := 'Items';
-  ButtonInventoryStudio.Hint := 'Open RPG Inventory Grid, Equipment Paperdoll, Crafting & Loot Studio.' + NL +
-    'Manage stack/weight bags, paperdoll-to-GAS stat bonuses, recipes & pity loot tables.';
-  ButtonInventoryStudio.ShowHint := true;
-  ButtonInventoryStudio.AutoSize := true;
-  ButtonInventoryStudio.Constraints.MinHeight := 33;
-  ButtonInventoryStudio.Constraints.MinWidth := 50;
-  ButtonInventoryStudio.BorderSpacing.Left := 2;
-  ButtonInventoryStudio.OnClick := @ButtonInventoryStudioClick;
-  ButtonInventoryStudio.Parent := PanelMiddleTop;
-  if ButtonEqsStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonInventoryStudio,
-      PanelMiddleTop.GetControlIndex(ButtonEqsStudio) + 1);
-
-  ButtonNetcodeStudio := TSpeedButton.Create(Self);
-  ButtonNetcodeStudio.Caption := 'NetIris';
-  ButtonNetcodeStudio.Hint := 'Open Iris Netcode Replication, Relevancy & Lag-Compensated Rewind Studio.' + NL +
-    'Simulate spatial relevancy, priority bandwidth, SLerp client buffers & server hitbox rewind.';
-  ButtonNetcodeStudio.ShowHint := true;
-  ButtonNetcodeStudio.AutoSize := true;
-  ButtonNetcodeStudio.Constraints.MinHeight := 33;
-  ButtonNetcodeStudio.Constraints.MinWidth := 58;
-  ButtonNetcodeStudio.BorderSpacing.Left := 2;
-  ButtonNetcodeStudio.OnClick := @ButtonNetcodeStudioClick;
-  ButtonNetcodeStudio.Parent := PanelMiddleTop;
-  if ButtonInventoryStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNetcodeStudio,
-      PanelMiddleTop.GetControlIndex(ButtonInventoryStudio) + 1);
-
-  ButtonMetaSoundStudio := TSpeedButton.Create(Self);
-  ButtonMetaSoundStudio.Caption := 'MetaSnd';
-  ButtonMetaSoundStudio.Hint := 'Open MetaSound Procedural PCM Synth, Surface Footsteps & Quartz Music Studio.' + NL +
-    'Synthesize 16-bit WAV audio, detect Stone/Wood/Metal footsteps & quantize BPM stems.';
-  ButtonMetaSoundStudio.ShowHint := true;
-  ButtonMetaSoundStudio.AutoSize := true;
-  ButtonMetaSoundStudio.Constraints.MinHeight := 33;
-  ButtonMetaSoundStudio.Constraints.MinWidth := 62;
-  ButtonMetaSoundStudio.BorderSpacing.Left := 2;
-  ButtonMetaSoundStudio.OnClick := @ButtonMetaSoundStudioClick;
-  ButtonMetaSoundStudio.Parent := PanelMiddleTop;
-  if ButtonNetcodeStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMetaSoundStudio,
-      PanelMiddleTop.GetControlIndex(ButtonNetcodeStudio) + 1);
-
-  ButtonTilemapStudio := TSpeedButton.Create(Self);
-  ButtonTilemapStudio.Caption := 'Tile2D';
-  ButtonTilemapStudio.Hint := 'Open 2D / 2.5D Bitmask Auto-Tilemap, Greedy Collider & Flipbook Studio.' + NL +
-    'Paint 4-bit/8-bit Wang auto-tiles, merge greedy 3D colliders & preview Paper2D flipbooks.';
-  ButtonTilemapStudio.ShowHint := true;
-  ButtonTilemapStudio.AutoSize := true;
-  ButtonTilemapStudio.Constraints.MinHeight := 33;
-  ButtonTilemapStudio.Constraints.MinWidth := 54;
-  ButtonTilemapStudio.BorderSpacing.Left := 2;
-  ButtonTilemapStudio.OnClick := @ButtonTilemapStudioClick;
-  ButtonTilemapStudio.Parent := PanelMiddleTop;
-  if ButtonMetaSoundStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTilemapStudio,
-      PanelMiddleTop.GetControlIndex(ButtonMetaSoundStudio) + 1);
-
-  ButtonVolumetricStudio := TSpeedButton.Create(Self);
-  ButtonVolumetricStudio.Caption := 'VolFog';
-  ButtonVolumetricStudio.Hint := 'Open Volumetric Height Fog, God-Rays & Box-Parallax Reflection Probe Studio.' + NL +
-    'Configure altitude optical depth, Henyey-Greenstein sun scattering & local probe priority.';
-  ButtonVolumetricStudio.ShowHint := true;
-  ButtonVolumetricStudio.AutoSize := true;
-  ButtonVolumetricStudio.Constraints.MinHeight := 33;
-  ButtonVolumetricStudio.Constraints.MinWidth := 56;
-  ButtonVolumetricStudio.BorderSpacing.Left := 2;
-  ButtonVolumetricStudio.OnClick := @ButtonVolumetricStudioClick;
-  ButtonVolumetricStudio.Parent := PanelMiddleTop;
-  if ButtonTilemapStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonVolumetricStudio,
-      PanelMiddleTop.GetControlIndex(ButtonTilemapStudio) + 1);
-
-  ButtonGeometryScript := TSpeedButton.Create(Self);
-  ButtonGeometryScript.Caption := 'GeoMesh';
-  ButtonGeometryScript.Hint := 'Open Geometry Script Procedural Mesh Stack & 3D L-System Studio.' + NL +
-    'Build non-destructive Subdivide/Twist/Displace/Solidify stacks & 3D L-System trees.';
-  ButtonGeometryScript.ShowHint := true;
-  ButtonGeometryScript.AutoSize := true;
-  ButtonGeometryScript.Constraints.MinHeight := 33;
-  ButtonGeometryScript.Constraints.MinWidth := 62;
-  ButtonGeometryScript.BorderSpacing.Left := 2;
-  ButtonGeometryScript.OnClick := @ButtonGeometryScriptClick;
-  ButtonGeometryScript.Parent := PanelMiddleTop;
-  if ButtonVolumetricStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGeometryScript,
-      PanelMiddleTop.GetControlIndex(ButtonVolumetricStudio) + 1);
-
-  ButtonPlaytestGauntlet := TSpeedButton.Create(Self);
-  ButtonPlaytestGauntlet.Caption := 'Gauntlet';
-  ButtonPlaytestGauntlet.Hint := 'Open Gauntlet Automated Playtest Bot & CI Smoke-Test Studio.' + NL +
-    'Run deterministic multi-system smoke tests, Kill-Z/NaN guards, non-destructive world restore & JUnit XML export.';
-  ButtonPlaytestGauntlet.ShowHint := true;
-  ButtonPlaytestGauntlet.AutoSize := true;
-  ButtonPlaytestGauntlet.Constraints.MinHeight := 33;
-  ButtonPlaytestGauntlet.Constraints.MinWidth := 62;
-  ButtonPlaytestGauntlet.BorderSpacing.Left := 2;
-  ButtonPlaytestGauntlet.OnClick := @ButtonPlaytestGauntletClick;
-  ButtonPlaytestGauntlet.Parent := PanelMiddleTop;
-  if ButtonGeometryScript.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPlaytestGauntlet,
-      PanelMiddleTop.GetControlIndex(ButtonGeometryScript) + 1);
-
-  ButtonMotionMatching := TSpeedButton.Create(Self);
-  ButtonMotionMatching.Caption := 'MotMatch';
-  ButtonMotionMatching.Hint := 'Open Motion Matching, Pose Search Trajectory & Inertialization Studio.' + NL +
-    'Inspect +0.2/+0.5/+1.0s spring trajectories, k-NN Pose Search costs, Inertialization decay & Stride Warping.';
-  ButtonMotionMatching.ShowHint := true;
-  ButtonMotionMatching.AutoSize := true;
-  ButtonMotionMatching.Constraints.MinHeight := 33;
-  ButtonMotionMatching.Constraints.MinWidth := 66;
-  ButtonMotionMatching.BorderSpacing.Left := 2;
-  ButtonMotionMatching.OnClick := @ButtonMotionMatchingClick;
-  ButtonMotionMatching.Parent := PanelMiddleTop;
-  if ButtonPlaytestGauntlet.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMotionMatching,
-      PanelMiddleTop.GetControlIndex(ButtonPlaytestGauntlet) + 1);
-
-  ButtonMassEntity := TSpeedButton.Create(Self);
-  ButtonMassEntity.Caption := 'MassECS';
-  ButtonMassEntity.Hint := 'Open MassEntity Data-Oriented SoA Crowd & Flow-Field Studio.' + NL +
-    'Simulate 1,000+ SoA crowd entities with O(1) spatial hash separation, Dijkstra flow fields & 4-tier LODs.';
-  ButtonMassEntity.ShowHint := true;
-  ButtonMassEntity.AutoSize := true;
-  ButtonMassEntity.Constraints.MinHeight := 33;
-  ButtonMassEntity.Constraints.MinWidth := 62;
-  ButtonMassEntity.BorderSpacing.Left := 2;
-  ButtonMassEntity.OnClick := @ButtonMassEntityClick;
-  ButtonMassEntity.Parent := PanelMiddleTop;
-  if ButtonMotionMatching.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMassEntity,
-      PanelMiddleTop.GetControlIndex(ButtonMotionMatching) + 1);
-
-  ButtonVoxelStudio := TSpeedButton.Create(Self);
-  ButtonVoxelStudio.Caption := 'Voxel3D';
-  ButtonVoxelStudio.Hint := 'Open 3D Voxel SDF Cave, Overhang & Marching-Tetrahedra Studio.' + NL +
-    'Sculpt walkthrough cave tunnels, stone arches & floating islands with smooth CSG SDF brushes.';
-  ButtonVoxelStudio.ShowHint := true;
-  ButtonVoxelStudio.AutoSize := true;
-  ButtonVoxelStudio.Constraints.MinHeight := 33;
-  ButtonVoxelStudio.Constraints.MinWidth := 62;
-  ButtonVoxelStudio.BorderSpacing.Left := 2;
-  ButtonVoxelStudio.OnClick := @ButtonVoxelStudioClick;
-  ButtonVoxelStudio.Parent := PanelMiddleTop;
-  if ButtonMassEntity.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonVoxelStudio,
-      PanelMiddleTop.GetControlIndex(ButtonMassEntity) + 1);
-
-  ButtonFluidStudio := TSpeedButton.Create(Self);
-  ButtonFluidStudio.Caption := 'Fluid2D';
-  ButtonFluidStudio.Hint := 'Open 2.5D Shallow-Water Fluid, Waterfall & Foam Studio.' + NL +
-    'Simulate mass-conserving Virtual-Pipe shallow water, waterfalls, springs, dam-breaks & shoreline wetness.';
-  ButtonFluidStudio.ShowHint := true;
-  ButtonFluidStudio.AutoSize := true;
-  ButtonFluidStudio.Constraints.MinHeight := 33;
-  ButtonFluidStudio.Constraints.MinWidth := 60;
-  ButtonFluidStudio.BorderSpacing.Left := 2;
-  ButtonFluidStudio.OnClick := @ButtonFluidStudioClick;
-  ButtonFluidStudio.Parent := PanelMiddleTop;
-  if ButtonVoxelStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonFluidStudio,
-      PanelMiddleTop.GetControlIndex(ButtonVoxelStudio) + 1);
-
-  ButtonRagdollStudio := TSpeedButton.Create(Self);
-  ButtonRagdollStudio.Caption := 'PhysAnim';
-  ButtonRagdollStudio.Hint := 'Open Physical Animation Hit-Reaction & Articulated Ragdoll Studio.' + NL +
-    'Test localized headshot/limb impulses, critically-damped PD pose springs, PBD knockdowns & stand-up recovery.';
-  ButtonRagdollStudio.ShowHint := true;
-  ButtonRagdollStudio.AutoSize := true;
-  ButtonRagdollStudio.Constraints.MinHeight := 33;
-  ButtonRagdollStudio.Constraints.MinWidth := 64;
-  ButtonRagdollStudio.BorderSpacing.Left := 2;
-  ButtonRagdollStudio.OnClick := @ButtonRagdollStudioClick;
-  ButtonRagdollStudio.Parent := PanelMiddleTop;
-  if ButtonFluidStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRagdollStudio,
-      PanelMiddleTop.GetControlIndex(ButtonFluidStudio) + 1);
-
-  ButtonCommonUiStudio := TSpeedButton.Create(Self);
-  ButtonCommonUiStudio.Caption := 'CommonUI';
-  ButtonCommonUiStudio.Hint := 'Open CommonUI Gamepad Focus, Prompt Glyphs & MVVM Studio.' + NL +
-    'Author 2D D-Pad cone navigation, modal activatable layers, KB/Xbox/PS5 glyphs & two-way MVVM bindings.';
-  ButtonCommonUiStudio.ShowHint := true;
-  ButtonCommonUiStudio.AutoSize := true;
-  ButtonCommonUiStudio.Constraints.MinHeight := 33;
-  ButtonCommonUiStudio.Constraints.MinWidth := 68;
-  ButtonCommonUiStudio.BorderSpacing.Left := 2;
-  ButtonCommonUiStudio.OnClick := @ButtonCommonUiStudioClick;
-  ButtonCommonUiStudio.Parent := PanelMiddleTop;
-  if ButtonRagdollStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonCommonUiStudio,
-      PanelMiddleTop.GetControlIndex(ButtonRagdollStudio) + 1);
-
-  ButtonHlodStudio := TSpeedButton.Create(Self);
-  ButtonHlodStudio.Caption := 'HLOD';
-  ButtonHlodStudio.Hint := 'Open World Partition HLOD Spatial Cluster & Draw-Call Studio.' + NL +
-    'Partition static props into XZ spatial cells, bake 1-draw cell proxies & test camera hysteresis.';
-  ButtonHlodStudio.ShowHint := true;
-  ButtonHlodStudio.AutoSize := true;
-  ButtonHlodStudio.Constraints.MinHeight := 33;
-  ButtonHlodStudio.Constraints.MinWidth := 56;
-  ButtonHlodStudio.BorderSpacing.Left := 2;
-  ButtonHlodStudio.OnClick := @ButtonHlodStudioClick;
-  ButtonHlodStudio.Parent := PanelMiddleTop;
-  if ButtonCommonUiStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonHlodStudio,
-      PanelMiddleTop.GetControlIndex(ButtonCommonUiStudio) + 1);
-
-  ButtonRibbonStudio := TSpeedButton.Create(Self);
-  ButtonRibbonStudio.Caption := 'RibbonVFX';
-  ButtonRibbonStudio.Hint := 'Open Niagara Ribbon Slash Trail & Arc Lightning VFX Studio.' + NL +
-    'Author dual-socket sword-slash arcs, Catmull-Rom subdivided comet ribbons & 3D arc lightning.';
-  ButtonRibbonStudio.ShowHint := true;
-  ButtonRibbonStudio.AutoSize := true;
-  ButtonRibbonStudio.Constraints.MinHeight := 33;
-  ButtonRibbonStudio.Constraints.MinWidth := 68;
-  ButtonRibbonStudio.BorderSpacing.Left := 2;
-  ButtonRibbonStudio.OnClick := @ButtonRibbonStudioClick;
-  ButtonRibbonStudio.Parent := PanelMiddleTop;
-  if ButtonHlodStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRibbonStudio,
-      PanelMiddleTop.GetControlIndex(ButtonHlodStudio) + 1);
-
-  ButtonSettlementStudio := TSpeedButton.Create(Self);
-  ButtonSettlementStudio.Caption := 'Village';
-  ButtonSettlementStudio.Hint := 'Open PCG Biome Settlement, Road Graph & Building Lot Studio.' + NL +
-    'Generate crossroads hamlets & walled market towns with zero-overlap gabled houses & fences.';
-  ButtonSettlementStudio.ShowHint := true;
-  ButtonSettlementStudio.AutoSize := true;
-  ButtonSettlementStudio.Constraints.MinHeight := 33;
-  ButtonSettlementStudio.Constraints.MinWidth := 62;
-  ButtonSettlementStudio.BorderSpacing.Left := 2;
-  ButtonSettlementStudio.OnClick := @ButtonSettlementStudioClick;
-  ButtonSettlementStudio.Parent := PanelMiddleTop;
-  if ButtonRibbonStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSettlementStudio,
-      PanelMiddleTop.GetControlIndex(ButtonRibbonStudio) + 1);
-
-  ButtonTelemetryInsights := TSpeedButton.Create(Self);
-  ButtonTelemetryInsights.Caption := 'Insights';
-  ButtonTelemetryInsights.Hint := 'Open Unreal Insights Live Telemetry, Flame-Graph & Chrome-Trace Studio.' + NL +
-    'Capture 120-frame ring-buffer flame-graphs, P50/P95/P99 hitch spikes & Perfetto JSON.';
-  ButtonTelemetryInsights.ShowHint := true;
-  ButtonTelemetryInsights.AutoSize := true;
-  ButtonTelemetryInsights.Constraints.MinHeight := 33;
-  ButtonTelemetryInsights.Constraints.MinWidth := 62;
-  ButtonTelemetryInsights.BorderSpacing.Left := 2;
-  ButtonTelemetryInsights.OnClick := @ButtonTelemetryInsightsClick;
-  ButtonTelemetryInsights.Parent := PanelMiddleTop;
-  if ButtonSettlementStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTelemetryInsights,
-      PanelMiddleTop.GetControlIndex(ButtonSettlementStudio) + 1);
-
-  ButtonStateTree := TSpeedButton.Create(Self);
-  ButtonStateTree.Caption := 'StateTree';
-  ButtonStateTree.Hint := 'Open StateTree Hierarchical AI, Evaluators & Task Studio.' + NL +
-    'Author nested selector paths, spatial ThreatDistance evaluators & ancestor preemption.';
-  ButtonStateTree.ShowHint := true;
-  ButtonStateTree.AutoSize := true;
-  ButtonStateTree.Constraints.MinHeight := 33;
-  ButtonStateTree.Constraints.MinWidth := 66;
-  ButtonStateTree.BorderSpacing.Left := 2;
-  ButtonStateTree.OnClick := @ButtonStateTreeClick;
-  ButtonStateTree.Parent := PanelMiddleTop;
-  if ButtonTelemetryInsights.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonStateTree,
-      PanelMiddleTop.GetControlIndex(ButtonTelemetryInsights) + 1);
-
-  ButtonControlRig := TSpeedButton.Create(Self);
-  ButtonControlRig.Caption := 'CtrlRig';
-  ButtonControlRig.Hint := 'Open Control Rig Multi-Bone FABRIK, Twist & Wave Studio.' + NL +
-    'Solve arbitrary N-joint FABRIK chains, progressive forearm/spine twist & procedural tail waves.';
-  ButtonControlRig.ShowHint := true;
-  ButtonControlRig.AutoSize := true;
-  ButtonControlRig.Constraints.MinHeight := 33;
-  ButtonControlRig.Constraints.MinWidth := 62;
-  ButtonControlRig.BorderSpacing.Left := 2;
-  ButtonControlRig.OnClick := @ButtonControlRigClick;
-  ButtonControlRig.Parent := PanelMiddleTop;
-  if ButtonStateTree.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonControlRig,
-      PanelMiddleTop.GetControlIndex(ButtonStateTree) + 1);
-
-  ButtonSpringArm := TSpeedButton.Create(Self);
-  ButtonSpringArm.Caption := 'SpringArm';
-  ButtonSpringArm.Hint := 'Open Spring-Arm Camera Whisker Occlusion & Lag Studio.' + NL +
-    'Author 5-ray whisker camera booms with instant wall pull-in & smooth lagged recovery.';
-  ButtonSpringArm.ShowHint := true;
-  ButtonSpringArm.AutoSize := true;
-  ButtonSpringArm.Constraints.MinHeight := 33;
-  ButtonSpringArm.Constraints.MinWidth := 68;
-  ButtonSpringArm.BorderSpacing.Left := 2;
-  ButtonSpringArm.OnClick := @ButtonSpringArmClick;
-  ButtonSpringArm.Parent := PanelMiddleTop;
-  if ButtonControlRig.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSpringArm,
-      PanelMiddleTop.GetControlIndex(ButtonControlRig) + 1);
-
-  ButtonErosionStudio := TSpeedButton.Create(Self);
-  ButtonErosionStudio.Caption := 'Erosion';
-  ButtonErosionStudio.Hint := 'Open Landscape Thermal & Hydraulic Erosion Baker Studio.' + NL +
-    'Run mass-conserving talus repose slumping, raindrop gullies & 4-channel RGBA splatmap baking.';
-  ButtonErosionStudio.ShowHint := true;
-  ButtonErosionStudio.AutoSize := true;
-  ButtonErosionStudio.Constraints.MinHeight := 33;
-  ButtonErosionStudio.Constraints.MinWidth := 62;
-  ButtonErosionStudio.BorderSpacing.Left := 2;
-  ButtonErosionStudio.OnClick := @ButtonErosionStudioClick;
-  ButtonErosionStudio.Parent := PanelMiddleTop;
-  if ButtonSpringArm.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonErosionStudio,
-      PanelMiddleTop.GetControlIndex(ButtonSpringArm) + 1);
-
-  ButtonMegaLights := TSpeedButton.Create(Self);
-  ButtonMegaLights.Caption := 'MegaLight';
-  ButtonMegaLights.Hint := 'Open MegaLights Clustered Light-Grid, Gobo & Flicker Studio.' + NL +
-    'Audit 3D clustered light-grid tile overlap, distance culling & procedural gobo cookies.';
-  ButtonMegaLights.ShowHint := true;
-  ButtonMegaLights.AutoSize := true;
-  ButtonMegaLights.Constraints.MinHeight := 33;
-  ButtonMegaLights.Constraints.MinWidth := 68;
-  ButtonMegaLights.BorderSpacing.Left := 2;
-  ButtonMegaLights.OnClick := @ButtonMegaLightsClick;
-  ButtonMegaLights.Parent := PanelMiddleTop;
-  if ButtonErosionStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMegaLights,
-      PanelMiddleTop.GetControlIndex(ButtonErosionStudio) + 1);
-
-  ButtonGameplayCue := TSpeedButton.Create(Self);
-  ButtonGameplayCue.Caption := 'GameCue';
-  ButtonGameplayCue.Hint := 'Open Gameplay Cue, Hit-Stop & Floating Damage-Number Studio.' + NL +
-    'Trigger tag-routed combat cues, hit-stop freeze frames & zero-alloc damage popups.';
-  ButtonGameplayCue.ShowHint := true;
-  ButtonGameplayCue.AutoSize := true;
-  ButtonGameplayCue.Constraints.MinHeight := 33;
-  ButtonGameplayCue.Constraints.MinWidth := 68;
-  ButtonGameplayCue.BorderSpacing.Left := 2;
-  ButtonGameplayCue.OnClick := @ButtonGameplayCueClick;
-  ButtonGameplayCue.Parent := PanelMiddleTop;
-  if ButtonMegaLights.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGameplayCue,
-      PanelMiddleTop.GetControlIndex(ButtonMegaLights) + 1);
-
-  ButtonDataLayers := TSpeedButton.Create(Self);
-  ButtonDataLayers.Caption := 'DataLayer';
-  ButtonDataLayers.Hint := 'Open World Partition Runtime Data Layers Studio.' + NL +
-    'Switch multi-layer world scenarios & inspect parent/sub-layer inheritance.';
-  ButtonDataLayers.ShowHint := true;
-  ButtonDataLayers.AutoSize := true;
-  ButtonDataLayers.Constraints.MinHeight := 33;
-  ButtonDataLayers.Constraints.MinWidth := 68;
-  ButtonDataLayers.BorderSpacing.Left := 2;
-  ButtonDataLayers.OnClick := @ButtonDataLayersClick;
-  ButtonDataLayers.Parent := PanelMiddleTop;
-  if ButtonGameplayCue.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDataLayers,
-      PanelMiddleTop.GetControlIndex(ButtonGameplayCue) + 1);
-
-  ButtonJiggleBone := TSpeedButton.Create(Self);
-  ButtonJiggleBone.Caption := 'Jiggle';
-  ButtonJiggleBone.Hint := 'Open Secondary-Motion Jiggle Bone Springs Studio.' + NL +
-    'Tune inertial spring stiffness, damping ratio, gravity sag & spherical cone limits.';
-  ButtonJiggleBone.ShowHint := true;
-  ButtonJiggleBone.AutoSize := true;
-  ButtonJiggleBone.Constraints.MinHeight := 33;
-  ButtonJiggleBone.Constraints.MinWidth := 64;
-  ButtonJiggleBone.BorderSpacing.Left := 2;
-  ButtonJiggleBone.OnClick := @ButtonJiggleBoneClick;
-  ButtonJiggleBone.Parent := PanelMiddleTop;
-  if ButtonDataLayers.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonJiggleBone,
-      PanelMiddleTop.GetControlIndex(ButtonDataLayers) + 1);
-
-  ButtonSoundscape := TSpeedButton.Create(Self);
-  ButtonSoundscape.Caption := 'SndScape';
-  ButtonSoundscape.Hint := 'Open Ambient Soundscape Biome & Acoustic Occlusion Studio.' + NL +
-    'Scatter 3D hemisphere biome calls & audit WorldRay acoustic wall muffling.';
-  ButtonSoundscape.ShowHint := true;
-  ButtonSoundscape.AutoSize := true;
-  ButtonSoundscape.Constraints.MinHeight := 33;
-  ButtonSoundscape.Constraints.MinWidth := 68;
-  ButtonSoundscape.BorderSpacing.Left := 2;
-  ButtonSoundscape.OnClick := @ButtonSoundscapeClick;
-  ButtonSoundscape.Parent := PanelMiddleTop;
-  if ButtonJiggleBone.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSoundscape,
-      PanelMiddleTop.GetControlIndex(ButtonJiggleBone) + 1);
-
-  ButtonRegressionHarness := TSpeedButton.Create(Self);
-  ButtonRegressionHarness.Caption := 'Regress';
-  ButtonRegressionHarness.Hint := 'Open Deterministic Golden-Snapshot & Drift Auditor Studio.' + NL +
-    'Compute 64-bit FNV-1a world-state hashes & verify dual-run seeded replay determinism.';
-  ButtonRegressionHarness.ShowHint := true;
-  ButtonRegressionHarness.AutoSize := true;
-  ButtonRegressionHarness.Constraints.MinHeight := 33;
-  ButtonRegressionHarness.Constraints.MinWidth := 66;
-  ButtonRegressionHarness.BorderSpacing.Left := 2;
-  ButtonRegressionHarness.OnClick := @ButtonRegressionHarnessClick;
-  ButtonRegressionHarness.Parent := PanelMiddleTop;
-  if ButtonSoundscape.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRegressionHarness,
-      PanelMiddleTop.GetControlIndex(ButtonSoundscape) + 1);
-
-  ButtonChooserTable := TSpeedButton.Create(Self);
-  ButtonChooserTable.Caption := 'Chooser';
-  ButtonChooserTable.Hint := 'Open Chooser Tables Context-Driven Asset Selector Studio.' + NL +
-    'Resolve footsteps, montages & AI barks via multi-column tag/range/priority rules.';
-  ButtonChooserTable.ShowHint := true;
-  ButtonChooserTable.AutoSize := true;
-  ButtonChooserTable.Constraints.MinHeight := 33;
-  ButtonChooserTable.Constraints.MinWidth := 66;
-  ButtonChooserTable.BorderSpacing.Left := 2;
-  ButtonChooserTable.OnClick := @ButtonChooserTableClick;
-  ButtonChooserTable.Parent := PanelMiddleTop;
-  if ButtonRegressionHarness.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonChooserTable,
-      PanelMiddleTop.GetControlIndex(ButtonRegressionHarness) + 1);
-
-  ButtonGroomStudio := TSpeedButton.Create(Self);
-  ButtonGroomStudio.Caption := 'Groom';
-  ButtonGroomStudio.Hint := 'Open Groom Strand Hair & Fur Clump Cards Studio.' + NL +
-    'Generate Fibonacci scalp guides, tapered clumped hair cards & Verlet wind sway.';
-  ButtonGroomStudio.ShowHint := true;
-  ButtonGroomStudio.AutoSize := true;
-  ButtonGroomStudio.Constraints.MinHeight := 33;
-  ButtonGroomStudio.Constraints.MinWidth := 62;
-  ButtonGroomStudio.BorderSpacing.Left := 2;
-  ButtonGroomStudio.OnClick := @ButtonGroomStudioClick;
-  ButtonGroomStudio.Parent := PanelMiddleTop;
-  if ButtonChooserTable.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGroomStudio,
-      PanelMiddleTop.GetControlIndex(ButtonChooserTable) + 1);
-
-  ButtonTraversalStudio := TSpeedButton.Create(Self);
-  ButtonTraversalStudio.Caption := 'Parkour';
-  ButtonTraversalStudio.Hint := 'Open Parkour Traversal Vault, Mantle & Warp Studio.' + NL +
-    'Scan obstacles for StepUp, ThinVault, LowMantle & HighClimb warp anchors.';
-  ButtonTraversalStudio.ShowHint := true;
-  ButtonTraversalStudio.AutoSize := true;
-  ButtonTraversalStudio.Constraints.MinHeight := 33;
-  ButtonTraversalStudio.Constraints.MinWidth := 64;
-  ButtonTraversalStudio.BorderSpacing.Left := 2;
-  ButtonTraversalStudio.OnClick := @ButtonTraversalStudioClick;
-  ButtonTraversalStudio.Parent := PanelMiddleTop;
-  if ButtonGroomStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTraversalStudio,
-      PanelMiddleTop.GetControlIndex(ButtonGroomStudio) + 1);
-
-  ButtonRvtStudio := TSpeedButton.Create(Self);
-  ButtonRvtStudio.Caption := 'RVT/Snow';
-  ButtonRvtStudio.Hint := 'Open Runtime Virtual Texture & Snow/Mud Trail Studio.' + NL +
-    'Inspect LRU virtual page residency & stamp deformable snow/mud/sand trails.';
-  ButtonRvtStudio.ShowHint := true;
-  ButtonRvtStudio.AutoSize := true;
-  ButtonRvtStudio.Constraints.MinHeight := 33;
-  ButtonRvtStudio.Constraints.MinWidth := 68;
-  ButtonRvtStudio.BorderSpacing.Left := 2;
-  ButtonRvtStudio.OnClick := @ButtonRvtStudioClick;
-  ButtonRvtStudio.Parent := PanelMiddleTop;
-  if ButtonTraversalStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRvtStudio,
-      PanelMiddleTop.GetControlIndex(ButtonTraversalStudio) + 1);
-
-  ButtonMoverStudio := TSpeedButton.Create(Self);
-  ButtonMoverStudio.Caption := 'Mover2';
-  ButtonMoverStudio.Hint := 'Open Chaos Mover 2.0 Rollback Character Modes Studio.' + NL +
-    'Simulate Walk, Slide, WallRun, Swim & GrappleZip with 128-tick rollback rewind.';
-  ButtonMoverStudio.ShowHint := true;
-  ButtonMoverStudio.AutoSize := true;
-  ButtonMoverStudio.Constraints.MinHeight := 33;
-  ButtonMoverStudio.Constraints.MinWidth := 62;
-  ButtonMoverStudio.BorderSpacing.Left := 2;
-  ButtonMoverStudio.OnClick := @ButtonMoverStudioClick;
-  ButtonMoverStudio.Parent := PanelMiddleTop;
-  if ButtonRvtStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMoverStudio,
-      PanelMiddleTop.GetControlIndex(ButtonRvtStudio) + 1);
-
-  ButtonCameraRail := TSpeedButton.Create(Self);
-  ButtonCameraRail.Caption := 'CamRail';
-  ButtonCameraRail.Hint := 'Open Camera Rig Rail Auto-Dolly & Co-Op Framing Studio.' + NL +
-    'Configure closest-point Catmull-Rom dolly rails, velocity look-ahead, deadzones & 2P split/merge.';
-  ButtonCameraRail.ShowHint := true;
-  ButtonCameraRail.AutoSize := true;
-  ButtonCameraRail.Constraints.MinHeight := 33;
-  ButtonCameraRail.Constraints.MinWidth := 62;
-  ButtonCameraRail.BorderSpacing.Left := 2;
-  ButtonCameraRail.OnClick := @ButtonCameraRailClick;
-  ButtonCameraRail.Parent := PanelMiddleTop;
-  if ButtonMoverStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonCameraRail,
-      PanelMiddleTop.GetControlIndex(ButtonMoverStudio) + 1);
-
-  ButtonMeshletStudio := TSpeedButton.Create(Self);
-  ButtonMeshletStudio.Caption := 'Meshlet';
-  ButtonMeshletStudio.Hint := 'Open Nanite Meshlet Cluster & Normal-Cone Backface Culler Studio.' + NL +
-    'Inspect 64v/124t spatial meshlets, normal-cone backface cluster rejection & pixel-error LOD.';
-  ButtonMeshletStudio.ShowHint := true;
-  ButtonMeshletStudio.AutoSize := true;
-  ButtonMeshletStudio.Constraints.MinHeight := 33;
-  ButtonMeshletStudio.Constraints.MinWidth := 62;
-  ButtonMeshletStudio.BorderSpacing.Left := 2;
-  ButtonMeshletStudio.OnClick := @ButtonMeshletStudioClick;
-  ButtonMeshletStudio.Parent := PanelMiddleTop;
-  if ButtonCameraRail.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMeshletStudio,
-      PanelMiddleTop.GetControlIndex(ButtonCameraRail) + 1);
-
-  ButtonTetSoftBody := TSpeedButton.Create(Self);
-  ButtonTetSoftBody.Caption := 'TetFlesh';
-  ButtonTetSoftBody.Hint := 'Open Chaos Flesh Tetrahedral Volume-Preserving XPBD Soft-Body Studio.' + NL +
-    'Simulate 5-tet-per-cell 3D deformable bodies with exact signed-volume 6V constraints.';
-  ButtonTetSoftBody.ShowHint := true;
-  ButtonTetSoftBody.AutoSize := true;
-  ButtonTetSoftBody.Constraints.MinHeight := 33;
-  ButtonTetSoftBody.Constraints.MinWidth := 62;
-  ButtonTetSoftBody.BorderSpacing.Left := 2;
-  ButtonTetSoftBody.OnClick := @ButtonTetSoftBodyClick;
-  ButtonTetSoftBody.Parent := PanelMiddleTop;
-  if ButtonMeshletStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTetSoftBody,
-      PanelMiddleTop.GetControlIndex(ButtonMeshletStudio) + 1);
-
-  ButtonMassTraffic := TSpeedButton.Create(Self);
-  ButtonMassTraffic.Caption := 'Traffic';
-  ButtonMassTraffic.Hint := 'Open MassTraffic Multi-Lane Signal & IDM Headway Studio.' + NL +
-    'Simulate 8-lane urban crossroads with NEMA 4-way signal interlocks & IDM safe following.';
-  ButtonMassTraffic.ShowHint := true;
-  ButtonMassTraffic.AutoSize := true;
-  ButtonMassTraffic.Constraints.MinHeight := 33;
-  ButtonMassTraffic.Constraints.MinWidth := 62;
-  ButtonMassTraffic.BorderSpacing.Left := 2;
-  ButtonMassTraffic.OnClick := @ButtonMassTrafficClick;
-  ButtonMassTraffic.Parent := PanelMiddleTop;
-  if ButtonTetSoftBody.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMassTraffic,
-      PanelMiddleTop.GetControlIndex(ButtonTetSoftBody) + 1);
-
-  ButtonLiveCookAuditor := TSpeedButton.Create(Self);
-  ButtonLiveCookAuditor.Caption := 'CookLive';
-  ButtonLiveCookAuditor.Hint := 'Open Live Coding RTTI Broker & Release Package Cook Auditor Studio.' + NL +
-    'Capture/rehydrate live RTTI state with field aliases and audit 76-Studio Release Cook readiness.';
-  ButtonLiveCookAuditor.ShowHint := true;
-  ButtonLiveCookAuditor.AutoSize := true;
-  ButtonLiveCookAuditor.Constraints.MinHeight := 33;
-  ButtonLiveCookAuditor.Constraints.MinWidth := 66;
-  ButtonLiveCookAuditor.BorderSpacing.Left := 2;
-  ButtonLiveCookAuditor.OnClick := @ButtonLiveCookAuditorClick;
-  ButtonLiveCookAuditor.Parent := PanelMiddleTop;
-  if ButtonMassTraffic.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLiveCookAuditor,
-      PanelMiddleTop.GetControlIndex(ButtonMassTraffic) + 1);
-
-  ButtonSurfaceGiStudio := TSpeedButton.Create(Self);
-  ButtonSurfaceGiStudio.Caption := 'GI-SH2';
-  ButtonSurfaceGiStudio.Hint := 'Open Lumen Surface Cache SH2 GI Probes & Sky-Occlusion Studio.' + NL +
-    'Bake Fibonacci WorldRay sky occlusion, colored bounce bleeding & trilinear SH2 irradiance.';
-  ButtonSurfaceGiStudio.ShowHint := true;
-  ButtonSurfaceGiStudio.AutoSize := true;
-  ButtonSurfaceGiStudio.Constraints.MinHeight := 33;
-  ButtonSurfaceGiStudio.Constraints.MinWidth := 62;
-  ButtonSurfaceGiStudio.BorderSpacing.Left := 2;
-  ButtonSurfaceGiStudio.OnClick := @ButtonSurfaceGiStudioClick;
-  ButtonSurfaceGiStudio.Parent := PanelMiddleTop;
-  if ButtonLiveCookAuditor.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSurfaceGiStudio,
-      PanelMiddleTop.GetControlIndex(ButtonLiveCookAuditor) + 1);
-
-  ButtonContextualAnim := TSpeedButton.Create(Self);
-  ButtonContextualAnim.Caption := 'CtxAnim';
-  ButtonContextualAnim.Hint := 'Open Contextual Paired Animation & Docking Studio.' + NL +
-    'Configure 2-actor stealth takedowns, parry finishers, co-op lifts & WorldRay wall clearance.';
-  ButtonContextualAnim.ShowHint := true;
-  ButtonContextualAnim.AutoSize := true;
-  ButtonContextualAnim.Constraints.MinHeight := 33;
-  ButtonContextualAnim.Constraints.MinWidth := 62;
-  ButtonContextualAnim.BorderSpacing.Left := 2;
-  ButtonContextualAnim.OnClick := @ButtonContextualAnimClick;
-  ButtonContextualAnim.Parent := PanelMiddleTop;
-  if ButtonSurfaceGiStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonContextualAnim,
-      PanelMiddleTop.GetControlIndex(ButtonSurfaceGiStudio) + 1);
-
-  ButtonTargetingStudio := TSpeedButton.Create(Self);
-  ButtonTargetingStudio.Caption := 'LockOn';
-  ButtonTargetingStudio.Hint := 'Open Targeting System Preset Lock-On & Aim-Assist Studio.' + NL +
-    'Configure cone/range/WorldRay LoS/threat target presets, stick-flick switching & magnetism.';
-  ButtonTargetingStudio.ShowHint := true;
-  ButtonTargetingStudio.AutoSize := true;
-  ButtonTargetingStudio.Constraints.MinHeight := 33;
-  ButtonTargetingStudio.Constraints.MinWidth := 62;
-  ButtonTargetingStudio.BorderSpacing.Left := 2;
-  ButtonTargetingStudio.OnClick := @ButtonTargetingStudioClick;
-  ButtonTargetingStudio.Parent := PanelMiddleTop;
-  if ButtonContextualAnim.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTargetingStudio,
-      PanelMiddleTop.GetControlIndex(ButtonContextualAnim) + 1);
-
-  ButtonMutableStudio := TSpeedButton.Create(Self);
-  ButtonMutableStudio.Caption := 'Mutable';
-  ButtonMutableStudio.Hint := 'Open Mutable Modular Character Customizer Studio.' + NL +
-    'Configure modular armor/hair slots, closed-helm anti-clipping, body morphs & recipe codes.';
-  ButtonMutableStudio.ShowHint := true;
-  ButtonMutableStudio.AutoSize := true;
-  ButtonMutableStudio.Constraints.MinHeight := 33;
-  ButtonMutableStudio.Constraints.MinWidth := 62;
-  ButtonMutableStudio.BorderSpacing.Left := 2;
-  ButtonMutableStudio.OnClick := @ButtonMutableStudioClick;
-  ButtonMutableStudio.Parent := PanelMiddleTop;
-  if ButtonTargetingStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMutableStudio,
-      PanelMiddleTop.GetControlIndex(ButtonTargetingStudio) + 1);
-
-  ButtonRiverStudio := TSpeedButton.Create(Self);
-  ButtonRiverStudio.Caption := 'River';
-  ButtonRiverStudio.Hint := 'Open River Spline Rapids, Width/Depth & Drift Studio.' + NL +
-    'Configure Q = A * v gorge continuity rapids, waterfall foam & buoyant kayak drift.';
-  ButtonRiverStudio.ShowHint := true;
-  ButtonRiverStudio.AutoSize := true;
-  ButtonRiverStudio.Constraints.MinHeight := 33;
-  ButtonRiverStudio.Constraints.MinWidth := 62;
-  ButtonRiverStudio.BorderSpacing.Left := 2;
-  ButtonRiverStudio.OnClick := @ButtonRiverStudioClick;
-  ButtonRiverStudio.Parent := PanelMiddleTop;
-  if ButtonMutableStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRiverStudio,
-      PanelMiddleTop.GetControlIndex(ButtonMutableStudio) + 1);
-
-  ButtonOccluderFader := TSpeedButton.Create(Self);
-  ButtonOccluderFader.Caption := 'Cutaway';
-  ButtonOccluderFader.Hint := 'Open Smart Camera Occluder Cutaway & Foliage Parting Studio.' + NL +
-    'Configure 5-ray WorldRay wall/roof cutaway opacity fade & radial tall-grass parting.';
-  ButtonOccluderFader.ShowHint := true;
-  ButtonOccluderFader.AutoSize := true;
-  ButtonOccluderFader.Constraints.MinHeight := 33;
-  ButtonOccluderFader.Constraints.MinWidth := 62;
-  ButtonOccluderFader.BorderSpacing.Left := 2;
-  ButtonOccluderFader.OnClick := @ButtonOccluderFaderClick;
-  ButtonOccluderFader.Parent := PanelMiddleTop;
-  if ButtonRiverStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonOccluderFader,
-      PanelMiddleTop.GetControlIndex(ButtonRiverStudio) + 1);
-
-  ButtonGameplayDebugger := TSpeedButton.Create(Self);
-  ButtonGameplayDebugger.Caption := 'GDebug';
-  ButtonGameplayDebugger.Hint := 'Open GameplayDebugger Live 3D HUD & Hotkey Channels Studio.' + NL +
-    'Inspect AI StateTree, Targeting Lock-On, GAS, Mover 2.0, MassTraffic & Surface GI across Numpad 0..5.';
-  ButtonGameplayDebugger.ShowHint := true;
-  ButtonGameplayDebugger.AutoSize := true;
-  ButtonGameplayDebugger.Constraints.MinHeight := 33;
-  ButtonGameplayDebugger.Constraints.MinWidth := 62;
-  ButtonGameplayDebugger.BorderSpacing.Left := 2;
-  ButtonGameplayDebugger.OnClick := @ButtonGameplayDebuggerClick;
-  ButtonGameplayDebugger.Parent := PanelMiddleTop;
-  if ButtonOccluderFader.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGameplayDebugger,
-      PanelMiddleTop.GetControlIndex(ButtonOccluderFader) + 1);
-
-  ButtonWindStudio := TSpeedButton.Create(Self);
-  ButtonWindStudio.Caption := 'WindFX';
-  ButtonWindStudio.Hint := 'Open Procedural Foliage Wind Gust Field & Shockwave Studio.' + NL +
-    'Configure Beaufort gust turbulence, 3-tier trunk/branch sway & radial blast shockwaves.';
-  ButtonWindStudio.ShowHint := true;
-  ButtonWindStudio.AutoSize := true;
-  ButtonWindStudio.Constraints.MinHeight := 33;
-  ButtonWindStudio.Constraints.MinWidth := 62;
-  ButtonWindStudio.BorderSpacing.Left := 2;
-  ButtonWindStudio.OnClick := @ButtonWindStudioClick;
-  ButtonWindStudio.Parent := PanelMiddleTop;
-  if ButtonGameplayDebugger.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonWindStudio,
-      PanelMiddleTop.GetControlIndex(ButtonGameplayDebugger) + 1);
-
-  ButtonPreloadStudio := TSpeedButton.Create(Self);
-  ButtonPreloadStudio.Caption := 'Preload';
-  ButtonPreloadStudio.Hint := 'Open Async Asset Preloader & VRAM Residency Studio.' + NL +
-    'Configure priority streamable warmup queues, ms/frame throttling & pinned/LRU VRAM eviction.';
-  ButtonPreloadStudio.ShowHint := true;
-  ButtonPreloadStudio.AutoSize := true;
-  ButtonPreloadStudio.Constraints.MinHeight := 33;
-  ButtonPreloadStudio.Constraints.MinWidth := 62;
-  ButtonPreloadStudio.BorderSpacing.Left := 2;
-  ButtonPreloadStudio.OnClick := @ButtonPreloadStudioClick;
-  ButtonPreloadStudio.Parent := PanelMiddleTop;
-  if ButtonWindStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPreloadStudio,
-      PanelMiddleTop.GetControlIndex(ButtonWindStudio) + 1);
-
-  ButtonCollabPresence := TSpeedButton.Create(Self);
-  ButtonCollabPresence.Caption := 'Collab';
-  ButtonCollabPresence.Hint := 'Open Multi-User Collaborative Presence & Sub-Scene Locks Studio.' + NL +
-    'Manage ancestor/descendant subtree reservation leases, heartbeats & 86-Studio Hub.';
-  ButtonCollabPresence.ShowHint := true;
-  ButtonCollabPresence.AutoSize := true;
-  ButtonCollabPresence.Constraints.MinHeight := 33;
-  ButtonCollabPresence.Constraints.MinWidth := 62;
-  ButtonCollabPresence.BorderSpacing.Left := 2;
-  ButtonCollabPresence.OnClick := @ButtonCollabPresenceClick;
-  ButtonCollabPresence.Parent := PanelMiddleTop;
-  if ButtonPreloadStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonCollabPresence,
-      PanelMiddleTop.GetControlIndex(ButtonPreloadStudio) + 1);
-
-  ButtonSubstrateStudio := TSpeedButton.Create(Self);
-  ButtonSubstrateStudio.Caption := 'Substr';
-  ButtonSubstrateStudio.Hint := 'Open Substrate Multi-Slab Material Mixer Studio.' + NL +
-    'Configure Clear-Coat Beer-Lambert, Thin-Film Iridescence, Velvet Fuzz & <= 1.0 Energy Gate.';
-  ButtonSubstrateStudio.ShowHint := true;
-  ButtonSubstrateStudio.AutoSize := true;
-  ButtonSubstrateStudio.Constraints.MinHeight := 33;
-  ButtonSubstrateStudio.Constraints.MinWidth := 62;
-  ButtonSubstrateStudio.BorderSpacing.Left := 2;
-  ButtonSubstrateStudio.OnClick := @ButtonSubstrateStudioClick;
-  ButtonSubstrateStudio.Parent := PanelMiddleTop;
-  if ButtonCollabPresence.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSubstrateStudio,
-      PanelMiddleTop.GetControlIndex(ButtonCollabPresence) + 1);
-
-
-
-
-
-  ButtonFireGrid2D := TSpeedButton.Create(Self);
-  ButtonFireGrid2D.Caption := 'Fire2D';
-  ButtonFireGrid2D.Hint := 'Open Niagara Grid2D Cellular Fire Spread Studio.' + NL +
-    'Simulate 2D fuel/temperature combustion, wind firefront advection, stone firebreaks & rain douse.';
-  ButtonFireGrid2D.ShowHint := true;
-  ButtonFireGrid2D.AutoSize := true;
-  ButtonFireGrid2D.Constraints.MinHeight := 33;
-  ButtonFireGrid2D.Constraints.MinWidth := 62;
-  ButtonFireGrid2D.BorderSpacing.Left := 2;
-  ButtonFireGrid2D.OnClick := @ButtonFireGrid2DClick;
-  ButtonFireGrid2D.Parent := PanelMiddleTop;
-  if ButtonSubstrateStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonFireGrid2D,
-      PanelMiddleTop.GetControlIndex(ButtonSubstrateStudio) + 1);
-
-  ButtonGameplayMessenger := TSpeedButton.Create(Self);
-  ButtonGameplayMessenger.Caption := 'MsgBus';
-  ButtonGameplayMessenger.Hint := 'Open Gameplay Message Bus & Squad Bark Studio.' + NL +
-    'Route hierarchical pub/sub topics, distance-culled spatial comms & priority bark preemption.';
-  ButtonGameplayMessenger.ShowHint := true;
-  ButtonGameplayMessenger.AutoSize := true;
-  ButtonGameplayMessenger.Constraints.MinHeight := 33;
-  ButtonGameplayMessenger.Constraints.MinWidth := 62;
-  ButtonGameplayMessenger.BorderSpacing.Left := 2;
-  ButtonGameplayMessenger.OnClick := @ButtonGameplayMessengerClick;
-  ButtonGameplayMessenger.Parent := PanelMiddleTop;
-  if ButtonFireGrid2D.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGameplayMessenger,
-      PanelMiddleTop.GetControlIndex(ButtonFireGrid2D) + 1);
-
-  ButtonOctahedralImpostor := TSpeedButton.Create(Self);
-  ButtonOctahedralImpostor.Caption := 'Impostor';
-  ButtonOctahedralImpostor.Hint := 'Open Octahedral Billboard Impostor Studio.' + NL +
-    'Inspect hemi-octahedral [0..1]^2 UV encoding, 3-tile barycentric frame weights & distance switchover.';
-  ButtonOctahedralImpostor.ShowHint := true;
-  ButtonOctahedralImpostor.AutoSize := true;
-  ButtonOctahedralImpostor.Constraints.MinHeight := 33;
-  ButtonOctahedralImpostor.Constraints.MinWidth := 62;
-  ButtonOctahedralImpostor.BorderSpacing.Left := 2;
-  ButtonOctahedralImpostor.OnClick := @ButtonOctahedralImpostorClick;
-  ButtonOctahedralImpostor.Parent := PanelMiddleTop;
-  if ButtonGameplayMessenger.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonOctahedralImpostor,
-      PanelMiddleTop.GetControlIndex(ButtonGameplayMessenger) + 1);
-
-  ButtonPoseSnapshot := TSpeedButton.Create(Self);
-  ButtonPoseSnapshot.Caption := 'PoseSnap';
-  ButtonPoseSnapshot.Hint := 'Open Skeletal Pose Snapshot & Dash Ghost Studio.' + NL +
-    'Capture fixed-ring dash afterimage silhouettes, spectral alpha decay & petrified statue freeze.';
-  ButtonPoseSnapshot.ShowHint := true;
-  ButtonPoseSnapshot.AutoSize := true;
-  ButtonPoseSnapshot.Constraints.MinHeight := 33;
-  ButtonPoseSnapshot.Constraints.MinWidth := 64;
-  ButtonPoseSnapshot.BorderSpacing.Left := 2;
-  ButtonPoseSnapshot.OnClick := @ButtonPoseSnapshotClick;
-  ButtonPoseSnapshot.Parent := PanelMiddleTop;
-  if ButtonOctahedralImpostor.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPoseSnapshot,
-      PanelMiddleTop.GetControlIndex(ButtonOctahedralImpostor) + 1);
-
-  ButtonMacroRecorder := TSpeedButton.Create(Self);
-  ButtonMacroRecorder.Caption := 'Macro';
-  ButtonMacroRecorder.Hint := 'Open Editor Action Macro Recorder & 96-Studio Hub.' + NL +
-    'Record multi-step filtered scene transform macros, JSON export/import & parameterized batch replay.';
-  ButtonMacroRecorder.ShowHint := true;
-  ButtonMacroRecorder.AutoSize := true;
-  ButtonMacroRecorder.Constraints.MinHeight := 33;
-  ButtonMacroRecorder.Constraints.MinWidth := 58;
-  ButtonMacroRecorder.BorderSpacing.Left := 2;
-  ButtonMacroRecorder.OnClick := @ButtonMacroRecorderClick;
-  ButtonMacroRecorder.Parent := PanelMiddleTop;
-  if ButtonPoseSnapshot.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMacroRecorder,
-      PanelMiddleTop.GetControlIndex(ButtonPoseSnapshot) + 1);
-
-
-
-
-
-  ButtonGravityField := TSpeedButton.Create(Self);
-  ButtonGravityField.Caption := 'Gravity';
-  ButtonGravityField.Hint := 'Open Dynamic Gravity Well & Planetary Walk Studio.' + NL +
-    'Configure spherical planetoids, O''Neill ringworld tubes, ceiling inversion zones & smooth Up-vector slerp.';
-  ButtonGravityField.ShowHint := true;
-  ButtonGravityField.AutoSize := true;
-  ButtonGravityField.Constraints.MinHeight := 33;
-  ButtonGravityField.Constraints.MinWidth := 62;
-  ButtonGravityField.BorderSpacing.Left := 2;
-  ButtonGravityField.OnClick := @ButtonGravityFieldClick;
-  ButtonGravityField.Parent := PanelMiddleTop;
-  if ButtonMacroRecorder.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGravityField,
-      PanelMiddleTop.GetControlIndex(ButtonMacroRecorder) + 1);
-
-  ButtonCloudShadows := TSpeedButton.Create(Self);
-  ButtonCloudShadows.Caption := 'Clouds';
-  ButtonCloudShadows.Hint := 'Open 2.5D Atmospheric Cloud Shadow & God-Ray Studio.' + NL +
-    'Configure wind-advected dual-octave cloud shadows, solar ground offset & Mie crepuscular shafts.';
-  ButtonCloudShadows.ShowHint := true;
-  ButtonCloudShadows.AutoSize := true;
-  ButtonCloudShadows.Constraints.MinHeight := 33;
-  ButtonCloudShadows.Constraints.MinWidth := 62;
-  ButtonCloudShadows.BorderSpacing.Left := 2;
-  ButtonCloudShadows.OnClick := @ButtonCloudShadowsClick;
-  ButtonCloudShadows.Parent := PanelMiddleTop;
-  if ButtonGravityField.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonCloudShadows,
-      PanelMiddleTop.GetControlIndex(ButtonGravityField) + 1);
-
-
-
-
-  ButtonPrefabDiffMerge := TSpeedButton.Create(Self);
-  ButtonPrefabDiffMerge.Caption := 'Merge3';
-  ButtonPrefabDiffMerge.Hint := 'Open Three-Way Scene & Prefab Diff/Merge & 106-Studio Hub.' + NL +
-    'Merge Common Ancestor, Ours & Theirs component JSON trees with conflict policies & 20 MCP tools.';
-  ButtonPrefabDiffMerge.ShowHint := true;
-  ButtonPrefabDiffMerge.AutoSize := true;
-  ButtonPrefabDiffMerge.Constraints.MinHeight := 33;
-  ButtonPrefabDiffMerge.Constraints.MinWidth := 62;
-  ButtonPrefabDiffMerge.BorderSpacing.Left := 2;
-  ButtonPrefabDiffMerge.OnClick := @ButtonPrefabDiffMergeClick;
-  ButtonPrefabDiffMerge.Parent := PanelMiddleTop;
-  if ButtonCloudShadows.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPrefabDiffMerge,
-      PanelMiddleTop.GetControlIndex(ButtonCloudShadows) + 1);
-
-  ButtonBallisticStudio := TSpeedButton.Create(Self);
-  ButtonBallisticStudio.Caption := 'Ballistic';
-  ButtonBallisticStudio.Hint := 'Ballistic Projectile Trajectory, Drag & Ricochet Studio' + NL +
-    'Simulate quadratic drag, crosswind, Magnus spin, grazing ricochets & cover penetration';
-  ButtonBallisticStudio.ShowHint := true;
-  ButtonBallisticStudio.AutoSize := true;
-  ButtonBallisticStudio.Constraints.MinHeight := 33;
-  ButtonBallisticStudio.Constraints.MinWidth := 62;
-  ButtonBallisticStudio.BorderSpacing.Left := 2;
-  ButtonBallisticStudio.OnClick := @ButtonBallisticStudioClick;
-  ButtonBallisticStudio.Parent := PanelMiddleTop;
-  if ButtonPrefabDiffMerge.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonBallisticStudio,
-      PanelMiddleTop.GetControlIndex(ButtonPrefabDiffMerge) + 1);
-
-  ButtonAcousticSpace := TSpeedButton.Create(Self);
-  ButtonAcousticSpace.Caption := 'Acoustic';
-  ButtonAcousticSpace.Hint := 'Acoustic Raytraced Reverb (Sabine/Eyring RT60) & Diffraction Studio' + NL +
-    'Raytrace room volume, surface absorption, outdoor sky leak & doorway diffraction LPF';
-  ButtonAcousticSpace.ShowHint := true;
-  ButtonAcousticSpace.AutoSize := true;
-  ButtonAcousticSpace.Constraints.MinHeight := 33;
-  ButtonAcousticSpace.Constraints.MinWidth := 62;
-  ButtonAcousticSpace.BorderSpacing.Left := 2;
-  ButtonAcousticSpace.OnClick := @ButtonAcousticSpaceClick;
-  ButtonAcousticSpace.Parent := PanelMiddleTop;
-  if ButtonBallisticStudio.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAcousticSpace,
-      PanelMiddleTop.GetControlIndex(ButtonBallisticStudio) + 1);
-
-
-
-
-
-
-
-
-  ButtonBudgetTreemap := TSpeedButton.Create(Self);
-  ButtonBudgetTreemap.Caption := 'Treemap';
-  ButtonBudgetTreemap.Hint := 'Squarified Scene Memory/Triangle Budget Treemap & 116-Studio Hub' + NL +
-    'Partition scene memory/triangle footprint via Bruls-Huizing-van Wijk treemaps & flag outliers';
-  ButtonBudgetTreemap.ShowHint := true;
-  ButtonBudgetTreemap.AutoSize := true;
-  ButtonBudgetTreemap.Constraints.MinHeight := 33;
-  ButtonBudgetTreemap.Constraints.MinWidth := 62;
-  ButtonBudgetTreemap.BorderSpacing.Left := 2;
-  ButtonBudgetTreemap.OnClick := @ButtonBudgetTreemapClick;
-  ButtonBudgetTreemap.Parent := PanelMiddleTop;
-  if ButtonAcousticSpace.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonBudgetTreemap,
-      PanelMiddleTop.GetControlIndex(ButtonAcousticSpace) + 1);
-
-
-
-
-
-
-
-
-
-
-  ButtonLodInstancing := TSpeedButton.Create(Self);
-  ButtonLodInstancing.Caption := 'AutoLOD';
-  ButtonLodInstancing.Hint := 'Automated LOD Chain & GPU Draw-Call Instancing Optimizer (100-Studio Hub / 22 MCP)' + NL +
-    'Cluster repeated meshes into GPU-instanced batches & synthesize 4-tier hysteresis LOD chains';
-  ButtonLodInstancing.ShowHint := true;
-  ButtonLodInstancing.AutoSize := true;
-  ButtonLodInstancing.Constraints.MinHeight := 33;
-  ButtonLodInstancing.Constraints.MinWidth := 62;
-  ButtonLodInstancing.BorderSpacing.Left := 2;
-  ButtonLodInstancing.OnClick := @ButtonLodInstancingClick;
-  ButtonLodInstancing.Parent := PanelMiddleTop;
-  if ButtonBudgetTreemap.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLodInstancing,
-      PanelMiddleTop.GetControlIndex(ButtonBudgetTreemap) + 1);
-
-
-
-
-
-
-
-
-
-
-  ButtonShaderComplexity := TSpeedButton.Create(Self);
-  ButtonShaderComplexity.Caption := 'Overdraw';
-  ButtonShaderComplexity.Hint := 'Viewport Overdraw, Transparency Stacking & Shader ALU Auditor (100 UE Studios / 23 MCP)' + NL +
-    'Audit 32x18 screen-tile translucent overdraw, fragment ALU cost & cutout remediation';
-  ButtonShaderComplexity.ShowHint := true;
-  ButtonShaderComplexity.AutoSize := true;
-  ButtonShaderComplexity.Constraints.MinHeight := 33;
-  ButtonShaderComplexity.Constraints.MinWidth := 62;
-  ButtonShaderComplexity.BorderSpacing.Left := 2;
-  ButtonShaderComplexity.OnClick := @ButtonShaderComplexityClick;
-  ButtonShaderComplexity.Parent := PanelMiddleTop;
-  if ButtonLodInstancing.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonShaderComplexity,
-      PanelMiddleTop.GetControlIndex(ButtonLodInstancing) + 1);
-
-  ButtonBlueprintEditor := TSpeedButton.Create(Self);
-  ButtonBlueprintEditor.Caption := 'Blueprint';
-  ButtonBlueprintEditor.Hint := 'Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)' + NL +
-    'Author UE 5.5-style EventGraph & Construction Script node graphs, breakpoints & Pascal codegen';
-  ButtonBlueprintEditor.ShowHint := true;
-  ButtonBlueprintEditor.AutoSize := true;
-  ButtonBlueprintEditor.Constraints.MinHeight := 33;
-  ButtonBlueprintEditor.Constraints.MinWidth := 68;
-  ButtonBlueprintEditor.BorderSpacing.Left := 2;
-  ButtonBlueprintEditor.OnClick := @ButtonBlueprintEditorClick;
-  ButtonBlueprintEditor.Parent := PanelMiddleTop;
-  if ButtonShaderComplexity.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonBlueprintEditor,
-      PanelMiddleTop.GetControlIndex(ButtonShaderComplexity) + 1);
-
-  ButtonPcgGraph := TSpeedButton.Create(Self);
-  ButtonPcgGraph.Caption := 'PCGGraph';
-  ButtonPcgGraph.Hint := 'PCG Visual Node Graph Editor (Point-Cloud DAG, Difference & Self-Pruning)' + NL +
-    'Author UE 5.5-style PCG Surface/Spline samplers, Difference, Self-Pruning & per-node point inspection';
-  ButtonPcgGraph.ShowHint := true;
-  ButtonPcgGraph.AutoSize := true;
-  ButtonPcgGraph.Constraints.MinHeight := 33;
-  ButtonPcgGraph.Constraints.MinWidth := 68;
-  ButtonPcgGraph.BorderSpacing.Left := 2;
-  ButtonPcgGraph.OnClick := @ButtonPcgGraphClick;
-  ButtonPcgGraph.Parent := PanelMiddleTop;
-  if ButtonBlueprintEditor.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPcgGraph,
-      PanelMiddleTop.GetControlIndex(ButtonBlueprintEditor) + 1);
-
-  ButtonAnimBlueprint := TSpeedButton.Create(Self);
-  ButtonAnimBlueprint.Caption := 'AnimBP';
-  ButtonAnimBlueprint.Hint := 'Animation Blueprint Editor (AnimGraph Pose Pipeline & AnimNotify Tracks)' + NL +
-    'Author UE 5.5-style StateMachine, LayeredBlendPerBone, CachedPose, TwoBoneIK & AnimNotify tracks';
-  ButtonAnimBlueprint.ShowHint := true;
-  ButtonAnimBlueprint.AutoSize := true;
-  ButtonAnimBlueprint.Constraints.MinHeight := 33;
-  ButtonAnimBlueprint.Constraints.MinWidth := 64;
-  ButtonAnimBlueprint.BorderSpacing.Left := 2;
-  ButtonAnimBlueprint.OnClick := @ButtonAnimBlueprintClick;
-  ButtonAnimBlueprint.Parent := PanelMiddleTop;
-  if ButtonPcgGraph.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAnimBlueprint,
-      PanelMiddleTop.GetControlIndex(ButtonPcgGraph) + 1);
-
-  ButtonBehaviorTree := TSpeedButton.Create(Self);
-  ButtonBehaviorTree.Caption := 'BehavTree';
-  ButtonBehaviorTree.Hint := 'Behavior Tree & Blackboard Visual Editor (Observer Aborts, Services & SimpleParallel)' + NL +
-    'Author UE 5.5-style Selector/Sequence/SimpleParallel trees, Blackboard Decorators & Observer Aborts';
-  ButtonBehaviorTree.ShowHint := true;
-  ButtonBehaviorTree.AutoSize := true;
-  ButtonBehaviorTree.Constraints.MinHeight := 33;
-  ButtonBehaviorTree.Constraints.MinWidth := 68;
-  ButtonBehaviorTree.BorderSpacing.Left := 2;
-  ButtonBehaviorTree.OnClick := @ButtonBehaviorTreeClick;
-  ButtonBehaviorTree.Parent := PanelMiddleTop;
-  if ButtonAnimBlueprint.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonBehaviorTree,
-      PanelMiddleTop.GetControlIndex(ButtonAnimBlueprint) + 1);
-
-  ButtonNiagaraStack := TSpeedButton.Create(Self);
-  ButtonNiagaraStack.Caption := 'Niagara';
-  ButtonNiagaraStack.Hint := 'Niagara Modular Emitter Stack & Curve Editor (4-Stage VFX & Collisions)' + NL +
-    'Author UE 5.5-style 4-stage Niagara module stacks, Curl Noise, Point Attractor & Size/Color curves';
-  ButtonNiagaraStack.ShowHint := true;
-  ButtonNiagaraStack.AutoSize := true;
-  ButtonNiagaraStack.Constraints.MinHeight := 33;
-  ButtonNiagaraStack.Constraints.MinWidth := 64;
-  ButtonNiagaraStack.BorderSpacing.Left := 2;
-  ButtonNiagaraStack.OnClick := @ButtonNiagaraStackClick;
-  ButtonNiagaraStack.Parent := PanelMiddleTop;
-  if ButtonBehaviorTree.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNiagaraStack,
-      PanelMiddleTop.GetControlIndex(ButtonBehaviorTree) + 1);
-
-  ButtonWidgetAnim := TSpeedButton.Create(Self);
-  ButtonWidgetAnim.Caption := 'UMGAnim';
-  ButtonWidgetAnim.Hint := 'UMG Widget Animation Timeline & Anchor Slot Designer (UWidgetBlueprint)' + NL +
-    'Author multi-track 2D UI animations, Bounce/Overshoot easing & 9-point Anchor Flower slots';
-  ButtonWidgetAnim.ShowHint := true;
-  ButtonWidgetAnim.AutoSize := true;
-  ButtonWidgetAnim.Constraints.MinHeight := 33;
-  ButtonWidgetAnim.Constraints.MinWidth := 68;
-  ButtonWidgetAnim.BorderSpacing.Left := 2;
-  ButtonWidgetAnim.OnClick := @ButtonWidgetAnimClick;
-  ButtonWidgetAnim.Parent := PanelMiddleTop;
-  if ButtonNiagaraStack.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonWidgetAnim,
-      PanelMiddleTop.GetControlIndex(ButtonNiagaraStack) + 1);
-
-  ButtonIkRetargeter := TSpeedButton.Create(Self);
-  ButtonIkRetargeter.Caption := 'IKRetarget';
-  ButtonIkRetargeter.Hint := 'Skeletal IK Retargeter (UIKRetargeter, T/A-Pose Delta & 7-Chain FK/IK)' + NL +
-    'Retarget animations across differing skeleton heights & T/A reference poses with Foot/Hand IK';
-  ButtonIkRetargeter.ShowHint := true;
-  ButtonIkRetargeter.AutoSize := true;
-  ButtonIkRetargeter.Constraints.MinHeight := 33;
-  ButtonIkRetargeter.Constraints.MinWidth := 74;
-  ButtonIkRetargeter.BorderSpacing.Left := 2;
-  ButtonIkRetargeter.OnClick := @ButtonIkRetargeterClick;
-  ButtonIkRetargeter.Parent := PanelMiddleTop;
-  if ButtonWidgetAnim.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonIkRetargeter,
-      PanelMiddleTop.GetControlIndex(ButtonWidgetAnim) + 1);
-
-  ButtonPhysicsAsset := TSpeedButton.Create(Self);
-  ButtonPhysicsAsset.Caption := 'PhAT';
-  ButtonPhysicsAsset.Hint := 'Physics Asset Editor (PhAT — Capsules, Joint Cones & Ragdoll Poke)' + NL +
-    'Author per-bone Capsule/Sphere/Box bodies, Swing1/Swing2/Twist cones & interactive ragdoll poke tests';
-  ButtonPhysicsAsset.ShowHint := true;
-  ButtonPhysicsAsset.AutoSize := true;
-  ButtonPhysicsAsset.Constraints.MinHeight := 33;
-  ButtonPhysicsAsset.Constraints.MinWidth := 58;
-  ButtonPhysicsAsset.BorderSpacing.Left := 2;
-  ButtonPhysicsAsset.OnClick := @ButtonPhysicsAssetClick;
-  ButtonPhysicsAsset.Parent := PanelMiddleTop;
-  if ButtonIkRetargeter.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPhysicsAsset,
-      PanelMiddleTop.GetControlIndex(ButtonIkRetargeter) + 1);
-
-  ButtonUvEditor := TSpeedButton.Create(Self);
-  ButtonUvEditor.Caption := 'UVEditor';
-  ButtonUvEditor.Hint := 'Modeling Mode UV Editor & Texel-Density Studio (Unwrap, Pack & Overlap Audit)' + NL +
-    'Project Planar/Box/Cylindrical/Conformal UVs, rectilinearly Shelf-pack islands & audit Texel Density';
-  ButtonUvEditor.ShowHint := true;
-  ButtonUvEditor.AutoSize := true;
-  ButtonUvEditor.Constraints.MinHeight := 33;
-  ButtonUvEditor.Constraints.MinWidth := 68;
-  ButtonUvEditor.BorderSpacing.Left := 2;
-  ButtonUvEditor.OnClick := @ButtonUvEditorClick;
-  ButtonUvEditor.Parent := PanelMiddleTop;
-  if ButtonPhysicsAsset.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonUvEditor,
-      PanelMiddleTop.GetControlIndex(ButtonPhysicsAsset) + 1);
-
-  ButtonLevelInstance := TSpeedButton.Create(Self);
-  ButtonLevelInstance.Caption := 'LevelInst';
-  ButtonLevelInstance.Hint := 'Level Instances, Packed Level Actors & One-File-Per-Actor (OFPA)' + NL +
-    'In-place Level Instance Edit/Commit/Break, Packed ISM batching & OFPA conflict-free per-actor Git merge';
-  ButtonLevelInstance.ShowHint := true;
-  ButtonLevelInstance.AutoSize := true;
-  ButtonLevelInstance.Constraints.MinHeight := 33;
-  ButtonLevelInstance.Constraints.MinWidth := 68;
-  ButtonLevelInstance.BorderSpacing.Left := 2;
-  ButtonLevelInstance.OnClick := @ButtonLevelInstanceClick;
-  ButtonLevelInstance.Parent := PanelMiddleTop;
-  if ButtonUvEditor.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLevelInstance,
-      PanelMiddleTop.GetControlIndex(ButtonUvEditor) + 1);
-
-  ButtonMaterialInstance := TSpeedButton.Create(Self);
-  ButtonMaterialInstance.Caption := 'MatInst';
-  ButtonMaterialInstance.Hint := 'Material Instance Editor & Material Parameter Collections (MPC)' + NL +
-    'Parent->Child Material Instance overrides, zero-recompile scalar/vector/texture tuning & Global MPC broadcast';
-  ButtonMaterialInstance.ShowHint := true;
-  ButtonMaterialInstance.AutoSize := true;
-  ButtonMaterialInstance.Constraints.MinHeight := 33;
-  ButtonMaterialInstance.Constraints.MinWidth := 64;
-  ButtonMaterialInstance.BorderSpacing.Left := 2;
-  ButtonMaterialInstance.OnClick := @ButtonMaterialInstanceClick;
-  ButtonMaterialInstance.Parent := PanelMiddleTop;
-  if ButtonLevelInstance.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMaterialInstance,
-      PanelMiddleTop.GetControlIndex(ButtonLevelInstance) + 1);
-
-  ButtonMeshEditor := TSpeedButton.Create(Self);
-  ButtonMeshEditor.Caption := 'MeshEd';
-  ButtonMeshEditor.Hint := 'Static & Skeletal Mesh Asset Editor (UStaticMeshEditor / USkeletalMeshEditor)' + NL +
-    'Socket Manager, V-HACD / K-DOP Auto-Convex Collision decomposition, 4-tier LODs & MikkTSpace tangents';
-  ButtonMeshEditor.ShowHint := true;
-  ButtonMeshEditor.AutoSize := true;
-  ButtonMeshEditor.Constraints.MinHeight := 33;
-  ButtonMeshEditor.Constraints.MinWidth := 64;
-  ButtonMeshEditor.BorderSpacing.Left := 2;
-  ButtonMeshEditor.OnClick := @ButtonMeshEditorClick;
-  ButtonMeshEditor.Parent := PanelMiddleTop;
-  if ButtonMaterialInstance.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMeshEditor,
-      PanelMiddleTop.GetControlIndex(ButtonMaterialInstance) + 1);
-
-  ButtonRecastNavMesh := TSpeedButton.Create(Self);
-  ButtonRecastNavMesh.Caption := 'Recast3D';
-  ButtonRecastNavMesh.Hint := '3D Polygonal Recast NavMesh Volume & NavLinkProxy Studio' + NL +
-    'Multi-floor 3D headroom-aware polygonal NavMesh, directional ANavLinkProxy jump/drop links & portal-smoothed A*';
-  ButtonRecastNavMesh.ShowHint := true;
-  ButtonRecastNavMesh.AutoSize := true;
-  ButtonRecastNavMesh.Constraints.MinHeight := 33;
-  ButtonRecastNavMesh.Constraints.MinWidth := 68;
-  ButtonRecastNavMesh.BorderSpacing.Left := 2;
-  ButtonRecastNavMesh.OnClick := @ButtonRecastNavMeshClick;
-  ButtonRecastNavMesh.Parent := PanelMiddleTop;
-  if ButtonMeshEditor.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRecastNavMesh,
-      PanelMiddleTop.GetControlIndex(ButtonMeshEditor) + 1);
-
-  ButtonLandscapeLayers := TSpeedButton.Create(Self);
-  ButtonLandscapeLayers.Caption := 'LandSpline';
-  ButtonLandscapeLayers.Hint := 'Landscape Edit Layers & Terrain-Carving Splines Studio' + NL +
-    'Non-destructive Additive/AlphaBlend Landscape Edit Layers, spline Cut/Fill embankment carving & 4-channel splatmaps';
-  ButtonLandscapeLayers.ShowHint := true;
-  ButtonLandscapeLayers.AutoSize := true;
-  ButtonLandscapeLayers.Constraints.MinHeight := 33;
-  ButtonLandscapeLayers.Constraints.MinWidth := 72;
-  ButtonLandscapeLayers.BorderSpacing.Left := 2;
-  ButtonLandscapeLayers.OnClick := @ButtonLandscapeLayersClick;
-  ButtonLandscapeLayers.Parent := PanelMiddleTop;
-  if ButtonRecastNavMesh.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLandscapeLayers,
-      PanelMiddleTop.GetControlIndex(ButtonRecastNavMesh) + 1);
-
-  ButtonBlueprintScs := TSpeedButton.Create(Self);
-  ButtonBlueprintScs.Caption := 'BPComp';
-  ButtonBlueprintScs.Hint := 'Blueprint Components Viewport & Inherited Subobject Tree (USimpleConstructionScript)' + NL +
-    'Parent->Child Blueprint USCS_Node component inheritance, [Inherited] delta overrides & SpringArm->Camera assembly';
-  ButtonBlueprintScs.ShowHint := true;
-  ButtonBlueprintScs.AutoSize := true;
-  ButtonBlueprintScs.Constraints.MinHeight := 33;
-  ButtonBlueprintScs.Constraints.MinWidth := 66;
-  ButtonBlueprintScs.BorderSpacing.Left := 2;
-  ButtonBlueprintScs.OnClick := @ButtonBlueprintScsClick;
-  ButtonBlueprintScs.Parent := PanelMiddleTop;
-  if ButtonLandscapeLayers.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonBlueprintScs,
-      PanelMiddleTop.GetControlIndex(ButtonLandscapeLayers) + 1);
-
-  ButtonVertexPaint := TSpeedButton.Create(Self);
-  ButtonVertexPaint.Caption := 'VPaint';
-  ButtonVertexPaint.Hint := 'Viewport Mesh Vertex Paint Mode & Multi-Layer Blend Studio' + NL +
-    '3D radial falloff RGBA vertex painting, channel masks, Laplacian smooth & HeightLerp 4-layer blend';
-  ButtonVertexPaint.ShowHint := true;
-  ButtonVertexPaint.AutoSize := true;
-  ButtonVertexPaint.Constraints.MinHeight := 33;
-  ButtonVertexPaint.Constraints.MinWidth := 62;
-  ButtonVertexPaint.BorderSpacing.Left := 2;
-  ButtonVertexPaint.OnClick := @ButtonVertexPaintClick;
-  ButtonVertexPaint.Parent := PanelMiddleTop;
-  if ButtonBlueprintScs.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonVertexPaint,
-      PanelMiddleTop.GetControlIndex(ButtonBlueprintScs) + 1);
-
-  ButtonTakeRecorder := TSpeedButton.Create(Self);
-  ButtonTakeRecorder.Caption := 'TakeRec';
-  ButtonTakeRecorder.Hint := 'Take Recorder & Live Link Real-Time Streaming Studio' + NL +
-    'SMPTE Slate/Take recording, Douglas-Peucker ReduceKeys curve compression & LiveLink subject hub';
-  ButtonTakeRecorder.ShowHint := true;
-  ButtonTakeRecorder.AutoSize := true;
-  ButtonTakeRecorder.Constraints.MinHeight := 33;
-  ButtonTakeRecorder.Constraints.MinWidth := 66;
-  ButtonTakeRecorder.BorderSpacing.Left := 2;
-  ButtonTakeRecorder.OnClick := @ButtonTakeRecorderClick;
-  ButtonTakeRecorder.Parent := PanelMiddleTop;
-  if ButtonVertexPaint.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTakeRecorder,
-      PanelMiddleTop.GetControlIndex(ButtonVertexPaint) + 1);
-
-  ButtonInterchange := TSpeedButton.Create(Self);
-  ButtonInterchange.Caption := 'Interchg';
-  ButtonInterchange.Hint := 'Interchange Asset Import Pipeline & Reimport Rules Studio' + NL +
-    'DCC Z-Up/cm conversion, UCX_/SOCKET_ extraction, sRGB/Linear ORM rules & override-preserving 1-click Reimport';
-  ButtonInterchange.ShowHint := true;
-  ButtonInterchange.AutoSize := true;
-  ButtonInterchange.Constraints.MinHeight := 33;
-  ButtonInterchange.Constraints.MinWidth := 68;
-  ButtonInterchange.BorderSpacing.Left := 2;
-  ButtonInterchange.OnClick := @ButtonInterchangeClick;
-  ButtonInterchange.Parent := PanelMiddleTop;
-  if ButtonTakeRecorder.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonInterchange,
-      PanelMiddleTop.GetControlIndex(ButtonTakeRecorder) + 1);
-
-  ButtonLightmassBaker := TSpeedButton.Create(Self);
-  ButtonLightmassBaker.Caption := 'Lightmass';
-  ButtonLightmassBaker.Hint := 'Static Lightmap & Ambient Occlusion Atlas Baker (GPU Lightmass)' + NL +
-    'Hemisphere ray-cast Sky AO + multi-bounce diffuse radiosity UV2 lightmap baking with 2px gutter seam dilation';
-  ButtonLightmassBaker.ShowHint := true;
-  ButtonLightmassBaker.AutoSize := true;
-  ButtonLightmassBaker.Constraints.MinHeight := 33;
-  ButtonLightmassBaker.Constraints.MinWidth := 72;
-  ButtonLightmassBaker.BorderSpacing.Left := 2;
-  ButtonLightmassBaker.OnClick := @ButtonLightmassBakerClick;
-  ButtonLightmassBaker.Parent := PanelMiddleTop;
-  if ButtonInterchange.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLightmassBaker,
-      PanelMiddleTop.GetControlIndex(ButtonInterchange) + 1);
-
-  ButtonRemoteControl := TSpeedButton.Create(Self);
-  ButtonRemoteControl.Caption := 'RemoteWeb';
-  ButtonRemoteControl.Hint := 'Remote Control Web Preset Studio (URemoteControlPreset)' + NL +
-    'Artist-curated virtual-production Web fader groups, [Min..Max] clamping, live TypInfo RTTI sync & HTTP /remote REST';
-  ButtonRemoteControl.ShowHint := true;
-  ButtonRemoteControl.AutoSize := true;
-  ButtonRemoteControl.Constraints.MinHeight := 33;
-  ButtonRemoteControl.Constraints.MinWidth := 76;
-  ButtonRemoteControl.BorderSpacing.Left := 2;
-  ButtonRemoteControl.OnClick := @ButtonRemoteControlClick;
-  ButtonRemoteControl.Parent := PanelMiddleTop;
-  if ButtonLightmassBaker.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRemoteControl,
-      PanelMiddleTop.GetControlIndex(ButtonLightmassBaker) + 1);
-
-  ButtonDockableWorkspace := TSpeedButton.Create(Self);
-  ButtonDockableWorkspace.Caption := 'Workspace';
-  ButtonDockableWorkspace.Hint := 'Non-Modal Multi-Tab Workspace & Layout Studio (Slate FTabManager)' + NL +
-    'Non-modal multi-tab studio docking, Ctrl+Space Content Drawer, floating tear-off & 6 UE5 Layout Presets';
-  ButtonDockableWorkspace.ShowHint := true;
-  ButtonDockableWorkspace.AutoSize := true;
-  ButtonDockableWorkspace.Constraints.MinHeight := 33;
-  ButtonDockableWorkspace.Constraints.MinWidth := 76;
-  ButtonDockableWorkspace.BorderSpacing.Left := 2;
-  ButtonDockableWorkspace.OnClick := @ButtonDockableWorkspaceClick;
-  ButtonDockableWorkspace.Parent := PanelMiddleTop;
-  if ButtonRemoteControl.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDockableWorkspace,
-      PanelMiddleTop.GetControlIndex(ButtonRemoteControl) + 1);
-
-  ButtonSubEditorViewport := TSpeedButton.Create(Self);
-  ButtonSubEditorViewport.Caption := '3DSubVP';
-  ButtonSubEditorViewport.Hint := 'Embedded 3D TCastleControl Sub-Editor Viewport Studio (SEditorViewport / FAdvancedPreviewScene)' + NL +
-    'Hardware-accelerated OpenGL/Vulkan TCastleControl sub-editor viewports, L+Drag HDR lighting rig & F-key framing';
-  ButtonSubEditorViewport.ShowHint := true;
-  ButtonSubEditorViewport.AutoSize := true;
-  ButtonSubEditorViewport.Constraints.MinHeight := 33;
-  ButtonSubEditorViewport.Constraints.MinWidth := 68;
-  ButtonSubEditorViewport.BorderSpacing.Left := 2;
-  ButtonSubEditorViewport.OnClick := @ButtonSubEditorViewportClick;
-  ButtonSubEditorViewport.Parent := PanelMiddleTop;
-  if ButtonDockableWorkspace.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSubEditorViewport,
-      PanelMiddleTop.GetControlIndex(ButtonDockableWorkspace) + 1);
-
-  ButtonGltfSkinBinding := TSpeedButton.Create(Self);
-  ButtonGltfSkinBinding.Caption := 'GltfSkin';
-  ButtonGltfSkinBinding.Hint := 'glTF / X3D TSkinNode & USkeleton Live Scene Binding Studio (UE 5.5 Persona)' + NL +
-    'Bind live TCastleScene TSkinNode bone trees & TTimeSensorNode clips across AnimBP, IKRetargeter, PhAT & Sockets';
-  ButtonGltfSkinBinding.ShowHint := true;
-  ButtonGltfSkinBinding.AutoSize := true;
-  ButtonGltfSkinBinding.Constraints.MinHeight := 33;
-  ButtonGltfSkinBinding.Constraints.MinWidth := 68;
-  ButtonGltfSkinBinding.BorderSpacing.Left := 2;
-  ButtonGltfSkinBinding.OnClick := @ButtonGltfSkinBindingClick;
-  ButtonGltfSkinBinding.Parent := PanelMiddleTop;
-  if ButtonSubEditorViewport.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGltfSkinBinding,
-      PanelMiddleTop.GetControlIndex(ButtonSubEditorViewport) + 1);
-
-  ButtonX3DMeshBufferBinding := TSpeedButton.Create(Self);
-  ButtonX3DMeshBufferBinding.Caption := 'X3DBuf';
-  ButtonX3DMeshBufferBinding.Hint := 'X3D IndexedFaceSet / IndexedTriangleSet Mesh, RGBA, Hull & UV1/UV2 Buffer Studio' + NL +
-    'Bind live X3D TCoordinateNode, UV0/UV2_LIGHTMAP, TColorRGBANode, MikkTSpace Tangents, V-HACD & Lightmass PixelTexture';
-  ButtonX3DMeshBufferBinding.ShowHint := true;
-  ButtonX3DMeshBufferBinding.AutoSize := true;
-  ButtonX3DMeshBufferBinding.Constraints.MinHeight := 33;
-  ButtonX3DMeshBufferBinding.Constraints.MinWidth := 66;
-  ButtonX3DMeshBufferBinding.BorderSpacing.Left := 2;
-  ButtonX3DMeshBufferBinding.OnClick := @ButtonX3DMeshBufferBindingClick;
-  ButtonX3DMeshBufferBinding.Parent := PanelMiddleTop;
-  if ButtonGltfSkinBinding.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonX3DMeshBufferBinding,
-      PanelMiddleTop.GetControlIndex(ButtonGltfSkinBinding) + 1);
-
-  ButtonGlslEffectCodegen := TSpeedButton.Create(Self);
-  ButtonGlslEffectCodegen.Caption := 'GLSLGen';
-  ButtonGlslEffectCodegen.Hint := 'Live GLSL TEffectNode Composable Shader Codegen Studio (FHLSLMaterialTranslator)' + NL +
-    'Compile MaterialInstance + MPC, Substrate Multi-Slab & MaterialGraph DAGs into live GPU TEffectNode GLSL shaders';
-  ButtonGlslEffectCodegen.ShowHint := true;
-  ButtonGlslEffectCodegen.AutoSize := true;
-  ButtonGlslEffectCodegen.Constraints.MinHeight := 33;
-  ButtonGlslEffectCodegen.Constraints.MinWidth := 68;
-  ButtonGlslEffectCodegen.BorderSpacing.Left := 2;
-  ButtonGlslEffectCodegen.OnClick := @ButtonGlslEffectCodegenClick;
-  ButtonGlslEffectCodegen.Parent := PanelMiddleTop;
-  if ButtonX3DMeshBufferBinding.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGlslEffectCodegen,
-      PanelMiddleTop.GetControlIndex(ButtonX3DMeshBufferBinding) + 1);
+      PanelMiddleTop.GetControlIndex(ButtonReviewPins) + 1);
 
   ButtonPieLiveGraphDebugger := TSpeedButton.Create(Self);
   ButtonPieLiveGraphDebugger.Caption := 'PIE Debug';
@@ -9631,1419 +6950,9 @@ begin
   ButtonPieLiveGraphDebugger.BorderSpacing.Left := 2;
   ButtonPieLiveGraphDebugger.OnClick := @ButtonPieLiveGraphDebuggerClick;
   ButtonPieLiveGraphDebugger.Parent := PanelMiddleTop;
-  if ButtonGlslEffectCodegen.Parent = PanelMiddleTop then
+  if ButtonWorldMinimap.Parent = PanelMiddleTop then
     PanelMiddleTop.SetControlIndex(ButtonPieLiveGraphDebugger,
-      PanelMiddleTop.GetControlIndex(ButtonGlslEffectCodegen) + 1);
-
-  ButtonGpuInstancedBatches := TSpeedButton.Create(Self);
-  ButtonGpuInstancedBatches.Caption := 'GPU ISM';
-  ButtonGpuInstancedBatches.Hint := 'UE 5.5 Hardware-Instanced GPU Transform-Matrix Batch Studio (ISM / HISM & FInstanceSceneData)' + NL +
-    'Consolidate PackedLevelActors, PCG, Foliage & MassEntity Crowds into 1-draw 64B GPU VBOs with 4x4 HISM cluster culling';
-  ButtonGpuInstancedBatches.ShowHint := true;
-  ButtonGpuInstancedBatches.AutoSize := true;
-  ButtonGpuInstancedBatches.Constraints.MinHeight := 30;
-  ButtonGpuInstancedBatches.Constraints.MinWidth := 62;
-  ButtonGpuInstancedBatches.BorderSpacing.Left := 2;
-  ButtonGpuInstancedBatches.OnClick := @ButtonGpuInstancedBatchesClick;
-  ButtonGpuInstancedBatches.Parent := PanelMiddleTop;
-  if ButtonPieLiveGraphDebugger.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGpuInstancedBatches,
-      PanelMiddleTop.GetControlIndex(ButtonPieLiveGraphDebugger) + 1);
-
-  ButtonGpuNiagaraRenderer := TSpeedButton.Create(Self);
-  ButtonGpuNiagaraRenderer.Caption := 'GPU Niag';
-  ButtonGpuNiagaraRenderer.Hint := 'UE 5.5 GPU Niagara Sprite, Velocity-Spark & Trail-Ribbon Streamer (UNiagaraRendererProperties)' + NL +
-    'Stream Niagara emitter stacks into 1-draw dynamic GPU VBO billboards, velocity sparks & mitered ribbons';
-  ButtonGpuNiagaraRenderer.ShowHint := true;
-  ButtonGpuNiagaraRenderer.AutoSize := true;
-  ButtonGpuNiagaraRenderer.Constraints.MinHeight := 30;
-  ButtonGpuNiagaraRenderer.Constraints.MinWidth := 62;
-  ButtonGpuNiagaraRenderer.BorderSpacing.Left := 2;
-  ButtonGpuNiagaraRenderer.OnClick := @ButtonGpuNiagaraRendererClick;
-  ButtonGpuNiagaraRenderer.Parent := PanelMiddleTop;
-  if ButtonGpuInstancedBatches.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGpuNiagaraRenderer,
-      PanelMiddleTop.GetControlIndex(ButtonGpuInstancedBatches) + 1);
-
-  ButtonAssetReferenceViewer := TSpeedButton.Create(Self);
-  ButtonAssetReferenceViewer.Caption := 'RefView';
-  ButtonAssetReferenceViewer.Hint := 'UE 5.5 Content Browser Custom Asset Thumbnails, Tab Router & Reference Viewer' + NL +
-    'Inspect upstream Referencers & downstream Dependencies, Size-Map byte rollups, Delete Guards & double-click Studio tab routing';
-  ButtonAssetReferenceViewer.ShowHint := true;
-  ButtonAssetReferenceViewer.AutoSize := true;
-  ButtonAssetReferenceViewer.Constraints.MinHeight := 30;
-  ButtonAssetReferenceViewer.Constraints.MinWidth := 62;
-  ButtonAssetReferenceViewer.BorderSpacing.Left := 2;
-  ButtonAssetReferenceViewer.OnClick := @ButtonAssetReferenceViewerClick;
-  ButtonAssetReferenceViewer.Parent := PanelMiddleTop;
-  if ButtonGpuNiagaraRenderer.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAssetReferenceViewer,
-      PanelMiddleTop.GetControlIndex(ButtonGpuNiagaraRenderer) + 1);
-
-  ButtonRhiComputeBridge := TSpeedButton.Create(Self);
-  ButtonRhiComputeBridge.Caption := 'RHI CS';
-  ButtonRhiComputeBridge.Hint := 'UE 5.5 Vulkan 1.3 / OpenGL 4.6 RHI Compute & Hardware Ray-Query Bridge Studio (FRDGBuilder)' + NL +
-    'Dispatch SPIR-V 1.5 RayQueryKHR & SSBO compute passes for GPU Lightmass, Lumen SH2 GI & Quad Overdraw';
-  ButtonRhiComputeBridge.ShowHint := true;
-  ButtonRhiComputeBridge.AutoSize := true;
-  ButtonRhiComputeBridge.Constraints.MinHeight := 30;
-  ButtonRhiComputeBridge.Constraints.MinWidth := 62;
-  ButtonRhiComputeBridge.BorderSpacing.Left := 2;
-  ButtonRhiComputeBridge.OnClick := @ButtonRhiComputeBridgeClick;
-  ButtonRhiComputeBridge.Parent := PanelMiddleTop;
-  if ButtonAssetReferenceViewer.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRhiComputeBridge,
-      PanelMiddleTop.GetControlIndex(ButtonAssetReferenceViewer) + 1);
-
-  ButtonMovieRenderQueue := TSpeedButton.Create(Self);
-  ButtonMovieRenderQueue.Caption := 'MovieRQ';
-  ButtonMovieRenderQueue.Hint := 'UE 5.5 Movie Render Queue & Multi-Pass AOV Render Graph Studio (UMovieGraphConfig)' + NL +
-    'Halton(2,3) spatial/temporal AA, shutter motion blur, cosine-feathered 4K/8K tiles, 5 AOVs & SMPTE Burn-In';
-  ButtonMovieRenderQueue.ShowHint := true;
-  ButtonMovieRenderQueue.AutoSize := true;
-  ButtonMovieRenderQueue.Constraints.MinHeight := 30;
-  ButtonMovieRenderQueue.Constraints.MinWidth := 62;
-  ButtonMovieRenderQueue.BorderSpacing.Left := 2;
-  ButtonMovieRenderQueue.OnClick := @ButtonMovieRenderQueueClick;
-  ButtonMovieRenderQueue.Parent := PanelMiddleTop;
-  if ButtonRhiComputeBridge.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMovieRenderQueue,
-      PanelMiddleTop.GetControlIndex(ButtonRhiComputeBridge) + 1);
-
-  ButtonVirtualShadowMaps := TSpeedButton.Create(Self);
-  ButtonVirtualShadowMaps.Caption := 'VSM 16K';
-  ButtonVirtualShadowMaps.Hint := 'UE 5.5 Virtual Shadow Maps (VSM) Clipmap & 16K Page Cache Visualizer' + NL +
-    'Inspect 16384x16384 virtual shadow paging, L0..L5 clipmaps, green cached static pages vs red movable invalidations';
-  ButtonVirtualShadowMaps.ShowHint := true;
-  ButtonVirtualShadowMaps.AutoSize := true;
-  ButtonVirtualShadowMaps.Constraints.MinHeight := 30;
-  ButtonVirtualShadowMaps.Constraints.MinWidth := 62;
-  ButtonVirtualShadowMaps.BorderSpacing.Left := 2;
-  ButtonVirtualShadowMaps.OnClick := @ButtonVirtualShadowMapsClick;
-  ButtonVirtualShadowMaps.Parent := PanelMiddleTop;
-  if ButtonMovieRenderQueue.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonVirtualShadowMaps,
-      PanelMiddleTop.GetControlIndex(ButtonMovieRenderQueue) + 1);
-
-  ButtonPcgBiomeCore := TSpeedButton.Create(Self);
-  ButtonPcgBiomeCore.Caption := 'PCGBiome';
-  ButtonPcgBiomeCore.Hint := 'UE 5.5 PCG Biome Core & Hierarchical Ecotone Grid Studio (UPCGBiomeCore)' + NL +
-    'Priority-ordered 4-biome ecotones & Unbounded -> 64m -> 16m -> 4m self-pruning hierarchical scatter';
-  ButtonPcgBiomeCore.ShowHint := true;
-  ButtonPcgBiomeCore.AutoSize := true;
-  ButtonPcgBiomeCore.Constraints.MinHeight := 30;
-  ButtonPcgBiomeCore.Constraints.MinWidth := 62;
-  ButtonPcgBiomeCore.BorderSpacing.Left := 2;
-  ButtonPcgBiomeCore.OnClick := @ButtonPcgBiomeCoreClick;
-  ButtonPcgBiomeCore.Parent := PanelMiddleTop;
-  if ButtonVirtualShadowMaps.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPcgBiomeCore,
-      PanelMiddleTop.GetControlIndex(ButtonVirtualShadowMaps) + 1);
-
-  ButtonChaosVisualDebugger := TSpeedButton.Create(Self);
-  ButtonChaosVisualDebugger.Caption := 'ChaosCVD';
-  ButtonChaosVisualDebugger.Hint := 'UE 5.5 Chaos Visual Debugger (CVD) Studio (FChaosVDRuntimeModule)' + NL +
-    '60-frame PBDRigids timeline scrubber, awake/sleeping islands, contact impulses & recorded SQ traces';
-  ButtonChaosVisualDebugger.ShowHint := true;
-  ButtonChaosVisualDebugger.AutoSize := true;
-  ButtonChaosVisualDebugger.Constraints.MinHeight := 30;
-  ButtonChaosVisualDebugger.Constraints.MinWidth := 62;
-  ButtonChaosVisualDebugger.BorderSpacing.Left := 2;
-  ButtonChaosVisualDebugger.OnClick := @ButtonChaosVisualDebuggerClick;
-  ButtonChaosVisualDebugger.Parent := PanelMiddleTop;
-  if ButtonPcgBiomeCore.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonChaosVisualDebugger,
-      PanelMiddleTop.GetControlIndex(ButtonPcgBiomeCore) + 1);
-
-  ButtonMetaHumanRigLogic := TSpeedButton.Create(Self);
-  ButtonMetaHumanRigLogic.Caption := 'MetaHuman';
-  ButtonMetaHumanRigLogic.Hint := 'UE 5.5 MetaHuman Facial ControlBoard & RigLogic Studio (FRigLogic / .dna)' + NL +
-    'CTRL_expressions 2D rig board, 52 ARKit/FACS channels, quadratic PSD combos & 3-zone wrinkle masks';
-  ButtonMetaHumanRigLogic.ShowHint := true;
-  ButtonMetaHumanRigLogic.AutoSize := true;
-  ButtonMetaHumanRigLogic.Constraints.MinHeight := 30;
-  ButtonMetaHumanRigLogic.Constraints.MinWidth := 62;
-  ButtonMetaHumanRigLogic.BorderSpacing.Left := 2;
-  ButtonMetaHumanRigLogic.OnClick := @ButtonMetaHumanRigLogicClick;
-  ButtonMetaHumanRigLogic.Parent := PanelMiddleTop;
-  if ButtonChaosVisualDebugger.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMetaHumanRigLogic,
-      PanelMiddleTop.GetControlIndex(ButtonChaosVisualDebugger) + 1);
-
-  ButtonModularControlRig := TSpeedButton.Create(Self);
-  ButtonModularControlRig.Caption := 'ModRig';
-  ButtonModularControlRig.Hint := 'UE 5.5 Modular Control Rig Socket Connector Studio (UModularRig)' + NL +
-    'Typed FRigModuleConnector socket graph across Humanoid & Quadruped rigs with 2-Bone IK & Reverse-Foot pivots';
-  ButtonModularControlRig.ShowHint := true;
-  ButtonModularControlRig.AutoSize := true;
-  ButtonModularControlRig.Constraints.MinHeight := 30;
-  ButtonModularControlRig.Constraints.MinWidth := 62;
-  ButtonModularControlRig.BorderSpacing.Left := 2;
-  ButtonModularControlRig.OnClick := @ButtonModularControlRigClick;
-  ButtonModularControlRig.Parent := PanelMiddleTop;
-  if ButtonMetaHumanRigLogic.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonModularControlRig,
-      PanelMiddleTop.GetControlIndex(ButtonMetaHumanRigLogic) + 1);
-
-  ButtonGameplayCameraSystem := TSpeedButton.Create(Self);
-  ButtonGameplayCameraSystem.Caption := 'GameCam';
-  ButtonGameplayCameraSystem.Hint := 'UE 5.5 Gameplay Camera System Node Evaluator & BlendStack Studio (UCameraAsset)' + NL +
-    '6-node UCameraRigAsset pipeline (BoomArm, CriticalDamper, Whisker CollisionPush, FOV) & Priority BlendStack';
-  ButtonGameplayCameraSystem.ShowHint := true;
-  ButtonGameplayCameraSystem.AutoSize := true;
-  ButtonGameplayCameraSystem.Constraints.MinHeight := 30;
-  ButtonGameplayCameraSystem.Constraints.MinWidth := 62;
-  ButtonGameplayCameraSystem.BorderSpacing.Left := 2;
-  ButtonGameplayCameraSystem.OnClick := @ButtonGameplayCameraSystemClick;
-  ButtonGameplayCameraSystem.Parent := PanelMiddleTop;
-  if ButtonModularControlRig.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGameplayCameraSystem,
-      PanelMiddleTop.GetControlIndex(ButtonModularControlRig) + 1);
-
-  ButtonZenDdcIoStore := TSpeedButton.Create(Self);
-  ButtonZenDdcIoStore.Caption := 'ZenDDC';
-  ButtonZenDdcIoStore.Hint := 'UE 5.5 Zen Server, Derived Data Cache & .utoc/.ucas IoStore Studio (FIoStoreWriter)' + NL +
-    '4-tier hierarchical DDC profiler (RAM->NVMe->Cloud->Cook) & content-addressed .ucas chunk deduplication';
-  ButtonZenDdcIoStore.ShowHint := true;
-  ButtonZenDdcIoStore.AutoSize := true;
-  ButtonZenDdcIoStore.Constraints.MinHeight := 30;
-  ButtonZenDdcIoStore.Constraints.MinWidth := 62;
-  ButtonZenDdcIoStore.BorderSpacing.Left := 2;
-  ButtonZenDdcIoStore.OnClick := @ButtonZenDdcIoStoreClick;
-  ButtonZenDdcIoStore.Parent := PanelMiddleTop;
-  if ButtonGameplayCameraSystem.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonZenDdcIoStore,
-      PanelMiddleTop.GetControlIndex(ButtonGameplayCameraSystem) + 1);
-
-  ButtonPixelStreaming2 := TSpeedButton.Create(Self);
-  ButtonPixelStreaming2.Caption := 'PixStrm2';
-  ButtonPixelStreaming2.Hint := 'UE 5.5 Pixel Streaming 2 WebRTC ABR & Browser Input Studio (UPixelStreaming2Plugin)' + NL +
-    'AV1/H.264 WebRTC GCC adaptive bitrate, multi-peer SFU telemetry, FreezeFrame & browser UV back-projection';
-  ButtonPixelStreaming2.ShowHint := true;
-  ButtonPixelStreaming2.AutoSize := true;
-  ButtonPixelStreaming2.Constraints.MinHeight := 30;
-  ButtonPixelStreaming2.Constraints.MinWidth := 62;
-  ButtonPixelStreaming2.BorderSpacing.Left := 2;
-  ButtonPixelStreaming2.OnClick := @ButtonPixelStreaming2Click;
-  ButtonPixelStreaming2.Parent := PanelMiddleTop;
-  if ButtonZenDdcIoStore.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPixelStreaming2,
-      PanelMiddleTop.GetControlIndex(ButtonZenDdcIoStore) + 1);
-
-  ButtonFunctionalTestFrontend := TSpeedButton.Create(Self);
-  ButtonFunctionalTestFrontend.Caption := 'FuncTest';
-  ButtonFunctionalTestFrontend.Hint := 'UE 5.5 Session Frontend Functional Tests & Ground-Truth Image Diff Studio (AFunctionalTest)' + NL +
-    'Latent AFunctionalTest & BDD spec runner with Ground-Truth RMSE / PSNR / SSIM pixel-tolerance diff heatmaps';
-  ButtonFunctionalTestFrontend.ShowHint := true;
-  ButtonFunctionalTestFrontend.AutoSize := true;
-  ButtonFunctionalTestFrontend.Constraints.MinHeight := 30;
-  ButtonFunctionalTestFrontend.Constraints.MinWidth := 62;
-  ButtonFunctionalTestFrontend.BorderSpacing.Left := 2;
-  ButtonFunctionalTestFrontend.OnClick := @ButtonFunctionalTestFrontendClick;
-  ButtonFunctionalTestFrontend.Parent := PanelMiddleTop;
-  if ButtonPixelStreaming2.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonFunctionalTestFrontend,
-      PanelMiddleTop.GetControlIndex(ButtonPixelStreaming2) + 1);
-
-  ButtonDataflowFracture := TSpeedButton.Create(Self);
-  ButtonDataflowFracture.Caption := 'Dataflow';
-  ButtonDataflowFracture.Hint := 'UE 5.5 Chaos Fracture & UDataflow Geometry Collection Studio (UGeometryCollection)' + NL +
-    '7-node non-destructive Voronoi/Radial/Brick DAG, Level 1..2 strain clusters & exploded view';
-  ButtonDataflowFracture.ShowHint := true;
-  ButtonDataflowFracture.AutoSize := true;
-  ButtonDataflowFracture.Constraints.MinHeight := 30;
-  ButtonDataflowFracture.Constraints.MinWidth := 62;
-  ButtonDataflowFracture.BorderSpacing.Left := 2;
-  ButtonDataflowFracture.OnClick := @ButtonDataflowFractureClick;
-  ButtonDataflowFracture.Parent := PanelMiddleTop;
-  if ButtonFunctionalTestFrontend.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDataflowFracture,
-      PanelMiddleTop.GetControlIndex(ButtonFunctionalTestFrontend) + 1);
-
-  ButtonChaosClothPanel := TSpeedButton.Create(Self);
-  ButtonChaosClothPanel.Caption := 'Cloth2D';
-  ButtonChaosClothPanel.Hint := 'UE 5.5 Chaos Cloth 2D Sewing Pattern Tailor & 3D Garment Draping Studio (UChaosClothAsset)' + NL +
-    '6-panel 2D garment sewing pattern sheet, 10 welded seam stitch pairs & XPBD 3D mannequin draping';
-  ButtonChaosClothPanel.ShowHint := true;
-  ButtonChaosClothPanel.AutoSize := true;
-  ButtonChaosClothPanel.Constraints.MinHeight := 30;
-  ButtonChaosClothPanel.Constraints.MinWidth := 62;
-  ButtonChaosClothPanel.BorderSpacing.Left := 2;
-  ButtonChaosClothPanel.OnClick := @ButtonChaosClothPanelClick;
-  ButtonChaosClothPanel.Parent := PanelMiddleTop;
-  if ButtonDataflowFracture.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonChaosClothPanel,
-      PanelMiddleTop.GetControlIndex(ButtonDataflowFracture) + 1);
-
-  ButtonNaniteTessellation := TSpeedButton.Create(Self);
-  ButtonNaniteTessellation.Caption := 'NanTess';
-  ButtonNaniteTessellation.Hint := 'UE 5.5 Nanite Adaptive Tessellation & Micro-Displacement Studio (FNaniteTessellation)' + NL +
-    'Screen-space 2px barycentric micro-polygon tessellation & crack-free Center/Magnitude height displacement';
-  ButtonNaniteTessellation.ShowHint := true;
-  ButtonNaniteTessellation.AutoSize := true;
-  ButtonNaniteTessellation.Constraints.MinHeight := 30;
-  ButtonNaniteTessellation.Constraints.MinWidth := 62;
-  ButtonNaniteTessellation.BorderSpacing.Left := 2;
-  ButtonNaniteTessellation.OnClick := @ButtonNaniteTessellationClick;
-  ButtonNaniteTessellation.Parent := PanelMiddleTop;
-  if ButtonChaosClothPanel.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNaniteTessellation,
-      PanelMiddleTop.GetControlIndex(ButtonChaosClothPanel) + 1);
-
-  ButtonHeterogeneousVolumes := TSpeedButton.Create(Self);
-  ButtonHeterogeneousVolumes.Caption := 'HetVol';
-  ButtonHeterogeneousVolumes.Hint := 'UE 5.5 Local Fog Volumes & Sparse VDB Heterogeneous Volumes Studio (UHeterogeneousVolumeComponent)' + NL +
-    'Analytic ULocalFogVolumeComponent + sparse 8x8x8 NanoVDB Beer-Lambert & Planckian blackbody raymarcher';
-  ButtonHeterogeneousVolumes.ShowHint := true;
-  ButtonHeterogeneousVolumes.AutoSize := true;
-  ButtonHeterogeneousVolumes.Constraints.MinHeight := 30;
-  ButtonHeterogeneousVolumes.Constraints.MinWidth := 62;
-  ButtonHeterogeneousVolumes.BorderSpacing.Left := 2;
-  ButtonHeterogeneousVolumes.OnClick := @ButtonHeterogeneousVolumesClick;
-  ButtonHeterogeneousVolumes.Parent := PanelMiddleTop;
-  if ButtonNaniteTessellation.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonHeterogeneousVolumes,
-      PanelMiddleTop.GetControlIndex(ButtonNaniteTessellation) + 1);
-
-  ButtonSkeletalDeformerMl := TSpeedButton.Create(Self);
-  ButtonSkeletalDeformerMl.Caption := 'MLDeform';
-  ButtonSkeletalDeformerMl.Hint := 'UE 5.5 Optimus Deformer Graph & Neural Morph ML Deformer Studio (UMLDeformerAsset)' + NL +
-    'Optimus LBS vs Dual-Quaternion vs UNeuralMorphModel MLP pose-space muscle bulge & crease correction';
-  ButtonSkeletalDeformerMl.ShowHint := true;
-  ButtonSkeletalDeformerMl.AutoSize := true;
-  ButtonSkeletalDeformerMl.Constraints.MinHeight := 30;
-  ButtonSkeletalDeformerMl.Constraints.MinWidth := 62;
-  ButtonSkeletalDeformerMl.BorderSpacing.Left := 2;
-  ButtonSkeletalDeformerMl.OnClick := @ButtonSkeletalDeformerMlClick;
-  ButtonSkeletalDeformerMl.Parent := PanelMiddleTop;
-  if ButtonHeterogeneousVolumes.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSkeletalDeformerMl,
-      PanelMiddleTop.GetControlIndex(ButtonHeterogeneousVolumes) + 1);
-
-  ButtonNDisplayIcvfx := TSpeedButton.Create(Self);
-  ButtonNDisplayIcvfx.Caption := 'nDisplay';
-  ButtonNDisplayIcvfx.Hint := 'UE 5.5 nDisplay Curved LED Volume, Inner Frustum & OCIO Studio (ADisplayClusterRootActor)' + NL +
-    '250-deg curved LED volume, off-axis Inner Frustum overscan, 24Hz Genlock cluster & OCIO PQ calibration';
-  ButtonNDisplayIcvfx.ShowHint := true;
-  ButtonNDisplayIcvfx.AutoSize := true;
-  ButtonNDisplayIcvfx.Constraints.MinHeight := 30;
-  ButtonNDisplayIcvfx.Constraints.MinWidth := 62;
-  ButtonNDisplayIcvfx.BorderSpacing.Left := 2;
-  ButtonNDisplayIcvfx.OnClick := @ButtonNDisplayIcvfxClick;
-  ButtonNDisplayIcvfx.Parent := PanelMiddleTop;
-  if ButtonSkeletalDeformerMl.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNDisplayIcvfx,
-      PanelMiddleTop.GetControlIndex(ButtonSkeletalDeformerMl) + 1);
-
-  ButtonDmxLightingConsole := TSpeedButton.Create(Self);
-  ButtonDmxLightingConsole.Caption := 'DMX512';
-  ButtonDmxLightingConsole.Hint := 'UE 5.5 DMX (sACN / Art-Net) Universe Patcher, Pixel Mapper & Truss Studio (UDMXLibrary)' + NL +
-    'Conflict-free 512-ch DMX Universe patcher, 16-bit Pan/Tilt moving-heads, 2D Pixel Mapper & sACN 44Hz';
-  ButtonDmxLightingConsole.ShowHint := true;
-  ButtonDmxLightingConsole.AutoSize := true;
-  ButtonDmxLightingConsole.Constraints.MinHeight := 30;
-  ButtonDmxLightingConsole.Constraints.MinWidth := 62;
-  ButtonDmxLightingConsole.BorderSpacing.Left := 2;
-  ButtonDmxLightingConsole.OnClick := @ButtonDmxLightingConsoleClick;
-  ButtonDmxLightingConsole.Parent := PanelMiddleTop;
-  if ButtonNDisplayIcvfx.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDmxLightingConsole,
-      PanelMiddleTop.GetControlIndex(ButtonNDisplayIcvfx) + 1);
-
-  ButtonZoneGraphSmartObjects := TSpeedButton.Create(Self);
-  ButtonZoneGraphSmartObjects.Caption := 'ZoneSO';
-  ButtonZoneGraphSmartObjects.Hint := 'UE 5.5 ZoneGraph Pedestrian Bezier Lanes & MassSmartObject Slot Studio (AZoneShape)' + NL +
-    'Cubic Bezier sidewalk/crosswalk AZoneShape lanes, tag-gated intersections & atomic SmartObject slot claims';
-  ButtonZoneGraphSmartObjects.ShowHint := true;
-  ButtonZoneGraphSmartObjects.AutoSize := true;
-  ButtonZoneGraphSmartObjects.Constraints.MinHeight := 30;
-  ButtonZoneGraphSmartObjects.Constraints.MinWidth := 62;
-  ButtonZoneGraphSmartObjects.BorderSpacing.Left := 2;
-  ButtonZoneGraphSmartObjects.OnClick := @ButtonZoneGraphSmartObjectsClick;
-  ButtonZoneGraphSmartObjects.Parent := PanelMiddleTop;
-  if ButtonDmxLightingConsole.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonZoneGraphSmartObjects,
-      PanelMiddleTop.GetControlIndex(ButtonDmxLightingConsole) + 1);
-
-  ButtonWorldPartition2dGrid := TSpeedButton.Create(Self);
-  ButtonWorldPartition2dGrid.Caption := 'WPGrid2D';
-  ButtonWorldPartition2dGrid.Hint := 'UE 5.5 World Partition 2D Editor Map, Region Loader & Multi-Grid Studio (SWorldPartitionEditorGrid2D)' + NL +
-    'Interactive 8x8 World Partition 2D cell map, marquee Load Region, 128m/512m multi-grid & velocity capsule';
-  ButtonWorldPartition2dGrid.ShowHint := true;
-  ButtonWorldPartition2dGrid.AutoSize := true;
-  ButtonWorldPartition2dGrid.Constraints.MinHeight := 30;
-  ButtonWorldPartition2dGrid.Constraints.MinWidth := 62;
-  ButtonWorldPartition2dGrid.BorderSpacing.Left := 2;
-  ButtonWorldPartition2dGrid.OnClick := @ButtonWorldPartition2dGridClick;
-  ButtonWorldPartition2dGrid.Parent := PanelMiddleTop;
-  if ButtonZoneGraphSmartObjects.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonWorldPartition2dGrid,
-      PanelMiddleTop.GetControlIndex(ButtonZoneGraphSmartObjects) + 1);
-
-  ButtonUnrealHordeUba := TSpeedButton.Create(Self);
-  ButtonUnrealHordeUba.Caption := 'HordeUBA';
-  ButtonUnrealHordeUba.Hint := 'UE 5.5 Horde BuildGraph DAG & Unreal Build Accelerator (UBA) Farm Studio (UbaVisualizer)' + NL +
-    'Topological 6-stage BuildGraph CI DAG + 128/256-core UBA TCP-detoured C++ & Shader farm (150th Studio)';
-  ButtonUnrealHordeUba.ShowHint := true;
-  ButtonUnrealHordeUba.AutoSize := true;
-  ButtonUnrealHordeUba.Constraints.MinHeight := 30;
-  ButtonUnrealHordeUba.Constraints.MinWidth := 62;
-  ButtonUnrealHordeUba.BorderSpacing.Left := 2;
-  ButtonUnrealHordeUba.OnClick := @ButtonUnrealHordeUbaClick;
-  ButtonUnrealHordeUba.Parent := PanelMiddleTop;
-  if ButtonWorldPartition2dGrid.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonUnrealHordeUba,
-      PanelMiddleTop.GetControlIndex(ButtonWorldPartition2dGrid) + 1);
-
-  ButtonUsdStageLayer := TSpeedButton.Create(Self);
-  ButtonUsdStageLayer.Caption := 'USDStage';
-  ButtonUsdStageLayer.Hint := 'UE 5.5 OpenUSD Stage LIVRPS Sublayer Composer, VariantSets & Payload Studio (AUsdStageActor)' + NL +
-    'OpenUSD LIVRPS 4-sublayer stack, EditTarget SessionLayer, VariantSets & deferred Payload RAM gate';
-  ButtonUsdStageLayer.ShowHint := true;
-  ButtonUsdStageLayer.AutoSize := true;
-  ButtonUsdStageLayer.Constraints.MinHeight := 30;
-  ButtonUsdStageLayer.Constraints.MinWidth := 62;
-  ButtonUsdStageLayer.BorderSpacing.Left := 2;
-  ButtonUsdStageLayer.OnClick := @ButtonUsdStageLayerClick;
-  ButtonUsdStageLayer.Parent := PanelMiddleTop;
-  if ButtonUnrealHordeUba.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonUsdStageLayer,
-      PanelMiddleTop.GetControlIndex(ButtonUnrealHordeUba) + 1);
-
-  ButtonComposurePlate := TSpeedButton.Create(Self);
-  ButtonComposurePlate.Caption := 'Composr';
-  ButtonComposurePlate.Hint := 'UE 5.5 Composure Real-Time Media Plate, Despill Chromakey & CG Holdout Studio (ACompositingElement)' + NL +
-    '4-layer Composure SDI MediaPlate ChromaKeyer, luma despill, Brown-Conrady STMap & CG holdout';
-  ButtonComposurePlate.ShowHint := true;
-  ButtonComposurePlate.AutoSize := true;
-  ButtonComposurePlate.Constraints.MinHeight := 30;
-  ButtonComposurePlate.Constraints.MinWidth := 62;
-  ButtonComposurePlate.BorderSpacing.Left := 2;
-  ButtonComposurePlate.OnClick := @ButtonComposurePlateClick;
-  ButtonComposurePlate.Parent := PanelMiddleTop;
-  if ButtonUsdStageLayer.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonComposurePlate,
-      PanelMiddleTop.GetControlIndex(ButtonUsdStageLayer) + 1);
-
-  ButtonMotionDesignCloner := TSpeedButton.Create(Self);
-  ButtonMotionDesignCloner.Caption := 'AvaClone';
-  ButtonMotionDesignCloner.Hint := 'UE 5.5 Motion Design (Project Avalanche) 3D Cloner & Effector Studio (UCEClonerComponent)' + NL +
-    '64-instance Honeycomb / Phyllotaxis / 8x8 Motion Design Cloner + Hermite falloff Push/Step/Ripple Effectors';
-  ButtonMotionDesignCloner.ShowHint := true;
-  ButtonMotionDesignCloner.AutoSize := true;
-  ButtonMotionDesignCloner.Constraints.MinHeight := 30;
-  ButtonMotionDesignCloner.Constraints.MinWidth := 62;
-  ButtonMotionDesignCloner.BorderSpacing.Left := 2;
-  ButtonMotionDesignCloner.OnClick := @ButtonMotionDesignClonerClick;
-  ButtonMotionDesignCloner.Parent := PanelMiddleTop;
-  if ButtonComposurePlate.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMotionDesignCloner,
-      PanelMiddleTop.GetControlIndex(ButtonComposurePlate) + 1);
-
-  ButtonChaosModularVehicle := TSpeedButton.Create(Self);
-  ButtonChaosModularVehicle.Caption := 'ModVeh';
-  ButtonChaosModularVehicle.Hint := 'UE 5.5 Chaos Modular Vehicle & UClusterUnionComponent Mass-Inertia Studio' + NL +
-    '8-module UClusterUnionComponent constructible chassis, Steiner inertia tensor & breakoff yaw torque';
-  ButtonChaosModularVehicle.ShowHint := true;
-  ButtonChaosModularVehicle.AutoSize := true;
-  ButtonChaosModularVehicle.Constraints.MinHeight := 30;
-  ButtonChaosModularVehicle.Constraints.MinWidth := 62;
-  ButtonChaosModularVehicle.BorderSpacing.Left := 2;
-  ButtonChaosModularVehicle.OnClick := @ButtonChaosModularVehicleClick;
-  ButtonChaosModularVehicle.Parent := PanelMiddleTop;
-  if ButtonMotionDesignCloner.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonChaosModularVehicle,
-      PanelMiddleTop.GetControlIndex(ButtonMotionDesignCloner) + 1);
-
-  ButtonWaterBuoyancyPontoons := TSpeedButton.Create(Self);
-  ButtonWaterBuoyancyPontoons.Caption := 'Buoyancy';
-  ButtonWaterBuoyancyPontoons.Hint := 'UE 5.5 Water Gerstner Ocean Spectrum & 4-Pontoon UBuoyancyComponent Studio' + NL +
-    '6-wave deep-water Gerstner dispersion spectrum + 4-pontoon Archimedes displacement, heave, pitch & roll';
-  ButtonWaterBuoyancyPontoons.ShowHint := true;
-  ButtonWaterBuoyancyPontoons.AutoSize := true;
-  ButtonWaterBuoyancyPontoons.Constraints.MinHeight := 30;
-  ButtonWaterBuoyancyPontoons.Constraints.MinWidth := 62;
-  ButtonWaterBuoyancyPontoons.BorderSpacing.Left := 2;
-  ButtonWaterBuoyancyPontoons.OnClick := @ButtonWaterBuoyancyPontoonsClick;
-  ButtonWaterBuoyancyPontoons.Parent := PanelMiddleTop;
-  if ButtonChaosModularVehicle.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonWaterBuoyancyPontoons,
-      PanelMiddleTop.GetControlIndex(ButtonChaosModularVehicle) + 1);
-
-  ButtonNiagaraFluidsGrid3d := TSpeedButton.Create(Self);
-  ButtonNiagaraFluidsGrid3d.Caption := 'Fluid3D';
-  ButtonNiagaraFluidsGrid3d.Hint := 'UE 5.5 Niagara Fluids Grid3D Pressure-Jacobi Plume & FLIP Splash Tank Studio' + NL +
-    '8x12x8 Niagara Fluids MAC Pressure-Jacobi gas plume + 95% FLIP / 5% PIC splash tank solver';
-  ButtonNiagaraFluidsGrid3d.ShowHint := true;
-  ButtonNiagaraFluidsGrid3d.AutoSize := true;
-  ButtonNiagaraFluidsGrid3d.Constraints.MinHeight := 30;
-  ButtonNiagaraFluidsGrid3d.Constraints.MinWidth := 62;
-  ButtonNiagaraFluidsGrid3d.BorderSpacing.Left := 2;
-  ButtonNiagaraFluidsGrid3d.OnClick := @ButtonNiagaraFluidsGrid3dClick;
-  ButtonNiagaraFluidsGrid3d.Parent := PanelMiddleTop;
-  if ButtonWaterBuoyancyPontoons.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNiagaraFluidsGrid3d,
-      PanelMiddleTop.GetControlIndex(ButtonWaterBuoyancyPontoons) + 1);
-
-  ButtonMassAvoidanceLod := TSpeedButton.Create(Self);
-  ButtonMassAvoidanceLod.Caption := 'MassAvd';
-  ButtonMassAvoidanceLod.Hint := 'UE 5.5 MassAvoidance Predictive TTC Steering & 4-Bucket MassLOD Studio' + NL +
-    'Predictive TTC capsule steering + standing obstacle deflection & 60/20/5/0Hz MassLOD buckets';
-  ButtonMassAvoidanceLod.ShowHint := true;
-  ButtonMassAvoidanceLod.AutoSize := true;
-  ButtonMassAvoidanceLod.Constraints.MinHeight := 30;
-  ButtonMassAvoidanceLod.Constraints.MinWidth := 62;
-  ButtonMassAvoidanceLod.BorderSpacing.Left := 2;
-  ButtonMassAvoidanceLod.OnClick := @ButtonMassAvoidanceLodClick;
-  ButtonMassAvoidanceLod.Parent := PanelMiddleTop;
-  if ButtonNiagaraFluidsGrid3d.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMassAvoidanceLod,
-      PanelMiddleTop.GetControlIndex(ButtonNiagaraFluidsGrid3d) + 1);
-
-  ButtonMotionWarpingWindows := TSpeedButton.Create(Self);
-  ButtonMotionWarpingWindows.Caption := 'MotWarp';
-  ButtonMotionWarpingWindows.Hint := 'UE 5.5 Motion Warping Multi-Window SkewWarp Sync-Point Studio (UMotionWarpingComponent)' + NL +
-    '3-window AnimNotifyState_MotionWarping SkewWarp transforming root-motion onto dynamic ledges with 0.0mm error';
-  ButtonMotionWarpingWindows.ShowHint := true;
-  ButtonMotionWarpingWindows.AutoSize := true;
-  ButtonMotionWarpingWindows.Constraints.MinHeight := 30;
-  ButtonMotionWarpingWindows.Constraints.MinWidth := 62;
-  ButtonMotionWarpingWindows.BorderSpacing.Left := 2;
-  ButtonMotionWarpingWindows.OnClick := @ButtonMotionWarpingWindowsClick;
-  ButtonMotionWarpingWindows.Parent := PanelMiddleTop;
-  if ButtonMassAvoidanceLod.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMotionWarpingWindows,
-      PanelMiddleTop.GetControlIndex(ButtonMassAvoidanceLod) + 1);
-
-  ButtonWidgetReflectorSlate := TSpeedButton.Create(Self);
-  ButtonWidgetReflectorSlate.Caption := 'SlateRef';
-  ButtonWidgetReflectorSlate.Hint := 'UE 5.5 Widget Reflector Hit-Test Picker & Slate Insights Paint Studio (SWidgetReflector)' + NL +
-    'SWidgetReflector hit-test ray picker, SInvalidationPanel static green vs volatile red cache & DPI profiler';
-  ButtonWidgetReflectorSlate.ShowHint := true;
-  ButtonWidgetReflectorSlate.AutoSize := true;
-  ButtonWidgetReflectorSlate.Constraints.MinHeight := 30;
-  ButtonWidgetReflectorSlate.Constraints.MinWidth := 62;
-  ButtonWidgetReflectorSlate.BorderSpacing.Left := 2;
-  ButtonWidgetReflectorSlate.OnClick := @ButtonWidgetReflectorSlateClick;
-  ButtonWidgetReflectorSlate.Parent := PanelMiddleTop;
-  if ButtonMotionWarpingWindows.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonWidgetReflectorSlate,
-      PanelMiddleTop.GetControlIndex(ButtonMotionWarpingWindows) + 1);
-
-  ButtonZenCookOnTheFly := TSpeedButton.Create(Self);
-  ButtonZenCookOnTheFly.Caption := 'ZenCOTF';
-  ButtonZenCookOnTheFly.Hint := 'UE 5.5 Zen Cook-On-The-Fly Live Target-Device Streamer Studio (ICookOnTheFlyNetworkServer)' + NL +
-    '4-target on-demand shader/texture network streaming & sub-50ms hot-reload (160th UE Studio)';
-  ButtonZenCookOnTheFly.ShowHint := true;
-  ButtonZenCookOnTheFly.AutoSize := true;
-  ButtonZenCookOnTheFly.Constraints.MinHeight := 30;
-  ButtonZenCookOnTheFly.Constraints.MinWidth := 62;
-  ButtonZenCookOnTheFly.BorderSpacing.Left := 2;
-  ButtonZenCookOnTheFly.OnClick := @ButtonZenCookOnTheFlyClick;
-  ButtonZenCookOnTheFly.Parent := PanelMiddleTop;
-  if ButtonWidgetReflectorSlate.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonZenCookOnTheFly,
-      PanelMiddleTop.GetControlIndex(ButtonWidgetReflectorSlate) + 1);
-
-  ButtonPathTracerReference := TSpeedButton.Create(Self);
-  ButtonPathTracerReference.Caption := 'PathTrc';
-  ButtonPathTracerReference.Hint := 'UE 5.5 Reference Path Tracer Progressive MIS & OIDN Denoiser Studio (FPathTracingRenderer)' + NL +
-    'Unbiased progressive Monte-Carlo MIS integrator, MaxPathIntensity firefly clamp & OIDN AOV denoiser';
-  ButtonPathTracerReference.ShowHint := true;
-  ButtonPathTracerReference.AutoSize := true;
-  ButtonPathTracerReference.Constraints.MinHeight := 30;
-  ButtonPathTracerReference.Constraints.MinWidth := 62;
-  ButtonPathTracerReference.BorderSpacing.Left := 2;
-  ButtonPathTracerReference.OnClick := @ButtonPathTracerReferenceClick;
-  ButtonPathTracerReference.Parent := PanelMiddleTop;
-  if ButtonZenCookOnTheFly.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPathTracerReference,
-      PanelMiddleTop.GetControlIndex(ButtonZenCookOnTheFly) + 1);
-
-  ButtonLandscapeGrassWpo := TSpeedButton.Create(Self);
-  ButtonLandscapeGrassWpo.Caption := 'GrassWPO';
-  ButtonLandscapeGrassWpo.Hint := 'UE 5.5 ULandscapeGrassType Sub-Tiles & Nanite WPO Cutoff Studio' + NL +
-    'Async 8x8 weightmap grass sub-tiles & WorldPositionOffsetDisableDistance VSM cache guard';
-  ButtonLandscapeGrassWpo.ShowHint := true;
-  ButtonLandscapeGrassWpo.AutoSize := true;
-  ButtonLandscapeGrassWpo.Constraints.MinHeight := 30;
-  ButtonLandscapeGrassWpo.Constraints.MinWidth := 62;
-  ButtonLandscapeGrassWpo.BorderSpacing.Left := 2;
-  ButtonLandscapeGrassWpo.OnClick := @ButtonLandscapeGrassWpoClick;
-  ButtonLandscapeGrassWpo.Parent := PanelMiddleTop;
-  if ButtonPathTracerReference.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLandscapeGrassWpo,
-      PanelMiddleTop.GetControlIndex(ButtonPathTracerReference) + 1);
-
-  ButtonRbfPoseDriver := TSpeedButton.Create(Self);
-  ButtonRbfPoseDriver.Caption := 'RBFMorph';
-  ButtonRbfPoseDriver.Hint := 'UE 5.5 UPoseAsset & RBF AnimNode_PoseDriver Corrective Morph Studio (FRBFParams)' + NL +
-    'Swing-space Gaussian/Exp/Cubic RBF PoseDriver driving 5 corrective shoulder morph curves';
-  ButtonRbfPoseDriver.ShowHint := true;
-  ButtonRbfPoseDriver.AutoSize := true;
-  ButtonRbfPoseDriver.Constraints.MinHeight := 30;
-  ButtonRbfPoseDriver.Constraints.MinWidth := 62;
-  ButtonRbfPoseDriver.BorderSpacing.Left := 2;
-  ButtonRbfPoseDriver.OnClick := @ButtonRbfPoseDriverClick;
-  ButtonRbfPoseDriver.Parent := PanelMiddleTop;
-  if ButtonLandscapeGrassWpo.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRbfPoseDriver,
-      PanelMiddleTop.GetControlIndex(ButtonLandscapeGrassWpo) + 1);
-
-  ButtonAudioInsightsModulation := TSpeedButton.Create(Self);
-  ButtonAudioInsightsModulation.Caption := 'AudioMod';
-  ButtonAudioInsightsModulation.Hint := 'UE 5.5 Audio Insights & Audio Modulation ControlBus Matrix Studio (USoundControlBusMix)' + NL +
-    'Physical vs virtualized loop voice profiler, EBU R128 LUFS & multiplicative USoundControlBus matrix';
-  ButtonAudioInsightsModulation.ShowHint := true;
-  ButtonAudioInsightsModulation.AutoSize := true;
-  ButtonAudioInsightsModulation.Constraints.MinHeight := 30;
-  ButtonAudioInsightsModulation.Constraints.MinWidth := 62;
-  ButtonAudioInsightsModulation.BorderSpacing.Left := 2;
-  ButtonAudioInsightsModulation.OnClick := @ButtonAudioInsightsModulationClick;
-  ButtonAudioInsightsModulation.Parent := PanelMiddleTop;
-  if ButtonRbfPoseDriver.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAudioInsightsModulation,
-      PanelMiddleTop.GetControlIndex(ButtonRbfPoseDriver) + 1);
-
-  ButtonNavMeshInvokerPool := TSpeedButton.Create(Self);
-  ButtonNavMeshInvokerPool.Caption := 'NavInvk';
-  ButtonNavMeshInvokerPool.Hint := 'UE 5.5 UNavigationInvokerComponent Tile Pool & FNavigationOctree Studio' + NL +
-    'Dynamic generation/removal radii, FixedTilePoolSize & FNavigationOctree dirty-bounds rebuild';
-  ButtonNavMeshInvokerPool.ShowHint := true;
-  ButtonNavMeshInvokerPool.AutoSize := true;
-  ButtonNavMeshInvokerPool.Constraints.MinHeight := 30;
-  ButtonNavMeshInvokerPool.Constraints.MinWidth := 62;
-  ButtonNavMeshInvokerPool.BorderSpacing.Left := 2;
-  ButtonNavMeshInvokerPool.OnClick := @ButtonNavMeshInvokerPoolClick;
-  ButtonNavMeshInvokerPool.Parent := PanelMiddleTop;
-  if ButtonAudioInsightsModulation.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNavMeshInvokerPool,
-      PanelMiddleTop.GetControlIndex(ButtonAudioInsightsModulation) + 1);
-
-  ButtonDataValidationGate := TSpeedButton.Create(Self);
-  ButtonDataValidationGate.Caption := 'DataVal';
-  ButtonDataValidationGate.Hint := 'UE 5.5 Data Validation (UEditorValidatorBase) & Changelist Gate Studio' + NL +
-    'Naming prefix, Power-of-Two mip & shader rules with 1-click Auto-Fixers';
-  ButtonDataValidationGate.ShowHint := true;
-  ButtonDataValidationGate.AutoSize := true;
-  ButtonDataValidationGate.Constraints.MinHeight := 30;
-  ButtonDataValidationGate.Constraints.MinWidth := 62;
-  ButtonDataValidationGate.BorderSpacing.Left := 2;
-  ButtonDataValidationGate.OnClick := @ButtonDataValidationGateClick;
-  ButtonDataValidationGate.Parent := PanelMiddleTop;
-  if ButtonNavMeshInvokerPool.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDataValidationGate,
-      PanelMiddleTop.GetControlIndex(ButtonNavMeshInvokerPool) + 1);
-
-  ButtonPcgSubdivisionGrammar := TSpeedButton.Create(Self);
-  ButtonPcgSubdivisionGrammar.Caption := 'PCGGram';
-  ButtonPcgSubdivisionGrammar.Hint := 'UE 5.5 PCG Subdivision Grammar Shape-Grammar Facade & Viaduct Studio (PCGGrammar)' + NL +
-    'Shape-grammar expressions ([Corner] [Bay]* [Portal] [Bay]* [Corner]) with zero-gap elastic fit';
-  ButtonPcgSubdivisionGrammar.ShowHint := true;
-  ButtonPcgSubdivisionGrammar.AutoSize := true;
-  ButtonPcgSubdivisionGrammar.Constraints.MinHeight := 30;
-  ButtonPcgSubdivisionGrammar.Constraints.MinWidth := 62;
-  ButtonPcgSubdivisionGrammar.BorderSpacing.Left := 2;
-  ButtonPcgSubdivisionGrammar.OnClick := @ButtonPcgSubdivisionGrammarClick;
-  ButtonPcgSubdivisionGrammar.Parent := PanelMiddleTop;
-  if ButtonDataValidationGate.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPcgSubdivisionGrammar,
-      PanelMiddleTop.GetControlIndex(ButtonDataValidationGate) + 1);
-
-  ButtonSequencerTimeWarpLayers := TSpeedButton.Create(Self);
-  ButtonSequencerTimeWarpLayers.Caption := 'TimeWrp';
-  ButtonSequencerTimeWarpLayers.Hint := 'UE 5.5 Sequencer Time Warp, Additive Anim Layers & 3D Motion Trail Studio' + NL +
-    'UMovieSceneTimeWarpGetter play-rate curve, Additive/Override Anim Layers & 3D Motion Trail arcs';
-  ButtonSequencerTimeWarpLayers.ShowHint := true;
-  ButtonSequencerTimeWarpLayers.AutoSize := true;
-  ButtonSequencerTimeWarpLayers.Constraints.MinHeight := 30;
-  ButtonSequencerTimeWarpLayers.Constraints.MinWidth := 62;
-  ButtonSequencerTimeWarpLayers.BorderSpacing.Left := 2;
-  ButtonSequencerTimeWarpLayers.OnClick := @ButtonSequencerTimeWarpLayersClick;
-  ButtonSequencerTimeWarpLayers.Parent := PanelMiddleTop;
-  if ButtonPcgSubdivisionGrammar.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSequencerTimeWarpLayers,
-      PanelMiddleTop.GetControlIndex(ButtonPcgSubdivisionGrammar) + 1);
-
-  ButtonLumenCardAtlas := TSpeedButton.Create(Self);
-  ButtonLumenCardAtlas.Caption := 'LumCard';
-  ButtonLumenCardAtlas.Hint := 'UE 5.5 Lumen OBB Mesh Cards & Surface Cache Coverage Studio (FLumenCardBuildData)' + NL +
-    '6..12 OBB Mesh Cards, 4096x4096 Surface Cache atlas & pink missing-card coverage audit';
-  ButtonLumenCardAtlas.ShowHint := true;
-  ButtonLumenCardAtlas.AutoSize := true;
-  ButtonLumenCardAtlas.Constraints.MinHeight := 30;
-  ButtonLumenCardAtlas.Constraints.MinWidth := 62;
-  ButtonLumenCardAtlas.BorderSpacing.Left := 2;
-  ButtonLumenCardAtlas.OnClick := @ButtonLumenCardAtlasClick;
-  ButtonLumenCardAtlas.Parent := PanelMiddleTop;
-  if ButtonSequencerTimeWarpLayers.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLumenCardAtlas,
-      PanelMiddleTop.GetControlIndex(ButtonSequencerTimeWarpLayers) + 1);
-
-  ButtonMemoryInsightsLlm := TSpeedButton.Create(Self);
-  ButtonMemoryInsightsLlm.Caption := 'MemLLM';
-  ButtonMemoryInsightsLlm.Hint := 'UE 5.5 Memory Insights A..B Leak Hunter & LLM Tag Budget Studio (FLowLevelMemTracker)' + NL +
-    'A..B unfreed callstack leak diff & 8-tag FLowLevelMemTracker budget profiler (170th UE Studio)';
-  ButtonMemoryInsightsLlm.ShowHint := true;
-  ButtonMemoryInsightsLlm.AutoSize := true;
-  ButtonMemoryInsightsLlm.Constraints.MinHeight := 30;
-  ButtonMemoryInsightsLlm.Constraints.MinWidth := 62;
-  ButtonMemoryInsightsLlm.BorderSpacing.Left := 2;
-  ButtonMemoryInsightsLlm.OnClick := @ButtonMemoryInsightsLlmClick;
-  ButtonMemoryInsightsLlm.Parent := PanelMiddleTop;
-  if ButtonLumenCardAtlas.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMemoryInsightsLlm,
-      PanelMiddleTop.GetControlIndex(ButtonLumenCardAtlas) + 1);
-
-  ButtonSvtVirtualTexturePool := TSpeedButton.Create(Self);
-  ButtonSvtVirtualTexturePool.Caption := 'SVTPool';
-  ButtonSvtVirtualTexturePool.Hint := 'UE 5.5 Streaming Virtual Texturing (SVT) & UDIM Tile Pool Studio (UVirtualTexture2D)' + NL +
-    '4x4 UDIM GPU feedback mips & 136x136 border physical BC7/BC5/BC4 pools';
-  ButtonSvtVirtualTexturePool.ShowHint := true;
-  ButtonSvtVirtualTexturePool.AutoSize := true;
-  ButtonSvtVirtualTexturePool.Constraints.MinHeight := 30;
-  ButtonSvtVirtualTexturePool.Constraints.MinWidth := 62;
-  ButtonSvtVirtualTexturePool.BorderSpacing.Left := 2;
-  ButtonSvtVirtualTexturePool.OnClick := @ButtonSvtVirtualTexturePoolClick;
-  ButtonSvtVirtualTexturePool.Parent := PanelMiddleTop;
-  if ButtonMemoryInsightsLlm.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSvtVirtualTexturePool,
-      PanelMiddleTop.GetControlIndex(ButtonMemoryInsightsLlm) + 1);
-
-  ButtonChaosCachePlayer := TSpeedButton.Create(Self);
-  ButtonChaosCachePlayer.Caption := 'ChaosCch';
-  ButtonChaosCachePlayer.Hint := 'UE 5.5 Chaos Caching Record & Deterministic Scrub Studio (AChaosCacheManager)' + NL +
-    'Hermite-compressed UGeometryCollection bone tracks & 0.09ms kinematic scrub';
-  ButtonChaosCachePlayer.ShowHint := true;
-  ButtonChaosCachePlayer.AutoSize := true;
-  ButtonChaosCachePlayer.Constraints.MinHeight := 30;
-  ButtonChaosCachePlayer.Constraints.MinWidth := 62;
-  ButtonChaosCachePlayer.BorderSpacing.Left := 2;
-  ButtonChaosCachePlayer.OnClick := @ButtonChaosCachePlayerClick;
-  ButtonChaosCachePlayer.Parent := PanelMiddleTop;
-  if ButtonSvtVirtualTexturePool.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonChaosCachePlayer,
-      PanelMiddleTop.GetControlIndex(ButtonSvtVirtualTexturePool) + 1);
-
-  ButtonNaniteSkeletalSkinning := TSpeedButton.Create(Self);
-  ButtonNaniteSkeletalSkinning.Caption := 'NanSkel';
-  ButtonNaniteSkeletalSkinning.Hint := 'UE 5.5 Nanite Skeletal Mesh & Bone-Cluster Skinning Studio (FNaniteSkinningSceneExtension)' + NL +
-    'Bone-cluster culling, 12-weight micro-skinning & 64x AnimBank instancing';
-  ButtonNaniteSkeletalSkinning.ShowHint := true;
-  ButtonNaniteSkeletalSkinning.AutoSize := true;
-  ButtonNaniteSkeletalSkinning.Constraints.MinHeight := 30;
-  ButtonNaniteSkeletalSkinning.Constraints.MinWidth := 62;
-  ButtonNaniteSkeletalSkinning.BorderSpacing.Left := 2;
-  ButtonNaniteSkeletalSkinning.OnClick := @ButtonNaniteSkeletalSkinningClick;
-  ButtonNaniteSkeletalSkinning.Parent := PanelMiddleTop;
-  if ButtonChaosCachePlayer.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNaniteSkeletalSkinning,
-      PanelMiddleTop.GetControlIndex(ButtonChaosCachePlayer) + 1);
-
-  ButtonPsoPrecacheBundling := TSpeedButton.Create(Self);
-  ButtonPsoPrecacheBundling.Caption := 'PSOPrec';
-  ButtonPsoPrecacheBundling.Hint := 'UE 5.5 Automated PSO Precaching & .upipelinecache Hitch Eliminator Studio (FPSOPrecacheManager)' + NL +
-    'Async VertexFactory x ShaderMap PSO warmup & zero-hitch .upipelinecache bundler';
-  ButtonPsoPrecacheBundling.ShowHint := true;
-  ButtonPsoPrecacheBundling.AutoSize := true;
-  ButtonPsoPrecacheBundling.Constraints.MinHeight := 30;
-  ButtonPsoPrecacheBundling.Constraints.MinWidth := 62;
-  ButtonPsoPrecacheBundling.BorderSpacing.Left := 2;
-  ButtonPsoPrecacheBundling.OnClick := @ButtonPsoPrecacheBundlingClick;
-  ButtonPsoPrecacheBundling.Parent := PanelMiddleTop;
-  if ButtonNaniteSkeletalSkinning.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPsoPrecacheBundling,
-      PanelMiddleTop.GetControlIndex(ButtonNaniteSkeletalSkinning) + 1);
-
-  ButtonInstancedStructBag := TSpeedButton.Create(Self);
-  ButtonInstancedStructBag.Caption := 'InstBag';
-  ButtonInstancedStructBag.Hint := 'UE 5.5 CoreUObject FInstancedStruct & FInstancedPropertyBag Studio (UPropertyBag)' + NL +
-    '16B-aligned contiguous polymorphic struct stream & GUID schema coercion';
-  ButtonInstancedStructBag.ShowHint := true;
-  ButtonInstancedStructBag.AutoSize := true;
-  ButtonInstancedStructBag.Constraints.MinHeight := 30;
-  ButtonInstancedStructBag.Constraints.MinWidth := 62;
-  ButtonInstancedStructBag.BorderSpacing.Left := 2;
-  ButtonInstancedStructBag.OnClick := @ButtonInstancedStructBagClick;
-  ButtonInstancedStructBag.Parent := PanelMiddleTop;
-  if ButtonPsoPrecacheBundling.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonInstancedStructBag,
-      PanelMiddleTop.GetControlIndex(ButtonPsoPrecacheBundling) + 1);
-
-  ButtonModelingCageBaker := TSpeedButton.Create(Self);
-  ButtonModelingCageBaker.Caption := 'CageBake';
-  ButtonModelingCageBaker.Hint := 'UE 5.5 Modeling Mode High-to-Low Cage Map Baker Studio (UBakeMeshAttributeMapsTool)' + NL +
-    '2.4M-to-4.8K cage raycast Normal, Curvature, SSS Thickness & BentNormal baker';
-  ButtonModelingCageBaker.ShowHint := true;
-  ButtonModelingCageBaker.AutoSize := true;
-  ButtonModelingCageBaker.Constraints.MinHeight := 30;
-  ButtonModelingCageBaker.Constraints.MinWidth := 62;
-  ButtonModelingCageBaker.BorderSpacing.Left := 2;
-  ButtonModelingCageBaker.OnClick := @ButtonModelingCageBakerClick;
-  ButtonModelingCageBaker.Parent := PanelMiddleTop;
-  if ButtonInstancedStructBag.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonModelingCageBaker,
-      PanelMiddleTop.GetControlIndex(ButtonInstancedStructBag) + 1);
-
-  ButtonAnimNextSchedule := TSpeedButton.Create(Self);
-  ButtonAnimNextSchedule.Caption := 'AnimNxt';
-  ButtonAnimNextSchedule.Hint := 'UE 5.5 AnimNext Worker-Thread FDecorator Pose Schedule Studio (UAnimNextModule)' + NL +
-    '8-worker composable FDecorator pose DAG — 100th MCP Tool Milestone!';
-  ButtonAnimNextSchedule.ShowHint := true;
-  ButtonAnimNextSchedule.AutoSize := true;
-  ButtonAnimNextSchedule.Constraints.MinHeight := 30;
-  ButtonAnimNextSchedule.Constraints.MinWidth := 62;
-  ButtonAnimNextSchedule.BorderSpacing.Left := 2;
-  ButtonAnimNextSchedule.OnClick := @ButtonAnimNextScheduleClick;
-  ButtonAnimNextSchedule.Parent := PanelMiddleTop;
-  if ButtonModelingCageBaker.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAnimNextSchedule,
-      PanelMiddleTop.GetControlIndex(ButtonModelingCageBaker) + 1);
-
-  ButtonColorCorrectRegions := TSpeedButton.Create(Self);
-  ButtonColorCorrectRegions.Caption := 'CCReg';
-  ButtonColorCorrectRegions.Hint := 'UE 5.5 Color Correct Regions 3D ASC-CDL & Kelvin Studio (AColorCorrectRegion)' + NL +
-    'Priority-sorted 3D AColorCorrectRegion/Window volumes with ASC-CDL wheels';
-  ButtonColorCorrectRegions.ShowHint := true;
-  ButtonColorCorrectRegions.AutoSize := true;
-  ButtonColorCorrectRegions.Constraints.MinHeight := 30;
-  ButtonColorCorrectRegions.Constraints.MinWidth := 62;
-  ButtonColorCorrectRegions.BorderSpacing.Left := 2;
-  ButtonColorCorrectRegions.OnClick := @ButtonColorCorrectRegionsClick;
-  ButtonColorCorrectRegions.Parent := PanelMiddleTop;
-  if ButtonAnimNextSchedule.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonColorCorrectRegions,
-      PanelMiddleTop.GetControlIndex(ButtonAnimNextSchedule) + 1);
-
-  ButtonElectraImgMediaExr := TSpeedButton.Create(Self);
-  ButtonElectraImgMediaExr.Caption := 'ImgEXR';
-  ButtonElectraImgMediaExr.Hint := 'UE 5.5 Electra & ImgMedia Tiled OpenEXR Mip Streamer Studio (UImgMediaSource)' + NL +
-    'Camera-distance tiled OpenEXR mip/tile culling & Electra PTS A/V sync';
-  ButtonElectraImgMediaExr.ShowHint := true;
-  ButtonElectraImgMediaExr.AutoSize := true;
-  ButtonElectraImgMediaExr.Constraints.MinHeight := 30;
-  ButtonElectraImgMediaExr.Constraints.MinWidth := 62;
-  ButtonElectraImgMediaExr.BorderSpacing.Left := 2;
-  ButtonElectraImgMediaExr.OnClick := @ButtonElectraImgMediaExrClick;
-  ButtonElectraImgMediaExr.Parent := PanelMiddleTop;
-  if ButtonColorCorrectRegions.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonElectraImgMediaExr,
-      PanelMiddleTop.GetControlIndex(ButtonColorCorrectRegions) + 1);
-
-  ButtonAssetAuditPakchunk := TSpeedButton.Create(Self);
-  ButtonAssetAuditPakchunk.Caption := 'PakChnk';
-  ButtonAssetAuditPakchunk.Hint := 'UE 5.5 Asset Audit & UPrimaryAssetLabel Pakchunk Partitioner Studio (UAssetManager)' + NL +
-    'pakchunk0..5 PlayGo partitioner & hard-reference leak auditor (180th UE Studio)';
-  ButtonAssetAuditPakchunk.ShowHint := true;
-  ButtonAssetAuditPakchunk.AutoSize := true;
-  ButtonAssetAuditPakchunk.Constraints.MinHeight := 30;
-  ButtonAssetAuditPakchunk.Constraints.MinWidth := 62;
-  ButtonAssetAuditPakchunk.BorderSpacing.Left := 2;
-  ButtonAssetAuditPakchunk.OnClick := @ButtonAssetAuditPakchunkClick;
-  ButtonAssetAuditPakchunk.Parent := PanelMiddleTop;
-  if ButtonElectraImgMediaExr.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAssetAuditPakchunk,
-      PanelMiddleTop.GetControlIndex(ButtonElectraImgMediaExr) + 1);
-
-  ButtonDaySequenceVault := TSpeedButton.Create(Self);
-  ButtonDaySequenceVault.Caption := 'DaySeq';
-  ButtonDaySequenceVault.Hint := 'UE 5.5 Day Sequence & CelestialVault Ephemeris Studio (ADaySequenceActor)' + NL +
-    'Spatial UDaySequenceModifierComponent volumes & HIP star dome';
-  ButtonDaySequenceVault.ShowHint := true;
-  ButtonDaySequenceVault.AutoSize := true;
-  ButtonDaySequenceVault.Constraints.MinHeight := 30;
-  ButtonDaySequenceVault.Constraints.MinWidth := 62;
-  ButtonDaySequenceVault.BorderSpacing.Left := 2;
-  ButtonDaySequenceVault.OnClick := @ButtonDaySequenceVaultClick;
-  ButtonDaySequenceVault.Parent := PanelMiddleTop;
-  if ButtonAssetAuditPakchunk.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDaySequenceVault,
-      PanelMiddleTop.GetControlIndex(ButtonAssetAuditPakchunk) + 1);
-
-  ButtonMetaHumanAnimatorSolve := TSpeedButton.Create(Self);
-  ButtonMetaHumanAnimatorSolve.Caption := 'MHAAnim';
-  ButtonMetaHumanAnimatorSolve.Hint := 'UE 5.5 MetaHuman Animator Depth & Audio Speech2Face Studio (UMetaHumanPerformance)' + NL +
-    'Stereo HMC RGB-D conformal landmark solver & Audio Speech2Face';
-  ButtonMetaHumanAnimatorSolve.ShowHint := true;
-  ButtonMetaHumanAnimatorSolve.AutoSize := true;
-  ButtonMetaHumanAnimatorSolve.Constraints.MinHeight := 30;
-  ButtonMetaHumanAnimatorSolve.Constraints.MinWidth := 62;
-  ButtonMetaHumanAnimatorSolve.BorderSpacing.Left := 2;
-  ButtonMetaHumanAnimatorSolve.OnClick := @ButtonMetaHumanAnimatorSolveClick;
-  ButtonMetaHumanAnimatorSolve.Parent := PanelMiddleTop;
-  if ButtonDaySequenceVault.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMetaHumanAnimatorSolve,
-      PanelMiddleTop.GetControlIndex(ButtonDaySequenceVault) + 1);
-
-  ButtonTextureGraphBaker := TSpeedButton.Create(Self);
-  ButtonTextureGraphBaker.Caption := 'TexGrph';
-  ButtonTextureGraphBaker.Hint := 'UE 5.5 Texture Graph Procedural Synthesis & ORM Packer Studio (UTextureGraph)' + NL +
-    '6-stage GPU procedural noise, Sobel normal & BC7 ORM packer';
-  ButtonTextureGraphBaker.ShowHint := true;
-  ButtonTextureGraphBaker.AutoSize := true;
-  ButtonTextureGraphBaker.Constraints.MinHeight := 30;
-  ButtonTextureGraphBaker.Constraints.MinWidth := 62;
-  ButtonTextureGraphBaker.BorderSpacing.Left := 2;
-  ButtonTextureGraphBaker.OnClick := @ButtonTextureGraphBakerClick;
-  ButtonTextureGraphBaker.Parent := PanelMiddleTop;
-  if ButtonMetaHumanAnimatorSolve.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTextureGraphBaker,
-      PanelMiddleTop.GetControlIndex(ButtonMetaHumanAnimatorSolve) + 1);
-
-  ButtonRewindDebuggerTrace := TSpeedButton.Create(Self);
-  ButtonRewindDebuggerTrace.Caption := 'RewindD';
-  ButtonRewindDebuggerTrace.Hint := 'UE 5.5 Rewind Debugger Multi-Track Animation & PoseSearch Studio (SRewindDebugger)' + NL +
-    'Frame-accurate AnimInstance, Inertialization & PoseSearch trace scrubber';
-  ButtonRewindDebuggerTrace.ShowHint := true;
-  ButtonRewindDebuggerTrace.AutoSize := true;
-  ButtonRewindDebuggerTrace.Constraints.MinHeight := 30;
-  ButtonRewindDebuggerTrace.Constraints.MinWidth := 62;
-  ButtonRewindDebuggerTrace.BorderSpacing.Left := 2;
-  ButtonRewindDebuggerTrace.OnClick := @ButtonRewindDebuggerTraceClick;
-  ButtonRewindDebuggerTrace.Parent := PanelMiddleTop;
-  if ButtonTextureGraphBaker.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRewindDebuggerTrace,
-      PanelMiddleTop.GetControlIndex(ButtonTextureGraphBaker) + 1);
-
-  ButtonSwitchboardConcert := TSpeedButton.Create(Self);
-  ButtonSwitchboardConcert.Caption := 'SwBoard';
-  ButtonSwitchboardConcert.Hint := 'UE 5.5 Switchboard & Multi-User ConcertSync Cluster Studio (SwitchboardListener)' + NL +
-    'IEEE 1588 PTP house-sync lock & Multi-User transaction ledger';
-  ButtonSwitchboardConcert.ShowHint := true;
-  ButtonSwitchboardConcert.AutoSize := true;
-  ButtonSwitchboardConcert.Constraints.MinHeight := 30;
-  ButtonSwitchboardConcert.Constraints.MinWidth := 62;
-  ButtonSwitchboardConcert.BorderSpacing.Left := 2;
-  ButtonSwitchboardConcert.OnClick := @ButtonSwitchboardConcertClick;
-  ButtonSwitchboardConcert.Parent := PanelMiddleTop;
-  if ButtonRewindDebuggerTrace.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSwitchboardConcert,
-      PanelMiddleTop.GetControlIndex(ButtonRewindDebuggerTrace) + 1);
-
-  ButtonNetworkInsightsPushModel := TSpeedButton.Create(Self);
-  ButtonNetworkInsightsPushModel.Caption := 'NetInsg';
-  ButtonNetworkInsightsPushModel.Hint := 'UE 5.5 Network Insights & PushModel Bitstream Studio (FNetworkingInsightsModule)' + NL +
-    'UNetTrace bit-level packet bunch analyzer & PushModel dirty-property profiler';
-  ButtonNetworkInsightsPushModel.ShowHint := true;
-  ButtonNetworkInsightsPushModel.AutoSize := true;
-  ButtonNetworkInsightsPushModel.Constraints.MinHeight := 30;
-  ButtonNetworkInsightsPushModel.Constraints.MinWidth := 62;
-  ButtonNetworkInsightsPushModel.BorderSpacing.Left := 2;
-  ButtonNetworkInsightsPushModel.OnClick := @ButtonNetworkInsightsPushModelClick;
-  ButtonNetworkInsightsPushModel.Parent := PanelMiddleTop;
-  if ButtonSwitchboardConcert.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNetworkInsightsPushModel,
-      PanelMiddleTop.GetControlIndex(ButtonSwitchboardConcert) + 1);
-
-  ButtonPixelInspectorRdg := TSpeedButton.Create(Self);
-  ButtonPixelInspectorRdg.Caption := 'PixInsp';
-  ButtonPixelInspectorRdg.Hint := 'UE 5.5 Pixel Inspector & Render Resource Viewer RDG Studio (FPixelInspectorModule)' + NL +
-    'GBufferA..E ShadingModelID decoder & TransientRDGHeap aliasing';
-  ButtonPixelInspectorRdg.ShowHint := true;
-  ButtonPixelInspectorRdg.AutoSize := true;
-  ButtonPixelInspectorRdg.Constraints.MinHeight := 30;
-  ButtonPixelInspectorRdg.Constraints.MinWidth := 62;
-  ButtonPixelInspectorRdg.BorderSpacing.Left := 2;
-  ButtonPixelInspectorRdg.OnClick := @ButtonPixelInspectorRdgClick;
-  ButtonPixelInspectorRdg.Parent := PanelMiddleTop;
-  if ButtonNetworkInsightsPushModel.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPixelInspectorRdg,
-      PanelMiddleTop.GetControlIndex(ButtonNetworkInsightsPushModel) + 1);
-
-  ButtonPcgGpuComputeHlsl := TSpeedButton.Create(Self);
-  ButtonPcgGpuComputeHlsl.Caption := 'PCGGPU';
-  ButtonPcgGpuComputeHlsl.Hint := 'UE 5.5 PCG GPU Compute & Custom HLSL Spawner Studio (UPCGCustomHLSLSettings)' + NL +
-    'Zero-readback RHI IndirectISM GPU compute spawner';
-  ButtonPcgGpuComputeHlsl.ShowHint := true;
-  ButtonPcgGpuComputeHlsl.AutoSize := true;
-  ButtonPcgGpuComputeHlsl.Constraints.MinHeight := 30;
-  ButtonPcgGpuComputeHlsl.Constraints.MinWidth := 62;
-  ButtonPcgGpuComputeHlsl.BorderSpacing.Left := 2;
-  ButtonPcgGpuComputeHlsl.OnClick := @ButtonPcgGpuComputeHlslClick;
-  ButtonPcgGpuComputeHlsl.Parent := PanelMiddleTop;
-  if ButtonPixelInspectorRdg.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonPcgGpuComputeHlsl,
-      PanelMiddleTop.GetControlIndex(ButtonPixelInspectorRdg) + 1);
-
-  ButtonMaterialAnalyzerVgpr := TSpeedButton.Create(Self);
-  ButtonMaterialAnalyzerVgpr.Caption := 'MatAnlz';
-  ButtonMaterialAnalyzerVgpr.Hint := 'UE 5.5 Material Analyzer & Shader VGPR Wave Occupancy Studio (SMaterialAnalyzer)' + NL +
-    'StaticSwitch permutation consolidation & VGPR SIMD wave occupancy';
-  ButtonMaterialAnalyzerVgpr.ShowHint := true;
-  ButtonMaterialAnalyzerVgpr.AutoSize := true;
-  ButtonMaterialAnalyzerVgpr.Constraints.MinHeight := 30;
-  ButtonMaterialAnalyzerVgpr.Constraints.MinWidth := 62;
-  ButtonMaterialAnalyzerVgpr.BorderSpacing.Left := 2;
-  ButtonMaterialAnalyzerVgpr.OnClick := @ButtonMaterialAnalyzerVgprClick;
-  ButtonMaterialAnalyzerVgpr.Parent := PanelMiddleTop;
-  if ButtonPcgGpuComputeHlsl.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMaterialAnalyzerVgpr,
-      PanelMiddleTop.GetControlIndex(ButtonPcgGpuComputeHlsl) + 1);
-
-  ButtonProjectLauncherDlc := TSpeedButton.Create(Self);
-  ButtonProjectLauncherDlc.Caption := 'PrjLnch';
-  ButtonProjectLauncherDlc.Hint := 'UE 5.5 Project Launcher & DLC Release Matrix Studio (SProjectLauncher)' + NL +
-    'AssetRegistry base subtraction, patch delta .utoc & 4-platform deploy (190th UE Studio)';
-  ButtonProjectLauncherDlc.ShowHint := true;
-  ButtonProjectLauncherDlc.AutoSize := true;
-  ButtonProjectLauncherDlc.Constraints.MinHeight := 30;
-  ButtonProjectLauncherDlc.Constraints.MinWidth := 62;
-  ButtonProjectLauncherDlc.BorderSpacing.Left := 2;
-  ButtonProjectLauncherDlc.OnClick := @ButtonProjectLauncherDlcClick;
-  ButtonProjectLauncherDlc.Parent := PanelMiddleTop;
-  if ButtonMaterialAnalyzerVgpr.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonProjectLauncherDlc,
-      PanelMiddleTop.GetControlIndex(ButtonMaterialAnalyzerVgpr) + 1);
-
-  ButtonAnimationWarping := TSpeedButton.Create(Self);
-  ButtonAnimationWarping.Caption := 'AnimWrp';
-  ButtonAnimationWarping.Hint := 'UE 5.5 Animation Warping Orientation, Stride & Slope Studio (AnimationWarping)' + NL +
-    'Procedural OrientationWarping, StrideWarping & SlopeWarping locomotion';
-  ButtonAnimationWarping.ShowHint := true;
-  ButtonAnimationWarping.AutoSize := true;
-  ButtonAnimationWarping.Constraints.MinHeight := 30;
-  ButtonAnimationWarping.Constraints.MinWidth := 62;
-  ButtonAnimationWarping.BorderSpacing.Left := 2;
-  ButtonAnimationWarping.OnClick := @ButtonAnimationWarpingClick;
-  ButtonAnimationWarping.Parent := PanelMiddleTop;
-  if ButtonProjectLauncherDlc.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAnimationWarping,
-      PanelMiddleTop.GetControlIndex(ButtonProjectLauncherDlc) + 1);
-
-  ButtonSkeletalMergeAnimSharing := TSpeedButton.Create(Self);
-  ButtonSkeletalMergeAnimSharing.Caption := 'SkelShr';
-  ButtonSkeletalMergeAnimSharing.Hint := 'UE 5.5 Skeletal Merging & Animation Sharing Crowd Studio (UAnimationSharingManager)' + NL +
-    'FSkeletalMeshMerge 8->1 modular UV repack & 12-master crowd sharing';
-  ButtonSkeletalMergeAnimSharing.ShowHint := true;
-  ButtonSkeletalMergeAnimSharing.AutoSize := true;
-  ButtonSkeletalMergeAnimSharing.Constraints.MinHeight := 30;
-  ButtonSkeletalMergeAnimSharing.Constraints.MinWidth := 62;
-  ButtonSkeletalMergeAnimSharing.BorderSpacing.Left := 2;
-  ButtonSkeletalMergeAnimSharing.OnClick := @ButtonSkeletalMergeAnimSharingClick;
-  ButtonSkeletalMergeAnimSharing.Parent := PanelMiddleTop;
-  if ButtonAnimationWarping.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSkeletalMergeAnimSharing,
-      PanelMiddleTop.GetControlIndex(ButtonAnimationWarping) + 1);
-
-  ButtonSubstrateGlintLut := TSpeedButton.Create(Self);
-  ButtonSubstrateGlintLut.Caption := 'SubGlnt';
-  ButtonSubstrateGlintLut.Hint := 'UE 5.5 Substrate Stochastic Glints & USpecularProfile LUT Studio (r.Substrate.Glints)' + NL +
-    'Stochastic Beckmann microfacet Glints & 2D (NoV x NoL) Fresnel LUT';
-  ButtonSubstrateGlintLut.ShowHint := true;
-  ButtonSubstrateGlintLut.AutoSize := true;
-  ButtonSubstrateGlintLut.Constraints.MinHeight := 30;
-  ButtonSubstrateGlintLut.Constraints.MinWidth := 62;
-  ButtonSubstrateGlintLut.BorderSpacing.Left := 2;
-  ButtonSubstrateGlintLut.OnClick := @ButtonSubstrateGlintLutClick;
-  ButtonSubstrateGlintLut.Parent := PanelMiddleTop;
-  if ButtonSkeletalMergeAnimSharing.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSubstrateGlintLut,
-      PanelMiddleTop.GetControlIndex(ButtonSkeletalMergeAnimSharing) + 1);
-
-  ButtonSparseVolumeTexVdb := TSpeedButton.Create(Self);
-  ButtonSparseVolumeTexVdb.Caption := 'SVTVDB';
-  ButtonSparseVolumeTexVdb.Hint := 'UE 5.5 Sparse Volume Textures OpenVDB Page-Table Streamer Studio (UAnimatedSparseVolumeTexture)' + NL +
-    '16^3 brick-pool page table streaming with 91.6% empty-air VRAM savings';
-  ButtonSparseVolumeTexVdb.ShowHint := true;
-  ButtonSparseVolumeTexVdb.AutoSize := true;
-  ButtonSparseVolumeTexVdb.Constraints.MinHeight := 30;
-  ButtonSparseVolumeTexVdb.Constraints.MinWidth := 62;
-  ButtonSparseVolumeTexVdb.BorderSpacing.Left := 2;
-  ButtonSparseVolumeTexVdb.OnClick := @ButtonSparseVolumeTexVdbClick;
-  ButtonSparseVolumeTexVdb.Parent := PanelMiddleTop;
-  if ButtonSubstrateGlintLut.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSparseVolumeTexVdb,
-      PanelMiddleTop.GetControlIndex(ButtonSubstrateGlintLut) + 1);
-
-  ButtonChaosFleshMuscles := TSpeedButton.Create(Self);
-  ButtonChaosFleshMuscles.Caption := 'FleshM';
-  ButtonChaosFleshMuscles.Hint := 'UE 5.5 Chaos Flesh Muscle-Fiber Contraction & Bulge Studio (UFleshAsset)' + NL +
-    'Volume-preserving Hill muscle-fiber shortening & radial fascia bulge';
-  ButtonChaosFleshMuscles.ShowHint := true;
-  ButtonChaosFleshMuscles.AutoSize := true;
-  ButtonChaosFleshMuscles.Constraints.MinHeight := 30;
-  ButtonChaosFleshMuscles.Constraints.MinWidth := 62;
-  ButtonChaosFleshMuscles.BorderSpacing.Left := 2;
-  ButtonChaosFleshMuscles.OnClick := @ButtonChaosFleshMusclesClick;
-  ButtonChaosFleshMuscles.Parent := PanelMiddleTop;
-  if ButtonSparseVolumeTexVdb.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonChaosFleshMuscles,
-      PanelMiddleTop.GetControlIndex(ButtonSparseVolumeTexVdb) + 1);
-
-  ButtonAudioMotorSimRpm := TSpeedButton.Create(Self);
-  ButtonAudioMotorSimRpm.Caption := 'MotorSm';
-  ButtonAudioMotorSimRpm.Hint := 'UE 5.5 AudioMotorSim & MetaSound 6-Speed RPM Synth Studio (UAudioMotorModelComponent)' + NL +
-    '6-speed RPM sawtooth, rev-match downshift blip & 8-band MetaSound granular synth';
-  ButtonAudioMotorSimRpm.ShowHint := true;
-  ButtonAudioMotorSimRpm.AutoSize := true;
-  ButtonAudioMotorSimRpm.Constraints.MinHeight := 30;
-  ButtonAudioMotorSimRpm.Constraints.MinWidth := 62;
-  ButtonAudioMotorSimRpm.BorderSpacing.Left := 2;
-  ButtonAudioMotorSimRpm.OnClick := @ButtonAudioMotorSimRpmClick;
-  ButtonAudioMotorSimRpm.Parent := PanelMiddleTop;
-  if ButtonChaosFleshMuscles.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAudioMotorSimRpm,
-      PanelMiddleTop.GetControlIndex(ButtonChaosFleshMuscles) + 1);
-
-  ButtonChaosNetworkedPhysics := TSpeedButton.Create(Self);
-  ButtonChaosNetworkedPhysics.Caption := 'NetPhys';
-  ButtonChaosNetworkedPhysics.Hint := 'UE 5.5 Chaos Networked Physics & 120Hz Async Rewind Studio (UNetworkPhysicsComponent)' + NL +
-    '120Hz fixed async tick, StateHistory rollback & island-scoped resimulation (120th MCP)';
-  ButtonChaosNetworkedPhysics.ShowHint := true;
-  ButtonChaosNetworkedPhysics.AutoSize := true;
-  ButtonChaosNetworkedPhysics.Constraints.MinHeight := 30;
-  ButtonChaosNetworkedPhysics.Constraints.MinWidth := 62;
-  ButtonChaosNetworkedPhysics.BorderSpacing.Left := 2;
-  ButtonChaosNetworkedPhysics.OnClick := @ButtonChaosNetworkedPhysicsClick;
-  ButtonChaosNetworkedPhysics.Parent := PanelMiddleTop;
-  if ButtonAudioMotorSimRpm.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonChaosNetworkedPhysics,
-      PanelMiddleTop.GetControlIndex(ButtonAudioMotorSimRpm) + 1);
-
-  ButtonCameraLensFileFiz := TSpeedButton.Create(Self);
-  ButtonCameraLensFileFiz.Caption := 'LensFIZ';
-  ButtonCameraLensFileFiz.Hint := 'UE 5.5 Camera Calibration & ULensFile FIZ / Nodal Offset Studio (ULensFile)' + NL +
-    'Brown-Conrady 0.21 px checkerboard calibration, 2D FIZ LUT & FNodalPointOffset';
-  ButtonCameraLensFileFiz.ShowHint := true;
-  ButtonCameraLensFileFiz.AutoSize := true;
-  ButtonCameraLensFileFiz.Constraints.MinHeight := 30;
-  ButtonCameraLensFileFiz.Constraints.MinWidth := 62;
-  ButtonCameraLensFileFiz.BorderSpacing.Left := 2;
-  ButtonCameraLensFileFiz.OnClick := @ButtonCameraLensFileFizClick;
-  ButtonCameraLensFileFiz.Parent := PanelMiddleTop;
-  if ButtonChaosNetworkedPhysics.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonCameraLensFileFiz,
-      PanelMiddleTop.GetControlIndex(ButtonChaosNetworkedPhysics) + 1);
-
-  ButtonRigVmBytecodeOpt := TSpeedButton.Create(Self);
-  ButtonRigVmBytecodeOpt.Caption := 'RigVM';
-  ButtonRigVmBytecodeOpt.Hint := 'UE 5.5 RigVM Bytecode & AST Lazy-Branch Optimizer Studio (URigVMCompiler)' + NL +
-    'AST constant-folding, JumpToBranchOp lazy pins & register coalescing (69.3% cut)';
-  ButtonRigVmBytecodeOpt.ShowHint := true;
-  ButtonRigVmBytecodeOpt.AutoSize := true;
-  ButtonRigVmBytecodeOpt.Constraints.MinHeight := 30;
-  ButtonRigVmBytecodeOpt.Constraints.MinWidth := 62;
-  ButtonRigVmBytecodeOpt.BorderSpacing.Left := 2;
-  ButtonRigVmBytecodeOpt.OnClick := @ButtonRigVmBytecodeOptClick;
-  ButtonRigVmBytecodeOpt.Parent := PanelMiddleTop;
-  if ButtonCameraLensFileFiz.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonRigVmBytecodeOpt,
-      PanelMiddleTop.GetControlIndex(ButtonCameraLensFileFiz) + 1);
-
-  ButtonCsvProfilerPerfReport := TSpeedButton.Create(Self);
-  ButtonCsvProfilerPerfReport.Caption := 'CsvPerf';
-  ButtonCsvProfilerPerfReport.Hint := 'UE 5.5 CSV Profiler & PerfReportTool Regression Gate Studio (FCsvProfiler)' + NL +
-    '3,600-frame P50/P95/P99 & Missed-VSync CI gate (HISTORIC 200th UE Studio!)';
-  ButtonCsvProfilerPerfReport.ShowHint := true;
-  ButtonCsvProfilerPerfReport.AutoSize := true;
-  ButtonCsvProfilerPerfReport.Constraints.MinHeight := 30;
-  ButtonCsvProfilerPerfReport.Constraints.MinWidth := 62;
-  ButtonCsvProfilerPerfReport.BorderSpacing.Left := 2;
-  ButtonCsvProfilerPerfReport.OnClick := @ButtonCsvProfilerPerfReportClick;
-  ButtonCsvProfilerPerfReport.Parent := PanelMiddleTop;
-  if ButtonRigVmBytecodeOpt.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonCsvProfilerPerfReport,
-      PanelMiddleTop.GetControlIndex(ButtonRigVmBytecodeOpt) + 1);
-
-  ButtonTemporalSuperRes := TSpeedButton.Create(Self);
-  ButtonTemporalSuperRes.Caption := 'TSR4K';
-  ButtonTemporalSuperRes.Hint := 'UE 5.5 Temporal Super Resolution (TSR 1080p -> 4K) Upscaler Studio (r.TSR)' + NL +
-    '200% 4K history resurrection, 41.8 dB PSNR & 0.14 px disocclusion anti-ghosting';
-  ButtonTemporalSuperRes.ShowHint := true;
-  ButtonTemporalSuperRes.AutoSize := true;
-  ButtonTemporalSuperRes.Constraints.MinHeight := 30;
-  ButtonTemporalSuperRes.Constraints.MinWidth := 62;
-  ButtonTemporalSuperRes.BorderSpacing.Left := 2;
-  ButtonTemporalSuperRes.OnClick := @ButtonTemporalSuperResClick;
-  ButtonTemporalSuperRes.Parent := PanelMiddleTop;
-  if ButtonCsvProfilerPerfReport.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTemporalSuperRes,
-      PanelMiddleTop.GetControlIndex(ButtonCsvProfilerPerfReport) + 1);
-
-  ButtonFastGeoStreaming := TSpeedButton.Create(Self);
-  ButtonFastGeoStreaming.Caption := 'FastGeo';
-  ButtonFastGeoStreaming.Hint := 'UE 5.5 FastGeo Actorless World Partition Streaming Studio (FFastGeoContainer)' + NL +
-    'Actorless & componentless RHI geometry cells cutting GameThread hitches by 98.7%';
-  ButtonFastGeoStreaming.ShowHint := true;
-  ButtonFastGeoStreaming.AutoSize := true;
-  ButtonFastGeoStreaming.Constraints.MinHeight := 30;
-  ButtonFastGeoStreaming.Constraints.MinWidth := 62;
-  ButtonFastGeoStreaming.BorderSpacing.Left := 2;
-  ButtonFastGeoStreaming.OnClick := @ButtonFastGeoStreamingClick;
-  ButtonFastGeoStreaming.Parent := PanelMiddleTop;
-  if ButtonTemporalSuperRes.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonFastGeoStreaming,
-      PanelMiddleTop.GetControlIndex(ButtonTemporalSuperRes) + 1);
-
-  ButtonLumenHwrtHitLighting := TSpeedButton.Create(Self);
-  ButtonLumenHwrtHitLighting.Caption := 'LumHWRT';
-  ButtonLumenHwrtHitLighting.Hint := 'UE 5.5 Lumen Hardware Ray Tracing Hit Lighting Studio (r.Lumen.HardwareRayTracing)' + NL +
-    'TLAS/BLAS Hit Lighting dynamic skinned reflections & Surface Cache GI';
-  ButtonLumenHwrtHitLighting.ShowHint := true;
-  ButtonLumenHwrtHitLighting.AutoSize := true;
-  ButtonLumenHwrtHitLighting.Constraints.MinHeight := 30;
-  ButtonLumenHwrtHitLighting.Constraints.MinWidth := 62;
-  ButtonLumenHwrtHitLighting.BorderSpacing.Left := 2;
-  ButtonLumenHwrtHitLighting.OnClick := @ButtonLumenHwrtHitLightingClick;
-  ButtonLumenHwrtHitLighting.Parent := PanelMiddleTop;
-  if ButtonFastGeoStreaming.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLumenHwrtHitLighting,
-      PanelMiddleTop.GetControlIndex(ButtonFastGeoStreaming) + 1);
-
-  ButtonGasPredictionKey := TSpeedButton.Create(Self);
-  ButtonGasPredictionKey.Caption := 'GASPred';
-  ButtonGasPredictionKey.Hint := 'UE 5.5 GAS FPredictionKey Speculative Activation & Rollback Studio (UAbilitySystemComponent)' + NL +
-    'FScopedPredictionWindow 0.0 ms client activation & atomic server-reject rollback';
-  ButtonGasPredictionKey.ShowHint := true;
-  ButtonGasPredictionKey.AutoSize := true;
-  ButtonGasPredictionKey.Constraints.MinHeight := 30;
-  ButtonGasPredictionKey.Constraints.MinWidth := 62;
-  ButtonGasPredictionKey.BorderSpacing.Left := 2;
-  ButtonGasPredictionKey.OnClick := @ButtonGasPredictionKeyClick;
-  ButtonGasPredictionKey.Parent := PanelMiddleTop;
-  if ButtonLumenHwrtHitLighting.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonGasPredictionKey,
-      PanelMiddleTop.GetControlIndex(ButtonLumenHwrtHitLighting) + 1);
-
-  ButtonControlRigPhysics := TSpeedButton.Create(Self);
-  ButtonControlRigPhysics.Caption := 'RigPhys';
-  ButtonControlRigPhysics.Hint := 'UE 5.5 Control Rig Physics In-Rig World-Space RBAN Studio (URigPhysicsSolverComponent)' + NL +
-    '28-body world-space cloak/scabbard RBAN chains with 0.0 mm capsule penetration';
-  ButtonControlRigPhysics.ShowHint := true;
-  ButtonControlRigPhysics.AutoSize := true;
-  ButtonControlRigPhysics.Constraints.MinHeight := 30;
-  ButtonControlRigPhysics.Constraints.MinWidth := 62;
-  ButtonControlRigPhysics.BorderSpacing.Left := 2;
-  ButtonControlRigPhysics.OnClick := @ButtonControlRigPhysicsClick;
-  ButtonControlRigPhysics.Parent := PanelMiddleTop;
-  if ButtonGasPredictionKey.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonControlRigPhysics,
-      PanelMiddleTop.GetControlIndex(ButtonGasPredictionKey) + 1);
-
-  ButtonCommonLoadingScreen := TSpeedButton.Create(Self);
-  ButtonCommonLoadingScreen.Caption := 'LoadScr';
-  ButtonCommonLoadingScreen.Hint := 'UE 5.5 CommonLoadingScreen & Slate Movie-Thread Holdout Studio (ULoadingScreenManager)' + NL +
-    'ILoadingProcessInterface readiness gate & 60Hz IGameMoviePlayer pop-in guard';
-  ButtonCommonLoadingScreen.ShowHint := true;
-  ButtonCommonLoadingScreen.AutoSize := true;
-  ButtonCommonLoadingScreen.Constraints.MinHeight := 30;
-  ButtonCommonLoadingScreen.Constraints.MinWidth := 62;
-  ButtonCommonLoadingScreen.BorderSpacing.Left := 2;
-  ButtonCommonLoadingScreen.OnClick := @ButtonCommonLoadingScreenClick;
-  ButtonCommonLoadingScreen.Parent := PanelMiddleTop;
-  if ButtonControlRigPhysics.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonCommonLoadingScreen,
-      PanelMiddleTop.GetControlIndex(ButtonControlRigPhysics) + 1);
-
-  ButtonMassReplicationBubble := TSpeedButton.Create(Self);
-  ButtonMassReplicationBubble.Caption := 'MassNet';
-  ButtonMassReplicationBubble.Hint := 'UE 5.5 MassReplication Quantized Client Bubble Studio (AMassClientBubbleInfoBase)' + NL +
-    '7B quantized 4-ring LOD replicating 1,200 entities in 18.4 KB/s (130th MCP)';
-  ButtonMassReplicationBubble.ShowHint := true;
-  ButtonMassReplicationBubble.AutoSize := true;
-  ButtonMassReplicationBubble.Constraints.MinHeight := 30;
-  ButtonMassReplicationBubble.Constraints.MinWidth := 62;
-  ButtonMassReplicationBubble.BorderSpacing.Left := 2;
-  ButtonMassReplicationBubble.OnClick := @ButtonMassReplicationBubbleClick;
-  ButtonMassReplicationBubble.Parent := PanelMiddleTop;
-  if ButtonCommonLoadingScreen.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMassReplicationBubble,
-      PanelMiddleTop.GetControlIndex(ButtonCommonLoadingScreen) + 1);
-
-  ButtonDynamicMeshBvhSculpt := TSpeedButton.Create(Self);
-  ButtonDynamicMeshBvhSculpt.Caption := 'DynMesh';
-  ButtonDynamicMeshBvhSculpt.Hint := 'UE 5.5 GeometryCore FDynamicMesh3 & AABBTree Boolean Sculpt Studio (UDynamicMeshComponent)' + NL +
-    'Incremental AABBTree refit & FastWinding 0.62 ms watertight boolean sculpt';
-  ButtonDynamicMeshBvhSculpt.ShowHint := true;
-  ButtonDynamicMeshBvhSculpt.AutoSize := true;
-  ButtonDynamicMeshBvhSculpt.Constraints.MinHeight := 30;
-  ButtonDynamicMeshBvhSculpt.Constraints.MinWidth := 62;
-  ButtonDynamicMeshBvhSculpt.BorderSpacing.Left := 2;
-  ButtonDynamicMeshBvhSculpt.OnClick := @ButtonDynamicMeshBvhSculptClick;
-  ButtonDynamicMeshBvhSculpt.Parent := PanelMiddleTop;
-  if ButtonMassReplicationBubble.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonDynamicMeshBvhSculpt,
-      PanelMiddleTop.GetControlIndex(ButtonMassReplicationBubble) + 1);
-
-  ButtonChaosVehicleAeroTherm := TSpeedButton.Create(Self);
-  ButtonChaosVehicleAeroTherm.Caption := 'VehAero';
-  ButtonChaosVehicleAeroTherm.Hint := 'UE 5.5 Chaos Vehicles Aerofoil Downforce, DRS & Tire Thermal Studio (FVehicleAerofoilConfig)' + NL +
-    'Splitter/diffuser 9,420 N downforce, DRS -28% drag & 94 C 3-layer tire grip';
-  ButtonChaosVehicleAeroTherm.ShowHint := true;
-  ButtonChaosVehicleAeroTherm.AutoSize := true;
-  ButtonChaosVehicleAeroTherm.Constraints.MinHeight := 30;
-  ButtonChaosVehicleAeroTherm.Constraints.MinWidth := 62;
-  ButtonChaosVehicleAeroTherm.BorderSpacing.Left := 2;
-  ButtonChaosVehicleAeroTherm.OnClick := @ButtonChaosVehicleAeroThermClick;
-  ButtonChaosVehicleAeroTherm.Parent := PanelMiddleTop;
-  if ButtonDynamicMeshBvhSculpt.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonChaosVehicleAeroTherm,
-      PanelMiddleTop.GetControlIndex(ButtonDynamicMeshBvhSculpt) + 1);
-
-  ButtonAutomationDriverSlate := TSpeedButton.Create(Self);
-  ButtonAutomationDriverSlate.Caption := 'AutoDrv';
-  ButtonAutomationDriverSlate.Hint := 'UE 5.5 Automation Driver Slate UI Locator & WCAG Crawler Studio (IAutomationDriver)' + NL +
-    'By::Id headless Slate locators, focus-trap detector & WCAG 2.1 AA gate (210 Studios!)';
-  ButtonAutomationDriverSlate.ShowHint := true;
-  ButtonAutomationDriverSlate.AutoSize := true;
-  ButtonAutomationDriverSlate.Constraints.MinHeight := 30;
-  ButtonAutomationDriverSlate.Constraints.MinWidth := 62;
-  ButtonAutomationDriverSlate.BorderSpacing.Left := 2;
-  ButtonAutomationDriverSlate.OnClick := @ButtonAutomationDriverSlateClick;
-  ButtonAutomationDriverSlate.Parent := PanelMiddleTop;
-  if ButtonChaosVehicleAeroTherm.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonAutomationDriverSlate,
-      PanelMiddleTop.GetControlIndex(ButtonChaosVehicleAeroTherm) + 1);
-
-  ButtonMovieRenderGraph := TSpeedButton.Create(Self);
-  ButtonMovieRenderGraph.Caption := 'MovGrph';
-  ButtonMovieRenderGraph.Hint := 'UE 5.5 Movie Render Graph Layers & Cryptomatte EXR Studio (UMovieGraphConfig)' + NL +
-    '5-layer collections, bHoldout GI alpha mattes & rank-6 Cryptomatte EXR';
-  ButtonMovieRenderGraph.ShowHint := true;
-  ButtonMovieRenderGraph.AutoSize := true;
-  ButtonMovieRenderGraph.Constraints.MinHeight := 30;
-  ButtonMovieRenderGraph.Constraints.MinWidth := 62;
-  ButtonMovieRenderGraph.BorderSpacing.Left := 2;
-  ButtonMovieRenderGraph.OnClick := @ButtonMovieRenderGraphClick;
-  ButtonMovieRenderGraph.Parent := PanelMiddleTop;
-  if ButtonAutomationDriverSlate.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMovieRenderGraph,
-      PanelMiddleTop.GetControlIndex(ButtonAutomationDriverSlate) + 1);
-
-  ButtonLiveLinkHubRouter := TSpeedButton.Create(Self);
-  ButtonLiveLinkHubRouter.Caption := 'LLHub';
-  ButtonLiveLinkHubRouter.Hint := 'UE 5.5 Live Link Hub Timecode Subject Router Studio (FLiveLinkHubModule)' + NL +
-    '120/60Hz SMPTE timecode ring-buffer & VirtualSubject router (0.12 ms skew)';
-  ButtonLiveLinkHubRouter.ShowHint := true;
-  ButtonLiveLinkHubRouter.AutoSize := true;
-  ButtonLiveLinkHubRouter.Constraints.MinHeight := 30;
-  ButtonLiveLinkHubRouter.Constraints.MinWidth := 62;
-  ButtonLiveLinkHubRouter.BorderSpacing.Left := 2;
-  ButtonLiveLinkHubRouter.OnClick := @ButtonLiveLinkHubRouterClick;
-  ButtonLiveLinkHubRouter.Parent := PanelMiddleTop;
-  if ButtonMovieRenderGraph.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLiveLinkHubRouter,
-      PanelMiddleTop.GetControlIndex(ButtonMovieRenderGraph) + 1);
-
-  ButtonCharacterTrajectoryPred := TSpeedButton.Create(Self);
-  ButtonCharacterTrajectoryPred.Caption := 'MotTraj';
-  ButtonCharacterTrajectoryPred.Hint := 'UE 5.5 Character Trajectory Past/Future Predictor Studio (UCharacterTrajectoryComponent)' + NL +
-    '-1.0s..+1.2s critically-damped spring-damper velocity & facing arc predictor';
-  ButtonCharacterTrajectoryPred.ShowHint := true;
-  ButtonCharacterTrajectoryPred.AutoSize := true;
-  ButtonCharacterTrajectoryPred.Constraints.MinHeight := 30;
-  ButtonCharacterTrajectoryPred.Constraints.MinWidth := 62;
-  ButtonCharacterTrajectoryPred.BorderSpacing.Left := 2;
-  ButtonCharacterTrajectoryPred.OnClick := @ButtonCharacterTrajectoryPredClick;
-  ButtonCharacterTrajectoryPred.Parent := PanelMiddleTop;
-  if ButtonLiveLinkHubRouter.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonCharacterTrajectoryPred,
-      PanelMiddleTop.GetControlIndex(ButtonLiveLinkHubRouter) + 1);
-
-  ButtonMetaSoundBuilderGraph := TSpeedButton.Create(Self);
-  ButtonMetaSoundBuilderGraph.Caption := 'MSBuild';
-  ButtonMetaSoundBuilderGraph.Hint := 'UE 5.5 MetaSound Builder Dynamic Graph & Page Preset Studio (UMetaSoundBuilderSubsystem)' + NL +
-    'Lock-free 42 us live audio graph mutation & Mobile Target Page pruning';
-  ButtonMetaSoundBuilderGraph.ShowHint := true;
-  ButtonMetaSoundBuilderGraph.AutoSize := true;
-  ButtonMetaSoundBuilderGraph.Constraints.MinHeight := 30;
-  ButtonMetaSoundBuilderGraph.Constraints.MinWidth := 62;
-  ButtonMetaSoundBuilderGraph.BorderSpacing.Left := 2;
-  ButtonMetaSoundBuilderGraph.OnClick := @ButtonMetaSoundBuilderGraphClick;
-  ButtonMetaSoundBuilderGraph.Parent := PanelMiddleTop;
-  if ButtonCharacterTrajectoryPred.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonMetaSoundBuilderGraph,
-      PanelMiddleTop.GetControlIndex(ButtonCharacterTrajectoryPred) + 1);
-
-  ButtonLandscapePatchStack := TSpeedButton.Create(Self);
-  ButtonLandscapePatchStack.Caption := 'LndPtch';
-  ButtonLandscapePatchStack.Hint := 'UE 5.5 Landscape Patch Non-Destructive Blueprint Stack Studio (ULandscapePatchManager)' + NL +
-    'Actor-attached height & weightmap superposition stack (0.38 ms GPU, 0.0 cm gap)';
-  ButtonLandscapePatchStack.ShowHint := true;
-  ButtonLandscapePatchStack.AutoSize := true;
-  ButtonLandscapePatchStack.Constraints.MinHeight := 30;
-  ButtonLandscapePatchStack.Constraints.MinWidth := 62;
-  ButtonLandscapePatchStack.BorderSpacing.Left := 2;
-  ButtonLandscapePatchStack.OnClick := @ButtonLandscapePatchStackClick;
-  ButtonLandscapePatchStack.Parent := PanelMiddleTop;
-  if ButtonMetaSoundBuilderGraph.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonLandscapePatchStack,
-      PanelMiddleTop.GetControlIndex(ButtonMetaSoundBuilderGraph) + 1);
-
-  ButtonNiagaraVectorVmSimd := TSpeedButton.Create(Self);
-  ButtonNiagaraVectorVmSimd.Caption := 'VecVM';
-  ButtonNiagaraVectorVmSimd.Hint := 'UE 5.5 Niagara VectorVM 4-Wide SIMD Optimizer Studio (FVectorVMOptimizeContext)' + NL +
-    '4-wide SSE/AVX/NEON FMA fusion & L1 temp-register coloring (0.28 ms)';
-  ButtonNiagaraVectorVmSimd.ShowHint := true;
-  ButtonNiagaraVectorVmSimd.AutoSize := true;
-  ButtonNiagaraVectorVmSimd.Constraints.MinHeight := 30;
-  ButtonNiagaraVectorVmSimd.Constraints.MinWidth := 62;
-  ButtonNiagaraVectorVmSimd.BorderSpacing.Left := 2;
-  ButtonNiagaraVectorVmSimd.OnClick := @ButtonNiagaraVectorVmSimdClick;
-  ButtonNiagaraVectorVmSimd.Parent := PanelMiddleTop;
-  if ButtonLandscapePatchStack.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonNiagaraVectorVmSimd,
-      PanelMiddleTop.GetControlIndex(ButtonLandscapePatchStack) + 1);
-
-  ButtonEnhancedInputComboAudit := TSpeedButton.Create(Self);
-  ButtonEnhancedInputComboAudit.Caption := 'InpComb';
-  ButtonEnhancedInputComboAudit.Hint := 'UE 5.5 Enhanced Input Combo & Keybind Conflict Auditor Studio (UInputTriggerCombo)' + NL +
-    '5-step combo/cancel windows & UEnhancedInputUserSettings 48-slot gate (140th MCP!)';
-  ButtonEnhancedInputComboAudit.ShowHint := true;
-  ButtonEnhancedInputComboAudit.AutoSize := true;
-  ButtonEnhancedInputComboAudit.Constraints.MinHeight := 30;
-  ButtonEnhancedInputComboAudit.Constraints.MinWidth := 62;
-  ButtonEnhancedInputComboAudit.BorderSpacing.Left := 2;
-  ButtonEnhancedInputComboAudit.OnClick := @ButtonEnhancedInputComboAuditClick;
-  ButtonEnhancedInputComboAudit.Parent := PanelMiddleTop;
-  if ButtonNiagaraVectorVmSimd.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonEnhancedInputComboAudit,
-      PanelMiddleTop.GetControlIndex(ButtonNiagaraVectorVmSimd) + 1);
-
-  ButtonSlatePostBufferBlur := TSpeedButton.Create(Self);
-  ButtonSlatePostBufferBlur.Caption := 'SltBlur';
-  ButtonSlatePostBufferBlur.Hint := 'UE 5.5 Slate PostBuffer Backbuffer Blur & UI Mask Studio (USlateFXSubsystem)' + NL +
-    'ESlatePostRT_0..4 Dual-Kawase frosted-glass HUD & stencil mask (0.24 ms)';
-  ButtonSlatePostBufferBlur.ShowHint := true;
-  ButtonSlatePostBufferBlur.AutoSize := true;
-  ButtonSlatePostBufferBlur.Constraints.MinHeight := 30;
-  ButtonSlatePostBufferBlur.Constraints.MinWidth := 62;
-  ButtonSlatePostBufferBlur.BorderSpacing.Left := 2;
-  ButtonSlatePostBufferBlur.OnClick := @ButtonSlatePostBufferBlurClick;
-  ButtonSlatePostBufferBlur.Parent := PanelMiddleTop;
-  if ButtonEnhancedInputComboAudit.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonSlatePostBufferBlur,
-      PanelMiddleTop.GetControlIndex(ButtonEnhancedInputComboAudit) + 1);
-
-  ButtonTaskGraphSchedulerProf := TSpeedButton.Create(Self);
-  ButtonTaskGraphSchedulerProf.Caption := 'TskGrph';
-  ButtonTaskGraphSchedulerProf.Hint := 'UE 5.5 TaskGraph & LowLevelTasks Critical-Path Profiler Studio (FScheduler)' + NL +
-    'Local-deque work-stealing & BusyWait task retraction (2.14 ms, 94.6% util)';
-  ButtonTaskGraphSchedulerProf.ShowHint := true;
-  ButtonTaskGraphSchedulerProf.AutoSize := true;
-  ButtonTaskGraphSchedulerProf.Constraints.MinHeight := 30;
-  ButtonTaskGraphSchedulerProf.Constraints.MinWidth := 62;
-  ButtonTaskGraphSchedulerProf.BorderSpacing.Left := 2;
-  ButtonTaskGraphSchedulerProf.OnClick := @ButtonTaskGraphSchedulerProfClick;
-  ButtonTaskGraphSchedulerProf.Parent := PanelMiddleTop;
-  if ButtonSlatePostBufferBlur.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonTaskGraphSchedulerProf,
-      PanelMiddleTop.GetControlIndex(ButtonSlatePostBufferBlur) + 1);
-
-  ButtonIoStoreOnDemandHttp := TSpeedButton.Create(Self);
-  ButtonIoStoreOnDemandHttp.Caption := 'IoHttp';
-  ButtonIoStoreOnDemandHttp.Hint := 'UE 5.5 IoStore On-Demand HTTP Chunk Streamer Studio (UIoStoreOnDemandSubsystem)' + NL +
-    'HTTP/2 .iochunktoc range streamer & NVMe LRU (Historic Phase 500 — 220 Studios!)';
-  ButtonIoStoreOnDemandHttp.ShowHint := true;
-  ButtonIoStoreOnDemandHttp.AutoSize := true;
-  ButtonIoStoreOnDemandHttp.Constraints.MinHeight := 30;
-  ButtonIoStoreOnDemandHttp.Constraints.MinWidth := 62;
-  ButtonIoStoreOnDemandHttp.BorderSpacing.Left := 2;
-  ButtonIoStoreOnDemandHttp.OnClick := @ButtonIoStoreOnDemandHttpClick;
-  ButtonIoStoreOnDemandHttp.Parent := PanelMiddleTop;
-  if ButtonTaskGraphSchedulerProf.Parent = PanelMiddleTop then
-    PanelMiddleTop.SetControlIndex(ButtonIoStoreOnDemandHttp,
-      PanelMiddleTop.GetControlIndex(ButtonTaskGraphSchedulerProf) + 1);
+      PanelMiddleTop.GetControlIndex(ButtonWorldMinimap) + 1);
 
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
@@ -13890,1114 +9799,6 @@ begin
   MenuTreeViewItemDrop3DReviewPin.OnClick := @MenuTreeViewItemDrop3DReviewPinClick;
   MenuTreeView.Items.Add(MenuTreeViewItemDrop3DReviewPin);
 
-  MenuTreeViewItemPrefabOverrides := TMenuItem.Create(Self);
-  MenuTreeViewItemPrefabOverrides.Caption := 'Prefab Property Overrides (Set / Revert / Apply to Source)...';
-  MenuTreeViewItemPrefabOverrides.OnClick := @MenuTreeViewItemPrefabOverridesClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPrefabOverrides);
-
-  MenuTreeViewItemWorldMinimap := TMenuItem.Create(Self);
-  MenuTreeViewItemWorldMinimap.Caption := 'World Partition 2D Minimap && Streaming Zones...';
-  MenuTreeViewItemWorldMinimap.OnClick := @MenuTreeViewItemWorldMinimapClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemWorldMinimap);
-
-  MenuTreeViewItemSequencer := TMenuItem.Create(Self);
-  MenuTreeViewItemSequencer.Caption := 'Cinematic Sequencer && Multi-Track Timeline...';
-  MenuTreeViewItemSequencer.OnClick := @MenuTreeViewItemSequencerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSequencer);
-
-  MenuTreeViewItemStateGraph := TMenuItem.Create(Self);
-  MenuTreeViewItemStateGraph.Caption := 'Visual State Machine && Behavior Graph (StateTree)...';
-  MenuTreeViewItemStateGraph.OnClick := @MenuTreeViewItemStateGraphClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemStateGraph);
-
-  MenuTreeViewItemParticleStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemParticleStudio.Caption := '3D VFX Particle Emitter && Preset Studio...';
-  MenuTreeViewItemParticleStudio.OnClick := @MenuTreeViewItemParticleStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemParticleStudio);
-
-  MenuTreeViewItemNavNetwork := TMenuItem.Create(Self);
-  MenuTreeViewItemNavNetwork.Caption := 'AI Waypoints, A* NavGrid && Perception Studio...';
-  MenuTreeViewItemNavNetwork.OnClick := @MenuTreeViewItemNavNetworkClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNavNetwork);
-
-  MenuTreeViewItemAudioMixer := TMenuItem.Create(Self);
-  MenuTreeViewItemAudioMixer.Caption := 'Spatial Audio Mixer, Buses && Reverb Zones...';
-  MenuTreeViewItemAudioMixer.OnClick := @MenuTreeViewItemAudioMixerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAudioMixer);
-
-  MenuTreeViewItemAssetGraph := TMenuItem.Create(Self);
-  MenuTreeViewItemAssetGraph.Caption := 'Bidirectional Asset Reference Graph && Orphan Sweeper...';
-  MenuTreeViewItemAssetGraph.OnClick := @MenuTreeViewItemAssetGraphClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAssetGraph);
-
-  MenuTreeViewItemPostProcess := TMenuItem.Create(Self);
-  MenuTreeViewItemPostProcess.Caption := 'Post-Processing Volumes && Look-Dev Studio...';
-  MenuTreeViewItemPostProcess.OnClick := @MenuTreeViewItemPostProcessClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPostProcess);
-
-  MenuTreeViewItemLocalization := TMenuItem.Create(Self);
-  MenuTreeViewItemLocalization.Caption := 'Localization (i18n) Extractor && Pseudo-L10n Auditor...';
-  MenuTreeViewItemLocalization.OnClick := @MenuTreeViewItemLocalizationClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLocalization);
-
-  MenuTreeViewItemResponsiveSim := TMenuItem.Create(Self);
-  MenuTreeViewItemResponsiveSim.Caption := 'Multi-Resolution Responsive UI && Safe-Area Simulator...';
-  MenuTreeViewItemResponsiveSim.OnClick := @MenuTreeViewItemResponsiveSimClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemResponsiveSim);
-
-  MenuTreeViewItemVariantManager := TMenuItem.Create(Self);
-  MenuTreeViewItemVariantManager.Caption := 'Variant Manager && Scene Configuration Sets...';
-  MenuTreeViewItemVariantManager.OnClick := @MenuTreeViewItemVariantManagerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemVariantManager);
-
-  MenuTreeViewItemSplineStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemSplineStudio.Caption := '3D Spline Paths, Road/River Extruder && Scatter Studio...';
-  MenuTreeViewItemSplineStudio.OnClick := @MenuTreeViewItemSplineStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSplineStudio);
-
-  MenuTreeViewItemDecalStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemDecalStudio.Caption := 'Projected Surface Decals && Weathering Studio...';
-  MenuTreeViewItemDecalStudio.OnClick := @MenuTreeViewItemDecalStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDecalStudio);
-
-  MenuTreeViewItemTimeOfDayStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemTimeOfDayStudio.Caption := 'Dynamic Time-of-Day, Solar Ephemeris && Weather Studio...';
-  MenuTreeViewItemTimeOfDayStudio.OnClick := @MenuTreeViewItemTimeOfDayStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTimeOfDayStudio);
-
-  MenuTreeViewItemDataTableStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemDataTableStudio.Caption := 'DataTables, Gameplay Tags && Balance Curve Studio...';
-  MenuTreeViewItemDataTableStudio.OnClick := @MenuTreeViewItemDataTableStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDataTableStudio);
-
-  MenuTreeViewItemModularSnap := TMenuItem.Create(Self);
-  MenuTreeViewItemModularSnap.Caption := 'Modular Socket Snapping && Dungeon Grammar Studio...';
-  MenuTreeViewItemModularSnap.OnClick := @MenuTreeViewItemModularSnapClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemModularSnap);
-
-  MenuTreeViewItemDialogueQuest := TMenuItem.Create(Self);
-  MenuTreeViewItemDialogueQuest.Caption := 'Branching Dialogue && Quest Objectives Studio...';
-  MenuTreeViewItemDialogueQuest.OnClick := @MenuTreeViewItemDialogueQuestClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDialogueQuest);
-
-  MenuTreeViewItemFoliageBiome := TMenuItem.Create(Self);
-  MenuTreeViewItemFoliageBiome.Caption := 'Procedural Foliage Ecosystems && Multi-LOD Proxy Studio...';
-  MenuTreeViewItemFoliageBiome.OnClick := @MenuTreeViewItemFoliageBiomeClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemFoliageBiome);
-
-  MenuTreeViewItemIkRig := TMenuItem.Create(Self);
-  MenuTreeViewItemIkRig.Caption := 'Analytical Two-Bone IK && Look-At Motion Rig Studio...';
-  MenuTreeViewItemIkRig.OnClick := @MenuTreeViewItemIkRigClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemIkRig);
-
-  MenuTreeViewItemDestructible := TMenuItem.Create(Self);
-  MenuTreeViewItemDestructible.Caption := 'Destructible Voronoi Fracture && Debris Lifecycle Studio...';
-  MenuTreeViewItemDestructible.OnClick := @MenuTreeViewItemDestructibleClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDestructible);
-
-  MenuTreeViewItemFrameProfiler := TMenuItem.Create(Self);
-  MenuTreeViewItemFrameProfiler.Caption := 'Frame Budget Profiler && 5-Tier Scalability Studio...';
-  MenuTreeViewItemFrameProfiler.OnClick := @MenuTreeViewItemFrameProfilerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemFrameProfiler);
-
-  MenuTreeViewItemMaterialGraph := TMenuItem.Create(Self);
-  MenuTreeViewItemMaterialGraph.Caption := 'Node-Based PBR Material && Shader Graph Studio...';
-  MenuTreeViewItemMaterialGraph.OnClick := @MenuTreeViewItemMaterialGraphClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMaterialGraph);
-
-  MenuTreeViewItemWaterStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemWaterStudio.Caption := 'Gerstner Ocean / River Water && Buoyancy Studio...';
-  MenuTreeViewItemWaterStudio.OnClick := @MenuTreeViewItemWaterStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemWaterStudio);
-
-  MenuTreeViewItemCsgStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemCsgStudio.Caption := 'CSG / Boolean Greybox Architecture && Mesh Modeler Studio...';
-  MenuTreeViewItemCsgStudio.OnClick := @MenuTreeViewItemCsgStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemCsgStudio);
-
-  MenuTreeViewItemAbilityStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemAbilityStudio.Caption := 'Gameplay Ability, Status Buff/Debuff && Attribute (GAS) Studio...';
-  MenuTreeViewItemAbilityStudio.OnClick := @MenuTreeViewItemAbilityStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAbilityStudio);
-
-  MenuTreeViewItemInputStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemInputStudio.Caption := 'Enhanced Input Action Mapping && Rebinding Studio...';
-  MenuTreeViewItemInputStudio.OnClick := @MenuTreeViewItemInputStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemInputStudio);
-
-  MenuTreeViewItemVirtualCamera := TMenuItem.Create(Self);
-  MenuTreeViewItemVirtualCamera.Caption := 'Virtual Camera Priority Blending, Dolly Rail && Shake Studio...';
-  MenuTreeViewItemVirtualCamera.OnClick := @MenuTreeViewItemVirtualCameraClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemVirtualCamera);
-
-  MenuTreeViewItemClothStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemClothStudio.Caption := 'Verlet Cloth / Cape / Banner && Rope Wind Studio...';
-  MenuTreeViewItemClothStudio.OnClick := @MenuTreeViewItemClothStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemClothStudio);
-
-  MenuTreeViewItemUtilityAi := TMenuItem.Create(Self);
-  MenuTreeViewItemUtilityAi.Caption := 'Smart Objects, RVO Crowd Separation && Utility AI Studio...';
-  MenuTreeViewItemUtilityAi.OnClick := @MenuTreeViewItemUtilityAiClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemUtilityAi);
-
-  MenuTreeViewItemSaveReplay := TMenuItem.Create(Self);
-  MenuTreeViewItemSaveReplay.Caption := 'SaveGame Slot Manager && Deterministic Replay Studio...';
-  MenuTreeViewItemSaveReplay.OnClick := @MenuTreeViewItemSaveReplayClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSaveReplay);
-
-  MenuTreeViewItemStudioHub := TMenuItem.Create(Self);
-  MenuTreeViewItemStudioHub.Caption := 'Unified Editor Studio Hub && World Readiness Dashboard...';
-  MenuTreeViewItemStudioHub.OnClick := @MenuTreeViewItemStudioHubClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemStudioHub);
-
-  MenuTreeViewItemVehicleStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemVehicleStudio.Caption := 'Chaos Wheeled Vehicle, Suspension && Drivetrain Studio...';
-  MenuTreeViewItemVehicleStudio.OnClick := @MenuTreeViewItemVehicleStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemVehicleStudio);
-
-  MenuTreeViewItemBlendMontage := TMenuItem.Create(Self);
-  MenuTreeViewItemBlendMontage.Caption := '2D Locomotion Blend Space && Anim Montage Studio...';
-  MenuTreeViewItemBlendMontage.OnClick := @MenuTreeViewItemBlendMontageClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemBlendMontage);
-
-  MenuTreeViewItemEqsStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemEqsStudio.Caption := 'Environment Query System (EQS) Tactical Cover && Flank Studio...';
-  MenuTreeViewItemEqsStudio.OnClick := @MenuTreeViewItemEqsStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemEqsStudio);
-
-  MenuTreeViewItemInventoryStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemInventoryStudio.Caption := 'RPG Inventory Grid, Equipment Paperdoll && Loot Studio...';
-  MenuTreeViewItemInventoryStudio.OnClick := @MenuTreeViewItemInventoryStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemInventoryStudio);
-
-  MenuTreeViewItemNetcodeStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemNetcodeStudio.Caption := 'Iris Netcode Replication && Hitbox Rewind Studio...';
-  MenuTreeViewItemNetcodeStudio.OnClick := @MenuTreeViewItemNetcodeStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNetcodeStudio);
-
-  MenuTreeViewItemMetaSoundStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemMetaSoundStudio.Caption := 'MetaSound Procedural PCM Synth && Quartz Music Studio...';
-  MenuTreeViewItemMetaSoundStudio.OnClick := @MenuTreeViewItemMetaSoundStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMetaSoundStudio);
-
-  MenuTreeViewItemTilemapStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemTilemapStudio.Caption := '2D / 2.5D Bitmask Auto-Tilemap && Flipbook Studio...';
-  MenuTreeViewItemTilemapStudio.OnClick := @MenuTreeViewItemTilemapStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTilemapStudio);
-
-  MenuTreeViewItemVolumetricStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemVolumetricStudio.Caption := 'Volumetric Height Fog, God-Rays && Reflection Probe Studio...';
-  MenuTreeViewItemVolumetricStudio.OnClick := @MenuTreeViewItemVolumetricStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemVolumetricStudio);
-
-  MenuTreeViewItemGeometryScript := TMenuItem.Create(Self);
-  MenuTreeViewItemGeometryScript.Caption := 'Geometry Script Mesh Stack && 3D L-System Studio...';
-  MenuTreeViewItemGeometryScript.OnClick := @MenuTreeViewItemGeometryScriptClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGeometryScript);
-
-  MenuTreeViewItemPlaytestGauntlet := TMenuItem.Create(Self);
-  MenuTreeViewItemPlaytestGauntlet.Caption := 'Gauntlet Automated Playtest Bot && CI Smoke-Test Studio...';
-  MenuTreeViewItemPlaytestGauntlet.OnClick := @MenuTreeViewItemPlaytestGauntletClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPlaytestGauntlet);
-
-  MenuTreeViewItemMotionMatching := TMenuItem.Create(Self);
-  MenuTreeViewItemMotionMatching.Caption := 'Motion Matching, Pose Search && Inertialization Studio...';
-  MenuTreeViewItemMotionMatching.OnClick := @MenuTreeViewItemMotionMatchingClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMotionMatching);
-
-  MenuTreeViewItemMassEntity := TMenuItem.Create(Self);
-  MenuTreeViewItemMassEntity.Caption := 'MassEntity Data-Oriented SoA Crowd && Flow-Field Studio...';
-  MenuTreeViewItemMassEntity.OnClick := @MenuTreeViewItemMassEntityClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMassEntity);
-
-  MenuTreeViewItemVoxelStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemVoxelStudio.Caption := '3D Voxel SDF Cave, Overhang && Marching-Tetrahedra Studio...';
-  MenuTreeViewItemVoxelStudio.OnClick := @MenuTreeViewItemVoxelStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemVoxelStudio);
-
-  MenuTreeViewItemFluidStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemFluidStudio.Caption := '2.5D Shallow-Water Fluid, Waterfall && Foam Studio...';
-  MenuTreeViewItemFluidStudio.OnClick := @MenuTreeViewItemFluidStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemFluidStudio);
-
-  MenuTreeViewItemRagdollStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemRagdollStudio.Caption := 'Physical Animation Hit-Reaction && Ragdoll Studio...';
-  MenuTreeViewItemRagdollStudio.OnClick := @MenuTreeViewItemRagdollStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRagdollStudio);
-
-  MenuTreeViewItemCommonUiStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemCommonUiStudio.Caption := 'CommonUI Gamepad Focus, Prompt Glyphs && MVVM Studio...';
-  MenuTreeViewItemCommonUiStudio.OnClick := @MenuTreeViewItemCommonUiStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemCommonUiStudio);
-
-  MenuTreeViewItemHlodStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemHlodStudio.Caption := 'World Partition HLOD Spatial Cluster && Draw-Call Studio...';
-  MenuTreeViewItemHlodStudio.OnClick := @MenuTreeViewItemHlodStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemHlodStudio);
-
-  MenuTreeViewItemRibbonStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemRibbonStudio.Caption := 'Niagara Ribbon Slash Trail && Arc Lightning VFX Studio...';
-  MenuTreeViewItemRibbonStudio.OnClick := @MenuTreeViewItemRibbonStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRibbonStudio);
-
-  MenuTreeViewItemSettlementStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemSettlementStudio.Caption := 'PCG Biome Settlement, Road Graph && Building Lot Studio...';
-  MenuTreeViewItemSettlementStudio.OnClick := @MenuTreeViewItemSettlementStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSettlementStudio);
-
-  MenuTreeViewItemTelemetryInsights := TMenuItem.Create(Self);
-  MenuTreeViewItemTelemetryInsights.Caption := 'Unreal Insights Live Telemetry, Flame-Graph && Chrome-Trace Studio...';
-  MenuTreeViewItemTelemetryInsights.OnClick := @MenuTreeViewItemTelemetryInsightsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTelemetryInsights);
-
-  MenuTreeViewItemStateTree := TMenuItem.Create(Self);
-  MenuTreeViewItemStateTree.Caption := 'StateTree Hierarchical AI, Evaluators && Task Studio...';
-  MenuTreeViewItemStateTree.OnClick := @MenuTreeViewItemStateTreeClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemStateTree);
-
-  MenuTreeViewItemControlRig := TMenuItem.Create(Self);
-  MenuTreeViewItemControlRig.Caption := 'Control Rig Multi-Bone FABRIK, Twist && Wave Studio...';
-  MenuTreeViewItemControlRig.OnClick := @MenuTreeViewItemControlRigClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemControlRig);
-
-  MenuTreeViewItemSpringArm := TMenuItem.Create(Self);
-  MenuTreeViewItemSpringArm.Caption := 'Spring-Arm Camera Whisker Occlusion && Lag Studio...';
-  MenuTreeViewItemSpringArm.OnClick := @MenuTreeViewItemSpringArmClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSpringArm);
-
-  MenuTreeViewItemErosionStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemErosionStudio.Caption := 'Landscape Thermal && Hydraulic Erosion Baker Studio...';
-  MenuTreeViewItemErosionStudio.OnClick := @MenuTreeViewItemErosionStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemErosionStudio);
-
-  MenuTreeViewItemMegaLights := TMenuItem.Create(Self);
-  MenuTreeViewItemMegaLights.Caption := 'MegaLights Clustered Light-Grid, Gobo && Flicker Studio...';
-  MenuTreeViewItemMegaLights.OnClick := @MenuTreeViewItemMegaLightsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMegaLights);
-
-  MenuTreeViewItemGameplayCue := TMenuItem.Create(Self);
-  MenuTreeViewItemGameplayCue.Caption := 'Gameplay Cue, Hit-Stop && Floating Damage-Number Studio...';
-  MenuTreeViewItemGameplayCue.OnClick := @MenuTreeViewItemGameplayCueClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGameplayCue);
-
-  MenuTreeViewItemDataLayers := TMenuItem.Create(Self);
-  MenuTreeViewItemDataLayers.Caption := 'World Partition Runtime Data Layers Studio...';
-  MenuTreeViewItemDataLayers.OnClick := @MenuTreeViewItemDataLayersClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDataLayers);
-
-  MenuTreeViewItemJiggleBone := TMenuItem.Create(Self);
-  MenuTreeViewItemJiggleBone.Caption := 'Secondary-Motion Jiggle Bone Springs Studio...';
-  MenuTreeViewItemJiggleBone.OnClick := @MenuTreeViewItemJiggleBoneClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemJiggleBone);
-
-  MenuTreeViewItemSoundscape := TMenuItem.Create(Self);
-  MenuTreeViewItemSoundscape.Caption := 'Ambient Soundscape Biome && Acoustic Occlusion Studio...';
-  MenuTreeViewItemSoundscape.OnClick := @MenuTreeViewItemSoundscapeClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSoundscape);
-
-  MenuTreeViewItemRegressionHarness := TMenuItem.Create(Self);
-  MenuTreeViewItemRegressionHarness.Caption := 'Deterministic Golden-Snapshot && Drift Auditor Studio...';
-  MenuTreeViewItemRegressionHarness.OnClick := @MenuTreeViewItemRegressionHarnessClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRegressionHarness);
-
-  MenuTreeViewItemChooserTable := TMenuItem.Create(Self);
-  MenuTreeViewItemChooserTable.Caption := 'Chooser Tables Context-Driven Asset Selector Studio...';
-  MenuTreeViewItemChooserTable.OnClick := @MenuTreeViewItemChooserTableClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemChooserTable);
-
-  MenuTreeViewItemGroomStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemGroomStudio.Caption := 'Groom Strand Hair && Fur Clump Cards Studio...';
-  MenuTreeViewItemGroomStudio.OnClick := @MenuTreeViewItemGroomStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGroomStudio);
-
-  MenuTreeViewItemTraversalStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemTraversalStudio.Caption := 'Parkour Traversal Vault, Mantle && Warp Studio...';
-  MenuTreeViewItemTraversalStudio.OnClick := @MenuTreeViewItemTraversalStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTraversalStudio);
-
-  MenuTreeViewItemRvtStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemRvtStudio.Caption := 'Runtime Virtual Texture && Snow/Mud Trail Studio...';
-  MenuTreeViewItemRvtStudio.OnClick := @MenuTreeViewItemRvtStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRvtStudio);
-
-  MenuTreeViewItemMoverStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemMoverStudio.Caption := 'Chaos Mover 2.0 Rollback Character Modes Studio...';
-  MenuTreeViewItemMoverStudio.OnClick := @MenuTreeViewItemMoverStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMoverStudio);
-
-  MenuTreeViewItemCameraRail := TMenuItem.Create(Self);
-  MenuTreeViewItemCameraRail.Caption := 'Camera Rig Rail Auto-Dolly & Co-Op Framing Studio...';
-  MenuTreeViewItemCameraRail.OnClick := @MenuTreeViewItemCameraRailClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemCameraRail);
-
-  MenuTreeViewItemMeshletStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemMeshletStudio.Caption := 'Nanite Meshlet Cluster & Normal-Cone Culler Studio...';
-  MenuTreeViewItemMeshletStudio.OnClick := @MenuTreeViewItemMeshletStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMeshletStudio);
-
-  MenuTreeViewItemTetSoftBody := TMenuItem.Create(Self);
-  MenuTreeViewItemTetSoftBody.Caption := 'Chaos Flesh Tetrahedral Volume-XPBD Soft-Body Studio...';
-  MenuTreeViewItemTetSoftBody.OnClick := @MenuTreeViewItemTetSoftBodyClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTetSoftBody);
-
-  MenuTreeViewItemMassTraffic := TMenuItem.Create(Self);
-  MenuTreeViewItemMassTraffic.Caption := 'MassTraffic Multi-Lane Signal & IDM Headway Studio...';
-  MenuTreeViewItemMassTraffic.OnClick := @MenuTreeViewItemMassTrafficClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMassTraffic);
-
-  MenuTreeViewItemLiveCookAuditor := TMenuItem.Create(Self);
-  MenuTreeViewItemLiveCookAuditor.Caption := 'Live Coding RTTI Broker & Release Cook Auditor Studio...';
-  MenuTreeViewItemLiveCookAuditor.OnClick := @MenuTreeViewItemLiveCookAuditorClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLiveCookAuditor);
-
-  MenuTreeViewItemSurfaceGiStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemSurfaceGiStudio.Caption := 'Lumen Surface Cache SH2 GI Probes & Sky-Occlusion Studio...';
-  MenuTreeViewItemSurfaceGiStudio.OnClick := @MenuTreeViewItemSurfaceGiStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSurfaceGiStudio);
-
-  MenuTreeViewItemContextualAnim := TMenuItem.Create(Self);
-  MenuTreeViewItemContextualAnim.Caption := 'Contextual Paired Animation & Docking Studio...';
-  MenuTreeViewItemContextualAnim.OnClick := @MenuTreeViewItemContextualAnimClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemContextualAnim);
-
-  MenuTreeViewItemTargetingStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemTargetingStudio.Caption := 'Targeting System Preset Lock-On & Aim-Assist Studio...';
-  MenuTreeViewItemTargetingStudio.OnClick := @MenuTreeViewItemTargetingStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTargetingStudio);
-
-  MenuTreeViewItemMutableStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemMutableStudio.Caption := 'Mutable Modular Character Customizer Studio...';
-  MenuTreeViewItemMutableStudio.OnClick := @MenuTreeViewItemMutableStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMutableStudio);
-
-  MenuTreeViewItemRiverStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemRiverStudio.Caption := 'River Spline Rapids, Width/Depth & Drift Studio...';
-  MenuTreeViewItemRiverStudio.OnClick := @MenuTreeViewItemRiverStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRiverStudio);
-
-  MenuTreeViewItemOccluderFader := TMenuItem.Create(Self);
-  MenuTreeViewItemOccluderFader.Caption := 'Smart Camera Occluder Cutaway & Foliage Parting Studio...';
-  MenuTreeViewItemOccluderFader.OnClick := @MenuTreeViewItemOccluderFaderClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemOccluderFader);
-
-  MenuTreeViewItemGameplayDebugger := TMenuItem.Create(Self);
-  MenuTreeViewItemGameplayDebugger.Caption := 'GameplayDebugger Live 3D HUD & Hotkey Channels Studio...';
-  MenuTreeViewItemGameplayDebugger.OnClick := @MenuTreeViewItemGameplayDebuggerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGameplayDebugger);
-
-  MenuTreeViewItemWindStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemWindStudio.Caption := 'Procedural Foliage Wind Gust Field & Shockwave Studio...';
-  MenuTreeViewItemWindStudio.OnClick := @MenuTreeViewItemWindStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemWindStudio);
-
-  MenuTreeViewItemPreloadStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemPreloadStudio.Caption := 'Async Asset Preloader & VRAM Residency Studio...';
-  MenuTreeViewItemPreloadStudio.OnClick := @MenuTreeViewItemPreloadStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPreloadStudio);
-
-  MenuTreeViewItemCollabPresence := TMenuItem.Create(Self);
-  MenuTreeViewItemCollabPresence.Caption := 'Multi-User Collaborative Presence & Locks Studio...';
-  MenuTreeViewItemCollabPresence.OnClick := @MenuTreeViewItemCollabPresenceClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemCollabPresence);
-
-  MenuTreeViewItemSubstrateStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemSubstrateStudio.Caption := 'Substrate Multi-Slab Material Mixer Studio...';
-  MenuTreeViewItemSubstrateStudio.OnClick := @MenuTreeViewItemSubstrateStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSubstrateStudio);
-
-
-
-
-
-  MenuTreeViewItemFireGrid2D := TMenuItem.Create(Self);
-  MenuTreeViewItemFireGrid2D.Caption := 'Niagara Grid2D Cellular Fire Spread Studio...';
-  MenuTreeViewItemFireGrid2D.OnClick := @MenuTreeViewItemFireGrid2DClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemFireGrid2D);
-  MenuTreeViewItemGameplayMessenger := TMenuItem.Create(Self);
-  MenuTreeViewItemGameplayMessenger.Caption := 'Gameplay Message Bus & Squad Bark Studio...';
-  MenuTreeViewItemGameplayMessenger.OnClick := @MenuTreeViewItemGameplayMessengerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGameplayMessenger);
-  MenuTreeViewItemOctahedralImpostor := TMenuItem.Create(Self);
-  MenuTreeViewItemOctahedralImpostor.Caption := 'Octahedral Billboard Impostor Studio...';
-  MenuTreeViewItemOctahedralImpostor.OnClick := @MenuTreeViewItemOctahedralImpostorClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemOctahedralImpostor);
-  MenuTreeViewItemPoseSnapshot := TMenuItem.Create(Self);
-  MenuTreeViewItemPoseSnapshot.Caption := 'Skeletal Pose Snapshot & Dash Ghost Studio...';
-  MenuTreeViewItemPoseSnapshot.OnClick := @MenuTreeViewItemPoseSnapshotClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPoseSnapshot);
-  MenuTreeViewItemMacroRecorder := TMenuItem.Create(Self);
-  MenuTreeViewItemMacroRecorder.Caption := 'Editor Action Macro Recorder & 96-Studio Hub...';
-  MenuTreeViewItemMacroRecorder.OnClick := @MenuTreeViewItemMacroRecorderClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMacroRecorder);
-
-  MenuTreeViewItemGravityField := TMenuItem.Create(Self);
-  MenuTreeViewItemGravityField.Caption := 'Dynamic Gravity Well & Planetary Walk Studio...';
-  MenuTreeViewItemGravityField.OnClick := @MenuTreeViewItemGravityFieldClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGravityField);
-
-  MenuTreeViewItemCloudShadows := TMenuItem.Create(Self);
-  MenuTreeViewItemCloudShadows.Caption := '2.5D Atmospheric Cloud Shadow & God-Ray Studio...';
-  MenuTreeViewItemCloudShadows.OnClick := @MenuTreeViewItemCloudShadowsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemCloudShadows);
-
-
-
-
-  MenuTreeViewItemPrefabDiffMerge := TMenuItem.Create(Self);
-  MenuTreeViewItemPrefabDiffMerge.Caption := 'Three-Way Scene & Prefab Diff/Merge & 106-Studio Hub...';
-  MenuTreeViewItemPrefabDiffMerge.OnClick := @MenuTreeViewItemPrefabDiffMergeClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPrefabDiffMerge);
-
-  MenuTreeViewItemBallisticStudio := TMenuItem.Create(Self);
-  MenuTreeViewItemBallisticStudio.Caption := 'Ballistic Trajectory & Ricochet/Penetration Studio...';
-  MenuTreeViewItemBallisticStudio.OnClick := @MenuTreeViewItemBallisticStudioClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemBallisticStudio);
-
-  MenuTreeViewItemAcousticSpace := TMenuItem.Create(Self);
-  MenuTreeViewItemAcousticSpace.Caption := 'Acoustic Raytraced Reverb (RT60) & Diffraction Studio...';
-  MenuTreeViewItemAcousticSpace.OnClick := @MenuTreeViewItemAcousticSpaceClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAcousticSpace);
-
-
-
-
-
-
-
-
-  MenuTreeViewItemBudgetTreemap := TMenuItem.Create(Self);
-  MenuTreeViewItemBudgetTreemap.Caption := 'Squarified Scene Budget Treemap & 116-Studio Hub...';
-  MenuTreeViewItemBudgetTreemap.OnClick := @MenuTreeViewItemBudgetTreemapClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemBudgetTreemap);
-
-
-
-
-
-
-
-
-
-
-  MenuTreeViewItemLodInstancing := TMenuItem.Create(Self);
-  MenuTreeViewItemLodInstancing.Caption := 'Automated LOD Chain & GPU Instancing Optimizer (100 UE Studios)...';
-  MenuTreeViewItemLodInstancing.OnClick := @MenuTreeViewItemLodInstancingClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLodInstancing);
-
-
-
-
-
-
-
-
-
-
-  MenuTreeViewItemShaderComplexity := TMenuItem.Create(Self);
-  MenuTreeViewItemShaderComplexity.Caption := 'Viewport Overdraw & Shader ALU Complexity Auditor...';
-  MenuTreeViewItemShaderComplexity.OnClick := @MenuTreeViewItemShaderComplexityClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemShaderComplexity);
-
-  MenuTreeViewItemBlueprintEditor := TMenuItem.Create(Self);
-  MenuTreeViewItemBlueprintEditor.Caption := 'Blueprint Visual Scripting Editor (EventGraph & Construction)...';
-  MenuTreeViewItemBlueprintEditor.OnClick := @MenuTreeViewItemBlueprintEditorClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemBlueprintEditor);
-
-  MenuTreeViewItemPcgGraph := TMenuItem.Create(Self);
-  MenuTreeViewItemPcgGraph.Caption := 'PCG Visual Node Graph Editor (Point-Cloud DAG & Inspector)...';
-  MenuTreeViewItemPcgGraph.OnClick := @MenuTreeViewItemPcgGraphClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPcgGraph);
-
-  MenuTreeViewItemAnimBlueprint := TMenuItem.Create(Self);
-  MenuTreeViewItemAnimBlueprint.Caption := 'Animation Blueprint Editor (AnimGraph & AnimNotify Tracks)...';
-  MenuTreeViewItemAnimBlueprint.OnClick := @MenuTreeViewItemAnimBlueprintClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAnimBlueprint);
-
-  MenuTreeViewItemBehaviorTree := TMenuItem.Create(Self);
-  MenuTreeViewItemBehaviorTree.Caption := 'Behavior Tree & Blackboard Visual Editor (Observer Aborts)...';
-  MenuTreeViewItemBehaviorTree.OnClick := @MenuTreeViewItemBehaviorTreeClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemBehaviorTree);
-
-  MenuTreeViewItemNiagaraStack := TMenuItem.Create(Self);
-  MenuTreeViewItemNiagaraStack.Caption := 'Niagara Modular Emitter Stack & Curve Editor...';
-  MenuTreeViewItemNiagaraStack.OnClick := @MenuTreeViewItemNiagaraStackClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNiagaraStack);
-
-  MenuTreeViewItemWidgetAnim := TMenuItem.Create(Self);
-  MenuTreeViewItemWidgetAnim.Caption := 'UMG Widget Animation Timeline & Anchor Slot Designer...';
-  MenuTreeViewItemWidgetAnim.OnClick := @MenuTreeViewItemWidgetAnimClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemWidgetAnim);
-
-  MenuTreeViewItemIkRetargeter := TMenuItem.Create(Self);
-  MenuTreeViewItemIkRetargeter.Caption := 'Skeletal IK Retargeter (UIKRetargeter & 7-Chain FK/IK)...';
-  MenuTreeViewItemIkRetargeter.OnClick := @MenuTreeViewItemIkRetargeterClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemIkRetargeter);
-
-  MenuTreeViewItemPhysicsAsset := TMenuItem.Create(Self);
-  MenuTreeViewItemPhysicsAsset.Caption := 'Physics Asset Editor (PhAT — Capsules, Joint Cones & Ragdoll Poke)...';
-  MenuTreeViewItemPhysicsAsset.OnClick := @MenuTreeViewItemPhysicsAssetClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPhysicsAsset);
-
-  MenuTreeViewItemUvEditor := TMenuItem.Create(Self);
-  MenuTreeViewItemUvEditor.Caption := 'Modeling Mode UV Editor & Texel-Density Studio...';
-  MenuTreeViewItemUvEditor.OnClick := @MenuTreeViewItemUvEditorClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemUvEditor);
-
-  MenuTreeViewItemLevelInstance := TMenuItem.Create(Self);
-  MenuTreeViewItemLevelInstance.Caption := 'Level Instances, Packed Level Actors & OFPA Studio...';
-  MenuTreeViewItemLevelInstance.OnClick := @MenuTreeViewItemLevelInstanceClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLevelInstance);
-
-  MenuTreeViewItemMaterialInstance := TMenuItem.Create(Self);
-  MenuTreeViewItemMaterialInstance.Caption := 'Material Instance Editor & Material Parameter Collections (MPC)...';
-  MenuTreeViewItemMaterialInstance.OnClick := @MenuTreeViewItemMaterialInstanceClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMaterialInstance);
-
-  MenuTreeViewItemMeshEditor := TMenuItem.Create(Self);
-  MenuTreeViewItemMeshEditor.Caption := 'Static & Skeletal Mesh Asset Editor (Sockets & Auto-Convex)...';
-  MenuTreeViewItemMeshEditor.OnClick := @MenuTreeViewItemMeshEditorClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMeshEditor);
-
-  MenuTreeViewItemRecastNavMesh := TMenuItem.Create(Self);
-  MenuTreeViewItemRecastNavMesh.Caption := '3D Polygonal Recast NavMesh Volume & NavLinkProxy Studio...';
-  MenuTreeViewItemRecastNavMesh.OnClick := @MenuTreeViewItemRecastNavMeshClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRecastNavMesh);
-
-  MenuTreeViewItemLandscapeLayers := TMenuItem.Create(Self);
-  MenuTreeViewItemLandscapeLayers.Caption := 'Landscape Edit Layers & Terrain-Carving Splines Studio...';
-  MenuTreeViewItemLandscapeLayers.OnClick := @MenuTreeViewItemLandscapeLayersClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLandscapeLayers);
-
-  MenuTreeViewItemBlueprintScs := TMenuItem.Create(Self);
-  MenuTreeViewItemBlueprintScs.Caption := 'Blueprint Components Viewport & Inherited Subobject Tree (SCS)...';
-  MenuTreeViewItemBlueprintScs.OnClick := @MenuTreeViewItemBlueprintScsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemBlueprintScs);
-
-  MenuTreeViewItemVertexPaint := TMenuItem.Create(Self);
-  MenuTreeViewItemVertexPaint.Caption := 'Viewport Mesh Vertex Paint Mode & Multi-Layer Blend Studio...';
-  MenuTreeViewItemVertexPaint.OnClick := @MenuTreeViewItemVertexPaintClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemVertexPaint);
-
-  MenuTreeViewItemTakeRecorder := TMenuItem.Create(Self);
-  MenuTreeViewItemTakeRecorder.Caption := 'Take Recorder & Live Link Real-Time Streaming Studio...';
-  MenuTreeViewItemTakeRecorder.OnClick := @MenuTreeViewItemTakeRecorderClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTakeRecorder);
-
-  MenuTreeViewItemInterchange := TMenuItem.Create(Self);
-  MenuTreeViewItemInterchange.Caption := 'Interchange Asset Import Pipeline & Reimport Rules Studio...';
-  MenuTreeViewItemInterchange.OnClick := @MenuTreeViewItemInterchangeClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemInterchange);
-
-  MenuTreeViewItemLightmassBaker := TMenuItem.Create(Self);
-  MenuTreeViewItemLightmassBaker.Caption := 'Static Lightmap & Ambient Occlusion Atlas Baker (GPU Lightmass)...';
-  MenuTreeViewItemLightmassBaker.OnClick := @MenuTreeViewItemLightmassBakerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLightmassBaker);
-
-  MenuTreeViewItemRemoteControl := TMenuItem.Create(Self);
-  MenuTreeViewItemRemoteControl.Caption := 'Remote Control Web Preset Studio (URemoteControlPreset)...';
-  MenuTreeViewItemRemoteControl.OnClick := @MenuTreeViewItemRemoteControlClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRemoteControl);
-
-  MenuTreeViewItemDockableWorkspace := TMenuItem.Create(Self);
-  MenuTreeViewItemDockableWorkspace.Caption := 'Non-Modal Multi-Tab Workspace & Layout Studio (FTabManager)...';
-  MenuTreeViewItemDockableWorkspace.OnClick := @MenuTreeViewItemDockableWorkspaceClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDockableWorkspace);
-
-  MenuTreeViewItemSubEditorViewport := TMenuItem.Create(Self);
-  MenuTreeViewItemSubEditorViewport.Caption := 'Embedded 3D TCastleControl Sub-Editor Viewport Studio (SEditorViewport)...';
-  MenuTreeViewItemSubEditorViewport.OnClick := @MenuTreeViewItemSubEditorViewportClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSubEditorViewport);
-
-  MenuTreeViewItemGltfSkinBinding := TMenuItem.Create(Self);
-  MenuTreeViewItemGltfSkinBinding.Caption := 'glTF / X3D TSkinNode & USkeleton Live Scene Binding Studio (Persona)...';
-  MenuTreeViewItemGltfSkinBinding.OnClick := @MenuTreeViewItemGltfSkinBindingClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGltfSkinBinding);
-
-  MenuTreeViewItemX3DMeshBufferBinding := TMenuItem.Create(Self);
-  MenuTreeViewItemX3DMeshBufferBinding.Caption := 'X3D IndexedFaceSet / IndexedTriangleSet Mesh, RGBA, Hull & UV1/UV2 Buffer Studio...';
-  MenuTreeViewItemX3DMeshBufferBinding.OnClick := @MenuTreeViewItemX3DMeshBufferBindingClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemX3DMeshBufferBinding);
-
-  MenuTreeViewItemGlslEffectCodegen := TMenuItem.Create(Self);
-  MenuTreeViewItemGlslEffectCodegen.Caption := 'Live GLSL TEffectNode Composable Shader Codegen Studio (FHLSLMaterialTranslator)...';
-  MenuTreeViewItemGlslEffectCodegen.OnClick := @MenuTreeViewItemGlslEffectCodegenClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGlslEffectCodegen);
-
-  MenuTreeViewItemPieLiveGraphDebugger := TMenuItem.Create(Self);
-  MenuTreeViewItemPieLiveGraphDebugger.Caption := 'PIE Bi-Directional Blueprint, Behavior Tree, StateTree & AnimBP Live Wire Debugger...';
-  MenuTreeViewItemPieLiveGraphDebugger.OnClick := @MenuTreeViewItemPieLiveGraphDebuggerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPieLiveGraphDebugger);
-
-  MenuTreeViewItemGpuInstancedBatches := TMenuItem.Create(Self);
-  MenuTreeViewItemGpuInstancedBatches.Caption := 'Hardware-Instanced GPU Transform-Matrix Batch Studio (ISM / HISM & FInstanceSceneData)...';
-  MenuTreeViewItemGpuInstancedBatches.OnClick := @MenuTreeViewItemGpuInstancedBatchesClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGpuInstancedBatches);
-
-  MenuTreeViewItemGpuNiagaraRenderer := TMenuItem.Create(Self);
-  MenuTreeViewItemGpuNiagaraRenderer.Caption := 'GPU Niagara Sprite, Velocity-Spark & Trail-Ribbon Streamer (UNiagaraRendererProperties)...';
-  MenuTreeViewItemGpuNiagaraRenderer.OnClick := @MenuTreeViewItemGpuNiagaraRendererClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGpuNiagaraRenderer);
-
-  MenuTreeViewItemAssetReferenceViewer := TMenuItem.Create(Self);
-  MenuTreeViewItemAssetReferenceViewer.Caption := 'Content Browser Custom Asset Thumbnails, Tab Router & Reference Viewer (EdGraph_ReferenceViewer)...';
-  MenuTreeViewItemAssetReferenceViewer.OnClick := @MenuTreeViewItemAssetReferenceViewerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAssetReferenceViewer);
-
-  MenuTreeViewItemRhiComputeBridge := TMenuItem.Create(Self);
-  MenuTreeViewItemRhiComputeBridge.Caption := 'Vulkan 1.3 / OpenGL 4.6 RHI Compute & Hardware Ray-Query Bridge Studio (FRDGBuilder)...';
-  MenuTreeViewItemRhiComputeBridge.OnClick := @MenuTreeViewItemRhiComputeBridgeClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRhiComputeBridge);
-
-  MenuTreeViewItemMovieRenderQueue := TMenuItem.Create(Self);
-  MenuTreeViewItemMovieRenderQueue.Caption := 'Movie Render Queue & Multi-Pass AOV Render Graph Studio (UMovieGraphConfig)...';
-  MenuTreeViewItemMovieRenderQueue.OnClick := @MenuTreeViewItemMovieRenderQueueClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMovieRenderQueue);
-
-  MenuTreeViewItemVirtualShadowMaps := TMenuItem.Create(Self);
-  MenuTreeViewItemVirtualShadowMaps.Caption := 'Virtual Shadow Maps (VSM) Clipmap & 16K Page Cache Visualizer (FVirtualShadowMapArray)...';
-  MenuTreeViewItemVirtualShadowMaps.OnClick := @MenuTreeViewItemVirtualShadowMapsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemVirtualShadowMaps);
-
-  MenuTreeViewItemPcgBiomeCore := TMenuItem.Create(Self);
-  MenuTreeViewItemPcgBiomeCore.Caption := 'PCG Biome Core & Hierarchical Ecotone Grid Studio (UPCGBiomeCore)...';
-  MenuTreeViewItemPcgBiomeCore.OnClick := @MenuTreeViewItemPcgBiomeCoreClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPcgBiomeCore);
-
-  MenuTreeViewItemChaosVisualDebugger := TMenuItem.Create(Self);
-  MenuTreeViewItemChaosVisualDebugger.Caption := 'Chaos Visual Debugger (CVD) Frame Scrubber, Manifolds & SQ Studio (FChaosVDRuntimeModule)...';
-  MenuTreeViewItemChaosVisualDebugger.OnClick := @MenuTreeViewItemChaosVisualDebuggerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemChaosVisualDebugger);
-
-  MenuTreeViewItemMetaHumanRigLogic := TMenuItem.Create(Self);
-  MenuTreeViewItemMetaHumanRigLogic.Caption := 'MetaHuman Facial ControlBoard & RigLogic 52-FACS Studio (FRigLogic / .dna)...';
-  MenuTreeViewItemMetaHumanRigLogic.OnClick := @MenuTreeViewItemMetaHumanRigLogicClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMetaHumanRigLogic);
-
-  MenuTreeViewItemModularControlRig := TMenuItem.Create(Self);
-  MenuTreeViewItemModularControlRig.Caption := 'Modular Control Rig Socket Connector & Multi-Limb Studio (UModularRig)...';
-  MenuTreeViewItemModularControlRig.OnClick := @MenuTreeViewItemModularControlRigClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemModularControlRig);
-
-  MenuTreeViewItemGameplayCameraSystem := TMenuItem.Create(Self);
-  MenuTreeViewItemGameplayCameraSystem.Caption := 'Gameplay Camera System Node Evaluator & BlendStack Studio (UCameraAsset)...';
-  MenuTreeViewItemGameplayCameraSystem.OnClick := @MenuTreeViewItemGameplayCameraSystemClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGameplayCameraSystem);
-
-  MenuTreeViewItemZenDdcIoStore := TMenuItem.Create(Self);
-  MenuTreeViewItemZenDdcIoStore.Caption := 'Zen Server, Derived Data Cache (DDC) & .utoc/.ucas IoStore Studio (FIoStoreWriter)...';
-  MenuTreeViewItemZenDdcIoStore.OnClick := @MenuTreeViewItemZenDdcIoStoreClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemZenDdcIoStore);
-
-  MenuTreeViewItemPixelStreaming2 := TMenuItem.Create(Self);
-  MenuTreeViewItemPixelStreaming2.Caption := 'Pixel Streaming 2 WebRTC ABR & Browser Input Studio (UPixelStreaming2Plugin)...';
-  MenuTreeViewItemPixelStreaming2.OnClick := @MenuTreeViewItemPixelStreaming2Click;
-  MenuTreeView.Items.Add(MenuTreeViewItemPixelStreaming2);
-
-  MenuTreeViewItemFunctionalTestFrontend := TMenuItem.Create(Self);
-  MenuTreeViewItemFunctionalTestFrontend.Caption := 'Session Frontend Functional Tests & Ground-Truth Image Diff Studio (AFunctionalTest)...';
-  MenuTreeViewItemFunctionalTestFrontend.OnClick := @MenuTreeViewItemFunctionalTestFrontendClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemFunctionalTestFrontend);
-
-  MenuTreeViewItemDataflowFracture := TMenuItem.Create(Self);
-  MenuTreeViewItemDataflowFracture.Caption := 'Chaos Fracture & UDataflow Geometry Collection Studio (UGeometryCollection)...';
-  MenuTreeViewItemDataflowFracture.OnClick := @MenuTreeViewItemDataflowFractureClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDataflowFracture);
-
-  MenuTreeViewItemChaosClothPanel := TMenuItem.Create(Self);
-  MenuTreeViewItemChaosClothPanel.Caption := 'Chaos Cloth 2D Sewing Pattern Tailor & 3D Garment Draping Studio (UChaosClothAsset)...';
-  MenuTreeViewItemChaosClothPanel.OnClick := @MenuTreeViewItemChaosClothPanelClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemChaosClothPanel);
-
-  MenuTreeViewItemNaniteTessellation := TMenuItem.Create(Self);
-  MenuTreeViewItemNaniteTessellation.Caption := 'Nanite Adaptive Tessellation & Micro-Displacement Studio (FNaniteTessellation)...';
-  MenuTreeViewItemNaniteTessellation.OnClick := @MenuTreeViewItemNaniteTessellationClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNaniteTessellation);
-
-  MenuTreeViewItemHeterogeneousVolumes := TMenuItem.Create(Self);
-  MenuTreeViewItemHeterogeneousVolumes.Caption := 'Local Fog Volumes & Sparse VDB Heterogeneous Volumes Studio (UHeterogeneousVolumeComponent)...';
-  MenuTreeViewItemHeterogeneousVolumes.OnClick := @MenuTreeViewItemHeterogeneousVolumesClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemHeterogeneousVolumes);
-
-  MenuTreeViewItemSkeletalDeformerMl := TMenuItem.Create(Self);
-  MenuTreeViewItemSkeletalDeformerMl.Caption := 'Optimus Deformer Graph & Neural Morph ML Deformer Studio (UMLDeformerAsset)...';
-  MenuTreeViewItemSkeletalDeformerMl.OnClick := @MenuTreeViewItemSkeletalDeformerMlClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSkeletalDeformerMl);
-
-  MenuTreeViewItemNDisplayIcvfx := TMenuItem.Create(Self);
-  MenuTreeViewItemNDisplayIcvfx.Caption := 'nDisplay Curved LED Volume, Inner Frustum & OCIO Studio (ADisplayClusterRootActor)...';
-  MenuTreeViewItemNDisplayIcvfx.OnClick := @MenuTreeViewItemNDisplayIcvfxClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNDisplayIcvfx);
-
-  MenuTreeViewItemDmxLightingConsole := TMenuItem.Create(Self);
-  MenuTreeViewItemDmxLightingConsole.Caption := 'DMX (sACN / Art-Net) Universe Patcher, Pixel Mapper & Truss Studio (UDMXLibrary)...';
-  MenuTreeViewItemDmxLightingConsole.OnClick := @MenuTreeViewItemDmxLightingConsoleClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDmxLightingConsole);
-
-  MenuTreeViewItemZoneGraphSmartObjects := TMenuItem.Create(Self);
-  MenuTreeViewItemZoneGraphSmartObjects.Caption := 'ZoneGraph Pedestrian Bezier Lanes & MassSmartObject Slot Studio (AZoneShape)...';
-  MenuTreeViewItemZoneGraphSmartObjects.OnClick := @MenuTreeViewItemZoneGraphSmartObjectsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemZoneGraphSmartObjects);
-
-  MenuTreeViewItemWorldPartition2dGrid := TMenuItem.Create(Self);
-  MenuTreeViewItemWorldPartition2dGrid.Caption := 'World Partition 2D Editor Map, Region Loader & Multi-Grid Studio (SWorldPartitionEditorGrid2D)...';
-  MenuTreeViewItemWorldPartition2dGrid.OnClick := @MenuTreeViewItemWorldPartition2dGridClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemWorldPartition2dGrid);
-
-  MenuTreeViewItemUnrealHordeUba := TMenuItem.Create(Self);
-  MenuTreeViewItemUnrealHordeUba.Caption := 'Horde BuildGraph DAG & Unreal Build Accelerator (UBA) Farm Studio (UbaVisualizer)...';
-  MenuTreeViewItemUnrealHordeUba.OnClick := @MenuTreeViewItemUnrealHordeUbaClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemUnrealHordeUba);
-
-  MenuTreeViewItemUsdStageLayer := TMenuItem.Create(Self);
-  MenuTreeViewItemUsdStageLayer.Caption := 'OpenUSD Stage LIVRPS Sublayer Composer, VariantSets & Payload Studio (AUsdStageActor)...';
-  MenuTreeViewItemUsdStageLayer.OnClick := @MenuTreeViewItemUsdStageLayerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemUsdStageLayer);
-
-  MenuTreeViewItemComposurePlate := TMenuItem.Create(Self);
-  MenuTreeViewItemComposurePlate.Caption := 'Composure Real-Time Media Plate, Despill Chromakey & CG Holdout Studio (ACompositingElement)...';
-  MenuTreeViewItemComposurePlate.OnClick := @MenuTreeViewItemComposurePlateClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemComposurePlate);
-
-  MenuTreeViewItemMotionDesignCloner := TMenuItem.Create(Self);
-  MenuTreeViewItemMotionDesignCloner.Caption := 'Motion Design (Project Avalanche) 3D Cloner & Effector Studio (UCEClonerComponent)...';
-  MenuTreeViewItemMotionDesignCloner.OnClick := @MenuTreeViewItemMotionDesignClonerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMotionDesignCloner);
-
-  MenuTreeViewItemChaosModularVehicle := TMenuItem.Create(Self);
-  MenuTreeViewItemChaosModularVehicle.Caption := 'Chaos Modular Vehicle & UClusterUnionComponent Mass-Inertia Studio...';
-  MenuTreeViewItemChaosModularVehicle.OnClick := @MenuTreeViewItemChaosModularVehicleClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemChaosModularVehicle);
-
-  MenuTreeViewItemWaterBuoyancyPontoons := TMenuItem.Create(Self);
-  MenuTreeViewItemWaterBuoyancyPontoons.Caption := 'Water Gerstner Ocean Spectrum & 4-Pontoon UBuoyancyComponent Studio...';
-  MenuTreeViewItemWaterBuoyancyPontoons.OnClick := @MenuTreeViewItemWaterBuoyancyPontoonsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemWaterBuoyancyPontoons);
-
-  MenuTreeViewItemNiagaraFluidsGrid3d := TMenuItem.Create(Self);
-  MenuTreeViewItemNiagaraFluidsGrid3d.Caption := 'Niagara Fluids Grid3D Pressure-Jacobi Plume & FLIP Splash Tank Studio...';
-  MenuTreeViewItemNiagaraFluidsGrid3d.OnClick := @MenuTreeViewItemNiagaraFluidsGrid3dClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNiagaraFluidsGrid3d);
-
-  MenuTreeViewItemMassAvoidanceLod := TMenuItem.Create(Self);
-  MenuTreeViewItemMassAvoidanceLod.Caption := 'MassAvoidance Predictive TTC Steering & 4-Bucket MassLOD Studio...';
-  MenuTreeViewItemMassAvoidanceLod.OnClick := @MenuTreeViewItemMassAvoidanceLodClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMassAvoidanceLod);
-
-  MenuTreeViewItemMotionWarpingWindows := TMenuItem.Create(Self);
-  MenuTreeViewItemMotionWarpingWindows.Caption := 'Motion Warping Multi-Window SkewWarp Sync-Point Studio (UMotionWarpingComponent)...';
-  MenuTreeViewItemMotionWarpingWindows.OnClick := @MenuTreeViewItemMotionWarpingWindowsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMotionWarpingWindows);
-
-  MenuTreeViewItemWidgetReflectorSlate := TMenuItem.Create(Self);
-  MenuTreeViewItemWidgetReflectorSlate.Caption := 'Widget Reflector Hit-Test Picker & Slate Insights Paint Studio (SWidgetReflector)...';
-  MenuTreeViewItemWidgetReflectorSlate.OnClick := @MenuTreeViewItemWidgetReflectorSlateClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemWidgetReflectorSlate);
-
-  MenuTreeViewItemZenCookOnTheFly := TMenuItem.Create(Self);
-  MenuTreeViewItemZenCookOnTheFly.Caption := 'Zen Cook-On-The-Fly Live Target-Device Streamer Studio (ICookOnTheFlyNetworkServer)...';
-  MenuTreeViewItemZenCookOnTheFly.OnClick := @MenuTreeViewItemZenCookOnTheFlyClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemZenCookOnTheFly);
-
-  MenuTreeViewItemPathTracerReference := TMenuItem.Create(Self);
-  MenuTreeViewItemPathTracerReference.Caption := 'Reference Path Tracer Progressive MIS & OIDN Denoiser Studio (FPathTracingRenderer)...';
-  MenuTreeViewItemPathTracerReference.OnClick := @MenuTreeViewItemPathTracerReferenceClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPathTracerReference);
-
-  MenuTreeViewItemLandscapeGrassWpo := TMenuItem.Create(Self);
-  MenuTreeViewItemLandscapeGrassWpo.Caption := 'ULandscapeGrassType Sub-Tiles & Nanite WPO Cutoff Studio (FLandscapeGrassMapsBuilder)...';
-  MenuTreeViewItemLandscapeGrassWpo.OnClick := @MenuTreeViewItemLandscapeGrassWpoClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLandscapeGrassWpo);
-
-  MenuTreeViewItemRbfPoseDriver := TMenuItem.Create(Self);
-  MenuTreeViewItemRbfPoseDriver.Caption := 'UPoseAsset & RBF AnimNode_PoseDriver Corrective Morph Studio (FRBFParams)...';
-  MenuTreeViewItemRbfPoseDriver.OnClick := @MenuTreeViewItemRbfPoseDriverClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRbfPoseDriver);
-
-  MenuTreeViewItemAudioInsightsModulation := TMenuItem.Create(Self);
-  MenuTreeViewItemAudioInsightsModulation.Caption := 'Audio Insights & Audio Modulation ControlBus Matrix Studio (USoundControlBusMix)...';
-  MenuTreeViewItemAudioInsightsModulation.OnClick := @MenuTreeViewItemAudioInsightsModulationClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAudioInsightsModulation);
-
-  MenuTreeViewItemNavMeshInvokerPool := TMenuItem.Create(Self);
-  MenuTreeViewItemNavMeshInvokerPool.Caption := 'UNavigationInvokerComponent Tile Pool & FNavigationOctree Studio...';
-  MenuTreeViewItemNavMeshInvokerPool.OnClick := @MenuTreeViewItemNavMeshInvokerPoolClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNavMeshInvokerPool);
-
-  MenuTreeViewItemDataValidationGate := TMenuItem.Create(Self);
-  MenuTreeViewItemDataValidationGate.Caption := 'Data Validation (UEditorValidatorBase) & Changelist Gate Studio...';
-  MenuTreeViewItemDataValidationGate.OnClick := @MenuTreeViewItemDataValidationGateClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDataValidationGate);
-
-  MenuTreeViewItemPcgSubdivisionGrammar := TMenuItem.Create(Self);
-  MenuTreeViewItemPcgSubdivisionGrammar.Caption := 'PCG Subdivision Grammar Shape-Grammar Facade & Viaduct Studio (PCGGrammar)...';
-  MenuTreeViewItemPcgSubdivisionGrammar.OnClick := @MenuTreeViewItemPcgSubdivisionGrammarClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPcgSubdivisionGrammar);
-
-  MenuTreeViewItemSequencerTimeWarpLayers := TMenuItem.Create(Self);
-  MenuTreeViewItemSequencerTimeWarpLayers.Caption := 'Sequencer Time Warp, Additive Anim Layers & 3D Motion Trail Studio...';
-  MenuTreeViewItemSequencerTimeWarpLayers.OnClick := @MenuTreeViewItemSequencerTimeWarpLayersClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSequencerTimeWarpLayers);
-
-  MenuTreeViewItemLumenCardAtlas := TMenuItem.Create(Self);
-  MenuTreeViewItemLumenCardAtlas.Caption := 'Lumen OBB Mesh Cards & Surface Cache Coverage Studio (FLumenCardBuildData)...';
-  MenuTreeViewItemLumenCardAtlas.OnClick := @MenuTreeViewItemLumenCardAtlasClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLumenCardAtlas);
-
-  MenuTreeViewItemMemoryInsightsLlm := TMenuItem.Create(Self);
-  MenuTreeViewItemMemoryInsightsLlm.Caption := 'Memory Insights A..B Leak Hunter & LLM Tag Budget Studio (FLowLevelMemTracker)...';
-  MenuTreeViewItemMemoryInsightsLlm.OnClick := @MenuTreeViewItemMemoryInsightsLlmClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMemoryInsightsLlm);
-
-  MenuTreeViewItemSvtVirtualTexturePool := TMenuItem.Create(Self);
-  MenuTreeViewItemSvtVirtualTexturePool.Caption := 'Streaming Virtual Texturing (SVT) & UDIM Tile Pool Studio (UVirtualTexture2D)...';
-  MenuTreeViewItemSvtVirtualTexturePool.OnClick := @MenuTreeViewItemSvtVirtualTexturePoolClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSvtVirtualTexturePool);
-
-  MenuTreeViewItemChaosCachePlayer := TMenuItem.Create(Self);
-  MenuTreeViewItemChaosCachePlayer.Caption := 'Chaos Caching Record & Deterministic Scrub Studio (AChaosCacheManager)...';
-  MenuTreeViewItemChaosCachePlayer.OnClick := @MenuTreeViewItemChaosCachePlayerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemChaosCachePlayer);
-
-  MenuTreeViewItemNaniteSkeletalSkinning := TMenuItem.Create(Self);
-  MenuTreeViewItemNaniteSkeletalSkinning.Caption := 'Nanite Skeletal Mesh & Bone-Cluster Skinning Studio (FNaniteSkinningSceneExtension)...';
-  MenuTreeViewItemNaniteSkeletalSkinning.OnClick := @MenuTreeViewItemNaniteSkeletalSkinningClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNaniteSkeletalSkinning);
-
-  MenuTreeViewItemPsoPrecacheBundling := TMenuItem.Create(Self);
-  MenuTreeViewItemPsoPrecacheBundling.Caption := 'Automated PSO Precaching & .upipelinecache Hitch Eliminator Studio (FPSOPrecacheManager)...';
-  MenuTreeViewItemPsoPrecacheBundling.OnClick := @MenuTreeViewItemPsoPrecacheBundlingClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPsoPrecacheBundling);
-
-  MenuTreeViewItemInstancedStructBag := TMenuItem.Create(Self);
-  MenuTreeViewItemInstancedStructBag.Caption := 'CoreUObject FInstancedStruct & FInstancedPropertyBag Studio (UPropertyBag)...';
-  MenuTreeViewItemInstancedStructBag.OnClick := @MenuTreeViewItemInstancedStructBagClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemInstancedStructBag);
-
-  MenuTreeViewItemModelingCageBaker := TMenuItem.Create(Self);
-  MenuTreeViewItemModelingCageBaker.Caption := 'Modeling Mode High-to-Low Cage Map Baker Studio (UBakeMeshAttributeMapsTool)...';
-  MenuTreeViewItemModelingCageBaker.OnClick := @MenuTreeViewItemModelingCageBakerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemModelingCageBaker);
-
-  MenuTreeViewItemAnimNextSchedule := TMenuItem.Create(Self);
-  MenuTreeViewItemAnimNextSchedule.Caption := 'AnimNext Worker-Thread FDecorator Pose Schedule Studio (UAnimNextModule)...';
-  MenuTreeViewItemAnimNextSchedule.OnClick := @MenuTreeViewItemAnimNextScheduleClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAnimNextSchedule);
-
-  MenuTreeViewItemColorCorrectRegions := TMenuItem.Create(Self);
-  MenuTreeViewItemColorCorrectRegions.Caption := 'Color Correct Regions 3D ASC-CDL & Kelvin Studio (AColorCorrectRegion)...';
-  MenuTreeViewItemColorCorrectRegions.OnClick := @MenuTreeViewItemColorCorrectRegionsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemColorCorrectRegions);
-
-  MenuTreeViewItemElectraImgMediaExr := TMenuItem.Create(Self);
-  MenuTreeViewItemElectraImgMediaExr.Caption := 'Electra & ImgMedia Tiled OpenEXR Mip Streamer Studio (UImgMediaSource)...';
-  MenuTreeViewItemElectraImgMediaExr.OnClick := @MenuTreeViewItemElectraImgMediaExrClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemElectraImgMediaExr);
-
-  MenuTreeViewItemAssetAuditPakchunk := TMenuItem.Create(Self);
-  MenuTreeViewItemAssetAuditPakchunk.Caption := 'Asset Audit & UPrimaryAssetLabel Pakchunk Partitioner Studio (UAssetManager)...';
-  MenuTreeViewItemAssetAuditPakchunk.OnClick := @MenuTreeViewItemAssetAuditPakchunkClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAssetAuditPakchunk);
-
-  MenuTreeViewItemDaySequenceVault := TMenuItem.Create(Self);
-  MenuTreeViewItemDaySequenceVault.Caption := 'Day Sequence & CelestialVault Ephemeris Studio (ADaySequenceActor)...';
-  MenuTreeViewItemDaySequenceVault.OnClick := @MenuTreeViewItemDaySequenceVaultClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDaySequenceVault);
-
-  MenuTreeViewItemMetaHumanAnimatorSolve := TMenuItem.Create(Self);
-  MenuTreeViewItemMetaHumanAnimatorSolve.Caption := 'MetaHuman Animator Depth & Audio Speech2Face Studio (UMetaHumanPerformance)...';
-  MenuTreeViewItemMetaHumanAnimatorSolve.OnClick := @MenuTreeViewItemMetaHumanAnimatorSolveClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMetaHumanAnimatorSolve);
-
-  MenuTreeViewItemTextureGraphBaker := TMenuItem.Create(Self);
-  MenuTreeViewItemTextureGraphBaker.Caption := 'Texture Graph Procedural Synthesis & ORM Packer Studio (UTextureGraph)...';
-  MenuTreeViewItemTextureGraphBaker.OnClick := @MenuTreeViewItemTextureGraphBakerClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTextureGraphBaker);
-
-  MenuTreeViewItemRewindDebuggerTrace := TMenuItem.Create(Self);
-  MenuTreeViewItemRewindDebuggerTrace.Caption := 'Rewind Debugger Multi-Track Animation & PoseSearch Studio (SRewindDebugger)...';
-  MenuTreeViewItemRewindDebuggerTrace.OnClick := @MenuTreeViewItemRewindDebuggerTraceClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRewindDebuggerTrace);
-
-  MenuTreeViewItemSwitchboardConcert := TMenuItem.Create(Self);
-  MenuTreeViewItemSwitchboardConcert.Caption := 'Switchboard & Multi-User ConcertSync Cluster Studio (SwitchboardListener)...';
-  MenuTreeViewItemSwitchboardConcert.OnClick := @MenuTreeViewItemSwitchboardConcertClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSwitchboardConcert);
-
-  MenuTreeViewItemNetworkInsightsPushModel := TMenuItem.Create(Self);
-  MenuTreeViewItemNetworkInsightsPushModel.Caption := 'Network Insights & PushModel Bitstream Studio (FNetworkingInsightsModule)...';
-  MenuTreeViewItemNetworkInsightsPushModel.OnClick := @MenuTreeViewItemNetworkInsightsPushModelClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNetworkInsightsPushModel);
-
-  MenuTreeViewItemPixelInspectorRdg := TMenuItem.Create(Self);
-  MenuTreeViewItemPixelInspectorRdg.Caption := 'Pixel Inspector & Render Resource Viewer RDG Studio (FPixelInspectorModule)...';
-  MenuTreeViewItemPixelInspectorRdg.OnClick := @MenuTreeViewItemPixelInspectorRdgClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPixelInspectorRdg);
-
-  MenuTreeViewItemPcgGpuComputeHlsl := TMenuItem.Create(Self);
-  MenuTreeViewItemPcgGpuComputeHlsl.Caption := 'PCG GPU Compute & Custom HLSL Spawner Studio (UPCGCustomHLSLSettings)...';
-  MenuTreeViewItemPcgGpuComputeHlsl.OnClick := @MenuTreeViewItemPcgGpuComputeHlslClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemPcgGpuComputeHlsl);
-
-  MenuTreeViewItemMaterialAnalyzerVgpr := TMenuItem.Create(Self);
-  MenuTreeViewItemMaterialAnalyzerVgpr.Caption := 'Material Analyzer & Shader VGPR Wave Occupancy Studio (SMaterialAnalyzer)...';
-  MenuTreeViewItemMaterialAnalyzerVgpr.OnClick := @MenuTreeViewItemMaterialAnalyzerVgprClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMaterialAnalyzerVgpr);
-
-  MenuTreeViewItemProjectLauncherDlc := TMenuItem.Create(Self);
-  MenuTreeViewItemProjectLauncherDlc.Caption := 'Project Launcher & DLC Release Matrix Studio (SProjectLauncher)...';
-  MenuTreeViewItemProjectLauncherDlc.OnClick := @MenuTreeViewItemProjectLauncherDlcClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemProjectLauncherDlc);
-
-  MenuTreeViewItemAnimationWarping := TMenuItem.Create(Self);
-  MenuTreeViewItemAnimationWarping.Caption := 'Animation Warping Orientation, Stride & Slope Studio (AnimationWarping)...';
-  MenuTreeViewItemAnimationWarping.OnClick := @MenuTreeViewItemAnimationWarpingClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAnimationWarping);
-
-  MenuTreeViewItemSkeletalMergeAnimSharing := TMenuItem.Create(Self);
-  MenuTreeViewItemSkeletalMergeAnimSharing.Caption := 'Skeletal Merging & Animation Sharing Crowd Studio (UAnimationSharingManager)...';
-  MenuTreeViewItemSkeletalMergeAnimSharing.OnClick := @MenuTreeViewItemSkeletalMergeAnimSharingClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSkeletalMergeAnimSharing);
-
-  MenuTreeViewItemSubstrateGlintLut := TMenuItem.Create(Self);
-  MenuTreeViewItemSubstrateGlintLut.Caption := 'Substrate Stochastic Glints & USpecularProfile LUT Studio (r.Substrate.Glints)...';
-  MenuTreeViewItemSubstrateGlintLut.OnClick := @MenuTreeViewItemSubstrateGlintLutClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSubstrateGlintLut);
-
-  MenuTreeViewItemSparseVolumeTexVdb := TMenuItem.Create(Self);
-  MenuTreeViewItemSparseVolumeTexVdb.Caption := 'Sparse Volume Textures OpenVDB Page-Table Streamer Studio (UAnimatedSparseVolumeTexture)...';
-  MenuTreeViewItemSparseVolumeTexVdb.OnClick := @MenuTreeViewItemSparseVolumeTexVdbClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSparseVolumeTexVdb);
-
-  MenuTreeViewItemChaosFleshMuscles := TMenuItem.Create(Self);
-  MenuTreeViewItemChaosFleshMuscles.Caption := 'Chaos Flesh Muscle-Fiber Contraction & Bulge Studio (UFleshAsset)...';
-  MenuTreeViewItemChaosFleshMuscles.OnClick := @MenuTreeViewItemChaosFleshMusclesClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemChaosFleshMuscles);
-
-  MenuTreeViewItemAudioMotorSimRpm := TMenuItem.Create(Self);
-  MenuTreeViewItemAudioMotorSimRpm.Caption := 'AudioMotorSim & MetaSound 6-Speed RPM Synth Studio (UAudioMotorModelComponent)...';
-  MenuTreeViewItemAudioMotorSimRpm.OnClick := @MenuTreeViewItemAudioMotorSimRpmClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAudioMotorSimRpm);
-
-  MenuTreeViewItemChaosNetworkedPhysics := TMenuItem.Create(Self);
-  MenuTreeViewItemChaosNetworkedPhysics.Caption := 'Chaos Networked Physics & 120Hz Async Rewind Studio (UNetworkPhysicsComponent)...';
-  MenuTreeViewItemChaosNetworkedPhysics.OnClick := @MenuTreeViewItemChaosNetworkedPhysicsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemChaosNetworkedPhysics);
-
-  MenuTreeViewItemCameraLensFileFiz := TMenuItem.Create(Self);
-  MenuTreeViewItemCameraLensFileFiz.Caption := 'Camera Calibration & ULensFile FIZ / Nodal Offset Studio (ULensFile)...';
-  MenuTreeViewItemCameraLensFileFiz.OnClick := @MenuTreeViewItemCameraLensFileFizClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemCameraLensFileFiz);
-
-  MenuTreeViewItemRigVmBytecodeOpt := TMenuItem.Create(Self);
-  MenuTreeViewItemRigVmBytecodeOpt.Caption := 'RigVM Bytecode & AST Lazy-Branch Optimizer Studio (URigVMCompiler)...';
-  MenuTreeViewItemRigVmBytecodeOpt.OnClick := @MenuTreeViewItemRigVmBytecodeOptClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemRigVmBytecodeOpt);
-
-  MenuTreeViewItemCsvProfilerPerfReport := TMenuItem.Create(Self);
-  MenuTreeViewItemCsvProfilerPerfReport.Caption := 'CSV Profiler & PerfReportTool Regression Gate Studio (FCsvProfiler)...';
-  MenuTreeViewItemCsvProfilerPerfReport.OnClick := @MenuTreeViewItemCsvProfilerPerfReportClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemCsvProfilerPerfReport);
-
-  MenuTreeViewItemTemporalSuperRes := TMenuItem.Create(Self);
-  MenuTreeViewItemTemporalSuperRes.Caption := 'Temporal Super Resolution (TSR 1080p -> 4K) Upscaler Studio (r.TSR)...';
-  MenuTreeViewItemTemporalSuperRes.OnClick := @MenuTreeViewItemTemporalSuperResClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTemporalSuperRes);
-
-  MenuTreeViewItemFastGeoStreaming := TMenuItem.Create(Self);
-  MenuTreeViewItemFastGeoStreaming.Caption := 'FastGeo Actorless World Partition Streaming Studio (FFastGeoContainer)...';
-  MenuTreeViewItemFastGeoStreaming.OnClick := @MenuTreeViewItemFastGeoStreamingClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemFastGeoStreaming);
-
-  MenuTreeViewItemLumenHwrtHitLighting := TMenuItem.Create(Self);
-  MenuTreeViewItemLumenHwrtHitLighting.Caption := 'Lumen Hardware Ray Tracing Hit Lighting Studio (r.Lumen.HardwareRayTracing)...';
-  MenuTreeViewItemLumenHwrtHitLighting.OnClick := @MenuTreeViewItemLumenHwrtHitLightingClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLumenHwrtHitLighting);
-
-  MenuTreeViewItemGasPredictionKey := TMenuItem.Create(Self);
-  MenuTreeViewItemGasPredictionKey.Caption := 'GAS FPredictionKey Speculative Activation & Rollback Studio (UAbilitySystemComponent)...';
-  MenuTreeViewItemGasPredictionKey.OnClick := @MenuTreeViewItemGasPredictionKeyClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemGasPredictionKey);
-
-  MenuTreeViewItemControlRigPhysics := TMenuItem.Create(Self);
-  MenuTreeViewItemControlRigPhysics.Caption := 'Control Rig Physics In-Rig World-Space RBAN Studio (URigPhysicsSolverComponent)...';
-  MenuTreeViewItemControlRigPhysics.OnClick := @MenuTreeViewItemControlRigPhysicsClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemControlRigPhysics);
-
-  MenuTreeViewItemCommonLoadingScreen := TMenuItem.Create(Self);
-  MenuTreeViewItemCommonLoadingScreen.Caption := 'CommonLoadingScreen & Slate Movie-Thread Holdout Studio (ULoadingScreenManager)...';
-  MenuTreeViewItemCommonLoadingScreen.OnClick := @MenuTreeViewItemCommonLoadingScreenClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemCommonLoadingScreen);
-
-  MenuTreeViewItemMassReplicationBubble := TMenuItem.Create(Self);
-  MenuTreeViewItemMassReplicationBubble.Caption := 'MassReplication Quantized Client Bubble Studio (AMassClientBubbleInfoBase)...';
-  MenuTreeViewItemMassReplicationBubble.OnClick := @MenuTreeViewItemMassReplicationBubbleClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMassReplicationBubble);
-
-  MenuTreeViewItemDynamicMeshBvhSculpt := TMenuItem.Create(Self);
-  MenuTreeViewItemDynamicMeshBvhSculpt.Caption := 'GeometryCore FDynamicMesh3 & AABBTree Boolean Sculpt Studio (UDynamicMeshComponent)...';
-  MenuTreeViewItemDynamicMeshBvhSculpt.OnClick := @MenuTreeViewItemDynamicMeshBvhSculptClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemDynamicMeshBvhSculpt);
-
-  MenuTreeViewItemChaosVehicleAeroTherm := TMenuItem.Create(Self);
-  MenuTreeViewItemChaosVehicleAeroTherm.Caption := 'Chaos Vehicles Aerofoil Downforce, DRS & Tire Thermal Studio (FVehicleAerofoilConfig)...';
-  MenuTreeViewItemChaosVehicleAeroTherm.OnClick := @MenuTreeViewItemChaosVehicleAeroThermClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemChaosVehicleAeroTherm);
-
-  MenuTreeViewItemAutomationDriverSlate := TMenuItem.Create(Self);
-  MenuTreeViewItemAutomationDriverSlate.Caption := 'Automation Driver Slate UI Locator & WCAG Crawler Studio (IAutomationDriver)...';
-  MenuTreeViewItemAutomationDriverSlate.OnClick := @MenuTreeViewItemAutomationDriverSlateClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemAutomationDriverSlate);
-
-  MenuTreeViewItemMovieRenderGraph := TMenuItem.Create(Self);
-  MenuTreeViewItemMovieRenderGraph.Caption := 'Movie Render Graph Layers & Cryptomatte EXR Studio (UMovieGraphConfig)...';
-  MenuTreeViewItemMovieRenderGraph.OnClick := @MenuTreeViewItemMovieRenderGraphClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMovieRenderGraph);
-
-  MenuTreeViewItemLiveLinkHubRouter := TMenuItem.Create(Self);
-  MenuTreeViewItemLiveLinkHubRouter.Caption := 'Live Link Hub Timecode Subject Router Studio (FLiveLinkHubModule)...';
-  MenuTreeViewItemLiveLinkHubRouter.OnClick := @MenuTreeViewItemLiveLinkHubRouterClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLiveLinkHubRouter);
-
-  MenuTreeViewItemCharacterTrajectoryPred := TMenuItem.Create(Self);
-  MenuTreeViewItemCharacterTrajectoryPred.Caption := 'Character Trajectory Past/Future Predictor Studio (UCharacterTrajectoryComponent)...';
-  MenuTreeViewItemCharacterTrajectoryPred.OnClick := @MenuTreeViewItemCharacterTrajectoryPredClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemCharacterTrajectoryPred);
-
-  MenuTreeViewItemMetaSoundBuilderGraph := TMenuItem.Create(Self);
-  MenuTreeViewItemMetaSoundBuilderGraph.Caption := 'MetaSound Builder Dynamic Graph & Page Preset Studio (UMetaSoundBuilderSubsystem)...';
-  MenuTreeViewItemMetaSoundBuilderGraph.OnClick := @MenuTreeViewItemMetaSoundBuilderGraphClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemMetaSoundBuilderGraph);
-
-  MenuTreeViewItemLandscapePatchStack := TMenuItem.Create(Self);
-  MenuTreeViewItemLandscapePatchStack.Caption := 'Landscape Patch Non-Destructive Blueprint Stack Studio (ULandscapePatchManager)...';
-  MenuTreeViewItemLandscapePatchStack.OnClick := @MenuTreeViewItemLandscapePatchStackClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemLandscapePatchStack);
-
-  MenuTreeViewItemNiagaraVectorVmSimd := TMenuItem.Create(Self);
-  MenuTreeViewItemNiagaraVectorVmSimd.Caption := 'Niagara VectorVM 4-Wide SIMD Optimizer Studio (FVectorVMOptimizeContext)...';
-  MenuTreeViewItemNiagaraVectorVmSimd.OnClick := @MenuTreeViewItemNiagaraVectorVmSimdClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemNiagaraVectorVmSimd);
-
-  MenuTreeViewItemEnhancedInputComboAudit := TMenuItem.Create(Self);
-  MenuTreeViewItemEnhancedInputComboAudit.Caption := 'Enhanced Input Combo & Keybind Conflict Auditor Studio (UInputTriggerCombo)...';
-  MenuTreeViewItemEnhancedInputComboAudit.OnClick := @MenuTreeViewItemEnhancedInputComboAuditClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemEnhancedInputComboAudit);
-
-  MenuTreeViewItemSlatePostBufferBlur := TMenuItem.Create(Self);
-  MenuTreeViewItemSlatePostBufferBlur.Caption := 'Slate PostBuffer Backbuffer Blur & UI Mask Studio (USlateFXSubsystem)...';
-  MenuTreeViewItemSlatePostBufferBlur.OnClick := @MenuTreeViewItemSlatePostBufferBlurClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemSlatePostBufferBlur);
-
-  MenuTreeViewItemTaskGraphSchedulerProf := TMenuItem.Create(Self);
-  MenuTreeViewItemTaskGraphSchedulerProf.Caption := 'TaskGraph & LowLevelTasks Critical-Path Profiler Studio (FScheduler)...';
-  MenuTreeViewItemTaskGraphSchedulerProf.OnClick := @MenuTreeViewItemTaskGraphSchedulerProfClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemTaskGraphSchedulerProf);
-
-  MenuTreeViewItemIoStoreOnDemandHttp := TMenuItem.Create(Self);
-  MenuTreeViewItemIoStoreOnDemandHttp.Caption := 'IoStore On-Demand HTTP Chunk Streamer Studio (UIoStoreOnDemandSubsystem)...';
-  MenuTreeViewItemIoStoreOnDemandHttp.OnClick := @MenuTreeViewItemIoStoreOnDemandHttpClick;
-  MenuTreeView.Items.Add(MenuTreeViewItemIoStoreOnDemandHttp);
-
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -15044,7 +9845,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (220)';
+    ButtonStudioHub.Caption := Format('Studios (%d)', [TStudioHubManager.StudioCount]);
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -15054,7 +9855,7 @@ begin
 
   ButtonToggleStudioShelf := TSpeedButton.Create(Self);
   ButtonToggleStudioShelf.Caption := 'Tools +';
-  ButtonToggleStudioShelf.Hint := 'Expand or collapse all 126 individual Studio shortcut pills in the Viewport header';
+  ButtonToggleStudioShelf.Hint := 'Expand or collapse quick Studio shortcut pills in the Viewport header';
   ButtonToggleStudioShelf.ShowHint := true;
   ButtonToggleStudioShelf.AutoSize := true;
   ButtonToggleStudioShelf.Constraints.MinHeight := 30;
@@ -55951,6 +50752,40 @@ begin
   ShowDesignReadinessAuditDialog;
 end;
 
+procedure TDesignFrame.BuildHierarchyStudioCatalogSubmenu;
+var
+  Catalog: TStudioCatalogEntryArray;
+  RootItem, MiStudio: TMenuItem;
+  CatMenus: array [TStudioHubCategory] of TMenuItem;
+  Cat: TStudioHubCategory;
+  I: Integer;
+begin
+  if MenuTreeView = nil then
+    Exit;
+  Catalog := TStudioHubManager.AllStudios;
+
+  RootItem := TMenuItem.Create(Self);
+  RootItem.Caption := Format('Unreal Studios (%d)', [Length(Catalog)]);
+  MenuTreeView.Items.Add(RootItem);
+
+  for Cat := Low(TStudioHubCategory) to High(TStudioHubCategory) do
+  begin
+    CatMenus[Cat] := TMenuItem.Create(Self);
+    CatMenus[Cat].Caption := StringReplace(
+      TStudioHubManager.CategoryDisplayName(Cat), '&', '&&', [rfReplaceAll]);
+    RootItem.Add(CatMenus[Cat]);
+  end;
+
+  for I := 0 to High(Catalog) do
+  begin
+    MiStudio := TMenuItem.Create(Self);
+    MiStudio.Caption := StringReplace(Catalog[I].Title, '&', '&&', [rfReplaceAll]) + '...';
+    MiStudio.Hint := Catalog[I].StudioId;
+    MiStudio.OnClick := @HandleUeStudioMenuItemClick;
+    CatMenus[Catalog[I].Category].Add(MiStudio);
+  end;
+end;
+
 procedure TDesignFrame.OrganizeHierarchyContextMenuSubmenus;
 
   procedure MoveItemToSubmenu(const TargetSubmenu, Item: TMenuItem);
@@ -55983,6 +50818,8 @@ begin
   MenuTreeViewSubmenuSelect := TMenuItem.Create(Self);
   MenuTreeViewSubmenuSelect.Caption := 'Select & Scene Audit Filters';
   MenuTreeView.Items.Add(MenuTreeViewSubmenuSelect);
+
+  BuildHierarchyStudioCatalogSubmenu;
 
   // 1. 3D Level, Scene & Physics Tools
   MoveItemToSubmenu(MenuTreeViewSubmenu3DTools, MenuTreeViewItemAlignTransformToCamera);
@@ -59304,16 +54141,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.MenuTreeViewItemPrefabOverridesClick(Sender: TObject);
-begin
-  ShowPrefabOverridesDialog;
-end;
-
-procedure TDesignFrame.ButtonPrefabOverridesClick(Sender: TObject);
-begin
-  ShowPrefabOverridesDialog;
-end;
-
 { Inline TCastleBehavior Inspector Cards & World Partition Minimap (Phase 286) }
 
 procedure TDesignFrame.RefreshAttachedBehaviorCards(
@@ -59573,11 +54400,6 @@ begin
     ShowWorldMinimapDialog;
 end;
 
-procedure TDesignFrame.MenuTreeViewItemWorldMinimapClick(Sender: TObject);
-begin
-  ShowWorldMinimapDialog;
-end;
-
 { Non-Linear Cinematic Sequencer & Multi-Track Timeline (Phase 287) ---------- }
 
 procedure TDesignFrame.SequencerRefreshViewportCallback;
@@ -59620,16 +54442,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonSequencerClick(Sender: TObject);
-begin
-  ShowSequencerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSequencerClick(Sender: TObject);
-begin
-  ShowSequencerDialog;
-end;
-
 { Visual State Machine & Behavior Tree Graph Studio (Phase 288) -------------- }
 
 procedure TDesignFrame.ShowStateGraphDialog;
@@ -59659,16 +54471,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonStateGraphClick(Sender: TObject);
-begin
-  ShowStateGraphDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemStateGraphClick(Sender: TObject);
-begin
-  ShowStateGraphDialog;
 end;
 
 { Real-Time 3D VFX Particle Emitter & Preset Studio (Phase 289) -------------- }
@@ -59702,16 +54504,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonParticleStudioClick(Sender: TObject);
-begin
-  ShowParticleStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemParticleStudioClick(Sender: TObject);
-begin
-  ShowParticleStudioDialog;
-end;
-
 { AI Waypoint Patrol Networks, A* NavGrid & Perception Studio (Phase 290) ---- }
 
 procedure TDesignFrame.ShowNavNetworkDialog;
@@ -59743,16 +54535,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonNavNetworkClick(Sender: TObject);
-begin
-  ShowNavNetworkDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNavNetworkClick(Sender: TObject);
-begin
-  ShowNavNetworkDialog;
-end;
-
 procedure TDesignFrame.ShowAudioMixerDialog;
 var
   Selected: TComponentList;
@@ -59782,16 +54564,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonAudioMixerClick(Sender: TObject);
-begin
-  ShowAudioMixerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAudioMixerClick(Sender: TObject);
-begin
-  ShowAudioMixerDialog;
-end;
-
 procedure TDesignFrame.ShowAssetGraphDialog;
 var
   DataDir, RelDesign: String;
@@ -59813,16 +54585,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonAssetGraphClick(Sender: TObject);
-begin
-  ShowAssetGraphDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAssetGraphClick(Sender: TObject);
-begin
-  ShowAssetGraphDialog;
 end;
 
 procedure TDesignFrame.ShowPostProcessStudioDialog;
@@ -59854,16 +54616,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonPostProcessClick(Sender: TObject);
-begin
-  ShowPostProcessStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPostProcessClick(Sender: TObject);
-begin
-  ShowPostProcessStudioDialog;
-end;
-
 procedure TDesignFrame.ShowLocalizationDialog;
 var
   Dlg: TLocalizationForm;
@@ -59879,16 +54631,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonLocalizationClick(Sender: TObject);
-begin
-  ShowLocalizationDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLocalizationClick(Sender: TObject);
-begin
-  ShowLocalizationDialog;
 end;
 
 procedure TDesignFrame.ResponsiveToggleGuidesCallback(const AEnabled: Boolean;
@@ -59913,16 +54655,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonResponsiveSimClick(Sender: TObject);
-begin
-  ShowResponsiveSimDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemResponsiveSimClick(Sender: TObject);
-begin
-  ShowResponsiveSimDialog;
 end;
 
 procedure TDesignFrame.ShowVariantManagerDialog;
@@ -59952,16 +54684,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonVariantManagerClick(Sender: TObject);
-begin
-  ShowVariantManagerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemVariantManagerClick(Sender: TObject);
-begin
-  ShowVariantManagerDialog;
 end;
 
 procedure TDesignFrame.ShowSplineStudioDialog;
@@ -60049,16 +54771,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonDecalStudioClick(Sender: TObject);
-begin
-  ShowDecalStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDecalStudioClick(Sender: TObject);
-begin
-  ShowDecalStudioDialog;
-end;
-
 procedure TDesignFrame.ShowTimeOfDayStudioDialog;
 var
   Selected: TComponentList;
@@ -60088,16 +54800,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonTimeOfDayStudioClick(Sender: TObject);
-begin
-  ShowTimeOfDayStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTimeOfDayStudioClick(Sender: TObject);
-begin
-  ShowTimeOfDayStudioDialog;
-end;
-
 procedure TDesignFrame.ShowDataTableStudioDialog;
 var
   Selected: TComponentList;
@@ -60125,16 +54827,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonDataTableStudioClick(Sender: TObject);
-begin
-  ShowDataTableStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDataTableStudioClick(Sender: TObject);
-begin
-  ShowDataTableStudioDialog;
 end;
 
 procedure TDesignFrame.ShowModularSnapDialog;
@@ -60177,16 +54869,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonModularSnapClick(Sender: TObject);
-begin
-  ShowModularSnapDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemModularSnapClick(Sender: TObject);
-begin
-  ShowModularSnapDialog;
-end;
-
 procedure TDesignFrame.ShowDialogueQuestDialog;
 var
   Selected: TComponentList;
@@ -60214,16 +54896,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonDialogueQuestClick(Sender: TObject);
-begin
-  ShowDialogueQuestDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDialogueQuestClick(Sender: TObject);
-begin
-  ShowDialogueQuestDialog;
 end;
 
 procedure TDesignFrame.ShowFoliageBiomeDialog;
@@ -60266,16 +54938,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonFoliageBiomeClick(Sender: TObject);
-begin
-  ShowFoliageBiomeDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemFoliageBiomeClick(Sender: TObject);
-begin
-  ShowFoliageBiomeDialog;
-end;
-
 procedure TDesignFrame.ShowIkRigDialog;
 var
   Selected: TComponentList;
@@ -60314,16 +54976,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonIkRigClick(Sender: TObject);
-begin
-  ShowIkRigDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemIkRigClick(Sender: TObject);
-begin
-  ShowIkRigDialog;
 end;
 
 procedure TDesignFrame.ShowDestructibleDialog;
@@ -60366,16 +55018,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonDestructibleClick(Sender: TObject);
-begin
-  ShowDestructibleDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDestructibleClick(Sender: TObject);
-begin
-  ShowDestructibleDialog;
-end;
-
 procedure TDesignFrame.ShowFrameProfilerDialog;
 var
   Dlg: TFrameProfilerForm;
@@ -60391,16 +55033,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonFrameProfilerClick(Sender: TObject);
-begin
-  ShowFrameProfilerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemFrameProfilerClick(Sender: TObject);
-begin
-  ShowFrameProfilerDialog;
 end;
 
 procedure TDesignFrame.ShowMaterialGraphDialog;
@@ -60430,16 +55062,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonMaterialGraphClick(Sender: TObject);
-begin
-  ShowMaterialGraphDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMaterialGraphClick(Sender: TObject);
-begin
-  ShowMaterialGraphDialog;
 end;
 
 procedure TDesignFrame.ShowWaterStudioDialog;
@@ -60482,16 +55104,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonWaterStudioClick(Sender: TObject);
-begin
-  ShowWaterStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemWaterStudioClick(Sender: TObject);
-begin
-  ShowWaterStudioDialog;
-end;
-
 procedure TDesignFrame.ShowCsgStudioDialog;
 var
   Selected: TComponentList;
@@ -60530,16 +55142,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonCsgStudioClick(Sender: TObject);
-begin
-  ShowCsgStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemCsgStudioClick(Sender: TObject);
-begin
-  ShowCsgStudioDialog;
 end;
 
 procedure TDesignFrame.ShowAbilityStudioDialog;
@@ -60582,16 +55184,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonAbilityStudioClick(Sender: TObject);
-begin
-  ShowAbilityStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAbilityStudioClick(Sender: TObject);
-begin
-  ShowAbilityStudioDialog;
-end;
-
 procedure TDesignFrame.ShowInputStudioDialog;
 var
   Dlg: TInputStudioForm;
@@ -60607,16 +55199,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonInputStudioClick(Sender: TObject);
-begin
-  ShowInputStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemInputStudioClick(Sender: TObject);
-begin
-  ShowInputStudioDialog;
 end;
 
 procedure TDesignFrame.ShowVirtualCameraDialog;
@@ -60636,16 +55218,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonVirtualCameraClick(Sender: TObject);
-begin
-  ShowVirtualCameraDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemVirtualCameraClick(Sender: TObject);
-begin
-  ShowVirtualCameraDialog;
-end;
-
 procedure TDesignFrame.ShowClothStudioDialog;
 var
   Dlg: TClothStudioForm;
@@ -60661,16 +55233,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonClothStudioClick(Sender: TObject);
-begin
-  ShowClothStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemClothStudioClick(Sender: TObject);
-begin
-  ShowClothStudioDialog;
 end;
 
 procedure TDesignFrame.ShowUtilityAiDialog;
@@ -60690,16 +55252,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonUtilityAiClick(Sender: TObject);
-begin
-  ShowUtilityAiDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemUtilityAiClick(Sender: TObject);
-begin
-  ShowUtilityAiDialog;
-end;
-
 procedure TDesignFrame.ShowSaveReplayDialog;
 var
   Dlg: TSaveReplayForm;
@@ -60715,16 +55267,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonSaveReplayClick(Sender: TObject);
-begin
-  ShowSaveReplayDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSaveReplayClick(Sender: TObject);
-begin
-  ShowSaveReplayDialog;
 end;
 
 function TDesignFrame.LaunchStudioById(const AStudioId: String): Boolean;
@@ -60978,11 +55520,6 @@ begin
   ShowStudioHubDialog;
 end;
 
-procedure TDesignFrame.MenuTreeViewItemStudioHubClick(Sender: TObject);
-begin
-  ShowStudioHubDialog;
-end;
-
 procedure TDesignFrame.ShowVehicleStudioDialog;
 var
   Dlg: TVehicleStudioForm;
@@ -60998,16 +55535,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonVehicleStudioClick(Sender: TObject);
-begin
-  ShowVehicleStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemVehicleStudioClick(Sender: TObject);
-begin
-  ShowVehicleStudioDialog;
 end;
 
 procedure TDesignFrame.ShowBlendMontageDialog;
@@ -61027,16 +55554,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonBlendMontageClick(Sender: TObject);
-begin
-  ShowBlendMontageDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemBlendMontageClick(Sender: TObject);
-begin
-  ShowBlendMontageDialog;
-end;
-
 procedure TDesignFrame.ShowEqsStudioDialog;
 var
   Dlg: TEqsStudioForm;
@@ -61052,16 +55569,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonEqsStudioClick(Sender: TObject);
-begin
-  ShowEqsStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemEqsStudioClick(Sender: TObject);
-begin
-  ShowEqsStudioDialog;
 end;
 
 procedure TDesignFrame.ShowInventoryStudioDialog;
@@ -61081,16 +55588,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonInventoryStudioClick(Sender: TObject);
-begin
-  ShowInventoryStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemInventoryStudioClick(Sender: TObject);
-begin
-  ShowInventoryStudioDialog;
-end;
-
 procedure TDesignFrame.ShowNetcodeStudioDialog;
 var
   Dlg: TNetcodeStudioForm;
@@ -61106,16 +55603,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonNetcodeStudioClick(Sender: TObject);
-begin
-  ShowNetcodeStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNetcodeStudioClick(Sender: TObject);
-begin
-  ShowNetcodeStudioDialog;
 end;
 
 procedure TDesignFrame.ShowMetaSoundStudioDialog;
@@ -61135,16 +55622,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonMetaSoundStudioClick(Sender: TObject);
-begin
-  ShowMetaSoundStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMetaSoundStudioClick(Sender: TObject);
-begin
-  ShowMetaSoundStudioDialog;
-end;
-
 procedure TDesignFrame.ShowTilemapStudioDialog;
 var
   Dlg: TTilemapStudioForm;
@@ -61160,16 +55637,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonTilemapStudioClick(Sender: TObject);
-begin
-  ShowTilemapStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTilemapStudioClick(Sender: TObject);
-begin
-  ShowTilemapStudioDialog;
 end;
 
 procedure TDesignFrame.ShowVolumetricStudioDialog;
@@ -61189,16 +55656,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonVolumetricStudioClick(Sender: TObject);
-begin
-  ShowVolumetricStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemVolumetricStudioClick(Sender: TObject);
-begin
-  ShowVolumetricStudioDialog;
-end;
-
 procedure TDesignFrame.ShowGeometryScriptDialog;
 var
   Dlg: TGeometryScriptForm;
@@ -61214,16 +55671,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonGeometryScriptClick(Sender: TObject);
-begin
-  ShowGeometryScriptDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGeometryScriptClick(Sender: TObject);
-begin
-  ShowGeometryScriptDialog;
 end;
 
 procedure TDesignFrame.ShowPlaytestGauntletDialog;
@@ -61243,16 +55690,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonPlaytestGauntletClick(Sender: TObject);
-begin
-  ShowPlaytestGauntletDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPlaytestGauntletClick(Sender: TObject);
-begin
-  ShowPlaytestGauntletDialog;
-end;
-
 procedure TDesignFrame.ShowMotionMatchingDialog;
 var
   Dlg: TMotionMatchingForm;
@@ -61268,16 +55705,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonMotionMatchingClick(Sender: TObject);
-begin
-  ShowMotionMatchingDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMotionMatchingClick(Sender: TObject);
-begin
-  ShowMotionMatchingDialog;
 end;
 
 procedure TDesignFrame.ShowMassEntityDialog;
@@ -61297,16 +55724,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonMassEntityClick(Sender: TObject);
-begin
-  ShowMassEntityDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMassEntityClick(Sender: TObject);
-begin
-  ShowMassEntityDialog;
-end;
-
 procedure TDesignFrame.ShowVoxelStudioDialog;
 var
   Dlg: TVoxelStudioForm;
@@ -61322,16 +55739,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonVoxelStudioClick(Sender: TObject);
-begin
-  ShowVoxelStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemVoxelStudioClick(Sender: TObject);
-begin
-  ShowVoxelStudioDialog;
 end;
 
 procedure TDesignFrame.ShowFluidStudioDialog;
@@ -61351,16 +55758,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonFluidStudioClick(Sender: TObject);
-begin
-  ShowFluidStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemFluidStudioClick(Sender: TObject);
-begin
-  ShowFluidStudioDialog;
-end;
-
 procedure TDesignFrame.ShowRagdollStudioDialog;
 var
   Dlg: TRagdollStudioForm;
@@ -61376,16 +55773,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonRagdollStudioClick(Sender: TObject);
-begin
-  ShowRagdollStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRagdollStudioClick(Sender: TObject);
-begin
-  ShowRagdollStudioDialog;
 end;
 
 procedure TDesignFrame.ShowCommonUiStudioDialog;
@@ -61405,16 +55792,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonCommonUiStudioClick(Sender: TObject);
-begin
-  ShowCommonUiStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemCommonUiStudioClick(Sender: TObject);
-begin
-  ShowCommonUiStudioDialog;
-end;
-
 procedure TDesignFrame.ShowHlodStudioDialog;
 var
   Dlg: THlodStudioForm;
@@ -61430,16 +55807,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonHlodStudioClick(Sender: TObject);
-begin
-  ShowHlodStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemHlodStudioClick(Sender: TObject);
-begin
-  ShowHlodStudioDialog;
 end;
 
 procedure TDesignFrame.ShowRibbonStudioDialog;
@@ -61459,16 +55826,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonRibbonStudioClick(Sender: TObject);
-begin
-  ShowRibbonStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRibbonStudioClick(Sender: TObject);
-begin
-  ShowRibbonStudioDialog;
-end;
-
 procedure TDesignFrame.ShowSettlementStudioDialog;
 var
   Dlg: TSettlementStudioForm;
@@ -61486,16 +55843,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonSettlementStudioClick(Sender: TObject);
-begin
-  ShowSettlementStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSettlementStudioClick(Sender: TObject);
-begin
-  ShowSettlementStudioDialog;
-end;
-
 procedure TDesignFrame.ShowTelemetryInsightsDialog;
 var
   Dlg: TTelemetryInsightsForm;
@@ -61509,16 +55856,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonTelemetryInsightsClick(Sender: TObject);
-begin
-  ShowTelemetryInsightsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTelemetryInsightsClick(Sender: TObject);
-begin
-  ShowTelemetryInsightsDialog;
 end;
 
 procedure TDesignFrame.ShowStateTreeDialog;
@@ -61538,16 +55875,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonStateTreeClick(Sender: TObject);
-begin
-  ShowStateTreeDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemStateTreeClick(Sender: TObject);
-begin
-  ShowStateTreeDialog;
-end;
-
 procedure TDesignFrame.ShowControlRigDialog;
 var
   Dlg: TControlRigForm;
@@ -61563,16 +55890,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonControlRigClick(Sender: TObject);
-begin
-  ShowControlRigDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemControlRigClick(Sender: TObject);
-begin
-  ShowControlRigDialog;
 end;
 
 procedure TDesignFrame.ShowSpringArmDialog;
@@ -61592,16 +55909,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonSpringArmClick(Sender: TObject);
-begin
-  ShowSpringArmDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSpringArmClick(Sender: TObject);
-begin
-  ShowSpringArmDialog;
-end;
-
 procedure TDesignFrame.ShowErosionStudioDialog;
 var
   Dlg: TErosionStudioForm;
@@ -61617,16 +55924,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonErosionStudioClick(Sender: TObject);
-begin
-  ShowErosionStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemErosionStudioClick(Sender: TObject);
-begin
-  ShowErosionStudioDialog;
 end;
 
 procedure TDesignFrame.ShowMegaLightsDialog;
@@ -61646,16 +55943,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonMegaLightsClick(Sender: TObject);
-begin
-  ShowMegaLightsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMegaLightsClick(Sender: TObject);
-begin
-  ShowMegaLightsDialog;
-end;
-
 procedure TDesignFrame.ShowGameplayCueDialog;
 var
   Dlg: TGameplayCueForm;
@@ -61671,16 +55958,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonGameplayCueClick(Sender: TObject);
-begin
-  ShowGameplayCueDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGameplayCueClick(Sender: TObject);
-begin
-  ShowGameplayCueDialog;
 end;
 
 procedure TDesignFrame.ShowDataLayersDialog;
@@ -61700,16 +55977,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonDataLayersClick(Sender: TObject);
-begin
-  ShowDataLayersDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDataLayersClick(Sender: TObject);
-begin
-  ShowDataLayersDialog;
-end;
-
 procedure TDesignFrame.ShowJiggleBoneDialog;
 var
   Dlg: TJiggleBoneForm;
@@ -61725,16 +55992,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonJiggleBoneClick(Sender: TObject);
-begin
-  ShowJiggleBoneDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemJiggleBoneClick(Sender: TObject);
-begin
-  ShowJiggleBoneDialog;
 end;
 
 procedure TDesignFrame.ShowSoundscapeDialog;
@@ -61754,16 +56011,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonSoundscapeClick(Sender: TObject);
-begin
-  ShowSoundscapeDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSoundscapeClick(Sender: TObject);
-begin
-  ShowSoundscapeDialog;
-end;
-
 procedure TDesignFrame.ShowRegressionHarnessDialog;
 var
   Dlg: TRegressionHarnessForm;
@@ -61779,16 +56026,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonRegressionHarnessClick(Sender: TObject);
-begin
-  ShowRegressionHarnessDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRegressionHarnessClick(Sender: TObject);
-begin
-  ShowRegressionHarnessDialog;
 end;
 
 procedure TDesignFrame.ShowChooserTableDialog;
@@ -61808,16 +56045,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonChooserTableClick(Sender: TObject);
-begin
-  ShowChooserTableDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemChooserTableClick(Sender: TObject);
-begin
-  ShowChooserTableDialog;
-end;
-
 procedure TDesignFrame.ShowGroomStudioDialog;
 var
   Dlg: TGroomStudioForm;
@@ -61833,16 +56060,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonGroomStudioClick(Sender: TObject);
-begin
-  ShowGroomStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGroomStudioClick(Sender: TObject);
-begin
-  ShowGroomStudioDialog;
 end;
 
 procedure TDesignFrame.ShowTraversalStudioDialog;
@@ -61862,16 +56079,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonTraversalStudioClick(Sender: TObject);
-begin
-  ShowTraversalStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTraversalStudioClick(Sender: TObject);
-begin
-  ShowTraversalStudioDialog;
-end;
-
 procedure TDesignFrame.ShowRvtStudioDialog;
 var
   Dlg: TRvtStudioForm;
@@ -61887,16 +56094,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonRvtStudioClick(Sender: TObject);
-begin
-  ShowRvtStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRvtStudioClick(Sender: TObject);
-begin
-  ShowRvtStudioDialog;
 end;
 
 procedure TDesignFrame.ShowMoverStudioDialog;
@@ -61916,16 +56113,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonMoverStudioClick(Sender: TObject);
-begin
-  ShowMoverStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMoverStudioClick(Sender: TObject);
-begin
-  ShowMoverStudioDialog;
-end;
-
 procedure TDesignFrame.ShowCameraRailDialog;
 var
   Dlg: TCameraRailForm;
@@ -61941,16 +56128,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonCameraRailClick(Sender: TObject);
-begin
-  ShowCameraRailDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemCameraRailClick(Sender: TObject);
-begin
-  ShowCameraRailDialog;
 end;
 
 procedure TDesignFrame.ShowMeshletStudioDialog;
@@ -61970,16 +56147,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonMeshletStudioClick(Sender: TObject);
-begin
-  ShowMeshletStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMeshletStudioClick(Sender: TObject);
-begin
-  ShowMeshletStudioDialog;
-end;
-
 procedure TDesignFrame.ShowTetSoftBodyDialog;
 var
   Dlg: TTetSoftBodyForm;
@@ -61995,16 +56162,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonTetSoftBodyClick(Sender: TObject);
-begin
-  ShowTetSoftBodyDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTetSoftBodyClick(Sender: TObject);
-begin
-  ShowTetSoftBodyDialog;
 end;
 
 procedure TDesignFrame.ShowMassTrafficDialog;
@@ -62024,16 +56181,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonMassTrafficClick(Sender: TObject);
-begin
-  ShowMassTrafficDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMassTrafficClick(Sender: TObject);
-begin
-  ShowMassTrafficDialog;
-end;
-
 procedure TDesignFrame.ShowLiveCookAuditorDialog;
 var
   Dlg: TLiveCookAuditorForm;
@@ -62049,16 +56196,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonLiveCookAuditorClick(Sender: TObject);
-begin
-  ShowLiveCookAuditorDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLiveCookAuditorClick(Sender: TObject);
-begin
-  ShowLiveCookAuditorDialog;
 end;
 
 procedure TDesignFrame.ShowSurfaceGiStudioDialog;
@@ -62078,16 +56215,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonSurfaceGiStudioClick(Sender: TObject);
-begin
-  ShowSurfaceGiStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSurfaceGiStudioClick(Sender: TObject);
-begin
-  ShowSurfaceGiStudioDialog;
-end;
-
 procedure TDesignFrame.ShowContextualAnimDialog;
 var
   Dlg: TContextualAnimForm;
@@ -62103,16 +56230,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonContextualAnimClick(Sender: TObject);
-begin
-  ShowContextualAnimDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemContextualAnimClick(Sender: TObject);
-begin
-  ShowContextualAnimDialog;
 end;
 
 procedure TDesignFrame.ShowTargetingStudioDialog;
@@ -62132,16 +56249,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonTargetingStudioClick(Sender: TObject);
-begin
-  ShowTargetingStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTargetingStudioClick(Sender: TObject);
-begin
-  ShowTargetingStudioDialog;
-end;
-
 procedure TDesignFrame.ShowMutableStudioDialog;
 var
   Dlg: TMutableStudioForm;
@@ -62157,16 +56264,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonMutableStudioClick(Sender: TObject);
-begin
-  ShowMutableStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMutableStudioClick(Sender: TObject);
-begin
-  ShowMutableStudioDialog;
 end;
 
 procedure TDesignFrame.ShowRiverStudioDialog;
@@ -62186,16 +56283,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonRiverStudioClick(Sender: TObject);
-begin
-  ShowRiverStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRiverStudioClick(Sender: TObject);
-begin
-  ShowRiverStudioDialog;
-end;
-
 procedure TDesignFrame.ShowOccluderFaderDialog;
 var
   Dlg: TOccluderFaderForm;
@@ -62211,16 +56298,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonOccluderFaderClick(Sender: TObject);
-begin
-  ShowOccluderFaderDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemOccluderFaderClick(Sender: TObject);
-begin
-  ShowOccluderFaderDialog;
 end;
 
 procedure TDesignFrame.ShowGameplayDebuggerDialog;
@@ -62240,16 +56317,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonGameplayDebuggerClick(Sender: TObject);
-begin
-  ShowGameplayDebuggerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGameplayDebuggerClick(Sender: TObject);
-begin
-  ShowGameplayDebuggerDialog;
-end;
-
 procedure TDesignFrame.ShowWindStudioDialog;
 var
   Dlg: TWindStudioForm;
@@ -62265,16 +56332,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonWindStudioClick(Sender: TObject);
-begin
-  ShowWindStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemWindStudioClick(Sender: TObject);
-begin
-  ShowWindStudioDialog;
 end;
 
 procedure TDesignFrame.ShowPreloadStudioDialog;
@@ -62294,16 +56351,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonPreloadStudioClick(Sender: TObject);
-begin
-  ShowPreloadStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPreloadStudioClick(Sender: TObject);
-begin
-  ShowPreloadStudioDialog;
-end;
-
 procedure TDesignFrame.ShowCollabPresenceDialog;
 var
   Dlg: TCollabPresenceForm;
@@ -62319,16 +56366,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonCollabPresenceClick(Sender: TObject);
-begin
-  ShowCollabPresenceDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemCollabPresenceClick(Sender: TObject);
-begin
-  ShowCollabPresenceDialog;
 end;
 
 procedure TDesignFrame.ShowSubstrateStudioDialog;
@@ -62348,20 +56385,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonSubstrateStudioClick(Sender: TObject);
-begin
-  ShowSubstrateStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSubstrateStudioClick(Sender: TObject);
-begin
-  ShowSubstrateStudioDialog;
-end;
-
-
-
-
-
 procedure TDesignFrame.ShowFireGrid2DDialog;
 var
   Dlg: TFireGrid2DForm;
@@ -62377,16 +56400,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonFireGrid2DClick(Sender: TObject);
-begin
-  ShowFireGrid2DDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemFireGrid2DClick(Sender: TObject);
-begin
-  ShowFireGrid2DDialog;
 end;
 
 procedure TDesignFrame.ShowGameplayMessengerDialog;
@@ -62406,16 +56419,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonGameplayMessengerClick(Sender: TObject);
-begin
-  ShowGameplayMessengerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGameplayMessengerClick(Sender: TObject);
-begin
-  ShowGameplayMessengerDialog;
-end;
-
 procedure TDesignFrame.ShowOctahedralImpostorDialog;
 var
   Dlg: TOctahedralImpostorForm;
@@ -62431,16 +56434,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonOctahedralImpostorClick(Sender: TObject);
-begin
-  ShowOctahedralImpostorDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemOctahedralImpostorClick(Sender: TObject);
-begin
-  ShowOctahedralImpostorDialog;
 end;
 
 procedure TDesignFrame.ShowPoseSnapshotDialog;
@@ -62460,16 +56453,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonPoseSnapshotClick(Sender: TObject);
-begin
-  ShowPoseSnapshotDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPoseSnapshotClick(Sender: TObject);
-begin
-  ShowPoseSnapshotDialog;
-end;
-
 procedure TDesignFrame.ShowMacroRecorderDialog;
 var
   Dlg: TMacroRecorderForm;
@@ -62487,20 +56470,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonMacroRecorderClick(Sender: TObject);
-begin
-  ShowMacroRecorderDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMacroRecorderClick(Sender: TObject);
-begin
-  ShowMacroRecorderDialog;
-end;
-
-
-
-
-
 procedure TDesignFrame.ShowGravityFieldDialog;
 var
   Dlg: TGravityFieldForm;
@@ -62516,16 +56485,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonGravityFieldClick(Sender: TObject);
-begin
-  ShowGravityFieldDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGravityFieldClick(Sender: TObject);
-begin
-  ShowGravityFieldDialog;
 end;
 
 procedure TDesignFrame.ShowCloudShadowsDialog;
@@ -62545,19 +56504,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonCloudShadowsClick(Sender: TObject);
-begin
-  ShowCloudShadowsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemCloudShadowsClick(Sender: TObject);
-begin
-  ShowCloudShadowsDialog;
-end;
-
-
-
-
 procedure TDesignFrame.ShowPrefabDiffMergeDialog;
 var
   Dlg: TPrefabDiffMergeForm;
@@ -62573,16 +56519,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonPrefabDiffMergeClick(Sender: TObject);
-begin
-  ShowPrefabDiffMergeDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPrefabDiffMergeClick(Sender: TObject);
-begin
-  ShowPrefabDiffMergeDialog;
 end;
 
 procedure TDesignFrame.ShowBallisticStudioDialog;
@@ -62602,16 +56538,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonBallisticStudioClick(Sender: TObject);
-begin
-  ShowBallisticStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemBallisticStudioClick(Sender: TObject);
-begin
-  ShowBallisticStudioDialog;
-end;
-
 procedure TDesignFrame.ShowAcousticSpaceDialog;
 var
   Dlg: TAcousticSpaceForm;
@@ -62628,23 +56554,6 @@ begin
     FreeAndNil(Dlg);
   end;
 end;
-
-procedure TDesignFrame.ButtonAcousticSpaceClick(Sender: TObject);
-begin
-  ShowAcousticSpaceDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAcousticSpaceClick(Sender: TObject);
-begin
-  ShowAcousticSpaceDialog;
-end;
-
-
-
-
-
-
-
 
 procedure TDesignFrame.ShowBudgetTreemapDialog;
 var
@@ -62663,25 +56572,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonBudgetTreemapClick(Sender: TObject);
-begin
-  ShowBudgetTreemapDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemBudgetTreemapClick(Sender: TObject);
-begin
-  ShowBudgetTreemapDialog;
-end;
-
-
-
-
-
-
-
-
-
-
 procedure TDesignFrame.ShowLodInstancingDialog;
 var
   Dlg: TLodInstancingForm;
@@ -62699,25 +56589,6 @@ begin
   end;
 end;
 
-procedure TDesignFrame.ButtonLodInstancingClick(Sender: TObject);
-begin
-  ShowLodInstancingDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLodInstancingClick(Sender: TObject);
-begin
-  ShowLodInstancingDialog;
-end;
-
-
-
-
-
-
-
-
-
-
 procedure TDesignFrame.ShowShaderComplexityDialog;
 var
   Dlg: TShaderComplexityForm;
@@ -62733,16 +56604,6 @@ begin
   finally
     FreeAndNil(Dlg);
   end;
-end;
-
-procedure TDesignFrame.ButtonShaderComplexityClick(Sender: TObject);
-begin
-  ShowShaderComplexityDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemShaderComplexityClick(Sender: TObject);
-begin
-  ShowShaderComplexityDialog;
 end;
 
 function TDesignFrame.FindOpenNonModalStudio(const AStudioId: String): TForm;
@@ -62797,6 +56658,23 @@ begin
     TDockableWorkspaceManager.SharedWorkspace.CloseTab(TForm(Sender).HelpKeyword, True);
   if FDesignRoot <> nil then
     UpdateDesign;
+end;
+
+function TDesignFrame.CanCreateNonModalStudio(const AStudioId: String): Boolean;
+var
+  ExistingFrm: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit(False);
+  ExistingFrm := FindOpenNonModalStudio(AStudioId);
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab(AStudioId);
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit(False);
+  end;
+  Result := True;
 end;
 
 procedure TDesignFrame.PresentStudioForm(const AStudioId: String; var Dlg: TForm);
@@ -62856,602 +56734,242 @@ end;
 
 procedure TDesignFrame.ShowBlueprintEditorDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('blueprint_editor') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('blueprint_editor');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('blueprint_editor');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TBlueprintEditorForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('blueprint_editor', Dlg);
 end;
 
-procedure TDesignFrame.ButtonBlueprintEditorClick(Sender: TObject);
-begin
-  ShowBlueprintEditorDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemBlueprintEditorClick(Sender: TObject);
-begin
-  ShowBlueprintEditorDialog;
-end;
-
 procedure TDesignFrame.ShowPcgGraphDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('pcg_graph') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('pcg_graph');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pcg_graph');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPcgGraphForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('pcg_graph', Dlg);
 end;
 
-procedure TDesignFrame.ButtonPcgGraphClick(Sender: TObject);
-begin
-  ShowPcgGraphDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPcgGraphClick(Sender: TObject);
-begin
-  ShowPcgGraphDialog;
-end;
-
 procedure TDesignFrame.ShowAnimBlueprintDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('anim_blueprint') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('anim_blueprint');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('anim_blueprint');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TAnimBlueprintForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('anim_blueprint', Dlg);
 end;
 
-procedure TDesignFrame.ButtonAnimBlueprintClick(Sender: TObject);
-begin
-  ShowAnimBlueprintDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAnimBlueprintClick(Sender: TObject);
-begin
-  ShowAnimBlueprintDialog;
-end;
-
 procedure TDesignFrame.ShowBehaviorTreeDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('behavior_tree') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('behavior_tree');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('behavior_tree');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TBehaviorTreeForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('behavior_tree', Dlg);
 end;
 
-procedure TDesignFrame.ButtonBehaviorTreeClick(Sender: TObject);
-begin
-  ShowBehaviorTreeDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemBehaviorTreeClick(Sender: TObject);
-begin
-  ShowBehaviorTreeDialog;
-end;
-
 procedure TDesignFrame.ShowNiagaraStackDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('niagara_stack') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('niagara_stack');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('niagara_stack');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TNiagaraStackForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('niagara_stack', Dlg);
 end;
 
-procedure TDesignFrame.ButtonNiagaraStackClick(Sender: TObject);
-begin
-  ShowNiagaraStackDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNiagaraStackClick(Sender: TObject);
-begin
-  ShowNiagaraStackDialog;
-end;
-
 procedure TDesignFrame.ShowWidgetAnimDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('umg_widget_anim') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('umg_widget_anim');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('umg_widget_anim');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TWidgetAnimForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('umg_widget_anim', Dlg);
 end;
 
-procedure TDesignFrame.ButtonWidgetAnimClick(Sender: TObject);
-begin
-  ShowWidgetAnimDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemWidgetAnimClick(Sender: TObject);
-begin
-  ShowWidgetAnimDialog;
-end;
-
 procedure TDesignFrame.ShowIkRetargeterDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('ik_retargeter') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('ik_retargeter');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('ik_retargeter');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TIkRetargeterForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('ik_retargeter', Dlg);
 end;
 
-procedure TDesignFrame.ButtonIkRetargeterClick(Sender: TObject);
-begin
-  ShowIkRetargeterDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemIkRetargeterClick(Sender: TObject);
-begin
-  ShowIkRetargeterDialog;
-end;
-
 procedure TDesignFrame.ShowPhysicsAssetDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('physics_asset_phat') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('physics_asset_phat');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('physics_asset_phat');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPhysicsAssetForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('physics_asset_phat', Dlg);
 end;
 
-procedure TDesignFrame.ButtonPhysicsAssetClick(Sender: TObject);
-begin
-  ShowPhysicsAssetDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPhysicsAssetClick(Sender: TObject);
-begin
-  ShowPhysicsAssetDialog;
-end;
-
 procedure TDesignFrame.ShowUvEditorDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('uv_editor') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('uv_editor');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('uv_editor');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TUvEditorForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('uv_editor', Dlg);
 end;
 
-procedure TDesignFrame.ButtonUvEditorClick(Sender: TObject);
-begin
-  ShowUvEditorDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemUvEditorClick(Sender: TObject);
-begin
-  ShowUvEditorDialog;
-end;
-
 procedure TDesignFrame.ShowLevelInstanceDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('level_instance_ofpa') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('level_instance_ofpa');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('level_instance_ofpa');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TLevelInstanceForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('level_instance_ofpa', Dlg);
 end;
 
-procedure TDesignFrame.ButtonLevelInstanceClick(Sender: TObject);
-begin
-  ShowLevelInstanceDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLevelInstanceClick(Sender: TObject);
-begin
-  ShowLevelInstanceDialog;
-end;
-
 procedure TDesignFrame.ShowMaterialInstanceDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('material_instance') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('material_instance');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('material_instance');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMaterialInstanceForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('material_instance', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMaterialInstanceClick(Sender: TObject);
-begin
-  ShowMaterialInstanceDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMaterialInstanceClick(Sender: TObject);
-begin
-  ShowMaterialInstanceDialog;
-end;
-
 procedure TDesignFrame.ShowMeshEditorDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('static_skeletal_mesh_editor') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('static_skeletal_mesh_editor');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('static_skeletal_mesh_editor');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMeshEditorForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('static_skeletal_mesh_editor', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMeshEditorClick(Sender: TObject);
-begin
-  ShowMeshEditorDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMeshEditorClick(Sender: TObject);
-begin
-  ShowMeshEditorDialog;
-end;
-
 procedure TDesignFrame.ShowRecastNavMeshDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('recast_navmesh') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('recast_navmesh');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('recast_navmesh');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TRecastNavMeshForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('recast_navmesh', Dlg);
 end;
 
-procedure TDesignFrame.ButtonRecastNavMeshClick(Sender: TObject);
-begin
-  ShowRecastNavMeshDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRecastNavMeshClick(Sender: TObject);
-begin
-  ShowRecastNavMeshDialog;
-end;
-
 procedure TDesignFrame.ShowLandscapeLayersDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('landscape_layers_splines') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('landscape_layers_splines');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('landscape_layers_splines');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TLandscapeLayersForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('landscape_layers_splines', Dlg);
 end;
 
-procedure TDesignFrame.ButtonLandscapeLayersClick(Sender: TObject);
-begin
-  ShowLandscapeLayersDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLandscapeLayersClick(Sender: TObject);
-begin
-  ShowLandscapeLayersDialog;
-end;
-
 procedure TDesignFrame.ShowBlueprintScsDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('blueprint_scs_viewport') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('blueprint_scs_viewport');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('blueprint_scs_viewport');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TBlueprintScsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('blueprint_scs_viewport', Dlg);
 end;
 
-procedure TDesignFrame.ButtonBlueprintScsClick(Sender: TObject);
-begin
-  ShowBlueprintScsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemBlueprintScsClick(Sender: TObject);
-begin
-  ShowBlueprintScsDialog;
-end;
-
 procedure TDesignFrame.ShowVertexPaintDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('mesh_vertex_paint') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('mesh_vertex_paint');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('mesh_vertex_paint');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TVertexPaintForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('mesh_vertex_paint', Dlg);
 end;
 
-procedure TDesignFrame.ButtonVertexPaintClick(Sender: TObject);
-begin
-  ShowVertexPaintDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemVertexPaintClick(Sender: TObject);
-begin
-  ShowVertexPaintDialog;
-end;
-
 procedure TDesignFrame.ShowTakeRecorderDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('take_recorder_livelink') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('take_recorder_livelink');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('take_recorder_livelink');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TTakeRecorderForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('take_recorder_livelink', Dlg);
 end;
 
-procedure TDesignFrame.ButtonTakeRecorderClick(Sender: TObject);
-begin
-  ShowTakeRecorderDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTakeRecorderClick(Sender: TObject);
-begin
-  ShowTakeRecorderDialog;
-end;
-
 procedure TDesignFrame.ShowInterchangeDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('interchange_pipeline') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('interchange_pipeline');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('interchange_pipeline');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TInterchangeForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('interchange_pipeline', Dlg);
 end;
 
-procedure TDesignFrame.ButtonInterchangeClick(Sender: TObject);
-begin
-  ShowInterchangeDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemInterchangeClick(Sender: TObject);
-begin
-  ShowInterchangeDialog;
-end;
-
 procedure TDesignFrame.ShowLightmassBakerDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('lightmass_baker') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('lightmass_baker');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('lightmass_baker');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TLightmassBakerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('lightmass_baker', Dlg);
 end;
 
-procedure TDesignFrame.ButtonLightmassBakerClick(Sender: TObject);
-begin
-  ShowLightmassBakerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLightmassBakerClick(Sender: TObject);
-begin
-  ShowLightmassBakerDialog;
-end;
-
 procedure TDesignFrame.ShowRemoteControlDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('remote_control_preset') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('remote_control_preset');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('remote_control_preset');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TRemoteControlForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback,
     @SequencerRefreshViewportCallback);
   PresentStudioForm('remote_control_preset', Dlg);
-end;
-
-procedure TDesignFrame.ButtonRemoteControlClick(Sender: TObject);
-begin
-  ShowRemoteControlDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRemoteControlClick(Sender: TObject);
-begin
-  ShowRemoteControlDialog;
 end;
 
 procedure TDesignFrame.ShowDockableWorkspaceDialog;
@@ -63472,145 +56990,55 @@ begin
   PresentStudioForm('dockable_workspace', Dlg);
 end;
 
-procedure TDesignFrame.ButtonDockableWorkspaceClick(Sender: TObject);
-begin
-  ShowDockableWorkspaceDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDockableWorkspaceClick(Sender: TObject);
-begin
-  ShowDockableWorkspaceDialog;
-end;
-
 procedure TDesignFrame.ShowSubEditorViewportDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('subeditor_3d_viewports') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('subeditor_3d_viewports');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('subeditor_3d_viewports');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TSubEditorViewportForm.CreateStudio(Self, FDesignRoot, DesignOwner);
   PresentStudioForm('subeditor_3d_viewports', Dlg);
 end;
 
-procedure TDesignFrame.ButtonSubEditorViewportClick(Sender: TObject);
-begin
-  ShowSubEditorViewportDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSubEditorViewportClick(Sender: TObject);
-begin
-  ShowSubEditorViewportDialog;
-end;
-
 procedure TDesignFrame.ShowGltfSkinBindingDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('gltf_skin_binding') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('gltf_skin_binding');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('gltf_skin_binding');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TGltfSkinBindingForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('gltf_skin_binding', Dlg);
 end;
 
-procedure TDesignFrame.ButtonGltfSkinBindingClick(Sender: TObject);
-begin
-  ShowGltfSkinBindingDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGltfSkinBindingClick(Sender: TObject);
-begin
-  ShowGltfSkinBindingDialog;
-end;
-
 procedure TDesignFrame.ShowX3DMeshBufferBindingDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('x3d_mesh_buffer_binding') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('x3d_mesh_buffer_binding');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('x3d_mesh_buffer_binding');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TX3DMeshBufferBindingForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('x3d_mesh_buffer_binding', Dlg);
 end;
 
-procedure TDesignFrame.ButtonX3DMeshBufferBindingClick(Sender: TObject);
-begin
-  ShowX3DMeshBufferBindingDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemX3DMeshBufferBindingClick(Sender: TObject);
-begin
-  ShowX3DMeshBufferBindingDialog;
-end;
-
 procedure TDesignFrame.ShowGlslEffectCodegenDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('glsl_effect_codegen') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('glsl_effect_codegen');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('glsl_effect_codegen');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TGlslEffectCodegenForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('glsl_effect_codegen', Dlg);
 end;
 
-procedure TDesignFrame.ButtonGlslEffectCodegenClick(Sender: TObject);
-begin
-  ShowGlslEffectCodegenDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGlslEffectCodegenClick(Sender: TObject);
-begin
-  ShowGlslEffectCodegenDialog;
-end;
-
 procedure TDesignFrame.ShowPieLiveGraphDebuggerDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('pie_live_graph_debugger') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('pie_live_graph_debugger');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pie_live_graph_debugger');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPieLiveGraphDebuggerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('pie_live_graph_debugger', Dlg);
@@ -63621,67 +57049,26 @@ begin
   ShowPieLiveGraphDebuggerDialog;
 end;
 
-procedure TDesignFrame.MenuTreeViewItemPieLiveGraphDebuggerClick(Sender: TObject);
-begin
-  ShowPieLiveGraphDebuggerDialog;
-end;
-
 procedure TDesignFrame.ShowGpuInstancedBatchesDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('gpu_instanced_batches') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('gpu_instanced_batches');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('gpu_instanced_batches');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TGpuInstancedBatchesForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('gpu_instanced_batches', Dlg);
 end;
 
-procedure TDesignFrame.ButtonGpuInstancedBatchesClick(Sender: TObject);
-begin
-  ShowGpuInstancedBatchesDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGpuInstancedBatchesClick(Sender: TObject);
-begin
-  ShowGpuInstancedBatchesDialog;
-end;
-
 procedure TDesignFrame.ShowGpuNiagaraRendererDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('gpu_niagara_renderer') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('gpu_niagara_renderer');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('gpu_niagara_renderer');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TGpuNiagaraRendererForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('gpu_niagara_renderer', Dlg);
-end;
-
-procedure TDesignFrame.ButtonGpuNiagaraRendererClick(Sender: TObject);
-begin
-  ShowGpuNiagaraRendererDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGpuNiagaraRendererClick(Sender: TObject);
-begin
-  ShowGpuNiagaraRendererDialog;
 end;
 
 procedure TDesignFrame.ShowAssetReferenceViewerDialog;
@@ -63705,2653 +57092,1005 @@ begin
   PresentStudioForm('asset_reference_viewer', Dlg);
 end;
 
-procedure TDesignFrame.ButtonAssetReferenceViewerClick(Sender: TObject);
-begin
-  ShowAssetReferenceViewerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAssetReferenceViewerClick(Sender: TObject);
-begin
-  ShowAssetReferenceViewerDialog;
-end;
-
 procedure TDesignFrame.ShowRhiComputeBridgeDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('rhi_compute_bridge') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('rhi_compute_bridge');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('rhi_compute_bridge');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TRhiComputeBridgeForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('rhi_compute_bridge', Dlg);
 end;
 
-procedure TDesignFrame.ButtonRhiComputeBridgeClick(Sender: TObject);
-begin
-  ShowRhiComputeBridgeDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRhiComputeBridgeClick(Sender: TObject);
-begin
-  ShowRhiComputeBridgeDialog;
-end;
-
 procedure TDesignFrame.ShowMovieRenderQueueDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('movie_render_queue') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('movie_render_queue');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('movie_render_queue');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMovieRenderQueueForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('movie_render_queue', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMovieRenderQueueClick(Sender: TObject);
-begin
-  ShowMovieRenderQueueDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMovieRenderQueueClick(Sender: TObject);
-begin
-  ShowMovieRenderQueueDialog;
-end;
-
 procedure TDesignFrame.ShowVirtualShadowMapsDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('virtual_shadow_maps') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('virtual_shadow_maps');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('virtual_shadow_maps');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TVirtualShadowMapsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('virtual_shadow_maps', Dlg);
 end;
 
-procedure TDesignFrame.ButtonVirtualShadowMapsClick(Sender: TObject);
-begin
-  ShowVirtualShadowMapsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemVirtualShadowMapsClick(Sender: TObject);
-begin
-  ShowVirtualShadowMapsDialog;
-end;
-
 procedure TDesignFrame.ShowPcgBiomeCoreDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('pcg_biome_core') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('pcg_biome_core');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pcg_biome_core');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPcgBiomeCoreForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('pcg_biome_core', Dlg);
 end;
 
-procedure TDesignFrame.ButtonPcgBiomeCoreClick(Sender: TObject);
-begin
-  ShowPcgBiomeCoreDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPcgBiomeCoreClick(Sender: TObject);
-begin
-  ShowPcgBiomeCoreDialog;
-end;
-
 procedure TDesignFrame.ShowChaosVisualDebuggerDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('chaos_visual_debugger') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('chaos_visual_debugger');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('chaos_visual_debugger');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TChaosVisualDebuggerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('chaos_visual_debugger', Dlg);
 end;
 
-procedure TDesignFrame.ButtonChaosVisualDebuggerClick(Sender: TObject);
-begin
-  ShowChaosVisualDebuggerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemChaosVisualDebuggerClick(Sender: TObject);
-begin
-  ShowChaosVisualDebuggerDialog;
-end;
-
 procedure TDesignFrame.ShowMetaHumanRigLogicDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('metahuman_riglogic') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('metahuman_riglogic');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('metahuman_riglogic');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMetaHumanRigLogicForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('metahuman_riglogic', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMetaHumanRigLogicClick(Sender: TObject);
-begin
-  ShowMetaHumanRigLogicDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMetaHumanRigLogicClick(Sender: TObject);
-begin
-  ShowMetaHumanRigLogicDialog;
-end;
-
 procedure TDesignFrame.ShowModularControlRigDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('modular_control_rig') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('modular_control_rig');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('modular_control_rig');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TModularControlRigForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('modular_control_rig', Dlg);
 end;
 
-procedure TDesignFrame.ButtonModularControlRigClick(Sender: TObject);
-begin
-  ShowModularControlRigDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemModularControlRigClick(Sender: TObject);
-begin
-  ShowModularControlRigDialog;
-end;
-
 procedure TDesignFrame.ShowGameplayCameraSystemDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('gameplay_camera_system') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('gameplay_camera_system');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('gameplay_camera_system');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TGameplayCameraSystemForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('gameplay_camera_system', Dlg);
 end;
 
-procedure TDesignFrame.ButtonGameplayCameraSystemClick(Sender: TObject);
-begin
-  ShowGameplayCameraSystemDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGameplayCameraSystemClick(Sender: TObject);
-begin
-  ShowGameplayCameraSystemDialog;
-end;
-
 procedure TDesignFrame.ShowZenDdcIoStoreDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('zen_ddc_iostore') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('zen_ddc_iostore');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('zen_ddc_iostore');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TZenDdcIoStoreForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('zen_ddc_iostore', Dlg);
 end;
 
-procedure TDesignFrame.ButtonZenDdcIoStoreClick(Sender: TObject);
-begin
-  ShowZenDdcIoStoreDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemZenDdcIoStoreClick(Sender: TObject);
-begin
-  ShowZenDdcIoStoreDialog;
-end;
-
 procedure TDesignFrame.ShowPixelStreaming2Dialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('pixel_streaming_2') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('pixel_streaming_2');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pixel_streaming_2');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPixelStreaming2Form.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('pixel_streaming_2', Dlg);
 end;
 
-procedure TDesignFrame.ButtonPixelStreaming2Click(Sender: TObject);
-begin
-  ShowPixelStreaming2Dialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPixelStreaming2Click(Sender: TObject);
-begin
-  ShowPixelStreaming2Dialog;
-end;
-
 procedure TDesignFrame.ShowFunctionalTestFrontendDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('functional_test_frontend') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('functional_test_frontend');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('functional_test_frontend');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TFunctionalTestFrontendForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('functional_test_frontend', Dlg);
 end;
 
-procedure TDesignFrame.ButtonFunctionalTestFrontendClick(Sender: TObject);
-begin
-  ShowFunctionalTestFrontendDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemFunctionalTestFrontendClick(Sender: TObject);
-begin
-  ShowFunctionalTestFrontendDialog;
-end;
-
 procedure TDesignFrame.ShowDataflowFractureDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('dataflow_fracture_graph') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('dataflow_fracture_graph');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('dataflow_fracture_graph');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TDataflowFractureForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('dataflow_fracture_graph', Dlg);
 end;
 
-procedure TDesignFrame.ButtonDataflowFractureClick(Sender: TObject);
-begin
-  ShowDataflowFractureDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDataflowFractureClick(Sender: TObject);
-begin
-  ShowDataflowFractureDialog;
-end;
-
 procedure TDesignFrame.ShowChaosClothPanelDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('chaos_cloth_panel_dataflow') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('chaos_cloth_panel_dataflow');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('chaos_cloth_panel_dataflow');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TChaosClothPanelForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('chaos_cloth_panel_dataflow', Dlg);
 end;
 
-procedure TDesignFrame.ButtonChaosClothPanelClick(Sender: TObject);
-begin
-  ShowChaosClothPanelDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemChaosClothPanelClick(Sender: TObject);
-begin
-  ShowChaosClothPanelDialog;
-end;
-
 procedure TDesignFrame.ShowNaniteTessellationDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('nanite_tessellation_displacement') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('nanite_tessellation_displacement');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('nanite_tessellation_displacement');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TNaniteTessellationForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('nanite_tessellation_displacement', Dlg);
 end;
 
-procedure TDesignFrame.ButtonNaniteTessellationClick(Sender: TObject);
-begin
-  ShowNaniteTessellationDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNaniteTessellationClick(Sender: TObject);
-begin
-  ShowNaniteTessellationDialog;
-end;
-
 procedure TDesignFrame.ShowHeterogeneousVolumesDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('local_fog_heterogeneous_volumes') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('local_fog_heterogeneous_volumes');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('local_fog_heterogeneous_volumes');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := THeterogeneousVolumesForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('local_fog_heterogeneous_volumes', Dlg);
 end;
 
-procedure TDesignFrame.ButtonHeterogeneousVolumesClick(Sender: TObject);
-begin
-  ShowHeterogeneousVolumesDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemHeterogeneousVolumesClick(Sender: TObject);
-begin
-  ShowHeterogeneousVolumesDialog;
-end;
-
 procedure TDesignFrame.ShowSkeletalDeformerMlDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('skeletal_deformer_ml_nni') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('skeletal_deformer_ml_nni');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('skeletal_deformer_ml_nni');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TSkeletalDeformerMlForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('skeletal_deformer_ml_nni', Dlg);
 end;
 
-procedure TDesignFrame.ButtonSkeletalDeformerMlClick(Sender: TObject);
-begin
-  ShowSkeletalDeformerMlDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSkeletalDeformerMlClick(Sender: TObject);
-begin
-  ShowSkeletalDeformerMlDialog;
-end;
-
 procedure TDesignFrame.ShowNDisplayIcvfxDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('ndisplay_icvfx_stage') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('ndisplay_icvfx_stage');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('ndisplay_icvfx_stage');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TNDisplayIcvfxForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('ndisplay_icvfx_stage', Dlg);
 end;
 
-procedure TDesignFrame.ButtonNDisplayIcvfxClick(Sender: TObject);
-begin
-  ShowNDisplayIcvfxDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNDisplayIcvfxClick(Sender: TObject);
-begin
-  ShowNDisplayIcvfxDialog;
-end;
-
 procedure TDesignFrame.ShowDmxLightingConsoleDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('dmx_lighting_console') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('dmx_lighting_console');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('dmx_lighting_console');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TDmxLightingConsoleForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('dmx_lighting_console', Dlg);
 end;
 
-procedure TDesignFrame.ButtonDmxLightingConsoleClick(Sender: TObject);
-begin
-  ShowDmxLightingConsoleDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDmxLightingConsoleClick(Sender: TObject);
-begin
-  ShowDmxLightingConsoleDialog;
-end;
-
 procedure TDesignFrame.ShowZoneGraphSmartObjectsDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('mass_smartobject_zonegraph') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('mass_smartobject_zonegraph');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('mass_smartobject_zonegraph');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TZoneGraphSmartObjectsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('mass_smartobject_zonegraph', Dlg);
 end;
 
-procedure TDesignFrame.ButtonZoneGraphSmartObjectsClick(Sender: TObject);
-begin
-  ShowZoneGraphSmartObjectsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemZoneGraphSmartObjectsClick(Sender: TObject);
-begin
-  ShowZoneGraphSmartObjectsDialog;
-end;
-
 procedure TDesignFrame.ShowWorldPartition2dGridDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('world_partition_2d_grid') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('world_partition_2d_grid');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('world_partition_2d_grid');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TWorldPartition2dGridForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('world_partition_2d_grid', Dlg);
 end;
 
-procedure TDesignFrame.ButtonWorldPartition2dGridClick(Sender: TObject);
-begin
-  ShowWorldPartition2dGridDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemWorldPartition2dGridClick(Sender: TObject);
-begin
-  ShowWorldPartition2dGridDialog;
-end;
-
 procedure TDesignFrame.ShowUnrealHordeUbaDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('unreal_horde_uba_ci') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('unreal_horde_uba_ci');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('unreal_horde_uba_ci');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TUnrealHordeUbaForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('unreal_horde_uba_ci', Dlg);
 end;
 
-procedure TDesignFrame.ButtonUnrealHordeUbaClick(Sender: TObject);
-begin
-  ShowUnrealHordeUbaDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemUnrealHordeUbaClick(Sender: TObject);
-begin
-  ShowUnrealHordeUbaDialog;
-end;
-
 procedure TDesignFrame.ShowUsdStageLayerDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('usd_stage_layer_composer') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('usd_stage_layer_composer');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('usd_stage_layer_composer');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TUsdStageLayerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('usd_stage_layer_composer', Dlg);
 end;
 
-procedure TDesignFrame.ButtonUsdStageLayerClick(Sender: TObject);
-begin
-  ShowUsdStageLayerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemUsdStageLayerClick(Sender: TObject);
-begin
-  ShowUsdStageLayerDialog;
-end;
-
 procedure TDesignFrame.ShowComposurePlateDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('composure_cg_plate_compositor') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('composure_cg_plate_compositor');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('composure_cg_plate_compositor');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TComposurePlateForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('composure_cg_plate_compositor', Dlg);
 end;
 
-procedure TDesignFrame.ButtonComposurePlateClick(Sender: TObject);
-begin
-  ShowComposurePlateDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemComposurePlateClick(Sender: TObject);
-begin
-  ShowComposurePlateDialog;
-end;
-
 procedure TDesignFrame.ShowMotionDesignClonerDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('motion_design_cloner_effectors') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('motion_design_cloner_effectors');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('motion_design_cloner_effectors');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMotionDesignClonerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('motion_design_cloner_effectors', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMotionDesignClonerClick(Sender: TObject);
-begin
-  ShowMotionDesignClonerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMotionDesignClonerClick(Sender: TObject);
-begin
-  ShowMotionDesignClonerDialog;
-end;
-
 procedure TDesignFrame.ShowChaosModularVehicleDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('chaos_modular_vehicle_sim') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('chaos_modular_vehicle_sim');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('chaos_modular_vehicle_sim');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TChaosModularVehicleForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('chaos_modular_vehicle_sim', Dlg);
 end;
 
-procedure TDesignFrame.ButtonChaosModularVehicleClick(Sender: TObject);
-begin
-  ShowChaosModularVehicleDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemChaosModularVehicleClick(Sender: TObject);
-begin
-  ShowChaosModularVehicleDialog;
-end;
-
 procedure TDesignFrame.ShowWaterBuoyancyPontoonsDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('water_zone_jonswap_swell') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('water_zone_jonswap_swell');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('water_zone_jonswap_swell');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TWaterBuoyancyPontoonsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('water_zone_jonswap_swell', Dlg);
 end;
 
-procedure TDesignFrame.ButtonWaterBuoyancyPontoonsClick(Sender: TObject);
-begin
-  ShowWaterBuoyancyPontoonsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemWaterBuoyancyPontoonsClick(Sender: TObject);
-begin
-  ShowWaterBuoyancyPontoonsDialog;
-end;
-
 procedure TDesignFrame.ShowNiagaraFluidsGrid3dDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('niagara_fluids_flip_grid3d') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('niagara_fluids_flip_grid3d');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('niagara_fluids_flip_grid3d');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TNiagaraFluidsGrid3dForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('niagara_fluids_flip_grid3d', Dlg);
 end;
 
-procedure TDesignFrame.ButtonNiagaraFluidsGrid3dClick(Sender: TObject);
-begin
-  ShowNiagaraFluidsGrid3dDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNiagaraFluidsGrid3dClick(Sender: TObject);
-begin
-  ShowNiagaraFluidsGrid3dDialog;
-end;
-
 procedure TDesignFrame.ShowMassAvoidanceLodDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('mass_avoidance_navmesh_lanes') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('mass_avoidance_navmesh_lanes');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('mass_avoidance_navmesh_lanes');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMassAvoidanceLodForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('mass_avoidance_navmesh_lanes', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMassAvoidanceLodClick(Sender: TObject);
-begin
-  ShowMassAvoidanceLodDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMassAvoidanceLodClick(Sender: TObject);
-begin
-  ShowMassAvoidanceLodDialog;
-end;
-
 procedure TDesignFrame.ShowMotionWarpingWindowsDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('retargeted_root_motion_warping') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('retargeted_root_motion_warping');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('retargeted_root_motion_warping');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMotionWarpingWindowsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('retargeted_root_motion_warping', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMotionWarpingWindowsClick(Sender: TObject);
-begin
-  ShowMotionWarpingWindowsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMotionWarpingWindowsClick(Sender: TObject);
-begin
-  ShowMotionWarpingWindowsDialog;
-end;
-
 procedure TDesignFrame.ShowWidgetReflectorSlateDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('widget_reflector_slate_insights') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('widget_reflector_slate_insights');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('widget_reflector_slate_insights');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TWidgetReflectorSlateForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('widget_reflector_slate_insights', Dlg);
 end;
 
-procedure TDesignFrame.ButtonWidgetReflectorSlateClick(Sender: TObject);
-begin
-  ShowWidgetReflectorSlateDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemWidgetReflectorSlateClick(Sender: TObject);
-begin
-  ShowWidgetReflectorSlateDialog;
-end;
-
 procedure TDesignFrame.ShowZenCookOnTheFlyDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('zen_cook_on_the_fly_streaming') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('zen_cook_on_the_fly_streaming');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('zen_cook_on_the_fly_streaming');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TZenCookOnTheFlyForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('zen_cook_on_the_fly_streaming', Dlg);
 end;
 
-procedure TDesignFrame.ButtonZenCookOnTheFlyClick(Sender: TObject);
-begin
-  ShowZenCookOnTheFlyDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemZenCookOnTheFlyClick(Sender: TObject);
-begin
-  ShowZenCookOnTheFlyDialog;
-end;
-
 procedure TDesignFrame.ShowPathTracerReferenceDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('path_tracer_reference_aov') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('path_tracer_reference_aov');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('path_tracer_reference_aov');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPathTracerReferenceForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('path_tracer_reference_aov', Dlg);
 end;
 
-procedure TDesignFrame.ButtonPathTracerReferenceClick(Sender: TObject);
-begin
-  ShowPathTracerReferenceDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPathTracerReferenceClick(Sender: TObject);
-begin
-  ShowPathTracerReferenceDialog;
-end;
-
 procedure TDesignFrame.ShowLandscapeGrassWpoDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('landscape_grass_nanite_wpo') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('landscape_grass_nanite_wpo');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('landscape_grass_nanite_wpo');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TLandscapeGrassWpoForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('landscape_grass_nanite_wpo', Dlg);
 end;
 
-procedure TDesignFrame.ButtonLandscapeGrassWpoClick(Sender: TObject);
-begin
-  ShowLandscapeGrassWpoDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLandscapeGrassWpoClick(Sender: TObject);
-begin
-  ShowLandscapeGrassWpoDialog;
-end;
-
 procedure TDesignFrame.ShowRbfPoseDriverDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('skeleton_curve_morph_pose_driver') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('skeleton_curve_morph_pose_driver');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('skeleton_curve_morph_pose_driver');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TRbfPoseDriverForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('skeleton_curve_morph_pose_driver', Dlg);
 end;
 
-procedure TDesignFrame.ButtonRbfPoseDriverClick(Sender: TObject);
-begin
-  ShowRbfPoseDriverDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRbfPoseDriverClick(Sender: TObject);
-begin
-  ShowRbfPoseDriverDialog;
-end;
-
 procedure TDesignFrame.ShowAudioInsightsModulationDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('audio_insights_modulation_matrix') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('audio_insights_modulation_matrix');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('audio_insights_modulation_matrix');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TAudioInsightsModulationForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('audio_insights_modulation_matrix', Dlg);
 end;
 
-procedure TDesignFrame.ButtonAudioInsightsModulationClick(Sender: TObject);
-begin
-  ShowAudioInsightsModulationDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAudioInsightsModulationClick(Sender: TObject);
-begin
-  ShowAudioInsightsModulationDialog;
-end;
-
 procedure TDesignFrame.ShowNavMeshInvokerPoolDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('smart_navmesh_invoker_octree') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('smart_navmesh_invoker_octree');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('smart_navmesh_invoker_octree');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TNavMeshInvokerPoolForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('smart_navmesh_invoker_octree', Dlg);
 end;
 
-procedure TDesignFrame.ButtonNavMeshInvokerPoolClick(Sender: TObject);
-begin
-  ShowNavMeshInvokerPoolDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNavMeshInvokerPoolClick(Sender: TObject);
-begin
-  ShowNavMeshInvokerPoolDialog;
-end;
-
 procedure TDesignFrame.ShowDataValidationGateDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('data_validation_changelist_gate') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('data_validation_changelist_gate');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('data_validation_changelist_gate');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TDataValidationGateForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('data_validation_changelist_gate', Dlg);
 end;
 
-procedure TDesignFrame.ButtonDataValidationGateClick(Sender: TObject);
-begin
-  ShowDataValidationGateDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDataValidationGateClick(Sender: TObject);
-begin
-  ShowDataValidationGateDialog;
-end;
-
 procedure TDesignFrame.ShowPcgSubdivisionGrammarDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('pcg_surface_grammar_subdivision') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('pcg_surface_grammar_subdivision');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pcg_surface_grammar_subdivision');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPcgSubdivisionGrammarForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('pcg_surface_grammar_subdivision', Dlg);
 end;
 
-procedure TDesignFrame.ButtonPcgSubdivisionGrammarClick(Sender: TObject);
-begin
-  ShowPcgSubdivisionGrammarDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPcgSubdivisionGrammarClick(Sender: TObject);
-begin
-  ShowPcgSubdivisionGrammarDialog;
-end;
-
 procedure TDesignFrame.ShowSequencerTimeWarpLayersDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('sequencer_anim_layer_timewarp') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('sequencer_anim_layer_timewarp');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('sequencer_anim_layer_timewarp');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TSequencerTimeWarpLayersForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('sequencer_anim_layer_timewarp', Dlg);
 end;
 
-procedure TDesignFrame.ButtonSequencerTimeWarpLayersClick(Sender: TObject);
-begin
-  ShowSequencerTimeWarpLayersDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSequencerTimeWarpLayersClick(Sender: TObject);
-begin
-  ShowSequencerTimeWarpLayersDialog;
-end;
-
 procedure TDesignFrame.ShowLumenCardAtlasDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('lumen_card_capture_radiosity_inspector') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('lumen_card_capture_radiosity_inspector');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('lumen_card_capture_radiosity_inspector');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TLumenCardAtlasForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('lumen_card_capture_radiosity_inspector', Dlg);
 end;
 
-procedure TDesignFrame.ButtonLumenCardAtlasClick(Sender: TObject);
-begin
-  ShowLumenCardAtlasDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLumenCardAtlasClick(Sender: TObject);
-begin
-  ShowLumenCardAtlasDialog;
-end;
-
 procedure TDesignFrame.ShowMemoryInsightsLlmDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('memory_insights_llm_alloc_tracker') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('memory_insights_llm_alloc_tracker');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('memory_insights_llm_alloc_tracker');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMemoryInsightsLlmForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('memory_insights_llm_alloc_tracker', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMemoryInsightsLlmClick(Sender: TObject);
-begin
-  ShowMemoryInsightsLlmDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMemoryInsightsLlmClick(Sender: TObject);
-begin
-  ShowMemoryInsightsLlmDialog;
-end;
-
 procedure TDesignFrame.ShowSvtVirtualTexturePoolDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('virtual_texture_streaming_mip_pool') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('virtual_texture_streaming_mip_pool');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('virtual_texture_streaming_mip_pool');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TSvtVirtualTexturePoolForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('virtual_texture_streaming_mip_pool', Dlg);
 end;
 
-procedure TDesignFrame.ButtonSvtVirtualTexturePoolClick(Sender: TObject);
-begin
-  ShowSvtVirtualTexturePoolDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSvtVirtualTexturePoolClick(Sender: TObject);
-begin
-  ShowSvtVirtualTexturePoolDialog;
-end;
-
 procedure TDesignFrame.ShowChaosCachePlayerDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('chaos_destruction_cache_player') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('chaos_destruction_cache_player');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('chaos_destruction_cache_player');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TChaosCachePlayerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('chaos_destruction_cache_player', Dlg);
 end;
 
-procedure TDesignFrame.ButtonChaosCachePlayerClick(Sender: TObject);
-begin
-  ShowChaosCachePlayerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemChaosCachePlayerClick(Sender: TObject);
-begin
-  ShowChaosCachePlayerDialog;
-end;
-
 procedure TDesignFrame.ShowNaniteSkeletalSkinningDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('nanite_skeletal_mesh_skinning') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('nanite_skeletal_mesh_skinning');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('nanite_skeletal_mesh_skinning');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TNaniteSkeletalSkinningForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('nanite_skeletal_mesh_skinning', Dlg);
 end;
 
-procedure TDesignFrame.ButtonNaniteSkeletalSkinningClick(Sender: TObject);
-begin
-  ShowNaniteSkeletalSkinningDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNaniteSkeletalSkinningClick(Sender: TObject);
-begin
-  ShowNaniteSkeletalSkinningDialog;
-end;
-
 procedure TDesignFrame.ShowPsoPrecacheBundlingDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('pso_precache_shader_bundling') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('pso_precache_shader_bundling');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pso_precache_shader_bundling');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPsoPrecacheBundlingForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('pso_precache_shader_bundling', Dlg);
 end;
 
-procedure TDesignFrame.ButtonPsoPrecacheBundlingClick(Sender: TObject);
-begin
-  ShowPsoPrecacheBundlingDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPsoPrecacheBundlingClick(Sender: TObject);
-begin
-  ShowPsoPrecacheBundlingDialog;
-end;
-
 procedure TDesignFrame.ShowInstancedStructBagDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('instanced_struct_property_bag') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('instanced_struct_property_bag');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('instanced_struct_property_bag');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TInstancedStructBagForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('instanced_struct_property_bag', Dlg);
 end;
 
-procedure TDesignFrame.ButtonInstancedStructBagClick(Sender: TObject);
-begin
-  ShowInstancedStructBagDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemInstancedStructBagClick(Sender: TObject);
-begin
-  ShowInstancedStructBagDialog;
-end;
-
 procedure TDesignFrame.ShowModelingCageBakerDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('modeling_cage_attribute_baker') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('modeling_cage_attribute_baker');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('modeling_cage_attribute_baker');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TModelingCageBakerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('modeling_cage_attribute_baker', Dlg);
 end;
 
-procedure TDesignFrame.ButtonModelingCageBakerClick(Sender: TObject);
-begin
-  ShowModelingCageBakerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemModelingCageBakerClick(Sender: TObject);
-begin
-  ShowModelingCageBakerDialog;
-end;
-
 procedure TDesignFrame.ShowAnimNextScheduleDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('animnext_parallel_pose_schedule') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('animnext_parallel_pose_schedule');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('animnext_parallel_pose_schedule');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TAnimNextScheduleForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('animnext_parallel_pose_schedule', Dlg);
 end;
 
-procedure TDesignFrame.ButtonAnimNextScheduleClick(Sender: TObject);
-begin
-  ShowAnimNextScheduleDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAnimNextScheduleClick(Sender: TObject);
-begin
-  ShowAnimNextScheduleDialog;
-end;
-
 procedure TDesignFrame.ShowColorCorrectRegionsDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('color_correct_regions_cdl') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('color_correct_regions_cdl');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('color_correct_regions_cdl');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TColorCorrectRegionsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('color_correct_regions_cdl', Dlg);
 end;
 
-procedure TDesignFrame.ButtonColorCorrectRegionsClick(Sender: TObject);
-begin
-  ShowColorCorrectRegionsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemColorCorrectRegionsClick(Sender: TObject);
-begin
-  ShowColorCorrectRegionsDialog;
-end;
-
 procedure TDesignFrame.ShowElectraImgMediaExrDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('electra_imgmedia_exr_streamer') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('electra_imgmedia_exr_streamer');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('electra_imgmedia_exr_streamer');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TElectraImgMediaExrForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('electra_imgmedia_exr_streamer', Dlg);
 end;
 
-procedure TDesignFrame.ButtonElectraImgMediaExrClick(Sender: TObject);
-begin
-  ShowElectraImgMediaExrDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemElectraImgMediaExrClick(Sender: TObject);
-begin
-  ShowElectraImgMediaExrDialog;
-end;
-
 procedure TDesignFrame.ShowAssetAuditPakchunkDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('asset_audit_pakchunk_partitioner') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('asset_audit_pakchunk_partitioner');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('asset_audit_pakchunk_partitioner');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TAssetAuditPakchunkForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('asset_audit_pakchunk_partitioner', Dlg);
 end;
 
-procedure TDesignFrame.ButtonAssetAuditPakchunkClick(Sender: TObject);
-begin
-  ShowAssetAuditPakchunkDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAssetAuditPakchunkClick(Sender: TObject);
-begin
-  ShowAssetAuditPakchunkDialog;
-end;
-
 procedure TDesignFrame.ShowDaySequenceVaultDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('day_sequence_celestial_vault') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('day_sequence_celestial_vault');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('day_sequence_celestial_vault');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TDaySequenceVaultForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('day_sequence_celestial_vault', Dlg);
 end;
 
-procedure TDesignFrame.ButtonDaySequenceVaultClick(Sender: TObject);
-begin
-  ShowDaySequenceVaultDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDaySequenceVaultClick(Sender: TObject);
-begin
-  ShowDaySequenceVaultDialog;
-end;
-
 procedure TDesignFrame.ShowMetaHumanAnimatorSolveDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('metahuman_animator_depth_solve') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('metahuman_animator_depth_solve');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('metahuman_animator_depth_solve');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMetaHumanAnimatorSolveForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('metahuman_animator_depth_solve', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMetaHumanAnimatorSolveClick(Sender: TObject);
-begin
-  ShowMetaHumanAnimatorSolveDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMetaHumanAnimatorSolveClick(Sender: TObject);
-begin
-  ShowMetaHumanAnimatorSolveDialog;
-end;
-
 procedure TDesignFrame.ShowTextureGraphBakerDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('texture_graph_procedural_baker') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('texture_graph_procedural_baker');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('texture_graph_procedural_baker');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TTextureGraphBakerForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('texture_graph_procedural_baker', Dlg);
 end;
 
-procedure TDesignFrame.ButtonTextureGraphBakerClick(Sender: TObject);
-begin
-  ShowTextureGraphBakerDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTextureGraphBakerClick(Sender: TObject);
-begin
-  ShowTextureGraphBakerDialog;
-end;
-
 procedure TDesignFrame.ShowRewindDebuggerTraceDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('rewind_debugger_anim_trace') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('rewind_debugger_anim_trace');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('rewind_debugger_anim_trace');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TRewindDebuggerTraceForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('rewind_debugger_anim_trace', Dlg);
 end;
 
-procedure TDesignFrame.ButtonRewindDebuggerTraceClick(Sender: TObject);
-begin
-  ShowRewindDebuggerTraceDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRewindDebuggerTraceClick(Sender: TObject);
-begin
-  ShowRewindDebuggerTraceDialog;
-end;
-
 procedure TDesignFrame.ShowSwitchboardConcertDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('switchboard_multiuser_concert') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('switchboard_multiuser_concert');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('switchboard_multiuser_concert');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TSwitchboardConcertForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('switchboard_multiuser_concert', Dlg);
 end;
 
-procedure TDesignFrame.ButtonSwitchboardConcertClick(Sender: TObject);
-begin
-  ShowSwitchboardConcertDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSwitchboardConcertClick(Sender: TObject);
-begin
-  ShowSwitchboardConcertDialog;
-end;
-
 procedure TDesignFrame.ShowNetworkInsightsPushModelDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('network_insights_pushmodel_trace') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('network_insights_pushmodel_trace');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('network_insights_pushmodel_trace');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TNetworkInsightsPushModelForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('network_insights_pushmodel_trace', Dlg);
 end;
 
-procedure TDesignFrame.ButtonNetworkInsightsPushModelClick(Sender: TObject);
-begin
-  ShowNetworkInsightsPushModelDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNetworkInsightsPushModelClick(Sender: TObject);
-begin
-  ShowNetworkInsightsPushModelDialog;
-end;
-
 procedure TDesignFrame.ShowPixelInspectorRdgDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('pixel_inspector_gbuffer_rdg') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('pixel_inspector_gbuffer_rdg');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pixel_inspector_gbuffer_rdg');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPixelInspectorRdgForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('pixel_inspector_gbuffer_rdg', Dlg);
 end;
 
-procedure TDesignFrame.ButtonPixelInspectorRdgClick(Sender: TObject);
-begin
-  ShowPixelInspectorRdgDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPixelInspectorRdgClick(Sender: TObject);
-begin
-  ShowPixelInspectorRdgDialog;
-end;
-
 procedure TDesignFrame.ShowPcgGpuComputeHlslDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('pcg_gpu_compute_hlsl_spawner') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('pcg_gpu_compute_hlsl_spawner');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('pcg_gpu_compute_hlsl_spawner');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TPcgGpuComputeHlslForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('pcg_gpu_compute_hlsl_spawner', Dlg);
 end;
 
-procedure TDesignFrame.ButtonPcgGpuComputeHlslClick(Sender: TObject);
-begin
-  ShowPcgGpuComputeHlslDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemPcgGpuComputeHlslClick(Sender: TObject);
-begin
-  ShowPcgGpuComputeHlslDialog;
-end;
-
 procedure TDesignFrame.ShowMaterialAnalyzerVgprDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('material_analyzer_vgpr_occupancy') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('material_analyzer_vgpr_occupancy');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('material_analyzer_vgpr_occupancy');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMaterialAnalyzerVgprForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('material_analyzer_vgpr_occupancy', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMaterialAnalyzerVgprClick(Sender: TObject);
-begin
-  ShowMaterialAnalyzerVgprDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMaterialAnalyzerVgprClick(Sender: TObject);
-begin
-  ShowMaterialAnalyzerVgprDialog;
-end;
-
 procedure TDesignFrame.ShowProjectLauncherDlcDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('project_launcher_dlc_cook_matrix') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('project_launcher_dlc_cook_matrix');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('project_launcher_dlc_cook_matrix');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TProjectLauncherDlcForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('project_launcher_dlc_cook_matrix', Dlg);
 end;
 
-procedure TDesignFrame.ButtonProjectLauncherDlcClick(Sender: TObject);
-begin
-  ShowProjectLauncherDlcDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemProjectLauncherDlcClick(Sender: TObject);
-begin
-  ShowProjectLauncherDlcDialog;
-end;
-
 procedure TDesignFrame.ShowAnimationWarpingDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('animation_warping_stride_slope') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('animation_warping_stride_slope');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('animation_warping_stride_slope');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TAnimationWarpingForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('animation_warping_stride_slope', Dlg);
 end;
 
-procedure TDesignFrame.ButtonAnimationWarpingClick(Sender: TObject);
-begin
-  ShowAnimationWarpingDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAnimationWarpingClick(Sender: TObject);
-begin
-  ShowAnimationWarpingDialog;
-end;
-
 procedure TDesignFrame.ShowSkeletalMergeAnimSharingDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('skeletal_mesh_merge_anim_sharing') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('skeletal_mesh_merge_anim_sharing');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('skeletal_mesh_merge_anim_sharing');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TSkeletalMergeAnimSharingForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('skeletal_mesh_merge_anim_sharing', Dlg);
 end;
 
-procedure TDesignFrame.ButtonSkeletalMergeAnimSharingClick(Sender: TObject);
-begin
-  ShowSkeletalMergeAnimSharingDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSkeletalMergeAnimSharingClick(Sender: TObject);
-begin
-  ShowSkeletalMergeAnimSharingDialog;
-end;
-
 procedure TDesignFrame.ShowSubstrateGlintLutDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('substrate_glint_specular_lut') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('substrate_glint_specular_lut');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('substrate_glint_specular_lut');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TSubstrateGlintLutForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('substrate_glint_specular_lut', Dlg);
 end;
 
-procedure TDesignFrame.ButtonSubstrateGlintLutClick(Sender: TObject);
-begin
-  ShowSubstrateGlintLutDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSubstrateGlintLutClick(Sender: TObject);
-begin
-  ShowSubstrateGlintLutDialog;
-end;
-
 procedure TDesignFrame.ShowSparseVolumeTexVdbDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('sparse_volume_texture_vdb_streamer') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('sparse_volume_texture_vdb_streamer');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('sparse_volume_texture_vdb_streamer');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TSparseVolumeTexVdbForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('sparse_volume_texture_vdb_streamer', Dlg);
 end;
 
-procedure TDesignFrame.ButtonSparseVolumeTexVdbClick(Sender: TObject);
-begin
-  ShowSparseVolumeTexVdbDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSparseVolumeTexVdbClick(Sender: TObject);
-begin
-  ShowSparseVolumeTexVdbDialog;
-end;
-
 procedure TDesignFrame.ShowChaosFleshMusclesDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('chaos_flesh_muscle_fiber_dmm') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('chaos_flesh_muscle_fiber_dmm');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('chaos_flesh_muscle_fiber_dmm');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TChaosFleshMusclesForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('chaos_flesh_muscle_fiber_dmm', Dlg);
 end;
 
-procedure TDesignFrame.ButtonChaosFleshMusclesClick(Sender: TObject);
-begin
-  ShowChaosFleshMusclesDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemChaosFleshMusclesClick(Sender: TObject);
-begin
-  ShowChaosFleshMusclesDialog;
-end;
-
 procedure TDesignFrame.ShowAudioMotorSimRpmDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('audio_motor_sim_granular_rpm') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('audio_motor_sim_granular_rpm');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('audio_motor_sim_granular_rpm');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TAudioMotorSimRpmForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('audio_motor_sim_granular_rpm', Dlg);
 end;
 
-procedure TDesignFrame.ButtonAudioMotorSimRpmClick(Sender: TObject);
-begin
-  ShowAudioMotorSimRpmDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAudioMotorSimRpmClick(Sender: TObject);
-begin
-  ShowAudioMotorSimRpmDialog;
-end;
-
 procedure TDesignFrame.ShowChaosNetworkedPhysicsDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('chaos_async_networked_physics') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('chaos_async_networked_physics');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('chaos_async_networked_physics');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TChaosNetworkedPhysicsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('chaos_async_networked_physics', Dlg);
 end;
 
-procedure TDesignFrame.ButtonChaosNetworkedPhysicsClick(Sender: TObject);
-begin
-  ShowChaosNetworkedPhysicsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemChaosNetworkedPhysicsClick(Sender: TObject);
-begin
-  ShowChaosNetworkedPhysicsDialog;
-end;
-
 procedure TDesignFrame.ShowCameraLensFileFizDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('camera_calibration_ulensfile_fiz') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('camera_calibration_ulensfile_fiz');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('camera_calibration_ulensfile_fiz');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TCameraLensFileFizForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('camera_calibration_ulensfile_fiz', Dlg);
 end;
 
-procedure TDesignFrame.ButtonCameraLensFileFizClick(Sender: TObject);
-begin
-  ShowCameraLensFileFizDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemCameraLensFileFizClick(Sender: TObject);
-begin
-  ShowCameraLensFileFizDialog;
-end;
-
 procedure TDesignFrame.ShowRigVmBytecodeOptDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('rigvm_bytecode_ast_optimizer') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('rigvm_bytecode_ast_optimizer');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('rigvm_bytecode_ast_optimizer');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TRigVmBytecodeOptForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('rigvm_bytecode_ast_optimizer', Dlg);
 end;
 
-procedure TDesignFrame.ButtonRigVmBytecodeOptClick(Sender: TObject);
-begin
-  ShowRigVmBytecodeOptDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemRigVmBytecodeOptClick(Sender: TObject);
-begin
-  ShowRigVmBytecodeOptDialog;
-end;
-
 procedure TDesignFrame.ShowCsvProfilerPerfReportDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('csv_profiler_perfreport_gate') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('csv_profiler_perfreport_gate');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('csv_profiler_perfreport_gate');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TCsvProfilerPerfReportForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('csv_profiler_perfreport_gate', Dlg);
 end;
 
-procedure TDesignFrame.ButtonCsvProfilerPerfReportClick(Sender: TObject);
-begin
-  ShowCsvProfilerPerfReportDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemCsvProfilerPerfReportClick(Sender: TObject);
-begin
-  ShowCsvProfilerPerfReportDialog;
-end;
-
 procedure TDesignFrame.ShowTemporalSuperResDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('temporal_super_resolution_tsr') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('temporal_super_resolution_tsr');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('temporal_super_resolution_tsr');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TTemporalSuperResForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('temporal_super_resolution_tsr', Dlg);
 end;
 
-procedure TDesignFrame.ButtonTemporalSuperResClick(Sender: TObject);
-begin
-  ShowTemporalSuperResDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTemporalSuperResClick(Sender: TObject);
-begin
-  ShowTemporalSuperResDialog;
-end;
-
 procedure TDesignFrame.ShowFastGeoStreamingDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('fastgeo_streaming_world_partition') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('fastgeo_streaming_world_partition');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('fastgeo_streaming_world_partition');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TFastGeoStreamingForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('fastgeo_streaming_world_partition', Dlg);
 end;
 
-procedure TDesignFrame.ButtonFastGeoStreamingClick(Sender: TObject);
-begin
-  ShowFastGeoStreamingDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemFastGeoStreamingClick(Sender: TObject);
-begin
-  ShowFastGeoStreamingDialog;
-end;
-
 procedure TDesignFrame.ShowLumenHwrtHitLightingDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('lumen_hardware_rt_hit_lighting') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('lumen_hardware_rt_hit_lighting');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('lumen_hardware_rt_hit_lighting');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TLumenHwrtHitLightingForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('lumen_hardware_rt_hit_lighting', Dlg);
 end;
 
-procedure TDesignFrame.ButtonLumenHwrtHitLightingClick(Sender: TObject);
-begin
-  ShowLumenHwrtHitLightingDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLumenHwrtHitLightingClick(Sender: TObject);
-begin
-  ShowLumenHwrtHitLightingDialog;
-end;
-
 procedure TDesignFrame.ShowGasPredictionKeyDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('gameplay_ability_prediction_key') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('gameplay_ability_prediction_key');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('gameplay_ability_prediction_key');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TGasPredictionKeyForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('gameplay_ability_prediction_key', Dlg);
 end;
 
-procedure TDesignFrame.ButtonGasPredictionKeyClick(Sender: TObject);
-begin
-  ShowGasPredictionKeyDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemGasPredictionKeyClick(Sender: TObject);
-begin
-  ShowGasPredictionKeyDialog;
-end;
-
 procedure TDesignFrame.ShowControlRigPhysicsDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('control_rig_physics_rigidbody_anim') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('control_rig_physics_rigidbody_anim');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('control_rig_physics_rigidbody_anim');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TControlRigPhysicsForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('control_rig_physics_rigidbody_anim', Dlg);
 end;
 
-procedure TDesignFrame.ButtonControlRigPhysicsClick(Sender: TObject);
-begin
-  ShowControlRigPhysicsDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemControlRigPhysicsClick(Sender: TObject);
-begin
-  ShowControlRigPhysicsDialog;
-end;
-
 procedure TDesignFrame.ShowCommonLoadingScreenDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('common_loading_screen_shader_pipelining') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('common_loading_screen_shader_pipelining');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('common_loading_screen_shader_pipelining');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TCommonLoadingScreenForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('common_loading_screen_shader_pipelining', Dlg);
 end;
 
-procedure TDesignFrame.ButtonCommonLoadingScreenClick(Sender: TObject);
-begin
-  ShowCommonLoadingScreenDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemCommonLoadingScreenClick(Sender: TObject);
-begin
-  ShowCommonLoadingScreenDialog;
-end;
-
 procedure TDesignFrame.ShowMassReplicationBubbleDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('mass_replication_iris_bubble') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('mass_replication_iris_bubble');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('mass_replication_iris_bubble');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMassReplicationBubbleForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('mass_replication_iris_bubble', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMassReplicationBubbleClick(Sender: TObject);
-begin
-  ShowMassReplicationBubbleDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMassReplicationBubbleClick(Sender: TObject);
-begin
-  ShowMassReplicationBubbleDialog;
-end;
-
 procedure TDesignFrame.ShowDynamicMeshBvhSculptDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('dynamic_mesh_bvh_boolean_sculpt') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('dynamic_mesh_bvh_boolean_sculpt');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('dynamic_mesh_bvh_boolean_sculpt');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TDynamicMeshBvhSculptForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('dynamic_mesh_bvh_boolean_sculpt', Dlg);
 end;
 
-procedure TDesignFrame.ButtonDynamicMeshBvhSculptClick(Sender: TObject);
-begin
-  ShowDynamicMeshBvhSculptDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemDynamicMeshBvhSculptClick(Sender: TObject);
-begin
-  ShowDynamicMeshBvhSculptDialog;
-end;
-
 procedure TDesignFrame.ShowChaosVehicleAeroThermDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('chaos_vehicles_aerodynamics_downforce') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('chaos_vehicles_aerodynamics_downforce');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('chaos_vehicles_aerodynamics_downforce');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TChaosVehicleAeroThermForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('chaos_vehicles_aerodynamics_downforce', Dlg);
 end;
 
-procedure TDesignFrame.ButtonChaosVehicleAeroThermClick(Sender: TObject);
-begin
-  ShowChaosVehicleAeroThermDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemChaosVehicleAeroThermClick(Sender: TObject);
-begin
-  ShowChaosVehicleAeroThermDialog;
-end;
-
 procedure TDesignFrame.ShowAutomationDriverSlateDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('unreal_automation_driver_slate_uitest') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('unreal_automation_driver_slate_uitest');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('unreal_automation_driver_slate_uitest');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TAutomationDriverSlateForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('unreal_automation_driver_slate_uitest', Dlg);
 end;
 
-procedure TDesignFrame.ButtonAutomationDriverSlateClick(Sender: TObject);
-begin
-  ShowAutomationDriverSlateDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemAutomationDriverSlateClick(Sender: TObject);
-begin
-  ShowAutomationDriverSlateDialog;
-end;
-
 procedure TDesignFrame.ShowMovieRenderGraphDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('movie_render_graph_layers_cryptomatte') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('movie_render_graph_layers_cryptomatte');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('movie_render_graph_layers_cryptomatte');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMovieRenderGraphForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('movie_render_graph_layers_cryptomatte', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMovieRenderGraphClick(Sender: TObject);
-begin
-  ShowMovieRenderGraphDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMovieRenderGraphClick(Sender: TObject);
-begin
-  ShowMovieRenderGraphDialog;
-end;
-
 procedure TDesignFrame.ShowLiveLinkHubRouterDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('live_link_hub_timecode_router') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('live_link_hub_timecode_router');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('live_link_hub_timecode_router');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TLiveLinkHubRouterForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('live_link_hub_timecode_router', Dlg);
 end;
 
-procedure TDesignFrame.ButtonLiveLinkHubRouterClick(Sender: TObject);
-begin
-  ShowLiveLinkHubRouterDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLiveLinkHubRouterClick(Sender: TObject);
-begin
-  ShowLiveLinkHubRouterDialog;
-end;
-
 procedure TDesignFrame.ShowCharacterTrajectoryPredDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('motion_trajectory_character_predictor') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('motion_trajectory_character_predictor');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('motion_trajectory_character_predictor');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TCharacterTrajectoryPredForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('motion_trajectory_character_predictor', Dlg);
 end;
 
-procedure TDesignFrame.ButtonCharacterTrajectoryPredClick(Sender: TObject);
-begin
-  ShowCharacterTrajectoryPredDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemCharacterTrajectoryPredClick(Sender: TObject);
-begin
-  ShowCharacterTrajectoryPredDialog;
-end;
-
 procedure TDesignFrame.ShowMetaSoundBuilderGraphDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('metasound_builder_dynamic_patch') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('metasound_builder_dynamic_patch');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('metasound_builder_dynamic_patch');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TMetaSoundBuilderGraphForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('metasound_builder_dynamic_patch', Dlg);
 end;
 
-procedure TDesignFrame.ButtonMetaSoundBuilderGraphClick(Sender: TObject);
-begin
-  ShowMetaSoundBuilderGraphDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemMetaSoundBuilderGraphClick(Sender: TObject);
-begin
-  ShowMetaSoundBuilderGraphDialog;
-end;
-
 procedure TDesignFrame.ShowLandscapePatchStackDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('landscape_patch_nondestructive_stack') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('landscape_patch_nondestructive_stack');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('landscape_patch_nondestructive_stack');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TLandscapePatchStackForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('landscape_patch_nondestructive_stack', Dlg);
 end;
 
-procedure TDesignFrame.ButtonLandscapePatchStackClick(Sender: TObject);
-begin
-  ShowLandscapePatchStackDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemLandscapePatchStackClick(Sender: TObject);
-begin
-  ShowLandscapePatchStackDialog;
-end;
-
 procedure TDesignFrame.ShowNiagaraVectorVmSimdDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('niagara_vectorvm_simd_optimizer') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('niagara_vectorvm_simd_optimizer');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('niagara_vectorvm_simd_optimizer');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TNiagaraVectorVmSimdForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('niagara_vectorvm_simd_optimizer', Dlg);
 end;
 
-procedure TDesignFrame.ButtonNiagaraVectorVmSimdClick(Sender: TObject);
-begin
-  ShowNiagaraVectorVmSimdDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemNiagaraVectorVmSimdClick(Sender: TObject);
-begin
-  ShowNiagaraVectorVmSimdDialog;
-end;
-
 procedure TDesignFrame.ShowEnhancedInputComboAuditDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('enhanced_input_combo_keybind_auditor') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('enhanced_input_combo_keybind_auditor');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('enhanced_input_combo_keybind_auditor');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TEnhancedInputComboAuditForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('enhanced_input_combo_keybind_auditor', Dlg);
 end;
 
-procedure TDesignFrame.ButtonEnhancedInputComboAuditClick(Sender: TObject);
-begin
-  ShowEnhancedInputComboAuditDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemEnhancedInputComboAuditClick(Sender: TObject);
-begin
-  ShowEnhancedInputComboAuditDialog;
-end;
-
 procedure TDesignFrame.ShowSlatePostBufferBlurDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('slate_postbuffer_ui_blur_mask') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('slate_postbuffer_ui_blur_mask');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('slate_postbuffer_ui_blur_mask');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TSlatePostBufferBlurForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('slate_postbuffer_ui_blur_mask', Dlg);
 end;
 
-procedure TDesignFrame.ButtonSlatePostBufferBlurClick(Sender: TObject);
-begin
-  ShowSlatePostBufferBlurDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSlatePostBufferBlurClick(Sender: TObject);
-begin
-  ShowSlatePostBufferBlurDialog;
-end;
-
 procedure TDesignFrame.ShowTaskGraphSchedulerProfDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('taskgraph_lowlevel_scheduler_insights') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('taskgraph_lowlevel_scheduler_insights');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('taskgraph_lowlevel_scheduler_insights');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TTaskGraphSchedulerProfForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('taskgraph_lowlevel_scheduler_insights', Dlg);
 end;
 
-procedure TDesignFrame.ButtonTaskGraphSchedulerProfClick(Sender: TObject);
-begin
-  ShowTaskGraphSchedulerProfDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemTaskGraphSchedulerProfClick(Sender: TObject);
-begin
-  ShowTaskGraphSchedulerProfDialog;
-end;
-
 procedure TDesignFrame.ShowIoStoreOnDemandHttpDialog;
 var
-  ExistingFrm, Dlg: TForm;
+  Dlg: TForm;
 begin
-  if FDesignRoot = nil then
+  if not CanCreateNonModalStudio('iostore_ondemand_http_chunk_streamer') then
     Exit;
-  ExistingFrm := FindOpenNonModalStudio('iostore_ondemand_http_chunk_streamer');
-  if ExistingFrm <> nil then
-  begin
-    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('iostore_ondemand_http_chunk_streamer');
-    ExistingFrm.Show;
-    ExistingFrm.BringToFront;
-    Exit;
-  end;
   Dlg := TIoStoreOnDemandHttpForm.CreateStudio(Self, FDesignRoot, DesignOwner,
     @NprStudioModifiedCallback);
   PresentStudioForm('iostore_ondemand_http_chunk_streamer', Dlg);
-end;
-
-procedure TDesignFrame.ButtonIoStoreOnDemandHttpClick(Sender: TObject);
-begin
-  ShowIoStoreOnDemandHttpDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemIoStoreOnDemandHttpClick(Sender: TObject);
-begin
-  ShowIoStoreOnDemandHttpDialog;
 end;
 
 procedure TDesignFrame.SyncStudioShelfVisibility;
@@ -66588,7 +58327,7 @@ begin
     'Open Material Graph, Material Instance/MPC, Substrate, Live GLSL Codegen, Niagara & Lightmass',
     alLeft, ubgSparklesFx, ubaDefault, nil, PopupUeMaterialsFx);
   MakeBarBtn(PanelUeLevelToolbar, 'Studios Hub',
-    'Open Unified 126-Studio Search Launcher & World Health Dashboard',
+    Format('Open Unified %d-Studio Search Launcher & World Health Dashboard', [TStudioHubManager.StudioCount]),
     alLeft, ubgGridStudios, ubaDefault, @ButtonStudioHubClick);
 
   { Right-aligned UE 5.5 Play-In-Editor & Build Transport Cluster }
@@ -66635,7 +58374,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  220 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := Format('● MCP Ready  |  %d UE Studios  |  UE 5.5 Starship UI', [TStudioHubManager.StudioCount]);
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;
@@ -66645,16 +58384,6 @@ begin
   EditUeCmdConsole.Font.Color := UeColorTextPrimary;
   EditUeCmdConsole.TextHint := 'Enter Console Command or Studio ID (stat fps, wireframe, blueprint, niagara, pie)...';
   EditUeCmdConsole.OnKeyDown := @HandleUeCmdKeyDown;
-end;
-
-procedure TDesignFrame.ButtonSplineStudioClick(Sender: TObject);
-begin
-  ShowSplineStudioDialog;
-end;
-
-procedure TDesignFrame.MenuTreeViewItemSplineStudioClick(Sender: TObject);
-begin
-  ShowSplineStudioDialog;
 end;
 
 initialization
