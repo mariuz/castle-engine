@@ -53,7 +53,8 @@ uses
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
-  ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph;
+  ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
+  ToolLandscapePatchStack;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1164,6 +1165,8 @@ type
       MenuTreeViewItemCharacterTrajectoryPred: TMenuItem;
       ButtonMetaSoundBuilderGraph: TSpeedButton;
       MenuTreeViewItemMetaSoundBuilderGraph: TMenuItem;
+      ButtonLandscapePatchStack: TSpeedButton;
+      MenuTreeViewItemLandscapePatchStack: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2031,6 +2034,8 @@ type
     procedure MenuTreeViewItemCharacterTrajectoryPredClick(Sender: TObject);
     procedure ButtonMetaSoundBuilderGraphClick(Sender: TObject);
     procedure MenuTreeViewItemMetaSoundBuilderGraphClick(Sender: TObject);
+    procedure ButtonLandscapePatchStackClick(Sender: TObject);
+    procedure MenuTreeViewItemLandscapePatchStackClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3692,6 +3697,7 @@ type
     procedure ShowLiveLinkHubRouterDialog;
     procedure ShowCharacterTrajectoryPredDialog;
     procedure ShowMetaSoundBuilderGraphDialog;
+    procedure ShowLandscapePatchStackDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3727,7 +3733,7 @@ uses
   FormCommonLoadingScreen, FormMassReplicationBubble, FormDynamicMeshBvhSculpt,
   FormChaosVehicleAeroTherm, FormAutomationDriverSlate, FormMovieRenderGraph,
   FormLiveLinkHubRouter, FormCharacterTrajectoryPred, FormMetaSoundBuilderGraph,
-  CastleComponentEditorDesigner;
+  FormLandscapePatchStack, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10921,6 +10927,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonMetaSoundBuilderGraph,
       PanelMiddleTop.GetControlIndex(ButtonCharacterTrajectoryPred) + 1);
 
+  ButtonLandscapePatchStack := TSpeedButton.Create(Self);
+  ButtonLandscapePatchStack.Caption := 'LndPtch';
+  ButtonLandscapePatchStack.Hint := 'UE 5.5 Landscape Patch Non-Destructive Blueprint Stack Studio (ULandscapePatchManager)' + NL +
+    'Actor-attached height & weightmap superposition stack (0.38 ms GPU, 0.0 cm gap)';
+  ButtonLandscapePatchStack.ShowHint := true;
+  ButtonLandscapePatchStack.AutoSize := true;
+  ButtonLandscapePatchStack.Constraints.MinHeight := 30;
+  ButtonLandscapePatchStack.Constraints.MinWidth := 62;
+  ButtonLandscapePatchStack.BorderSpacing.Left := 2;
+  ButtonLandscapePatchStack.OnClick := @ButtonLandscapePatchStackClick;
+  ButtonLandscapePatchStack.Parent := PanelMiddleTop;
+  if ButtonMetaSoundBuilderGraph.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonLandscapePatchStack,
+      PanelMiddleTop.GetControlIndex(ButtonMetaSoundBuilderGraph) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14844,6 +14865,11 @@ begin
   MenuTreeViewItemMetaSoundBuilderGraph.OnClick := @MenuTreeViewItemMetaSoundBuilderGraphClick;
   MenuTreeView.Items.Add(MenuTreeViewItemMetaSoundBuilderGraph);
 
+  MenuTreeViewItemLandscapePatchStack := TMenuItem.Create(Self);
+  MenuTreeViewItemLandscapePatchStack.Caption := 'Landscape Patch Non-Destructive Blueprint Stack Studio (ULandscapePatchManager)...';
+  MenuTreeViewItemLandscapePatchStack.OnClick := @MenuTreeViewItemLandscapePatchStackClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemLandscapePatchStack);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14890,7 +14916,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (214)';
+    ButtonStudioHub.Caption := 'Studios (215)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60790,6 +60816,7 @@ begin
   else if SameText(AStudioId, 'live_link_hub_timecode_router') then ShowLiveLinkHubRouterDialog
   else if SameText(AStudioId, 'motion_trajectory_character_predictor') then ShowCharacterTrajectoryPredDialog
   else if SameText(AStudioId, 'metasound_builder_dynamic_patch') then ShowMetaSoundBuilderGraphDialog
+  else if SameText(AStudioId, 'landscape_patch_nondestructive_stack') then ShowLandscapePatchStackDialog
   else
     Result := False;
 end;
@@ -66020,6 +66047,35 @@ begin
   ShowMetaSoundBuilderGraphDialog;
 end;
 
+procedure TDesignFrame.ShowLandscapePatchStackDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('landscape_patch_nondestructive_stack');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('landscape_patch_nondestructive_stack');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TLandscapePatchStackForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('landscape_patch_nondestructive_stack', Dlg);
+end;
+
+procedure TDesignFrame.ButtonLandscapePatchStackClick(Sender: TObject);
+begin
+  ShowLandscapePatchStackDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemLandscapePatchStackClick(Sender: TObject);
+begin
+  ShowLandscapePatchStackDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -66301,7 +66357,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  214 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  215 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;

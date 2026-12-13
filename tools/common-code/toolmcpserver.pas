@@ -215,7 +215,8 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
-  ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph;
+  ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
+  ToolLandscapePatchStack;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1969,6 +1970,12 @@ begin
   AddToolDef('cge_build_metasound_dynamic_graph',
     'Mutate UE 5.5 UMetaSoundBuilderSubsystem procedural audio DSP topology lock-free and evaluate MetaSound Target Pages.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Landscape Patch mode: priority_stack, circle_pads, or destructive_sculpt (default priority_stack).'));
+  AddToolDef('cge_apply_landscape_patch_stack',
+    'Composite UE 5.5 ULandscapePatchManager non-destructive actor-attached heightmap and weightmap patches.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2530,6 +2537,9 @@ var
   MsBldEv: TMetaSoundBuilderGraphEvaluator;
   MsBldModeStr: String;
   MsBldRep: TMetaSoundBuilderGraphReport;
+  LndPtcEv: TLandscapePatchStackEvaluator;
+  LndPtcModeStr: String;
+  LndPtcRep: TLandscapePatchStackReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -10121,6 +10131,52 @@ begin
       end;
     finally
       FreeAndNil(MsBldEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_apply_landscape_patch_stack' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    LndPtcModeStr := 'priority_stack';
+    if ArgsObj <> nil then
+      LndPtcModeStr := LowerCase(ArgsObj.Get('mode', 'priority_stack'));
+
+    LndPtcEv := TLandscapePatchStackEvaluator.Create;
+    try
+      if LndPtcModeStr = 'circle_pads' then
+        LndPtcEv.Mode := lpsCirclePadFlattenOnlyMode
+      else if LndPtcModeStr = 'destructive_sculpt' then
+        LndPtcEv.Mode := lpsDestructiveBakedHeightSeamTear
+      else
+        LndPtcEv.Mode := lpsNonDestructivePriorityPatchStack;
+
+      LndPtcRep := LndPtcEv.EvaluatePatchStack;
+      LndPtcEv.SpawnPatchedTerrainSettlementInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Apply Landscape Patch Stack');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', LndPtcRep.DirtyHeightmapTiles > 0);
+        OutPayload.Add('nonDestructiveReversible', LndPtcRep.NonDestructiveReversible);
+        OutPayload.Add('activePatchCount', LndPtcRep.ActivePatchCount);
+        OutPayload.Add('foundationGapErrorCm', LndPtcRep.FoundationGapErrorCm);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(LndPtcEv);
     end;
     Exit;
   end;

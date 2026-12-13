@@ -101,7 +101,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(214, TStudioHubManager.StudioCount);
+  AssertEquals(215, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('audio_motor_sim_granular_rpm', Entry));
   AssertEquals(476, Entry.PhaseNumber);
 
@@ -118,7 +118,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(137, ToolsArr.Count);
+      AssertEquals(138, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -133,7 +133,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['revMatchThrottleBlipPct'] > 50.0);
-        AssertEquals(214, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(215, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

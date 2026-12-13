@@ -322,6 +322,7 @@ uses
   TestToolLiveLinkHubRouter,
   TestToolCharacterTrajectoryPred,
   TestToolMetaSoundBuilderGraph,
+  TestToolLandscapePatchStack,
   TestCastleVulkanRHI;
 
 implementation

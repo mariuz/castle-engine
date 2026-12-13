@@ -906,6 +906,9 @@ begin
   Reg('metasound_builder_dynamic_patch', 'MetaSound Builder Dynamic Graph & Page Preset Studio (UMetaSoundBuilderSubsystem)', 'MSBuild',
     shcCinematicsAudioInput, 494, 'metasoundbuilder umetasoundbuildersubsystem umetasoundsourcebuilder fdynamicoperatortransactor dynamic audio topology hotpatch page preset mobile audition zero click mcp',
     'UMetaSoundBuilderSubsystem lock-free 42 us live audio graph mutation & Mobile Target Page scaling (-96 dBFS click-free — 137th MCP).');
+  Reg('landscape_patch_nondestructive_stack', 'Landscape Patch Non-Destructive Blueprint Stack Studio (ULandscapePatchManager)', 'LndPtch',
+    shcWorldEnvironment, 495, 'landscapepatch ulandscapepatchmanager ulandscapetexturepatch ulandscapecircleheightpatch nondestructive actor attached heightmap weightmap falloff blend priority stack mcp',
+    'ULandscapePatchManager actor-attached height/weightmap superposition stack (0.38 ms GPU, 0.0 cm foundation gap — 138th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

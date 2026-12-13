@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="462">
+    <Units Count="464">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2392,6 +2392,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormMetaSoundBuilderGraph"/>
       </Unit461>
+      <Unit462>
+        <Filename Value="../common-code/toollandscapepatchstack.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolLandscapePatchStack"/>
+      </Unit462>
+      <Unit463>
+        <Filename Value="code/formlandscapepatchstack.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormLandscapePatchStack"/>
+      </Unit463>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

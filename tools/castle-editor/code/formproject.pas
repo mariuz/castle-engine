@@ -808,6 +808,7 @@ type
       MenuItemLiveLinkHubRouter: TMenuItem;
       MenuItemCharacterTrajectoryPred: TMenuItem;
       MenuItemMetaSoundBuilderGraph: TMenuItem;
+      MenuItemLandscapePatchStack: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1036,6 +1037,7 @@ type
     procedure MenuItemLiveLinkHubRouterClick(Sender: TObject);
     procedure MenuItemCharacterTrajectoryPredClick(Sender: TObject);
     procedure MenuItemMetaSoundBuilderGraphClick(Sender: TObject);
+    procedure MenuItemLandscapePatchStackClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3737,6 +3739,11 @@ begin
   MenuItemMetaSoundBuilderGraph.Caption := 'MetaSound Builder Dynamic Graph & Page Preset Studio (UMetaSoundBuilderSubsystem)...';
   MenuItemMetaSoundBuilderGraph.OnClick := @MenuItemMetaSoundBuilderGraphClick;
   MenuItemDesign.Add(MenuItemMetaSoundBuilderGraph);
+
+  MenuItemLandscapePatchStack := TMenuItem.Create(MenuItemDesign);
+  MenuItemLandscapePatchStack.Caption := 'Landscape Patch Non-Destructive Blueprint Stack Studio (ULandscapePatchManager)...';
+  MenuItemLandscapePatchStack.OnClick := @MenuItemLandscapePatchStackClick;
+  MenuItemDesign.Add(MenuItemLandscapePatchStack);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8070,6 +8077,12 @@ procedure TProjectForm.MenuItemMetaSoundBuilderGraphClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowMetaSoundBuilderGraphDialog;
+end;
+
+procedure TProjectForm.MenuItemLandscapePatchStackClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowLandscapePatchStackDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

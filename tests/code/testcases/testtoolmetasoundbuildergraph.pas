@@ -104,7 +104,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(214, TStudioHubManager.StudioCount);
+  AssertEquals(215, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('metasound_builder_dynamic_patch', Entry));
   AssertEquals(494, Entry.PhaseNumber);
 
@@ -121,7 +121,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(137, ToolsArr.Count);
+      AssertEquals(138, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -136,7 +136,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Booleans['clickFreeHotSwap']);
-        AssertEquals(214, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(215, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;
