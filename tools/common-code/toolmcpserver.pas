@@ -215,7 +215,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolLumenHwrtHitLighting, ToolGasPredictionKey, ToolControlRigPhysics,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
-  ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred;
+  ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1963,6 +1963,12 @@ begin
   AddToolDef('cge_predict_character_trajectory',
     'Predict UE 5.5 UCharacterTrajectoryComponent -1.0s past history and +1.2s spring-damper velocity/facing trajectory.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('page', MakePropSchema('string', 'MetaSound Builder page preset: desktop, mobile, or legacy_pop (default desktop).'));
+  AddToolDef('cge_build_metasound_dynamic_graph',
+    'Mutate UE 5.5 UMetaSoundBuilderSubsystem procedural audio DSP topology lock-free and evaluate MetaSound Target Pages.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2521,6 +2527,9 @@ var
   ChrTrjEv: TCharacterTrajectoryPredictor;
   ChrTrjModeStr: String;
   ChrTrjRep: TCharacterTrajectoryReport;
+  MsBldEv: TMetaSoundBuilderGraphEvaluator;
+  MsBldModeStr: String;
+  MsBldRep: TMetaSoundBuilderGraphReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -10066,6 +10075,52 @@ begin
       end;
     finally
       FreeAndNil(ChrTrjEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_build_metasound_dynamic_graph' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    MsBldModeStr := 'desktop';
+    if ArgsObj <> nil then
+      MsBldModeStr := LowerCase(ArgsObj.Get('page', 'desktop'));
+
+    MsBldEv := TMetaSoundBuilderGraphEvaluator.Create;
+    try
+      if MsBldModeStr = 'mobile' then
+        MsBldEv.Mode := msbMobileScaledPagePruned
+      else if MsBldModeStr = 'legacy_pop' then
+        MsBldEv.Mode := msbUnbufferedTopologyPopGlitch
+      else
+        MsBldEv.Mode := msbDesktopHighFidelityPage;
+
+      MsBldRep := MsBldEv.EvaluateBuilderGraph;
+      MsBldEv.SpawnMetaSoundPatchRackInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Build MetaSound Dynamic Graph');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', MsBldRep.GraphNodeCount > 0);
+        OutPayload.Add('clickFreeHotSwap', MsBldRep.ClickFreeHotSwap);
+        OutPayload.Add('graphNodeCount', MsBldRep.GraphNodeCount);
+        OutPayload.Add('totalAudioRenderLoadPct', MsBldRep.TotalAudioRenderLoadPct);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(MsBldEv);
     end;
     Exit;
   end;

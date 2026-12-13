@@ -321,6 +321,7 @@ uses
   TestToolMovieRenderGraph,
   TestToolLiveLinkHubRouter,
   TestToolCharacterTrajectoryPred,
+  TestToolMetaSoundBuilderGraph,
   TestCastleVulkanRHI;
 
 implementation

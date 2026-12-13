@@ -807,6 +807,7 @@ type
       MenuItemMovieRenderGraph: TMenuItem;
       MenuItemLiveLinkHubRouter: TMenuItem;
       MenuItemCharacterTrajectoryPred: TMenuItem;
+      MenuItemMetaSoundBuilderGraph: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1034,6 +1035,7 @@ type
     procedure MenuItemMovieRenderGraphClick(Sender: TObject);
     procedure MenuItemLiveLinkHubRouterClick(Sender: TObject);
     procedure MenuItemCharacterTrajectoryPredClick(Sender: TObject);
+    procedure MenuItemMetaSoundBuilderGraphClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3730,6 +3732,11 @@ begin
   MenuItemCharacterTrajectoryPred.Caption := 'Character Trajectory Past/Future Predictor Studio (UCharacterTrajectoryComponent)...';
   MenuItemCharacterTrajectoryPred.OnClick := @MenuItemCharacterTrajectoryPredClick;
   MenuItemDesign.Add(MenuItemCharacterTrajectoryPred);
+
+  MenuItemMetaSoundBuilderGraph := TMenuItem.Create(MenuItemDesign);
+  MenuItemMetaSoundBuilderGraph.Caption := 'MetaSound Builder Dynamic Graph & Page Preset Studio (UMetaSoundBuilderSubsystem)...';
+  MenuItemMetaSoundBuilderGraph.OnClick := @MenuItemMetaSoundBuilderGraphClick;
+  MenuItemDesign.Add(MenuItemMetaSoundBuilderGraph);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8057,6 +8064,12 @@ procedure TProjectForm.MenuItemCharacterTrajectoryPredClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowCharacterTrajectoryPredDialog;
+end;
+
+procedure TProjectForm.MenuItemMetaSoundBuilderGraphClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowMetaSoundBuilderGraphDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

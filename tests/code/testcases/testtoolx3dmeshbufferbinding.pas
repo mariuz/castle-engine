@@ -129,7 +129,7 @@ var
   JsonData: TJSONData;
   ToolsArr: TJSONArray;
 begin
-  AssertEquals(213, TStudioHubManager.StudioCount);
+  AssertEquals(214, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('x3d_mesh_buffer_binding', Entry));
   AssertEquals(404, Entry.PhaseNumber);
 
@@ -146,7 +146,7 @@ begin
     JsonData := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(JsonData).Objects['result'].Arrays['tools'];
-      AssertEquals(136, ToolsArr.Count);
+      AssertEquals(137, ToolsArr.Count);
     finally
       FreeAndNil(JsonData);
     end;

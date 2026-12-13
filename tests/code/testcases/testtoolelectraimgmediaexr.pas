@@ -99,7 +99,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(213, TStudioHubManager.StudioCount);
+  AssertEquals(214, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('electra_imgmedia_exr_streamer', Entry));
   AssertEquals(459, Entry.PhaseNumber);
 
@@ -116,7 +116,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(136, ToolsArr.Count);
+      AssertEquals(137, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -131,7 +131,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertEquals(0, PayloadObj.Integers['droppedExrFrames']);
-        AssertEquals(213, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(214, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

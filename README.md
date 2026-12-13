@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **493+ Completed Phases** (Horizons 1–22 Complete; Horizon 23 Active), **213 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **136-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **494+ Completed Phases** (Horizons 1–22 Complete; Horizon 23 Active), **214 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **137-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -253,6 +253,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Live Link Hub Timecode Subject Router Studio (UE 5.5 FLiveLinkHubModule)](docs/images/live_link_hub_timecode_router_editor.png)
 
 ![Castle Game Engine — Character Trajectory Past/Future Predictor Studio (UE 5.5 UCharacterTrajectoryComponent)](docs/images/motion_trajectory_character_predictor_editor.png)
+
+![Castle Game Engine — MetaSound Builder Dynamic Graph & Page Preset Studio (UE 5.5 UMetaSoundBuilderSubsystem)](docs/images/metasound_builder_dynamic_patch_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

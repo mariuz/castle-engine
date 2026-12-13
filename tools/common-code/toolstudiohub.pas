@@ -903,6 +903,9 @@ begin
   Reg('motion_trajectory_character_predictor', 'Character Trajectory Past/Future Predictor Studio (UCharacterTrajectoryComponent)', 'MotTraj',
     shcCharactersAiGas, 493, 'motiontrajectory ucharactertrajectorycomponent fposesearchquerytrajectory past history future spring damper velocity yaw facing arc plant pivot predictor mcp',
     'UCharacterTrajectoryComponent -1.0s..+1.2s critically-damped spring-damper velocity/facing predictor (1.4 cm apex error — 136th MCP).');
+  Reg('metasound_builder_dynamic_patch', 'MetaSound Builder Dynamic Graph & Page Preset Studio (UMetaSoundBuilderSubsystem)', 'MSBuild',
+    shcCinematicsAudioInput, 494, 'metasoundbuilder umetasoundbuildersubsystem umetasoundsourcebuilder fdynamicoperatortransactor dynamic audio topology hotpatch page preset mobile audition zero click mcp',
+    'UMetaSoundBuilderSubsystem lock-free 42 us live audio graph mutation & Mobile Target Page scaling (-96 dBFS click-free — 137th MCP).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

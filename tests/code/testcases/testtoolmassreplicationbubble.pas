@@ -100,7 +100,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(213, TStudioHubManager.StudioCount);
+  AssertEquals(214, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('mass_replication_iris_bubble', Entry));
   AssertEquals(487, Entry.PhaseNumber);
 
@@ -117,7 +117,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(136, ToolsArr.Count);
+      AssertEquals(137, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -132,7 +132,7 @@ begin
         PayloadObj := TJSONObject(Inner);
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Floats['bandwidthSavingsPct'] > 98.0);
-        AssertEquals(213, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(214, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

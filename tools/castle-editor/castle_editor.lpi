@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="460">
+    <Units Count="462">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2382,6 +2382,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormCharacterTrajectoryPred"/>
       </Unit459>
+      <Unit460>
+        <Filename Value="../common-code/toolmetasoundbuildergraph.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolMetaSoundBuilderGraph"/>
+      </Unit460>
+      <Unit461>
+        <Filename Value="code/formmetasoundbuildergraph.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormMetaSoundBuilderGraph"/>
+      </Unit461>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
