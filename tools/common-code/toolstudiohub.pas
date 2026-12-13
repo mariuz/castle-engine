@@ -912,6 +912,9 @@ begin
   Reg('niagara_vectorvm_simd_optimizer', 'Niagara VectorVM 4-Wide SIMD Optimizer Studio (FVectorVMOptimizeContext)', 'VecVM',
     shcMaterialsVfxLighting, 496, 'vectorvm fvectorvmoptimizecontext niagara cpu emitter bytecode 4wide sse avx neon simd fma fuse temp register liveness coalescing mcp',
     'FVectorVMOptimizeContext 4-wide SSE/AVX/NEON FMA fusion & L1 register coloring (32,768 pts in 0.28 ms, 18 regs — 139th MCP).');
+  Reg('enhanced_input_combo_keybind_auditor', 'Enhanced Input Combo & Keybind Conflict Auditor Studio (UInputTriggerCombo)', 'InpComb',
+    shcCinematicsAudioInput, 497, 'enhancedinput uinputtriggercombo uinputtriggerchordaction uplayermappablekeysettings uenhancedinputusersettings combo step cancel window keybind conflict auditor 140 mcp',
+    'UInputTriggerCombo 5-step chord/cancel windows & UEnhancedInputUserSettings 48-slot collision gate (140th MCP Milestone).');
 end;
 
 class function TStudioHubManager.StudioCount: Integer;

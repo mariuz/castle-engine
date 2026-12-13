@@ -216,7 +216,7 @@ uses Math, TypInfo, Contnrs, JsonParser, Base64, ssockets,
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
-  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd;
+  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit;
 
 function McpAutonomyModeToString(const Mode: TMcpAutonomyMode): String;
 begin
@@ -1982,6 +1982,12 @@ begin
   AddToolDef('cge_vectorize_niagara_vectorvm',
     'Compile and benchmark UE 5.5 Niagara VectorVM 4-wide SIMD bytecode with FMA fusion and SSA temp-register coloring.',
     P, []);
+
+  P := TJSONObject.Create;
+  P.Add('mode', MakePropSchema('string', 'Enhanced Input combo audit mode: clean_chords, dual_profile, or unchorded_collision (default clean_chords).'));
+  AddToolDef('cge_audit_enhanced_input_combos',
+    'Audit UE 5.5 Enhanced Input UInputTriggerCombo timing windows, ChordAction gates, and UEnhancedInputUserSettings keybind collisions.',
+    P, []);
 end;
 
 function TCastleMcpServer.MakeToolTextResult(const TextContent: String;
@@ -2549,6 +2555,9 @@ var
   VecVmEv: TNiagaraVectorVmSimdOptimizer;
   VecVmModeStr: String;
   VecVmRep: TNiagaraVectorVmReport;
+  EnhCmbEv: TEnhancedInputComboAuditor;
+  EnhCmbModeStr: String;
+  EnhCmbRep: TEnhancedInputComboReport;
 begin
   IsToolError := false;
   DoLog('[MCP] Tool call: ' + ToolName);
@@ -10232,6 +10241,52 @@ begin
       end;
     finally
       FreeAndNil(VecVmEv);
+    end;
+    Exit;
+  end;
+
+  if ToolName = 'cge_audit_enhanced_input_combos' then
+  begin
+    if not RequireAutonomy(mamEditWithUndo, Result) then Exit;
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      Exit(MakeToolTextResult('No design is currently open.', true));
+    end;
+
+    EnhCmbModeStr := 'clean_chords';
+    if ArgsObj <> nil then
+      EnhCmbModeStr := LowerCase(ArgsObj.Get('mode', 'clean_chords'));
+
+    EnhCmbEv := TEnhancedInputComboAuditor.Create;
+    try
+      if EnhCmbModeStr = 'dual_profile' then
+        EnhCmbEv.Mode := eicGamepadKbmDualProfileVerified
+      else if EnhCmbModeStr = 'unchorded_collision' then
+        EnhCmbEv.Mode := eicAmbiguousUnchordedKeyCollision
+      else
+        EnhCmbEv.Mode := eicCleanChordPrioritiesZeroConflict;
+
+      EnhCmbRep := EnhCmbEv.AuditInputCombos;
+      EnhCmbEv.SpawnComboChordDeckInDesign(DesignRoot, DesignOwner);
+      FStandaloneDesignModified := true;
+      if Assigned(FOnAfterModify) then
+        FOnAfterModify('MCP Audit Enhanced Input Combos');
+
+      OutPayload := TJSONObject.Create;
+      try
+        OutPayload.Add('ok', EnhCmbRep.TotalComboSteps > 0);
+        OutPayload.Add('keymapShipReady', EnhCmbRep.KeymapShipReady);
+        OutPayload.Add('detectedBindingCollisions', EnhCmbRep.DetectedBindingCollisions);
+        OutPayload.Add('mappableKeySlots', EnhCmbRep.MappableKeySlots);
+        OutPayload.Add('studioCatalogCount', TStudioHubManager.StudioCount);
+        Result := MakeToolTextResult(OutPayload.FormatJSON);
+      finally
+        FreeAndNil(OutPayload);
+      end;
+    finally
+      FreeAndNil(EnhCmbEv);
     end;
     Exit;
   end;

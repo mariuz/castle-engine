@@ -106,7 +106,7 @@ var
   ToolsArr, ContentArr: TJSONArray;
   PayloadObj: TJSONObject;
 begin
-  AssertEquals(216, TStudioHubManager.StudioCount);
+  AssertEquals(217, TStudioHubManager.StudioCount);
   AssertTrue(TStudioHubManager.FindStudioById('unreal_automation_driver_slate_uitest', Entry));
   AssertEquals(490, Entry.PhaseNumber);
 
@@ -123,7 +123,7 @@ begin
     Parsed := GetJSON(ToolsResp);
     try
       ToolsArr := TJSONObject(Parsed).Objects['result'].Arrays['tools'];
-      AssertEquals(139, ToolsArr.Count);
+      AssertEquals(140, ToolsArr.Count);
     finally
       FreeAndNil(Parsed);
     end;
@@ -139,7 +139,7 @@ begin
         AssertTrue(PayloadObj.Booleans['ok']);
         AssertTrue(PayloadObj.Booleans['suiteGatePassed']);
         AssertEquals(0, PayloadObj.Integers['focusTrapViolations']);
-        AssertEquals(216, PayloadObj.Integers['studioCatalogCount']);
+        AssertEquals(217, PayloadObj.Integers['studioCatalogCount']);
       finally
         FreeAndNil(Inner);
       end;

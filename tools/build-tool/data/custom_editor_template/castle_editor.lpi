@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     <Item5> <PackageName Value="castle_editor_automatic_package"/> </Item5> </RequiredPackages>
-    <Units Count="466">
+    <Units Count="468">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2412,6 +2412,16 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormNiagaraVectorVmSimd"/>
       </Unit465>
+      <Unit466>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/common-code/toolenhancedinputcomboaudit.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="ToolEnhancedInputComboAudit"/>
+      </Unit466>
+      <Unit467>
+        <Filename Value="${CASTLE_ENGINE_PATH}tools/castle-editor/code/formenhancedinputcomboaudit.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="FormEnhancedInputComboAudit"/>
+      </Unit467>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

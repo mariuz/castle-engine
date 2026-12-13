@@ -810,6 +810,7 @@ type
       MenuItemMetaSoundBuilderGraph: TMenuItem;
       MenuItemLandscapePatchStack: TMenuItem;
       MenuItemNiagaraVectorVmSimd: TMenuItem;
+      MenuItemEnhancedInputComboAudit: TMenuItem;
     procedure CreateMcpServerMenu;
     procedure UpdateMcpMenuState;
     procedure MenuItemMcpRootClick(Sender: TObject);
@@ -1040,6 +1041,7 @@ type
     procedure MenuItemMetaSoundBuilderGraphClick(Sender: TObject);
     procedure MenuItemLandscapePatchStackClick(Sender: TObject);
     procedure MenuItemNiagaraVectorVmSimdClick(Sender: TObject);
+    procedure MenuItemEnhancedInputComboAuditClick(Sender: TObject);
     procedure EditFileFilterChange(Sender: TObject);
     procedure BtnAssetFilterClick(Sender: TObject);
     procedure BtnFilesViewStyleClick(Sender: TObject);
@@ -3751,6 +3753,11 @@ begin
   MenuItemNiagaraVectorVmSimd.Caption := 'Niagara VectorVM 4-Wide SIMD Optimizer Studio (FVectorVMOptimizeContext)...';
   MenuItemNiagaraVectorVmSimd.OnClick := @MenuItemNiagaraVectorVmSimdClick;
   MenuItemDesign.Add(MenuItemNiagaraVectorVmSimd);
+
+  MenuItemEnhancedInputComboAudit := TMenuItem.Create(MenuItemDesign);
+  MenuItemEnhancedInputComboAudit.Caption := 'Enhanced Input Combo & Keybind Conflict Auditor Studio (UInputTriggerCombo)...';
+  MenuItemEnhancedInputComboAudit.OnClick := @MenuItemEnhancedInputComboAuditClick;
+  MenuItemDesign.Add(MenuItemEnhancedInputComboAudit);
 
   MenuItemProjectOptions := TMenuItem.Create(MenuItemFile);
   MenuItemProjectOptions.Caption := 'Project Options (CastleEngineManifest.xml)...';
@@ -8096,6 +8103,12 @@ procedure TProjectForm.MenuItemNiagaraVectorVmSimdClick(Sender: TObject);
 begin
   if Design <> nil then
     Design.ShowNiagaraVectorVmSimdDialog;
+end;
+
+procedure TProjectForm.MenuItemEnhancedInputComboAuditClick(Sender: TObject);
+begin
+  if Design <> nil then
+    Design.ShowEnhancedInputComboAuditDialog;
 end;
 
 procedure TProjectForm.MenuItemMaterialGraphClick(Sender: TObject);

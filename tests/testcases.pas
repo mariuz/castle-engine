@@ -324,6 +324,7 @@ uses
   TestToolMetaSoundBuilderGraph,
   TestToolLandscapePatchStack,
   TestToolNiagaraVectorVmSimd,
+  TestToolEnhancedInputComboAudit,
   TestCastleVulkanRHI;
 
 implementation

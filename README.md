@@ -24,7 +24,7 @@ See https://castle-engine.io/features for the complete list of engine features.
 Unreal Engine 5.x Editor Modernization & Blueprint Visual Scripting
 -------------------------------------------------------------------
 
-This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **496+ Completed Phases** (Horizons 1–22 Complete; Horizon 23 Active), **216 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **139-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
+This branch modernizes `castle-editor` and the Castle Game Engine runtime toward **Unreal Engine 5.5 parity** across **497+ Completed Phases** (Horizons 1–22 Complete; Horizon 23 Active), **217 Specialized Editor Studios** (`Ctrl+Shift+P` Studio Hub) styled with the **Unreal Engine 5.5 Starship Dark Slate UI**, and an embedded **140-Tool Model Context Protocol (MCP) JSON-RPC 2.0 Server** (`http://127.0.0.1:8765/mcp`):
 
 ![Castle Game Engine — Blueprint Visual Scripting Editor (EventGraph, Construction Script & Nativizer)](docs/images/blueprint_editor.png)
 
@@ -259,6 +259,8 @@ This branch modernizes `castle-editor` and the Castle Game Engine runtime toward
 ![Castle Game Engine — Landscape Patch Non-Destructive Blueprint Stack Studio (UE 5.5 ULandscapePatchManager)](docs/images/landscape_patch_nondestructive_stack_editor.png)
 
 ![Castle Game Engine — Niagara VectorVM 4-Wide SIMD Optimizer Studio (UE 5.5 FVectorVMOptimizeContext)](docs/images/niagara_vectorvm_simd_optimizer_editor.png)
+
+![Castle Game Engine — Enhanced Input Combo & Keybind Conflict Auditor Studio (UE 5.5 UInputTriggerCombo — 140th MCP Milestone)](docs/images/enhanced_input_combo_keybind_auditor_editor.png)
 
 <details>
 <summary><strong>Horizon 11 Unreal Engine 5.x Studios Screenshot Gallery (Phases 367–380)</strong></summary>

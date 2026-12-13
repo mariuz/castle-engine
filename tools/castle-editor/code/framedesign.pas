@@ -54,7 +54,7 @@ uses
   ToolCommonLoadingScreen, ToolMassReplicationBubble, ToolDynamicMeshBvhSculpt,
   ToolChaosVehicleAeroTherm, ToolAutomationDriverSlate, ToolMovieRenderGraph,
   ToolLiveLinkHubRouter, ToolCharacterTrajectoryPred, ToolMetaSoundBuilderGraph,
-  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd;
+  ToolLandscapePatchStack, ToolNiagaraVectorVmSimd, ToolEnhancedInputComboAudit;
 
 type
   TProposeOpenDesignEvent = procedure (const DesignUrl: String) of object;
@@ -1169,6 +1169,8 @@ type
       MenuTreeViewItemLandscapePatchStack: TMenuItem;
       ButtonNiagaraVectorVmSimd: TSpeedButton;
       MenuTreeViewItemNiagaraVectorVmSimd: TMenuItem;
+      ButtonEnhancedInputComboAudit: TSpeedButton;
+      MenuTreeViewItemEnhancedInputComboAudit: TMenuItem;
       ButtonToggleStudioShelf: TSpeedButton;
       FStudioShelfExpanded: Boolean;
       PanelUeLevelToolbar: TPanel;
@@ -2040,6 +2042,8 @@ type
     procedure MenuTreeViewItemLandscapePatchStackClick(Sender: TObject);
     procedure ButtonNiagaraVectorVmSimdClick(Sender: TObject);
     procedure MenuTreeViewItemNiagaraVectorVmSimdClick(Sender: TObject);
+    procedure ButtonEnhancedInputComboAuditClick(Sender: TObject);
+    procedure MenuTreeViewItemEnhancedInputComboAuditClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
     procedure BuildUnrealEditorBars;
     procedure SyncStudioShelfVisibility;
@@ -3703,6 +3707,7 @@ type
     procedure ShowMetaSoundBuilderGraphDialog;
     procedure ShowLandscapePatchStackDialog;
     procedure ShowNiagaraVectorVmSimdDialog;
+    procedure ShowEnhancedInputComboAuditDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -3738,7 +3743,8 @@ uses
   FormCommonLoadingScreen, FormMassReplicationBubble, FormDynamicMeshBvhSculpt,
   FormChaosVehicleAeroTherm, FormAutomationDriverSlate, FormMovieRenderGraph,
   FormLiveLinkHubRouter, FormCharacterTrajectoryPred, FormMetaSoundBuilderGraph,
-  FormLandscapePatchStack, FormNiagaraVectorVmSimd, CastleComponentEditorDesigner;
+  FormLandscapePatchStack, FormNiagaraVectorVmSimd, FormEnhancedInputComboAudit,
+  CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10962,6 +10968,21 @@ begin
     PanelMiddleTop.SetControlIndex(ButtonNiagaraVectorVmSimd,
       PanelMiddleTop.GetControlIndex(ButtonLandscapePatchStack) + 1);
 
+  ButtonEnhancedInputComboAudit := TSpeedButton.Create(Self);
+  ButtonEnhancedInputComboAudit.Caption := 'InpComb';
+  ButtonEnhancedInputComboAudit.Hint := 'UE 5.5 Enhanced Input Combo & Keybind Conflict Auditor Studio (UInputTriggerCombo)' + NL +
+    '5-step combo/cancel windows & UEnhancedInputUserSettings 48-slot gate (140th MCP!)';
+  ButtonEnhancedInputComboAudit.ShowHint := true;
+  ButtonEnhancedInputComboAudit.AutoSize := true;
+  ButtonEnhancedInputComboAudit.Constraints.MinHeight := 30;
+  ButtonEnhancedInputComboAudit.Constraints.MinWidth := 62;
+  ButtonEnhancedInputComboAudit.BorderSpacing.Left := 2;
+  ButtonEnhancedInputComboAudit.OnClick := @ButtonEnhancedInputComboAuditClick;
+  ButtonEnhancedInputComboAudit.Parent := PanelMiddleTop;
+  if ButtonNiagaraVectorVmSimd.Parent = PanelMiddleTop then
+    PanelMiddleTop.SetControlIndex(ButtonEnhancedInputComboAudit,
+      PanelMiddleTop.GetControlIndex(ButtonNiagaraVectorVmSimd) + 1);
+
   ButtonCoordSpace := TSpeedButton.Create(Self);
   ButtonCoordSpace.Caption := 'Local';
   ButtonCoordSpace.Hint := 'Toggle 3D gizmo coordinate space between Local and World (Shortcut: Ctrl+~)';
@@ -14895,6 +14916,11 @@ begin
   MenuTreeViewItemNiagaraVectorVmSimd.OnClick := @MenuTreeViewItemNiagaraVectorVmSimdClick;
   MenuTreeView.Items.Add(MenuTreeViewItemNiagaraVectorVmSimd);
 
+  MenuTreeViewItemEnhancedInputComboAudit := TMenuItem.Create(Self);
+  MenuTreeViewItemEnhancedInputComboAudit.Caption := 'Enhanced Input Combo & Keybind Conflict Auditor Studio (UInputTriggerCombo)...';
+  MenuTreeViewItemEnhancedInputComboAudit.OnClick := @MenuTreeViewItemEnhancedInputComboAuditClick;
+  MenuTreeView.Items.Add(MenuTreeViewItemEnhancedInputComboAudit);
+
   OrganizeHierarchyContextMenuSubmenus;
 
   ControlsTree.OnDblClick := @ControlsTreeDblClick;
@@ -14941,7 +14967,7 @@ begin
     LabelHierarchy.Caption := 'World Outliner';
     LabelHierarchy.Font.Style := [Graphics.fsBold];
     TabBasic.Caption := 'Details';
-    ButtonStudioHub.Caption := 'Studios (216)';
+    ButtonStudioHub.Caption := 'Studios (217)';
   end;
 
   EditFindInHierarchy.TextHint := 'Search Outliner (Name or +Class)...';
@@ -60843,6 +60869,7 @@ begin
   else if SameText(AStudioId, 'metasound_builder_dynamic_patch') then ShowMetaSoundBuilderGraphDialog
   else if SameText(AStudioId, 'landscape_patch_nondestructive_stack') then ShowLandscapePatchStackDialog
   else if SameText(AStudioId, 'niagara_vectorvm_simd_optimizer') then ShowNiagaraVectorVmSimdDialog
+  else if SameText(AStudioId, 'enhanced_input_combo_keybind_auditor') then ShowEnhancedInputComboAuditDialog
   else
     Result := False;
 end;
@@ -66131,6 +66158,35 @@ begin
   ShowNiagaraVectorVmSimdDialog;
 end;
 
+procedure TDesignFrame.ShowEnhancedInputComboAuditDialog;
+var
+  ExistingFrm, Dlg: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  ExistingFrm := FindOpenNonModalStudio('enhanced_input_combo_keybind_auditor');
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab('enhanced_input_combo_keybind_auditor');
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit;
+  end;
+  Dlg := TEnhancedInputComboAuditForm.CreateStudio(Self, FDesignRoot, DesignOwner,
+    @NprStudioModifiedCallback);
+  PresentStudioForm('enhanced_input_combo_keybind_auditor', Dlg);
+end;
+
+procedure TDesignFrame.ButtonEnhancedInputComboAuditClick(Sender: TObject);
+begin
+  ShowEnhancedInputComboAuditDialog;
+end;
+
+procedure TDesignFrame.MenuTreeViewItemEnhancedInputComboAuditClick(Sender: TObject);
+begin
+  ShowEnhancedInputComboAuditDialog;
+end;
+
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
   I, FirstStudioIdx, LastStudioIdx: Integer;
@@ -66412,7 +66468,7 @@ begin
   LblStatusRight.BorderSpacing.Left := 10;
   LblStatusRight.BorderSpacing.Right := 10;
   LblStatusRight.Font.Color := RGBToColor(98, 206, 142);
-  LblStatusRight.Caption := '● MCP Ready  |  216 UE Studios  |  UE 5.5 Starship UI';
+  LblStatusRight.Caption := '● MCP Ready  |  217 UE Studios  |  UE 5.5 Starship UI';
 
   EditUeCmdConsole := TEdit.Create(Self);
   EditUeCmdConsole.Parent := PanelUeStatusBar;
