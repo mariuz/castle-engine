@@ -1,0 +1,46 @@
+name: Experiment - cache Raspberry Pi OS image
+# Measures: downloading the Raspberry Pi OS image (what arm-runner-action's
+# download_image.sh does) vs restoring the compressed image from actions/cache.
+on:
+  push:
+    branches: [exp-cache-rpi-image]
+  workflow_dispatch:
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [raspios_lite_armhf, raspios_lite_arm64]
+    steps:
+      - name: Resolve the latest image URL
+        id: url
+        run: |
+          url=$(curl -sSI "https://downloads.raspberrypi.org/${{ matrix.base }}_latest" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}' | tail -1)
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "${url}")" >> "$GITHUB_OUTPUT"
+          echo "${url}"
+      - name: "Baseline: download + decompress, like download_image.sh"
+        run: |
+          mkdir -p "$RUNNER_TEMP/base" && cd "$RUNNER_TEMP/base"
+          time wget -q "${{ steps.url.outputs.url }}"
+          ls -l
+          time xz -d ./*.xz
+          ls -l
+          rm -rf "$RUNNER_TEMP/base"
+      - uses: actions/cache@v6
+        id: cache
+        with:
+          path: ${{ runner.temp }}/rpi-image
+          key: rpi-image-${{ steps.url.outputs.name }}
+      - name: Download into the cache dir (cache miss)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/rpi-image" && cd "$RUNNER_TEMP/rpi-image"
+          time wget -q "${{ steps.url.outputs.url }}"
+      - name: "With cache: copy + decompress, like download_image.sh with file://"
+        run: |
+          mkdir -p "$RUNNER_TEMP/arm-runner" && cd "$RUNNER_TEMP/arm-runner"
+          time cp "$RUNNER_TEMP"/rpi-image/*.xz .
+          time xz -d ./*.xz
+          ls -l
