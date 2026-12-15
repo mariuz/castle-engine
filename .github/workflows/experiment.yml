@@ -1,0 +1,59 @@
+name: Experiment - cache FPC and Lazarus
+# Measures: wget + unzip of FPC and Lazarus (what castle-build-ci's
+# setup_castle_engine does) vs restoring the unpacked dirs from actions/cache.
+on:
+  push:
+    branches: [exp-cache-fpc-lazarus]
+  workflow_dispatch:
+defaults:
+  run:
+    shell: bash
+jobs:
+  fpc-lazarus:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, target: win64-x86_64 }
+          - { runner: macos-latest, target: darwin-aarch64 }
+          - { runner: ubuntu-latest, target: linux-x86_64 }
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Install dependencies (not measured)
+        run: |
+          cd "$RUNNER_TEMP"
+          git clone https://github.com/castle-engine/castle-build-ci.git --depth=1 --single-branch --branch=master
+          castle-build-ci/install_dependencies
+      - name: Cache key from the snapshot release asset ids
+        id: key
+        run: |
+          f=$(gh api repos/castle-engine/castle-fpc/releases/tags/snapshot --jq '.assets[]|select(.name=="fpc-${{ matrix.target }}.zip")|.id')
+          l=$(gh api repos/castle-engine/castle-lazarus/releases/tags/snapshot --jq '.assets[]|select(.name=="lazarus-${{ matrix.target }}.zip")|.id')
+          echo "key=fpc-lazarus-${{ matrix.target }}-${f}-${l}" >> "$GITHUB_OUTPUT"
+      - name: "Baseline: wget + unzip, like setup_castle_engine"
+        run: |
+          mkdir -p "$RUNNER_TEMP/base" && cd "$RUNNER_TEMP/base"
+          time wget -q https://github.com/castle-engine/castle-fpc/releases/download/snapshot/fpc-${{ matrix.target }}.zip -O castle-fpc.zip
+          time unzip -q castle-fpc.zip
+          time wget -q https://github.com/castle-engine/castle-lazarus/releases/download/snapshot/lazarus-${{ matrix.target }}.zip -O lazarus.zip
+          time unzip -q lazarus.zip
+          rm -f castle-fpc.zip lazarus.zip
+          du -sh fpc lazarus
+      - uses: actions/cache@v6
+        id: cache
+        with:
+          path: |
+            ${{ runner.temp }}/cached/fpc
+            ${{ runner.temp }}/cached/lazarus
+          key: ${{ steps.key.outputs.key }}
+      - name: Fill the cache dir (cache miss)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/cached"
+          mv "$RUNNER_TEMP/base/fpc" "$RUNNER_TEMP/base/lazarus" "$RUNNER_TEMP/cached/"
+      - name: Check the cached FPC works
+        run: |
+          "$RUNNER_TEMP/cached/fpc/bin/fpc" -iV
+          du -sh "$RUNNER_TEMP/cached/fpc" "$RUNNER_TEMP/cached/lazarus"
