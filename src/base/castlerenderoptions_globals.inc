@@ -544,6 +544,10 @@ const
     @code($if declared(ShadowVolumesAdditiveReceivers)). }
   ShadowVolumesAdditiveReceivers = true;
 
+  { Defined when this engine version has TAppearanceNode.InternalReadsScreenLate:
+    @code($if declared(ScreenTexturesLate)). }
+  ScreenTexturesLate = true;
+
   BumpMappingNames: array [TBumpMapping] of string = (
     'None',
     'Basic',

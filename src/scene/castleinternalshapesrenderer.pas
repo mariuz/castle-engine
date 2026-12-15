@@ -58,6 +58,10 @@ type
     { Clear shapes to render. }
     procedure Clear;
 
+    { Move the shapes with TShape.ReadsScreenLate to Late (cleared first,
+      without render events). @returns(If it moved any.) }
+    function MoveReadsScreenLate(const Late: TShapesCollector): Boolean;
+
     { Add a shape to render.
       See TCollectedShape for the meaning of all the parameters. }
     procedure Add(const Shape: TGLShape; const RenderOptions: TCastleRenderOptions;
@@ -259,6 +263,21 @@ begin
   FreeAndNil(FCollected);
   FreeAndNil(FRenderEvents);
   inherited;
+end;
+
+function TShapesCollector.MoveReadsScreenLate(const Late: TShapesCollector): Boolean;
+var
+  I: Integer;
+begin
+  Late.Clear;
+  FreeAndNil(Late.FRenderEvents);
+  for I := FCollected.Count - 1 downto 0 do
+    if FCollected[I].Shape.ReadsScreenLate then
+    begin
+      Late.FCollected.Insert(0, FCollected[I]);
+      FCollected.Extract(FCollected[I]);
+    end;
+  Result := Late.FCollected.Count <> 0;
 end;
 
 procedure TShapesCollector.Clear;

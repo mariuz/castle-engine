@@ -774,6 +774,10 @@ type
       @exclude }
     function AdditiveReceiver: Boolean;
 
+    { TAppearanceNode.InternalReadsScreenLate of the shape's appearance.
+      @exclude }
+    function ReadsScreenLate: Boolean;
+
     { Triangulate shape. Calls TriangleEvent callback for each triangle.
       LocalTriangulate returns coordinates in local shape transformation
       (that is, not transformed by State.Transform yet).
@@ -3118,6 +3122,21 @@ begin
     A := S.FdAppearance.Value;
     if A is TAppearanceNode then // false also when A = nil
       Result := TAppearanceNode(A).InternalAdditiveReceiver;
+  end;
+end;
+
+function TShape.ReadsScreenLate: Boolean;
+var
+  S: TAbstractShapeNode;
+  A: TX3DNode;
+begin
+  Result := false;
+  S := State.ShapeNode;
+  if S <> nil then
+  begin
+    A := S.FdAppearance.Value;
+    if A is TAppearanceNode then // false also when A = nil
+      Result := TAppearanceNode(A).InternalReadsScreenLate;
   end;
 end;
 

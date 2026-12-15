@@ -182,7 +182,7 @@ type
       FOnCustomShapeSort: TShapeSortEvent;
       FUpdateSoundListener: Boolean;
 
-      AllShapesCollector, FilteredShapesCollector: TShapesCollector;
+      AllShapesCollector, FilteredShapesCollector, LateShapesCollector: TShapesCollector;
       ShapesRenderer: TShapesRenderer;
 
     procedure CommonCreate(const AOwner: TComponent; const ADesignManipulation: Boolean);
@@ -1726,6 +1726,7 @@ begin
   InternalDistortViewAspect := 1;
   AllShapesCollector := TShapesCollector.Create(true);
   FilteredShapesCollector := TShapesCollector.Create(false);
+  LateShapesCollector := TShapesCollector.Create(false);
   ShapesRenderer := TShapesRenderer.Create;
   FUpdateSoundListener := true;
 
@@ -1937,6 +1938,7 @@ begin
   FreeAndNil(FRenderWithoutScreenEffectsRenderingCamera);
   FreeAndNil(AllShapesCollector);
   FreeAndNil(FilteredShapesCollector);
+  FreeAndNil(LateShapesCollector);
   FreeAndNil(ShapesRenderer);
 
   {$define read_implementation_destructor}
@@ -2901,6 +2903,8 @@ procedure TCastleViewport.RenderOnePass(const Params: TRenderParams;
       Result := OcclusionSort;
   end;
 
+var
+  Late: Boolean;
 begin
   { Shapes with blending may use the colors rendered so far (TScreenTextureNode). }
   if PassParams.UsingBlending and (Params.RenderingCamera.Target = rtScreen) and
@@ -2911,11 +2915,21 @@ begin
   FilteredShapesCollector.AddFiltered(AllShapesCollector,
     [PassParams.UsingBlending], PassParams.FilterShadowVolumesReceivers,
     PassParams.FilterNoSelfShadow, PassParams.FilterAdditiveReceivers);
+  { Shapes that read the screen late: drawn after the other blended shapes,
+    with the screen textures made again (TAppearanceNode.InternalReadsScreenLate). }
+  Late := PassParams.UsingBlending and (Params.RenderingCamera.Target = rtScreen) and
+    (PassParams.FilterAdditiveReceivers <> [true]) and
+    FilteredShapesCollector.MoveReadsScreenLate(LateShapesCollector);
 
   ShapesRenderer.OcclusionSort := EffectiveOcclusionSort;
   ShapesRenderer.BlendingSort := EffectiveBlendingSort;
   ShapesRenderer.OnCustomShapeSort := OnCustomShapeSort;
   ShapesRenderer.Render(FilteredShapesCollector, Params, PassParams);
+  if Late then
+  begin
+    CastleInternalRenderer.UpdateScreenTextures;
+    ShapesRenderer.Render(LateShapesCollector, Params, PassParams);
+  end;
 end;
 
 procedure TCastleViewport.RenderShadowVolume(const Params: TRenderParams);

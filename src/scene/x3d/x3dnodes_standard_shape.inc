@@ -195,6 +195,14 @@
       @exclude }
     InternalAdditiveReceiver: Boolean;
 
+    { Drawn after the other shapes with blending, with the screen textures
+      (TScreenTextureNode) made again before it: the screen it reads then
+      has the other blended shapes too.
+      Like Doom 3's post process materials (heat haze glass), sorted after
+      every other translucent surface, the screen copied when they are drawn.
+      @exclude }
+    InternalReadsScreenLate: Boolean;
+
     destructor Destroy; override;
 
     { Find a suitable CommonSurfaceShader to be used when rendering this shape,
@@ -800,6 +808,7 @@ begin
   Result := inherited DeepCopyCore(CopyState);
   (Result as TAppearanceNode).InternalNoSelfShadow := InternalNoSelfShadow;
   (Result as TAppearanceNode).InternalAdditiveReceiver := InternalAdditiveReceiver;
+  (Result as TAppearanceNode).InternalReadsScreenLate := InternalReadsScreenLate;
 end;
 
 function TAppearanceNode.InternalCommonSurfaceShader: TCommonSurfaceShaderNode;
