@@ -540,6 +540,10 @@ const
     @code($if declared(ShadowVolumesNoSelfShadow)). }
   ShadowVolumesNoSelfShadow = true;
 
+  { Defined when this engine version has TAppearanceNode.InternalAdditiveReceiver:
+    @code($if declared(ShadowVolumesAdditiveReceivers)). }
+  ShadowVolumesAdditiveReceivers = true;
+
   BumpMappingNames: array [TBumpMapping] of string = (
     'None',
     'Basic',

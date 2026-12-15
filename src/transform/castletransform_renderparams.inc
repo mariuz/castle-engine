@@ -235,6 +235,12 @@
       Default value (after @link(Init)) is [false, true]. }
     FilterNoSelfShadow: TBooleanSet;
 
+    { Render only shapes that are, or aren't, blended shapes shadowed like
+      opaque ones (TAppearanceNode.InternalAdditiveReceiver, in a scene that
+      receives shadow volumes, rendered with blending).
+      Default value (after @link(Init)) is [false, true]. }
+    FilterAdditiveReceivers: TBooleanSet;
+
     { If @true, means that we're using multi-pass shadowing technique
       (like shadow volumes) and currently doing the "shadowed" pass.
 
@@ -599,6 +605,7 @@ begin
   FillChar(Self, SizeOf(Self), 0);
   FilterShadowVolumesReceivers := [false, true];
   FilterNoSelfShadow := [false, true];
+  FilterAdditiveReceivers := [false, true];
 end;
 
 { TBaseShadowVolumeRenderer -------------------------------------------------- }

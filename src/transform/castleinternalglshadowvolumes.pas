@@ -963,6 +963,14 @@ var
         PassParams.InsideStencilTest := true;
         RenderOnePass(Params, PassParams);
 
+        { blended shapes shadowed like opaque ones
+          (TAppearanceNode.InternalAdditiveReceiver): added with their own
+          "one, one" blending, where the light isn't in shadow }
+        PassParams.UsingBlending := true;
+        PassParams.FilterAdditiveReceivers := [true];
+        RenderOnePass(Params, PassParams);
+        RenderContext.BlendingEnable(bsOne, bdOne);
+
       glDisable(GL_STENCIL_TEST);
 
     RenderContext.BlendingDisable;
@@ -993,6 +1001,13 @@ begin
   PassParams.ZeroShadowVolumeCastingLights := InternalShadowVolumesZeroLights;
   PassParams.ShadowVolumesLights := Lights;
   PassParams.FilterShadowVolumesReceivers := [true];
+  RenderOnePass(Params, PassParams);
+
+  { blended shapes shadowed like opaque ones
+    (TAppearanceNode.InternalAdditiveReceiver): their part without the
+    shadow casting lights, added over the opaque shapes }
+  PassParams.UsingBlending := true;
+  PassParams.FilterAdditiveReceivers := [true];
   RenderOnePass(Params, PassParams);
 
   { The following passes use different shaders (light contribution only),
@@ -1113,6 +1128,8 @@ begin
   PassParams.UsingBlending := true;
   PassParams.DisableShadowVolumeCastingLights := false;
   PassParams.FilterShadowVolumesReceivers := [false, true];
+  { the blended shapes shadowed like opaque ones were added above }
+  PassParams.FilterAdditiveReceivers := [false];
   RenderOnePass(Params, PassParams);
 end;
 

@@ -2903,13 +2903,14 @@ procedure TCastleViewport.RenderOnePass(const Params: TRenderParams;
 
 begin
   { Shapes with blending may use the colors rendered so far (TScreenTextureNode). }
-  if PassParams.UsingBlending and (Params.RenderingCamera.Target = rtScreen) then
+  if PassParams.UsingBlending and (Params.RenderingCamera.Target = rtScreen) and
+     (PassParams.FilterAdditiveReceivers <> [true]) then
     CastleInternalRenderer.UpdateScreenTextures;
 
   FilteredShapesCollector.Clear;
   FilteredShapesCollector.AddFiltered(AllShapesCollector,
     [PassParams.UsingBlending], PassParams.FilterShadowVolumesReceivers,
-    PassParams.FilterNoSelfShadow);
+    PassParams.FilterNoSelfShadow, PassParams.FilterAdditiveReceivers);
 
   ShapesRenderer.OcclusionSort := EffectiveOcclusionSort;
   ShapesRenderer.BlendingSort := EffectiveBlendingSort;

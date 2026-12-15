@@ -184,6 +184,17 @@
       @exclude }
     InternalNoSelfShadow: Boolean;
 
+    { Shape blended "one, one" (added to what is behind it) that is still
+      shadowed by shadow volumes like an opaque shape: when the shadow casting
+      lights are rendered one by one (TGLShadowVolumeRenderer.RenderSeveralLights)
+      it is added in each light's pass, where the light isn't in shadow,
+      instead of being rendered with all lights after the shadows.
+      Like Doom 3's interactions, which are added light by light
+      (a material's second set of bump, diffuse and specular maps).
+      Only for shapes that use blending with "one, one".
+      @exclude }
+    InternalAdditiveReceiver: Boolean;
+
     destructor Destroy; override;
 
     { Find a suitable CommonSurfaceShader to be used when rendering this shape,
@@ -788,6 +799,7 @@ function TAppearanceNode.DeepCopyCore(CopyState: TX3DNodeDeepCopyState): TX3DNod
 begin
   Result := inherited DeepCopyCore(CopyState);
   (Result as TAppearanceNode).InternalNoSelfShadow := InternalNoSelfShadow;
+  (Result as TAppearanceNode).InternalAdditiveReceiver := InternalAdditiveReceiver;
 end;
 
 function TAppearanceNode.InternalCommonSurfaceShader: TCommonSurfaceShaderNode;
