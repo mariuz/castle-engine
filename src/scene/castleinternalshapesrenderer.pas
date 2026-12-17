@@ -20,7 +20,7 @@ unit CastleInternalShapesRenderer;
 
 interface
 
-uses Contnrs, CastleVectors, CastleSceneInternalShape, CastleRenderOptions,
+uses CastleVectors, CastleSceneInternalShape, CastleRenderOptions,
   CastleInternalOcclusionCulling, CastleSceneInternalBlending,
   CastleInternalBatchShapes, CastleInternalRenderer, CastleTransform,
   X3DNodes, CastleShapes, CastleUtils;
@@ -89,7 +89,7 @@ type
     { Copies of TRenderOnePassParams.ShadowVolumesLights
       and TRenderOnePassParams.LightContributionOnly,
       for the LightRender* methods. Valid only during @link(Render). }
-    FShadowVolumesLights: Contnrs.TObjectList;
+    FShadowVolumesLights: TShadowVolumesLightList;
     FLightContributionOnly: TObject;
     { The global light of FLightContributionOnly, nil when not found. }
     FContributionLight: PLightInstance;
@@ -474,7 +474,7 @@ procedure TShapesRenderer.LightRenderDisableListedLights(const Shape: TShape;
   const Light: TLightInstance;
   const IsGlobalLight: Boolean; var LightOn: Boolean);
 begin
-  if FShadowVolumesLights.IndexOf(Light.Node) <> -1 then
+  if FShadowVolumesLights.IndexOfLightNode(Light.Node) <> -1 then
     LightOn := false;
   LightRender(Shape, Light, IsGlobalLight, LightOn);
 end;
@@ -486,7 +486,7 @@ end;
 
 function TShapesRenderer.LightZeroListedLights(const Light: TLightInstance): Boolean;
 begin
-  Result := FShadowVolumesLights.IndexOf(Light.Node) <> -1;
+  Result := FShadowVolumesLights.IndexOfLightNode(Light.Node) <> -1;
 end;
 
 function TShapesRenderer.ContributionLightReaches(const CollectedShape: TCollectedShape): Boolean;
@@ -814,7 +814,7 @@ begin
   if Shapes.FCollected.Count = 0 then
     Exit;
 
-  FShadowVolumesLights := PassParams.ShadowVolumesLights;
+  FShadowVolumesLights := PassParams.ShadowVolumesLights as TShadowVolumesLightList;
   FLightContributionOnly := PassParams.LightContributionOnly;
   FContributionLight := nil;
   if (FLightContributionOnly <> nil) and (Params.GlobalLights <> nil) then

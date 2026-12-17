@@ -21,10 +21,9 @@ unit CastleInternalGLShadowVolumes;
 interface
 
 uses
-  Contnrs,
   {$ifdef OpenGLES} CastleGLES, {$else} CastleGL, {$endif}
   CastleTransform, CastleVectors, CastleBoxes, CastleGLUtils, CastleFrustum,
-  CastleRenderPrimitives, CastleUtils, CastleRectangles, CastleRenderContext;
+  CastleRenderPrimitives, CastleUtils, CastleRectangles, CastleRenderContext, X3DNodes;
 
 type
   TGLShadowVolumeRenderer = class;
@@ -163,9 +162,8 @@ type
 
     { Do actual rendering with shadow volumes from several lights.
 
-      Lights are TAbstractPunctualLightNode instances,
-      LightPositions are their positions (or directions, with W = 0) in world space,
-      in the same order. They should be at least 2 (for 1 light, @link(Render)
+      Lights are the lights with their positions (or directions, with W = 0)
+      in world space. They should be at least 2 (for 1 light, @link(Render)
       is equivalent and faster).
 
       Algorithm (like Doom 3's renderer, see
@@ -213,8 +211,7 @@ type
       const Params: TRenderParams;
       const RenderOnePass: TSVRenderOnePassProc;
       const RenderShadowVolumes: TSVRenderProc;
-      const Lights: Contnrs.TObjectList;
-      const LightPositions: TVector4List;
+      const Lights: TShadowVolumesLightList;
       const LightScissors: array of TRectangle;
       const LightDepthBounds: array of TVector2);
 
@@ -890,8 +887,7 @@ procedure TGLShadowVolumeRenderer.RenderSeveralLights(
   const Params: TRenderParams;
   const RenderOnePass: TSVRenderOnePassProc;
   const RenderShadowVolumes: TSVRenderProc;
-  const Lights: Contnrs.TObjectList;
-  const LightPositions: TVector4List;
+  const Lights: TShadowVolumesLightList;
   const LightScissors: array of TRectangle;
   const LightDepthBounds: array of TVector2);
 const
@@ -959,7 +955,7 @@ var
         PassParams.UsingBlending := false;
         PassParams.FilterShadowVolumesReceivers := [true];
         PassParams.FilterNoSelfShadow := FilterReceivers;
-        PassParams.LightContributionOnly := Lights[I];
+        PassParams.LightContributionOnly := Lights.L[I].LightNode;
         PassParams.InsideStencilTest := true;
         RenderOnePass(Params, PassParams);
 
@@ -980,7 +976,6 @@ var
 
 begin
   Assert(GLFeatures.ShadowVolumesPossible);
-  Assert(Lights.Count = LightPositions.Count);
   Assert((Length(LightScissors) = 0) or (Lights.Count = Length(LightScissors)));
   Assert((Length(LightDepthBounds) = 0) or (Lights.Count = Length(LightDepthBounds)));
   FCountLightsOutside := 0;
@@ -1052,10 +1047,10 @@ begin
     end;
 
     { casters may cast for this light only (TCastleTransform.CastShadowVolumesLight) }
-    CurrentLight := Lights[I];
+    CurrentLight := Lights.L[I].LightNode;
 
     { InitFrustumAndLight resets counters, so sum them ourselves }
-    InitFrustumAndLight(FFrustum, LightPositions[I]);
+    InitFrustumAndLight(FFrustum, Lights.L[I].GlobalPosition);
 
     glClear(GL_STENCIL_BUFFER_BIT);
     { First only the casters with self-shadows.
@@ -1102,8 +1097,8 @@ begin
 
     for I := 0 to Lights.Count - 1 do
     begin
-      CurrentLight := Lights[I];
-      InitFrustumAndLight(FFrustum, LightPositions[I]);
+      CurrentLight := Lights.L[I].LightNode;
+      InitFrustumAndLight(FFrustum, Lights.L[I].GlobalPosition);
       RenderShadowVolumes(Params);
     end;
     CurrentLight := nil;
