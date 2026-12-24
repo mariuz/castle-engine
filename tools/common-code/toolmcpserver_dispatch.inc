@@ -15,8 +15,8 @@
 }
 
 { MCP JSON-RPC 2.0 Tool Execution Router (ExecuteMcpTool). }
-function TCastleMcpServer.ExecuteMcpTool(const ToolName: String;
-  const ArgsObj: TJSONObject; out IsToolError: Boolean): TJSONObject;
+function TCastleMcpServer.ExecuteMcpToolBatch1(const ToolName: String;
+  const ArgsObj: TJSONObject; out IsToolError, Handled: Boolean): TJSONObject;
 
   function FindRegisteredComp(const CName: String): TRegisteredComponent;
   var
@@ -85,8 +85,7 @@ function TCastleMcpServer.ExecuteMcpTool(const ToolName: String;
 
 var
   DesignRoot, DesignOwner, TargetComp, ParentComp, NewComp: TComponent;
-  DesignUrl, CompName, ClassNameStr, ParentName, BaseName, FilterStr,
-    ErrMsg, ActionName, DirectionStr, CmdStr, UndoDesc, EncodedPng: String;
+  DesignUrl, CompName, ClassNameStr, ParentName, BaseName, FilterStr, ErrMsg, ActionName, DirectionStr, CmdStr, UndoDesc, EncodedPng: String;
   DesignModified, OnlyNonDefault, IsRedo: Boolean;
   OutPayload, PropsMap: TJSONObject;
   ClassesArr, TargetsArr, LinesArr, ContentArr: TJSONArray;
@@ -188,393 +187,7 @@ var
   RecastPresetVal: TRecastNavPreset;
   RecastAgentH: Single;
   RecastPathRes: TRecastPathResult;
-  LandAudit: TLandscapeSceneAudit;
-  LandComp: TCastleLandscapeLayerTerrain;
-  LandPresetVal: TLandscapeLayerPreset;
-  LandLayerStr: String;
-  LandVisVal: Boolean;
-  LandOpVal: Single;
-  BpScsAudit: TBlueprintScsSceneAudit;
-  BpScsComp, BpBaseOut, BpChildOut: TCastleBlueprintScsActor;
-  BpBoomLen: Single;
-  VpAudit: TVertexPaintSceneAudit;
-  VpComp: TCastleVertexPaintMesh;
-  VpPresetVal: TVertexPaintPreset;
-  VpChanStr: String;
-  VpMask: TVertexPaintChannelMask;
-  VpCol4: TVector4;
-  VpRadius, VpStrength: Single;
-  VpAffected: Integer;
-  TakeAudit: TTakeRecorderSceneAudit;
-  TakeComp: TCastleTakeRecorder;
-  TakePresetVal: TTakeRecorderPreset;
-  TakePosTol: Single;
-  IchgAudit: TInterchangeSceneAudit;
-  IchgComp: TCastleInterchangePipeline;
-  IchgPresetVal: TInterchangePipelinePreset;
-  IchgSlotStr, IchgMiUrl: String;
-  LmAudit: TLightmassSceneAudit;
-  LmComp: TCastleLightmassBaker;
-  LmPresetVal: TLightmassBakePreset;
-  LmBounces: Integer;
-  RcAudit: TRemoteControlSceneAudit;
-  RcComp: TCastleRemoteControlPreset;
-  RcPresetVal: TRemoteControlPresetKind;
-  RcIdStr: String;
-  RcVal: Single;
-  RcLocked: Boolean;
-  WS: TDockableWorkspaceManager;
-  WsPresetVal: TWorkspaceLayoutPreset;
-  WsStudioId, WsLayoutName, WsPresetStr: String;
-  WsPinned: Boolean;
-  SubVpRig: TSubEditorPreviewSceneRig;
-  SubVpShapeStr, SubVpModeStr: String;
-  SubVpEnvDelta: Single;
-  SkinScene: TCastleScene;
-  SkinRep: TGltfSkinInspectionReport;
-  SkinBind: TGltfSkinBindSummary;
-  SkinScaleVal: Single;
-  MeshBufScene: TCastleScene;
-  MeshBufRep: TX3DMeshBufferReport;
-  MeshBufBind: TX3DMeshBufferBindSummary;
-  GlslHandle: TCompiledGlslEffectHandle;
-  GlslSrcStr: String;
-  GlslSrcKind: TGlslCodegenSourceKind;
-  GlslRep: TGlslCodegenReport;
-  PieSess: TPieLiveGraphDebuggerSession;
-  PieFilterStr: String;
-  PieDtVal: Single;
-  PieAttachedCnt: Integer;
-  GpuBatchHandle: TGpuInstancedBatchHandle;
-  GpuDomStr: String;
-  GpuDomain: TGpuBatchSourceDomain;
-  GpuWindVal: Single;
-  GpuRep: TGpuBatchTelemetryReport;
-  GpuNiagHandle: TGpuNiagaraRendererHandle;
-  GpuNiagPresetStr, GpuNiagModeStr: String;
-  GpuNiagPreset: TNiagaraSystemPreset;
-  GpuNiagMode: TGpuNiagaraRenderMode;
-  GpuNiagSubUv, GpuNiagWarmup: Integer;
-  GpuNiagRep: TNiagaraGpuStreamReport;
-  RefViewReg: TAssetReferenceRegistry;
-  RefViewSnap: TReferenceViewerSnapshot;
-  RefViewRoute: TAssetDoubleClickRouteResult;
-  RefFocusStr, RefDataDirStr: String;
-  RefDepthVal: Integer;
-  RefDoRoute: Boolean;
-  RhiSess: TRhiComputeBridgeSession;
-  RhiKernelStr: String;
-  RhiKernel: TRhiComputeKernelKind;
-  RhiSpawnScene: Boolean;
-  RhiRep: TRhiComputeDispatchReport;
-  MrqQueue: TMovieRenderQueueManager;
-  MrqPresetStr: String;
-  MrqJobIdx, MrqFrameVal: Integer;
-  MrqRep: TMrqExecutionReport;
-  VsmMgr: TVirtualShadowMapManager;
-  VsmMoveActors: Boolean;
-  VsmSunDeg: Single;
-  VsmRep: TVsmTelemetryReport;
-  BiomeGen: TPcgBiomeCoreGenerator;
-  BiomeSeedVal: Integer;
-  BiomeEcoScale: Single;
-  BiomeEnable4m: Boolean;
-  BiomeRep: TPcgBiomeCoreReport;
-  CvdRec: TChaosVisualDebuggerRecorder;
-  CvdFrameIdx: Integer;
-  CvdShowSq: Boolean;
-  CvdSum: TCvdTraceSummaryReport;
-  MhSolver: TMetaHumanRigLogicSolver;
-  MhPresetStr: String;
-  MhShowWrinkle: Boolean;
-  MhRep: TMetaHumanRigLogicReport;
-  ModRigAsm: TModularControlRigAssembler;
-  ModRigArchStr: String;
-  ModRigFootRoll: Single;
-  ModRigRep: TModularControlRigReport;
-  GCamEval: TGameplayCameraSystemEvaluator;
-  GCamModeStr: String;
-  GCamWall: Boolean;
-  GCamRep: TGameplayCameraEvalReport;
-  ZenProf: TZenDdcIoStoreProfiler;
-  ZenModeStr: String;
-  ZenDedup: Boolean;
-  ZenRep: TZenDdcIoStoreReport;
-  PixSess: TPixelStreaming2Session;
-  PixProfStr: String;
-  PixU, PixV: Single;
-  PixRep: TPixelStreaming2Report;
-  FuncRunner: TFunctionalTestFrontendRunner;
-  FuncInjectReg: Boolean;
-  FuncTol: Single;
-  FuncRep: TFunctionalTestSuiteReport;
-  DfEval: TDataflowFractureEvaluator;
-  DfPatStr: String;
-  DfStrain, DfExplode: Single;
-  DfRep: TDataflowFractureReport;
-  ClothTailor: TChaosClothPanelTailor;
-  ClothFabStr: String;
-  ClothWind: Single;
-  ClothRep: TChaosClothTailorReport;
-  NanTessEval: TNaniteTessellationEvaluator;
-  NanSurfStr: String;
-  NanEdgePx, NanMagCm: Single;
-  NanTessRep: TNaniteTessellationReport;
-  HetMarch: THeterogeneousVolumeMarcher;
-  HetPresStr: String;
-  HetKelvin: Single;
-  HetRep: THeterogeneousVolumeReport;
-  MlDefEval: TSkeletalMlDeformerEvaluator;
-  MlKernStr: String;
-  MlFlexDeg: Single;
-  MlDefRep: TSkeletalMlDeformerReport;
-  NDispCfg: TNDisplayIcvfxConfigurator;
-  NDispYaw: Single;
-  NDispChroma: Boolean;
-  NDispRep: TNDisplayIcvfxReport;
-  DmxPatch: TDmxLightingConsolePatcher;
-  DmxCueStr: String;
-  DmxDim: Single;
-  DmxRep: TDmxUniversePatchReport;
-  ZoneSim: TZoneGraphSmartObjectSimulator;
-  ZoneModeStr: String;
-  ZoneSimT: Single;
-  ZoneRep: TZoneGraphSmartObjectReport;
-  WpAud: TWorldPartition2dGridAuditor;
-  WpLayerStr: String;
-  WpPin: Boolean;
-  WpRange: Single;
-  WpRep: TWp2dGridAuditReport;
-  HordeOrch: TUnrealHordeUbaOrchestrator;
-  HordePresetStr: String;
-  HordeWarm: Boolean;
-  HordeRep: THordeUbaOrchestrationReport;
-  UsdComp: TUsdStageLayerComposer;
-  UsdVarStr: String;
-  UsdLoadPay: Boolean;
-  UsdRep: TUsdStageComposeReport;
-  CompShot: TComposurePlateCompositor;
-  CompBackStr: String;
-  CompDespill: Boolean;
-  CompRep: TComposureCompositeReport;
-  AvaEval: TMotionDesignClonerEvaluator;
-  AvaLayoutStr, AvaEffStr: String;
-  AvaRep: TAvaMotionClonerReport;
-  ModVehSim: TChaosModularVehicleSimulator;
-  ModVehPresetStr: String;
-  ModVehRep: TChaosModularClusterReport;
-  WaterSim: TWaterBuoyancyPontoonSimulator;
-  WaterStateStr: String;
-  WaterTimeS: Single;
-  WaterRep: TWaterBuoyancyReport;
-  Fluid3dSol: TNiagaraFluidsGrid3dSolver;
-  Fluid3dTempStr: String;
-  Fluid3dIters: Integer;
-  Fluid3dRep: TNiagaraFluid3dReport;
-  MassAvdEval: TMassAvoidanceLodEvaluator;
-  MassAvdScenStr: String;
-  MassAvdRep: TMassAvoidanceLodReport;
-  MotWarpSol: TMotionWarpingWindowSolver;
-  MotWarpTgtStr: String;
-  MotWarpSkew: Boolean;
-  MotWarpRep: TMotionWarpReport;
-  SlateProf: TWidgetReflectorSlateProfiler;
-  SlateInv: Boolean;
-  SlateDpiStr: String;
-  SlateRep: TSlateReflectorReport;
-  CotfStrm: TZenCookOnTheFlyStreamer;
-  CotfPresetStr: String;
-  CotfHotReload: Boolean;
-  CotfRep: TZenCookOnTheFlyReport;
-  PtInteg: TPathTracerReferenceIntegrator;
-  PtSpp, PtBounces: Integer;
-  PtOidn: Boolean;
-  PtRep: TPathTracerReport;
-  GrassBld: TLandscapeGrassWpoBuilder;
-  GrassPresetStr: String;
-  GrassWpoRad: Single;
-  GrassRep: TLandscapeGrassWpoReport;
-  RbfSol: TRbfPoseDriverSolver;
-  RbfPoseStr, RbfKernelStr: String;
-  RbfRep: TRbfPoseDriverReport;
-  AudEval: TAudioInsightsModulationEvaluator;
-  AudMixStr: String;
-  AudMaxPhys: Integer;
-  AudRep: TAudioInsightsModulationReport;
-  NavInvMgr: TNavMeshInvokerPoolManager;
-  NavInvScenStr: String;
-  NavInvPoolCap: Integer;
-  NavInvRep: TNavInvokerPoolReport;
-  ValGate: TDataValidationChangelistGate;
-  ValAutoFix: Boolean;
-  ValRep: TDataValidationReport;
-  PcgGramAsm: TPcgSubdivisionGrammarAssembler;
-  PcgGramArchStr: String;
-  PcgGramSpan: Single;
-  PcgGramFloors: Integer;
-  PcgGramRep: TPcgGrammarSubdivisionReport;
-  SeqTwEval: TSequencerTimeWarpLayersEvaluator;
-  SeqTwPresetStr: String;
-  SeqTwAdd: Boolean;
-  SeqTwRep: TSequencerTimeWarpReport;
-  LumInsp: TLumenCardAtlasInspector;
-  LumPresetStr: String;
-  LumMaxCards: Integer;
-  LumRep: TLumenCardAtlasReport;
-  MemTrk: TMemoryInsightsLlmTracker;
-  MemQueryStr: String;
-  MemRep: TMemoryInsightsLlmReport;
-  SvtAud: TSvtVirtualTexturePoolAuditor;
-  SvtScenStr: String;
-  SvtScale: Double;
-  SvtRep: TSvtVirtualTexturePoolReport;
-  CchPlr: TChaosCacheCollectionPlayer;
-  CchModeStr: String;
-  CchRep: TChaosCachePlayerReport;
-  NanSkelEv: TNaniteSkeletalSkinningEvaluator;
-  NanSkelStr: String;
-  NanSkelRep: TNaniteSkeletalSkinningReport;
-  PsoAud: TPsoPrecacheBundleAuditor;
-  PsoStratStr: String;
-  PsoRep: TPsoPrecacheBundleReport;
-  BagPkr: TInstancedStructPropertyBagPacker;
-  BagModeStr: String;
-  BagRep: TInstancedStructBagReport;
-  CageBkr: TModelingCageAttributeBaker;
-  CagePreStr: String;
-  CageRep: TModelingCageBakeReport;
-  AnxExec: TAnimNextScheduleExecutor;
-  AnxPreStr: String;
-  AnxRep: TAnimNextScheduleReport;
-  CcrGrd: TColorCorrectRegionsGrader;
-  CcrLookStr: String;
-  CcrRep: TColorCorrectRegionsReport;
-  ExrStrm: TElectraImgMediaExrStreamer;
-  ExrPreStr: String;
-  ExrRep: TElectraImgMediaReport;
-  PakPrt: TAssetAuditPakchunkPartitioner;
-  PakModeStr: String;
-  PakRep: TAssetAuditPakchunkReport;
-  DayVlt: TDaySequenceCelestialVault;
-  DayScenStr: String;
-  DayRep: TDaySequenceVaultReport;
-  MhaSlv: TMetaHumanAnimatorSolver;
-  MhaSrcStr: String;
-  MhaRep: TMetaHumanAnimatorReport;
-  TexBkr: TTextureGraphProceduralBaker;
-  TexPreStr: String;
-  TexRep: TTextureGraphBakeReport;
-  RewTrc: TRewindDebuggerAnimTrace;
-  RewBkStr: String;
-  RewRep: TRewindDebuggerTraceReport;
-  SwbCnc: TSwitchboardMultiUserConcert;
-  SwbModeStr: String;
-  SwbRep: TSwitchboardConcertReport;
-  NetPrf: TNetworkInsightsPushModelProfiler;
-  NetProStr: String;
-  NetRep: TNetworkInsightsTraceReport;
-  PixIns: TPixelInspectorGbufferRdg;
-  PixPrbStr: String;
-  PxInspRep: TPixelInspectorRdgReport;
-  PcgGpu: TPcgGpuComputeHlslSpawner;
-  PcgBkStr: String;
-  PcgRep: TPcgGpuComputeReport;
-  MatOpt: TMaterialAnalyzerVgprOptimizer;
-  MatModeStr: String;
-  MatRep: TMaterialAnalyzerVgprReport;
-  PrjMtx: TProjectLauncherDlcMatrix;
-  PrjProStr: String;
-  PrjRep: TProjectLauncherDlcReport;
-  AwLocEv: TAnimationWarpingEvaluator;
-  AwModeStr: String;
-  AwLocRep: TAnimationWarpingReport;
-  SkShrEv: TSkeletalMergeAnimSharingConsolidator;
-  SkShrModeStr: String;
-  SkShrRep: TSkeletalMergeSharingReport;
-  SbGlnEv: TSubstrateGlintLutEvaluator;
-  SbGlnPreStr: String;
-  SbGlnRep: TSubstrateGlintLutReport;
-  SvtVdbSt: TSparseVolumeTexVdbStreamer;
-  SvtVdbModeStr: String;
-  SvtVdbRep: TSparseVolumeVdbReport;
-  FlshMusEv: TChaosFleshMuscleSimulator;
-  FlshPoseStr: String;
-  FlshMusRep: TChaosFleshMuscleReport;
-  MtrSimEv: TAudioMotorSimRpmSynthesizer;
-  MtrDriveStr: String;
-  MtrSimRep: TAudioMotorSimRpmReport;
-  NetPhyEv: TChaosNetworkedPhysicsRewinder;
-  NetPhyModeStr: String;
-  NetPhyRep: TChaosNetworkedPhysicsReport;
-  LnsFizCal: TCameraLensFileFizCalibrator;
-  LnsFizModeStr: String;
-  LnsFizRep: TCameraLensFileFizReport;
-  RvmCmpEv: TRigVmBytecodeAstOptimizer;
-  RvmOptStr: String;
-  RvmCmpRep: TRigVmBytecodeOptReport;
-  CsvPrfGt: TCsvProfilerPerfReportGate;
-  CsvRunStr: String;
-  CsvPrfRep: TCsvProfilerPerfReport;
-  TsrUpsEv: TTemporalSuperResUpscaler;
-  TsrPreStr: String;
-  TsrUpsRep: TTemporalSuperResReport;
-  FstGeoSt: TFastGeoWorldStreamer;
-  FstGeoModeStr: String;
-  FstGeoRep: TFastGeoStreamingReport;
-  LumHwEv: TLumenHwrtHitLightingTracer;
-  LumHwModeStr: String;
-  LumHwRep: TLumenHwrtHitLightingReport;
-  GasPrdEv: TGasPredictionKeyEvaluator;
-  GasPrdModeStr: String;
-  GasPrdRep: TGasPredictionKeyReport;
-  CrPhyEv: TControlRigPhysicsSimulator;
-  CrPhyModeStr: String;
-  CrPhyRep: TControlRigPhysicsReport;
-  CmnLdEv: TCommonLoadingScreenOrchestrator;
-  CmnLdModeStr: String;
-  CmnLdRep: TCommonLoadingScreenReport;
-  MssRepEv: TMassReplicationBubbleReplicator;
-  MssRepModeStr: String;
-  MssRepRep: TMassReplicationBubbleReport;
-  DynMshEv: TDynamicMeshBvhSculptor;
-  DynMshModeStr: String;
-  DynMshRep: TDynamicMeshBvhSculptReport;
-  VehAerEv: TChaosVehicleAeroThermalEvaluator;
-  VehAerModeStr: String;
-  VehAerRep: TVehicleAeroThermalReport;
-  AutDrvEv: TSlateAutomationDriverRunner;
-  AutDrvSpecStr: String;
-  AutDrvRep: TSlateAutomationDriverReport;
-  MrgLayEv: TMovieRenderGraphEvaluator;
-  MrgLayModeStr: String;
-  MrgLayRep: TMovieRenderGraphReport;
-  LlhRtrEv: TLiveLinkHubTimecodeRouter;
-  LlhRtrModeStr: String;
-  LlhRtrRep: TLiveLinkHubRouterReport;
-  ChrTrjEv: TCharacterTrajectoryPredictor;
-  ChrTrjModeStr: String;
-  ChrTrjRep: TCharacterTrajectoryReport;
-  MsBldEv: TMetaSoundBuilderGraphEvaluator;
-  MsBldModeStr: String;
-  MsBldRep: TMetaSoundBuilderGraphReport;
-  LndPtcEv: TLandscapePatchStackEvaluator;
-  LndPtcModeStr: String;
-  LndPtcRep: TLandscapePatchStackReport;
-  VecVmEv: TNiagaraVectorVmSimdOptimizer;
-  VecVmModeStr: String;
-  VecVmRep: TNiagaraVectorVmReport;
-  EnhCmbEv: TEnhancedInputComboAuditor;
-  EnhCmbModeStr: String;
-  EnhCmbRep: TEnhancedInputComboReport;
-  SltPbfEv: TSlatePostBufferCompositor;
-  SltPbfModeStr: String;
-  SltPbfRep: TSlatePostBufferReport;
-  TskSchEv: TTaskGraphSchedulerProfiler;
-  TskSchModeStr: String;
-  TskSchRep: TTaskGraphSchedulerReport;
-  IoOndEv: TIoStoreOnDemandHttpStreamer;
-  IoOndModeStr: String;
-  IoOndRep: TIoStoreOnDemandReport;
+
   function RequireOpenDesign(const RequiredMode: TMcpAutonomyMode; out ErrRes: TJSONObject): Boolean;
   begin
     if not RequireAutonomy(RequiredMode, ErrRes) then
@@ -589,16 +202,10 @@ var
     Result := True;
   end;
 
-  procedure MarkDesignModified(const Summary: String);
-  begin
-    FStandaloneDesignModified := true;
-    if Assigned(FOnAfterModify) then
-      FOnAfterModify(Summary);
-  end;
-
 begin
+  Result := nil;
   IsToolError := false;
-  DoLog('[MCP] Tool call: ' + ToolName);
+  Handled := true;
 
   if ToolName = 'cge_get_hierarchy' then
   begin
@@ -2715,6 +2322,216 @@ begin
     Exit;
   end;
 
+  Handled := false;
+end;
+
+function TCastleMcpServer.ExecuteMcpToolBatch2(const ToolName: String;
+  const ArgsObj: TJSONObject; out IsToolError, Handled: Boolean): TJSONObject;
+
+  function RequireAutonomy(const MinMode: TMcpAutonomyMode;
+    out DeniedResult: TJSONObject): Boolean;
+  begin
+    Result := Ord(FAutonomyMode) >= Ord(MinMode);
+    if not Result then
+    begin
+      IsToolError := true;
+      DeniedResult := MakeToolTextResult(Format(
+        'Tool "%s" requires autonomy mode "%s", but current mode is "%s".',
+        [ToolName, McpAutonomyModeToString(MinMode), McpAutonomyModeToString(FAutonomyMode)]),
+        true);
+    end;
+  end;
+
+var
+  DesignRoot, DesignOwner, TargetComp: TComponent;
+  DesignUrl, CompName: String;
+  DesignModified: Boolean;
+  OutPayload: TJSONObject;
+  ActionStr: String;
+  LandAudit: TLandscapeSceneAudit;
+  LandComp: TCastleLandscapeLayerTerrain;
+  LandPresetVal: TLandscapeLayerPreset;
+  LandLayerStr: String;
+  LandVisVal: Boolean;
+  LandOpVal: Single;
+  BpScsAudit: TBlueprintScsSceneAudit;
+  BpScsComp, BpBaseOut, BpChildOut: TCastleBlueprintScsActor;
+  BpBoomLen: Single;
+  VpAudit: TVertexPaintSceneAudit;
+  VpComp: TCastleVertexPaintMesh;
+  VpPresetVal: TVertexPaintPreset;
+  VpChanStr: String;
+  VpMask: TVertexPaintChannelMask;
+  VpCol4: TVector4;
+  VpRadius, VpStrength: Single;
+  VpAffected: Integer;
+  TakeAudit: TTakeRecorderSceneAudit;
+  TakeComp: TCastleTakeRecorder;
+  TakePresetVal: TTakeRecorderPreset;
+  TakePosTol: Single;
+  IchgAudit: TInterchangeSceneAudit;
+  IchgComp: TCastleInterchangePipeline;
+  IchgPresetVal: TInterchangePipelinePreset;
+  IchgSlotStr, IchgMiUrl: String;
+  LmAudit: TLightmassSceneAudit;
+  LmComp: TCastleLightmassBaker;
+  LmPresetVal: TLightmassBakePreset;
+  LmBounces: Integer;
+  RcAudit: TRemoteControlSceneAudit;
+  RcComp: TCastleRemoteControlPreset;
+  RcPresetVal: TRemoteControlPresetKind;
+  RcIdStr: String;
+  RcVal: Single;
+  RcLocked: Boolean;
+  WS: TDockableWorkspaceManager;
+  WsPresetVal: TWorkspaceLayoutPreset;
+  WsStudioId, WsLayoutName, WsPresetStr: String;
+  WsPinned: Boolean;
+  SubVpRig: TSubEditorPreviewSceneRig;
+  SubVpShapeStr, SubVpModeStr: String;
+  SubVpEnvDelta: Single;
+  SkinScene: TCastleScene;
+  SkinRep: TGltfSkinInspectionReport;
+  SkinBind: TGltfSkinBindSummary;
+  SkinScaleVal: Single;
+  MeshBufScene: TCastleScene;
+  MeshBufRep: TX3DMeshBufferReport;
+  MeshBufBind: TX3DMeshBufferBindSummary;
+  GlslHandle: TCompiledGlslEffectHandle;
+  GlslSrcStr: String;
+  GlslSrcKind: TGlslCodegenSourceKind;
+  GlslRep: TGlslCodegenReport;
+  PieSess: TPieLiveGraphDebuggerSession;
+  PieFilterStr: String;
+  PieDtVal: Single;
+  PieAttachedCnt: Integer;
+  GpuBatchHandle: TGpuInstancedBatchHandle;
+  GpuDomStr: String;
+  GpuDomain: TGpuBatchSourceDomain;
+  GpuWindVal: Single;
+  GpuRep: TGpuBatchTelemetryReport;
+  GpuNiagHandle: TGpuNiagaraRendererHandle;
+  GpuNiagPresetStr, GpuNiagModeStr: String;
+  GpuNiagPreset: TNiagaraSystemPreset;
+  GpuNiagMode: TGpuNiagaraRenderMode;
+  GpuNiagSubUv, GpuNiagWarmup: Integer;
+  GpuNiagRep: TNiagaraGpuStreamReport;
+  RefViewReg: TAssetReferenceRegistry;
+  RefViewSnap: TReferenceViewerSnapshot;
+  RefViewRoute: TAssetDoubleClickRouteResult;
+  RefFocusStr, RefDataDirStr: String;
+  RefDepthVal: Integer;
+  RefDoRoute: Boolean;
+  RhiSess: TRhiComputeBridgeSession;
+  RhiKernelStr: String;
+  RhiKernel: TRhiComputeKernelKind;
+  RhiSpawnScene: Boolean;
+  RhiRep: TRhiComputeDispatchReport;
+  MrqQueue: TMovieRenderQueueManager;
+  MrqPresetStr: String;
+  MrqJobIdx, MrqFrameVal: Integer;
+  MrqRep: TMrqExecutionReport;
+  VsmMgr: TVirtualShadowMapManager;
+  VsmMoveActors: Boolean;
+  VsmSunDeg: Single;
+  VsmRep: TVsmTelemetryReport;
+  BiomeGen: TPcgBiomeCoreGenerator;
+  BiomeSeedVal: Integer;
+  BiomeEcoScale: Single;
+  BiomeEnable4m: Boolean;
+  BiomeRep: TPcgBiomeCoreReport;
+  CvdRec: TChaosVisualDebuggerRecorder;
+  CvdFrameIdx: Integer;
+  CvdShowSq: Boolean;
+  CvdSum: TCvdTraceSummaryReport;
+  MhSolver: TMetaHumanRigLogicSolver;
+  MhPresetStr: String;
+  MhShowWrinkle: Boolean;
+  MhRep: TMetaHumanRigLogicReport;
+  ModRigAsm: TModularControlRigAssembler;
+  ModRigArchStr: String;
+  ModRigFootRoll: Single;
+  ModRigRep: TModularControlRigReport;
+  GCamEval: TGameplayCameraSystemEvaluator;
+  GCamModeStr: String;
+  GCamWall: Boolean;
+  GCamRep: TGameplayCameraEvalReport;
+  ZenProf: TZenDdcIoStoreProfiler;
+  ZenModeStr: String;
+  ZenDedup: Boolean;
+  ZenRep: TZenDdcIoStoreReport;
+  PixSess: TPixelStreaming2Session;
+  PixProfStr: String;
+  PixU, PixV: Single;
+  PixRep: TPixelStreaming2Report;
+  FuncRunner: TFunctionalTestFrontendRunner;
+  FuncInjectReg: Boolean;
+  FuncTol: Single;
+  FuncRep: TFunctionalTestSuiteReport;
+  DfEval: TDataflowFractureEvaluator;
+  DfPatStr: String;
+  DfStrain, DfExplode: Single;
+  DfRep: TDataflowFractureReport;
+  ClothTailor: TChaosClothPanelTailor;
+  ClothFabStr: String;
+  ClothWind: Single;
+  ClothRep: TChaosClothTailorReport;
+  NanTessEval: TNaniteTessellationEvaluator;
+  NanSurfStr: String;
+  NanEdgePx, NanMagCm: Single;
+  NanTessRep: TNaniteTessellationReport;
+  HetMarch: THeterogeneousVolumeMarcher;
+  HetPresStr: String;
+  HetKelvin: Single;
+  HetRep: THeterogeneousVolumeReport;
+  MlDefEval: TSkeletalMlDeformerEvaluator;
+  MlKernStr: String;
+  MlFlexDeg: Single;
+  MlDefRep: TSkeletalMlDeformerReport;
+  NDispCfg: TNDisplayIcvfxConfigurator;
+  NDispYaw: Single;
+  NDispChroma: Boolean;
+  NDispRep: TNDisplayIcvfxReport;
+  DmxPatch: TDmxLightingConsolePatcher;
+  DmxCueStr: String;
+  DmxDim: Single;
+  DmxRep: TDmxUniversePatchReport;
+  ZoneSim: TZoneGraphSmartObjectSimulator;
+  ZoneModeStr: String;
+  ZoneSimT: Single;
+  ZoneRep: TZoneGraphSmartObjectReport;
+  WpAud: TWorldPartition2dGridAuditor;
+  WpLayerStr: String;
+  WpPin: Boolean;
+  WpRange: Single;
+  WpRep: TWp2dGridAuditReport;
+
+  function RequireOpenDesign(const RequiredMode: TMcpAutonomyMode; out ErrRes: TJSONObject): Boolean;
+  begin
+    if not RequireAutonomy(RequiredMode, ErrRes) then
+      Exit(False);
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      ErrRes := MakeToolTextResult('No design is currently open.', true);
+      Exit(False);
+    end;
+    Result := True;
+  end;
+
+  procedure MarkDesignModified(const Summary: String);
+  begin
+    FStandaloneDesignModified := true;
+    if Assigned(FOnAfterModify) then
+      FOnAfterModify(Summary);
+  end;
+
+begin
+  Result := nil;
+  IsToolError := false;
+  Handled := true;
+
   if ToolName = 'cge_carve_landscape_layer_spline' then
   begin
     ActionStr := 'status';
@@ -4803,6 +4620,183 @@ begin
     Exit;
   end;
 
+  Handled := false;
+end;
+
+function TCastleMcpServer.ExecuteMcpToolBatch3(const ToolName: String;
+  const ArgsObj: TJSONObject; out IsToolError, Handled: Boolean): TJSONObject;
+
+  function RequireAutonomy(const MinMode: TMcpAutonomyMode;
+    out DeniedResult: TJSONObject): Boolean;
+  begin
+    Result := Ord(FAutonomyMode) >= Ord(MinMode);
+    if not Result then
+    begin
+      IsToolError := true;
+      DeniedResult := MakeToolTextResult(Format(
+        'Tool "%s" requires autonomy mode "%s", but current mode is "%s".',
+        [ToolName, McpAutonomyModeToString(MinMode), McpAutonomyModeToString(FAutonomyMode)]),
+        true);
+    end;
+  end;
+
+var
+  DesignRoot, DesignOwner: TComponent;
+  DesignUrl: String;
+  DesignModified: Boolean;
+  OutPayload: TJSONObject;
+  HordeOrch: TUnrealHordeUbaOrchestrator;
+  HordePresetStr: String;
+  HordeWarm: Boolean;
+  HordeRep: THordeUbaOrchestrationReport;
+  UsdComp: TUsdStageLayerComposer;
+  UsdVarStr: String;
+  UsdLoadPay: Boolean;
+  UsdRep: TUsdStageComposeReport;
+  CompShot: TComposurePlateCompositor;
+  CompBackStr: String;
+  CompDespill: Boolean;
+  CompRep: TComposureCompositeReport;
+  AvaEval: TMotionDesignClonerEvaluator;
+  AvaLayoutStr, AvaEffStr: String;
+  AvaRep: TAvaMotionClonerReport;
+  ModVehSim: TChaosModularVehicleSimulator;
+  ModVehPresetStr: String;
+  ModVehRep: TChaosModularClusterReport;
+  WaterSim: TWaterBuoyancyPontoonSimulator;
+  WaterStateStr: String;
+  WaterTimeS: Single;
+  WaterRep: TWaterBuoyancyReport;
+  Fluid3dSol: TNiagaraFluidsGrid3dSolver;
+  Fluid3dTempStr: String;
+  Fluid3dIters: Integer;
+  Fluid3dRep: TNiagaraFluid3dReport;
+  MassAvdEval: TMassAvoidanceLodEvaluator;
+  MassAvdScenStr: String;
+  MassAvdRep: TMassAvoidanceLodReport;
+  MotWarpSol: TMotionWarpingWindowSolver;
+  MotWarpTgtStr: String;
+  MotWarpSkew: Boolean;
+  MotWarpRep: TMotionWarpReport;
+  SlateProf: TWidgetReflectorSlateProfiler;
+  SlateInv: Boolean;
+  SlateDpiStr: String;
+  SlateRep: TSlateReflectorReport;
+  CotfStrm: TZenCookOnTheFlyStreamer;
+  CotfPresetStr: String;
+  CotfHotReload: Boolean;
+  CotfRep: TZenCookOnTheFlyReport;
+  PtInteg: TPathTracerReferenceIntegrator;
+  PtSpp, PtBounces: Integer;
+  PtOidn: Boolean;
+  PtRep: TPathTracerReport;
+  GrassBld: TLandscapeGrassWpoBuilder;
+  GrassPresetStr: String;
+  GrassWpoRad: Single;
+  GrassRep: TLandscapeGrassWpoReport;
+  RbfSol: TRbfPoseDriverSolver;
+  RbfPoseStr, RbfKernelStr: String;
+  RbfRep: TRbfPoseDriverReport;
+  AudEval: TAudioInsightsModulationEvaluator;
+  AudMixStr: String;
+  AudMaxPhys: Integer;
+  AudRep: TAudioInsightsModulationReport;
+  NavInvMgr: TNavMeshInvokerPoolManager;
+  NavInvScenStr: String;
+  NavInvPoolCap: Integer;
+  NavInvRep: TNavInvokerPoolReport;
+  ValGate: TDataValidationChangelistGate;
+  ValAutoFix: Boolean;
+  ValRep: TDataValidationReport;
+  PcgGramAsm: TPcgSubdivisionGrammarAssembler;
+  PcgGramArchStr: String;
+  PcgGramSpan: Single;
+  PcgGramFloors: Integer;
+  PcgGramRep: TPcgGrammarSubdivisionReport;
+  SeqTwEval: TSequencerTimeWarpLayersEvaluator;
+  SeqTwPresetStr: String;
+  SeqTwAdd: Boolean;
+  SeqTwRep: TSequencerTimeWarpReport;
+  LumInsp: TLumenCardAtlasInspector;
+  LumPresetStr: String;
+  LumMaxCards: Integer;
+  LumRep: TLumenCardAtlasReport;
+  MemTrk: TMemoryInsightsLlmTracker;
+  MemQueryStr: String;
+  MemRep: TMemoryInsightsLlmReport;
+  SvtAud: TSvtVirtualTexturePoolAuditor;
+  SvtScenStr: String;
+  SvtScale: Double;
+  SvtRep: TSvtVirtualTexturePoolReport;
+  CchPlr: TChaosCacheCollectionPlayer;
+  CchModeStr: String;
+  CchRep: TChaosCachePlayerReport;
+  NanSkelEv: TNaniteSkeletalSkinningEvaluator;
+  NanSkelStr: String;
+  NanSkelRep: TNaniteSkeletalSkinningReport;
+  PsoAud: TPsoPrecacheBundleAuditor;
+  PsoStratStr: String;
+  PsoRep: TPsoPrecacheBundleReport;
+  BagPkr: TInstancedStructPropertyBagPacker;
+  BagModeStr: String;
+  BagRep: TInstancedStructBagReport;
+  CageBkr: TModelingCageAttributeBaker;
+  CagePreStr: String;
+  CageRep: TModelingCageBakeReport;
+  AnxExec: TAnimNextScheduleExecutor;
+  AnxPreStr: String;
+  AnxRep: TAnimNextScheduleReport;
+  CcrGrd: TColorCorrectRegionsGrader;
+  CcrLookStr: String;
+  CcrRep: TColorCorrectRegionsReport;
+  ExrStrm: TElectraImgMediaExrStreamer;
+  ExrPreStr: String;
+  ExrRep: TElectraImgMediaReport;
+  PakPrt: TAssetAuditPakchunkPartitioner;
+  PakModeStr: String;
+  PakRep: TAssetAuditPakchunkReport;
+  DayVlt: TDaySequenceCelestialVault;
+  DayScenStr: String;
+  DayRep: TDaySequenceVaultReport;
+  MhaSlv: TMetaHumanAnimatorSolver;
+  MhaSrcStr: String;
+  MhaRep: TMetaHumanAnimatorReport;
+  TexBkr: TTextureGraphProceduralBaker;
+  TexPreStr: String;
+  TexRep: TTextureGraphBakeReport;
+  RewTrc: TRewindDebuggerAnimTrace;
+  RewBkStr: String;
+  RewRep: TRewindDebuggerTraceReport;
+  SwbCnc: TSwitchboardMultiUserConcert;
+  SwbModeStr: String;
+  SwbRep: TSwitchboardConcertReport;
+
+  function RequireOpenDesign(const RequiredMode: TMcpAutonomyMode; out ErrRes: TJSONObject): Boolean;
+  begin
+    if not RequireAutonomy(RequiredMode, ErrRes) then
+      Exit(False);
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      ErrRes := MakeToolTextResult('No design is currently open.', true);
+      Exit(False);
+    end;
+    Result := True;
+  end;
+
+  procedure MarkDesignModified(const Summary: String);
+  begin
+    FStandaloneDesignModified := true;
+    if Assigned(FOnAfterModify) then
+      FOnAfterModify(Summary);
+  end;
+
+begin
+  Result := nil;
+  IsToolError := false;
+  Handled := true;
+
   if ToolName = 'cge_orchestrate_horde_uba' then
   begin
     if not RequireOpenDesign(mamEditWithUndo, Result) then Exit;
@@ -6306,6 +6300,163 @@ begin
     Exit;
   end;
 
+  Handled := false;
+end;
+
+function TCastleMcpServer.ExecuteMcpToolBatch4(const ToolName: String;
+  const ArgsObj: TJSONObject; out IsToolError, Handled: Boolean): TJSONObject;
+
+  function RequireAutonomy(const MinMode: TMcpAutonomyMode;
+    out DeniedResult: TJSONObject): Boolean;
+  begin
+    Result := Ord(FAutonomyMode) >= Ord(MinMode);
+    if not Result then
+    begin
+      IsToolError := true;
+      DeniedResult := MakeToolTextResult(Format(
+        'Tool "%s" requires autonomy mode "%s", but current mode is "%s".',
+        [ToolName, McpAutonomyModeToString(MinMode), McpAutonomyModeToString(FAutonomyMode)]),
+        true);
+    end;
+  end;
+
+var
+  DesignRoot, DesignOwner: TComponent;
+  DesignUrl: String;
+  DesignModified: Boolean;
+  OutPayload: TJSONObject;
+  NetPrf: TNetworkInsightsPushModelProfiler;
+  NetProStr: String;
+  NetRep: TNetworkInsightsTraceReport;
+  PixIns: TPixelInspectorGbufferRdg;
+  PixPrbStr: String;
+  PxInspRep: TPixelInspectorRdgReport;
+  PcgGpu: TPcgGpuComputeHlslSpawner;
+  PcgBkStr: String;
+  PcgRep: TPcgGpuComputeReport;
+  MatOpt: TMaterialAnalyzerVgprOptimizer;
+  MatModeStr: String;
+  MatRep: TMaterialAnalyzerVgprReport;
+  PrjMtx: TProjectLauncherDlcMatrix;
+  PrjProStr: String;
+  PrjRep: TProjectLauncherDlcReport;
+  AwLocEv: TAnimationWarpingEvaluator;
+  AwModeStr: String;
+  AwLocRep: TAnimationWarpingReport;
+  SkShrEv: TSkeletalMergeAnimSharingConsolidator;
+  SkShrModeStr: String;
+  SkShrRep: TSkeletalMergeSharingReport;
+  SbGlnEv: TSubstrateGlintLutEvaluator;
+  SbGlnPreStr: String;
+  SbGlnRep: TSubstrateGlintLutReport;
+  SvtVdbSt: TSparseVolumeTexVdbStreamer;
+  SvtVdbModeStr: String;
+  SvtVdbRep: TSparseVolumeVdbReport;
+  FlshMusEv: TChaosFleshMuscleSimulator;
+  FlshPoseStr: String;
+  FlshMusRep: TChaosFleshMuscleReport;
+  MtrSimEv: TAudioMotorSimRpmSynthesizer;
+  MtrDriveStr: String;
+  MtrSimRep: TAudioMotorSimRpmReport;
+  NetPhyEv: TChaosNetworkedPhysicsRewinder;
+  NetPhyModeStr: String;
+  NetPhyRep: TChaosNetworkedPhysicsReport;
+  LnsFizCal: TCameraLensFileFizCalibrator;
+  LnsFizModeStr: String;
+  LnsFizRep: TCameraLensFileFizReport;
+  RvmCmpEv: TRigVmBytecodeAstOptimizer;
+  RvmOptStr: String;
+  RvmCmpRep: TRigVmBytecodeOptReport;
+  CsvPrfGt: TCsvProfilerPerfReportGate;
+  CsvRunStr: String;
+  CsvPrfRep: TCsvProfilerPerfReport;
+  TsrUpsEv: TTemporalSuperResUpscaler;
+  TsrPreStr: String;
+  TsrUpsRep: TTemporalSuperResReport;
+  FstGeoSt: TFastGeoWorldStreamer;
+  FstGeoModeStr: String;
+  FstGeoRep: TFastGeoStreamingReport;
+  LumHwEv: TLumenHwrtHitLightingTracer;
+  LumHwModeStr: String;
+  LumHwRep: TLumenHwrtHitLightingReport;
+  GasPrdEv: TGasPredictionKeyEvaluator;
+  GasPrdModeStr: String;
+  GasPrdRep: TGasPredictionKeyReport;
+  CrPhyEv: TControlRigPhysicsSimulator;
+  CrPhyModeStr: String;
+  CrPhyRep: TControlRigPhysicsReport;
+  CmnLdEv: TCommonLoadingScreenOrchestrator;
+  CmnLdModeStr: String;
+  CmnLdRep: TCommonLoadingScreenReport;
+  MssRepEv: TMassReplicationBubbleReplicator;
+  MssRepModeStr: String;
+  MssRepRep: TMassReplicationBubbleReport;
+  DynMshEv: TDynamicMeshBvhSculptor;
+  DynMshModeStr: String;
+  DynMshRep: TDynamicMeshBvhSculptReport;
+  VehAerEv: TChaosVehicleAeroThermalEvaluator;
+  VehAerModeStr: String;
+  VehAerRep: TVehicleAeroThermalReport;
+  AutDrvEv: TSlateAutomationDriverRunner;
+  AutDrvSpecStr: String;
+  AutDrvRep: TSlateAutomationDriverReport;
+  MrgLayEv: TMovieRenderGraphEvaluator;
+  MrgLayModeStr: String;
+  MrgLayRep: TMovieRenderGraphReport;
+  LlhRtrEv: TLiveLinkHubTimecodeRouter;
+  LlhRtrModeStr: String;
+  LlhRtrRep: TLiveLinkHubRouterReport;
+  ChrTrjEv: TCharacterTrajectoryPredictor;
+  ChrTrjModeStr: String;
+  ChrTrjRep: TCharacterTrajectoryReport;
+  MsBldEv: TMetaSoundBuilderGraphEvaluator;
+  MsBldModeStr: String;
+  MsBldRep: TMetaSoundBuilderGraphReport;
+  LndPtcEv: TLandscapePatchStackEvaluator;
+  LndPtcModeStr: String;
+  LndPtcRep: TLandscapePatchStackReport;
+  VecVmEv: TNiagaraVectorVmSimdOptimizer;
+  VecVmModeStr: String;
+  VecVmRep: TNiagaraVectorVmReport;
+  EnhCmbEv: TEnhancedInputComboAuditor;
+  EnhCmbModeStr: String;
+  EnhCmbRep: TEnhancedInputComboReport;
+  SltPbfEv: TSlatePostBufferCompositor;
+  SltPbfModeStr: String;
+  SltPbfRep: TSlatePostBufferReport;
+  TskSchEv: TTaskGraphSchedulerProfiler;
+  TskSchModeStr: String;
+  TskSchRep: TTaskGraphSchedulerReport;
+  IoOndEv: TIoStoreOnDemandHttpStreamer;
+  IoOndModeStr: String;
+  IoOndRep: TIoStoreOnDemandReport;
+
+  function RequireOpenDesign(const RequiredMode: TMcpAutonomyMode; out ErrRes: TJSONObject): Boolean;
+  begin
+    if not RequireAutonomy(RequiredMode, ErrRes) then
+      Exit(False);
+    ResolveDesignContext(DesignRoot, DesignOwner, DesignUrl, DesignModified);
+    if DesignRoot = nil then
+    begin
+      IsToolError := true;
+      ErrRes := MakeToolTextResult('No design is currently open.', true);
+      Exit(False);
+    end;
+    Result := True;
+  end;
+
+  procedure MarkDesignModified(const Summary: String);
+  begin
+    FStandaloneDesignModified := true;
+    if Assigned(FOnAfterModify) then
+      FOnAfterModify(Summary);
+  end;
+
+begin
+  Result := nil;
+  IsToolError := false;
+  Handled := true;
+
   if ToolName = 'cge_profile_network_insights_trace' then
   begin
     if not RequireOpenDesign(mamEditWithUndo, Result) then Exit;
@@ -7639,7 +7790,26 @@ begin
     Exit;
   end;
 
+  Handled := false;
+end;
+
+function TCastleMcpServer.ExecuteMcpTool(const ToolName: String;
+  const ArgsObj: TJSONObject; out IsToolError: Boolean): TJSONObject;
+var
+  Handled: Boolean;
+begin
+  IsToolError := false;
+  DoLog('[MCP] Tool call: ' + ToolName);
+
+  Result := ExecuteMcpToolBatch1(ToolName, ArgsObj, IsToolError, Handled);
+  if Handled then Exit;
+  Result := ExecuteMcpToolBatch2(ToolName, ArgsObj, IsToolError, Handled);
+  if Handled then Exit;
+  Result := ExecuteMcpToolBatch3(ToolName, ArgsObj, IsToolError, Handled);
+  if Handled then Exit;
+  Result := ExecuteMcpToolBatch4(ToolName, ArgsObj, IsToolError, Handled);
+  if Handled then Exit;
+
   IsToolError := true;
   Result := MakeToolTextResult('Unknown MCP tool: ' + ToolName, true);
 end;
-

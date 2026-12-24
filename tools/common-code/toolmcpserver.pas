@@ -125,6 +125,14 @@ type
       const PropPath: String; const JsonVal: TJSONData;
       out ErrorMsg: String): Boolean;
     function BuildToolsListJson: TJSONArray;
+    function ExecuteMcpToolBatch1(const ToolName: String;
+      const ArgsObj: TJSONObject; out IsToolError, Handled: Boolean): TJSONObject;
+    function ExecuteMcpToolBatch2(const ToolName: String;
+      const ArgsObj: TJSONObject; out IsToolError, Handled: Boolean): TJSONObject;
+    function ExecuteMcpToolBatch3(const ToolName: String;
+      const ArgsObj: TJSONObject; out IsToolError, Handled: Boolean): TJSONObject;
+    function ExecuteMcpToolBatch4(const ToolName: String;
+      const ArgsObj: TJSONObject; out IsToolError, Handled: Boolean): TJSONObject;
     function ExecuteMcpTool(const ToolName: String; const ArgsObj: TJSONObject;
       out IsToolError: Boolean): TJSONObject;
     function MakeToolTextResult(const TextContent: String;

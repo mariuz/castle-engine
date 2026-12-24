@@ -41,7 +41,7 @@
         <PackageName Value="LCL"/>
       </Item4>
     </RequiredPackages>
-    <Units Count="474">
+    <Units Count="475">
       <Unit0>
         <Filename Value="castle_editor.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -2452,6 +2452,11 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="FormIoStoreOnDemandHttp"/>
       </Unit473>
+      <Unit474>
+        <Filename Value="code/editorstudiolauncher.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="EditorStudioLauncher"/>
+      </Unit474>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

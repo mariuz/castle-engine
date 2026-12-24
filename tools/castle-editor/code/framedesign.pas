@@ -1086,7 +1086,6 @@ type
     procedure MenuTreeViewItemNprShaderStudioClick(Sender: TObject);
     procedure MenuTreeViewItemLightBudgetOverlayClick(Sender: TObject);
     procedure ButtonNprShaderStudioClick(Sender: TObject);
-    procedure NprStudioModifiedCallback(const UndoComment: String);
     procedure NprStudioSelectComponentCallback(const C: TComponent);
     procedure NprStudioToggleOverlayCallback(const AEnabled: Boolean);
     procedure MenuTreeViewItemReviewPinsClick(Sender: TObject);
@@ -1102,7 +1101,6 @@ type
     procedure ButtonInspectBehaviorCardClick(Sender: TObject);
     procedure ButtonRemoveBehaviorCardClick(Sender: TObject);
     procedure ButtonWorldMinimapClick(Sender: TObject);
-    procedure SequencerRefreshViewportCallback;
     procedure ButtonStudioHubClick(Sender: TObject);
     procedure ButtonPieLiveGraphDebuggerClick(Sender: TObject);
     procedure ButtonToggleStudioShelfClick(Sender: TObject);
@@ -1115,16 +1113,9 @@ type
     procedure HandleUeContentDrawerClick(Sender: TObject);
     procedure HandleUeOutputLogClick(Sender: TObject);
     procedure HandleUeCmdKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-    function FindOpenNonModalStudio(const AStudioId: String): TForm;
     procedure BindNonModalCloseButtons(const ARoot: TWinControl);
     procedure NonModalStudioCloseBtnClick(Sender: TObject);
     procedure NonModalStudioFormClose(Sender: TObject; var CloseAction: TCloseAction);
-    function PrimarySelectedComponent: TComponent;
-    function CameraAheadSpawnPos(const ForwardDist, FixedY: Single): TVector3;
-    procedure RunModalStudioForm(const Dlg: TForm);
-    procedure OpenNprShaderStudio;
-    function CanCreateNonModalStudio(const AStudioId: String): Boolean;
-    procedure PresentStudioForm(const AStudioId: String; var Dlg: TForm);
     procedure CloseAllOpenNonModalStudios;
     procedure ResponsiveToggleGuidesCallback(const AEnabled: Boolean; const AProfile: TResponsiveDeviceProfileKind);
     function LiveDesignSerializedJson: String;
@@ -2508,17 +2499,14 @@ type
     { Design Sandboxes & Visual Diff / Selective Merge (Phase 279). }
     function SandboxesStorageFileName: String;
     procedure ApplySerializedDesignJson(const NewSerializedJson, UndoComment: String);
-    procedure ShowDesignSandboxesAndDiffDialog;
 
     { Interactive 3D Viewport Terrain Sculpting & Splatmap Brush Mode (Phase 280). }
-    procedure ToggleTerrainBrushMode;
     procedure SetTerrainBrushActive(const AActive: Boolean);
     procedure SelectTerrainBrushTool(const ATool: TTerrainEditorBrushTool);
     procedure AdjustTerrainBrushRadius(const Factor: Single);
     procedure SaveActiveTerrainMapsToProjectData;
 
     { Interactive PCG / Foliage Scatter Brush Mode with Manual Artist Overrides (Phase 281). }
-    procedure ToggleScatterBrushMode;
     procedure SetScatterBrushActive(const AActive: Boolean);
     procedure SelectScatterBrushTool(const ATool: TPCGScatterEditorBrushTool);
     procedure SetScatterPrototype(const AProto: TCastleTransform);
@@ -2532,252 +2520,52 @@ type
     procedure ToggleLightBudgetOverlay;
 
     { Spatial Viewport Annotations ("Canvas Pins") & Review Bookmarks (Phase 283). }
-    procedure ShowDesignAnnotationsDialog;
     procedure Drop3DAnnotationPinAtCamera(const ACategory: TDesignAnnotationCategory = dacTodo);
     procedure ToggleAnnotationPinsOverlay;
 
     { Scene-Graph Non-Destructive Prefab Property Overrides (Phase 285). }
-    procedure ShowPrefabOverridesDialog;
 
     { Inline TCastleBehavior Inspector Cards & World Partition Minimap (Phase 286). }
-    procedure ShowWorldMinimapDialog;
     procedure SimulateStreamingAtCurrentCamera;
 
     { Non-Linear Cinematic Sequencer & Multi-Track Timeline (Phase 287). }
-    procedure ShowSequencerDialog;
 
     { Visual State Machine & Behavior Tree Graph Studio (Phase 288). }
-    procedure ShowStateGraphDialog;
 
     { Real-Time 3D VFX Particle Emitter & Preset Studio (Phase 289). }
-    procedure ShowParticleStudioDialog;
 
     { AI Waypoint Patrol Networks, A* NavGrid & Perception Studio (Phase 290). }
-    procedure ShowNavNetworkDialog;
 
     { Spatial Audio Soundscape Mixer, Buses & Reverb Zones Studio (Phase 291). }
-    procedure ShowAudioMixerDialog;
 
     { Bidirectional Asset Reference Graph, Orphan Sweeper & Broken-URL Auto-Repair (Phase 292). }
-    procedure ShowAssetGraphDialog;
 
     { Priority-Blended Post-Processing Volumes & Cinematic Look-Dev Studio (Phase 293). }
-    procedure ShowPostProcessStudioDialog;
 
     { Localization (i18n) String Extractor, Live Locale Switcher & Pseudo-L10n Auditor (Phase 294). }
-    procedure ShowLocalizationDialog;
 
     { Multi-Resolution Responsive UI Safe-Area, Notch & Touch-Target Simulator (Phase 295). }
-    procedure ShowResponsiveSimDialog;
 
     { Variant Manager / Scene Configuration Sets & Live Preset Switcher (Phase 296). }
-    procedure ShowVariantManagerDialog;
 
     { 3D Catmull-Rom Spline Paths, Ribbon Road/River Extruder & Scatter Studio (Phase 297). }
-    procedure ShowSplineStudioDialog;
-    procedure ShowDecalStudioDialog;
-    procedure ShowTimeOfDayStudioDialog;
-    procedure ShowDataTableStudioDialog;
-    procedure ShowModularSnapDialog;
-    procedure ShowDialogueQuestDialog;
-    procedure ShowFoliageBiomeDialog;
-    procedure ShowIkRigDialog;
-    procedure ShowDestructibleDialog;
-    procedure ShowFrameProfilerDialog;
-    procedure ShowMaterialGraphDialog;
-    procedure ShowWaterStudioDialog;
-    procedure ShowCsgStudioDialog;
-    procedure ShowAbilityStudioDialog;
-    procedure ShowInputStudioDialog;
-    procedure ShowVirtualCameraDialog;
-    procedure ShowClothStudioDialog;
-    procedure ShowUtilityAiDialog;
-    procedure ShowSaveReplayDialog;
     procedure ShowStudioHubDialog;
-    procedure ShowVehicleStudioDialog;
-    procedure ShowBlendMontageDialog;
-    procedure ShowEqsStudioDialog;
-    procedure ShowInventoryStudioDialog;
-    procedure ShowNetcodeStudioDialog;
-    procedure ShowMetaSoundStudioDialog;
-    procedure ShowTilemapStudioDialog;
-    procedure ShowVolumetricStudioDialog;
-    procedure ShowGeometryScriptDialog;
-    procedure ShowPlaytestGauntletDialog;
-    procedure ShowMotionMatchingDialog;
-    procedure ShowMassEntityDialog;
-    procedure ShowVoxelStudioDialog;
-    procedure ShowFluidStudioDialog;
-    procedure ShowRagdollStudioDialog;
-    procedure ShowCommonUiStudioDialog;
-    procedure ShowHlodStudioDialog;
-    procedure ShowRibbonStudioDialog;
-    procedure ShowSettlementStudioDialog;
-    procedure ShowTelemetryInsightsDialog;
-    procedure ShowStateTreeDialog;
-    procedure ShowControlRigDialog;
-    procedure ShowSpringArmDialog;
-    procedure ShowErosionStudioDialog;
-    procedure ShowMegaLightsDialog;
-    procedure ShowGameplayCueDialog;
-    procedure ShowDataLayersDialog;
-    procedure ShowJiggleBoneDialog;
-    procedure ShowSoundscapeDialog;
-    procedure ShowRegressionHarnessDialog;
-    procedure ShowChooserTableDialog;
-    procedure ShowGroomStudioDialog;
-    procedure ShowTraversalStudioDialog;
-    procedure ShowRvtStudioDialog;
-    procedure ShowMoverStudioDialog;
-    procedure ShowCameraRailDialog;
-    procedure ShowMeshletStudioDialog;
-    procedure ShowTetSoftBodyDialog;
-    procedure ShowMassTrafficDialog;
-    procedure ShowLiveCookAuditorDialog;
-    procedure ShowSurfaceGiStudioDialog;
-    procedure ShowContextualAnimDialog;
-    procedure ShowTargetingStudioDialog;
-    procedure ShowMutableStudioDialog;
-    procedure ShowRiverStudioDialog;
-    procedure ShowOccluderFaderDialog;
-    procedure ShowGameplayDebuggerDialog;
-    procedure ShowWindStudioDialog;
-    procedure ShowPreloadStudioDialog;
-    procedure ShowCollabPresenceDialog;
-    procedure ShowSubstrateStudioDialog;
-    procedure ShowFireGrid2DDialog;
-    procedure ShowGameplayMessengerDialog;
-    procedure ShowOctahedralImpostorDialog;
-    procedure ShowPoseSnapshotDialog;
-    procedure ShowMacroRecorderDialog;
-    procedure ShowGravityFieldDialog;
-    procedure ShowCloudShadowsDialog;
-    procedure ShowPrefabDiffMergeDialog;
-    procedure ShowBallisticStudioDialog;
-    procedure ShowAcousticSpaceDialog;
-    procedure ShowBudgetTreemapDialog;
-    procedure ShowLodInstancingDialog;
-    procedure ShowShaderComplexityDialog;
-    procedure ShowBlueprintEditorDialog;
-    procedure ShowPcgGraphDialog;
-    procedure ShowAnimBlueprintDialog;
-    procedure ShowBehaviorTreeDialog;
-    procedure ShowNiagaraStackDialog;
-    procedure ShowWidgetAnimDialog;
-    procedure ShowIkRetargeterDialog;
-    procedure ShowPhysicsAssetDialog;
-    procedure ShowUvEditorDialog;
-    procedure ShowLevelInstanceDialog;
-    procedure ShowMaterialInstanceDialog;
-    procedure ShowMeshEditorDialog;
-    procedure ShowRecastNavMeshDialog;
-    procedure ShowLandscapeLayersDialog;
-    procedure ShowBlueprintScsDialog;
-    procedure ShowVertexPaintDialog;
-    procedure ShowTakeRecorderDialog;
-    procedure ShowInterchangeDialog;
-    procedure ShowLightmassBakerDialog;
-    procedure ShowRemoteControlDialog;
-    procedure ShowDockableWorkspaceDialog;
-    procedure ShowSubEditorViewportDialog;
-    procedure ShowGltfSkinBindingDialog;
-    procedure ShowX3DMeshBufferBindingDialog;
-    procedure ShowGlslEffectCodegenDialog;
-    procedure ShowPieLiveGraphDebuggerDialog;
-    procedure ShowGpuInstancedBatchesDialog;
-    procedure ShowGpuNiagaraRendererDialog;
-    procedure ShowAssetReferenceViewerDialog;
-    procedure ShowRhiComputeBridgeDialog;
-    procedure ShowMovieRenderQueueDialog;
-    procedure ShowVirtualShadowMapsDialog;
-    procedure ShowPcgBiomeCoreDialog;
-    procedure ShowChaosVisualDebuggerDialog;
-    procedure ShowMetaHumanRigLogicDialog;
-    procedure ShowModularControlRigDialog;
-    procedure ShowGameplayCameraSystemDialog;
-    procedure ShowZenDdcIoStoreDialog;
-    procedure ShowPixelStreaming2Dialog;
-    procedure ShowFunctionalTestFrontendDialog;
-    procedure ShowDataflowFractureDialog;
-    procedure ShowChaosClothPanelDialog;
-    procedure ShowNaniteTessellationDialog;
-    procedure ShowHeterogeneousVolumesDialog;
-    procedure ShowSkeletalDeformerMlDialog;
-    procedure ShowNDisplayIcvfxDialog;
-    procedure ShowDmxLightingConsoleDialog;
-    procedure ShowZoneGraphSmartObjectsDialog;
-    procedure ShowWorldPartition2dGridDialog;
-    procedure ShowUnrealHordeUbaDialog;
-    procedure ShowUsdStageLayerDialog;
-    procedure ShowComposurePlateDialog;
-    procedure ShowMotionDesignClonerDialog;
-    procedure ShowChaosModularVehicleDialog;
-    procedure ShowWaterBuoyancyPontoonsDialog;
-    procedure ShowNiagaraFluidsGrid3dDialog;
-    procedure ShowMassAvoidanceLodDialog;
-    procedure ShowMotionWarpingWindowsDialog;
-    procedure ShowWidgetReflectorSlateDialog;
-    procedure ShowZenCookOnTheFlyDialog;
-    procedure ShowPathTracerReferenceDialog;
-    procedure ShowLandscapeGrassWpoDialog;
-    procedure ShowRbfPoseDriverDialog;
-    procedure ShowAudioInsightsModulationDialog;
-    procedure ShowNavMeshInvokerPoolDialog;
-    procedure ShowDataValidationGateDialog;
-    procedure ShowPcgSubdivisionGrammarDialog;
-    procedure ShowSequencerTimeWarpLayersDialog;
-    procedure ShowLumenCardAtlasDialog;
-    procedure ShowMemoryInsightsLlmDialog;
-    procedure ShowSvtVirtualTexturePoolDialog;
-    procedure ShowChaosCachePlayerDialog;
-    procedure ShowNaniteSkeletalSkinningDialog;
-    procedure ShowPsoPrecacheBundlingDialog;
-    procedure ShowInstancedStructBagDialog;
-    procedure ShowModelingCageBakerDialog;
-    procedure ShowAnimNextScheduleDialog;
-    procedure ShowColorCorrectRegionsDialog;
-    procedure ShowElectraImgMediaExrDialog;
-    procedure ShowAssetAuditPakchunkDialog;
-    procedure ShowDaySequenceVaultDialog;
-    procedure ShowMetaHumanAnimatorSolveDialog;
-    procedure ShowTextureGraphBakerDialog;
-    procedure ShowRewindDebuggerTraceDialog;
-    procedure ShowSwitchboardConcertDialog;
-    procedure ShowNetworkInsightsPushModelDialog;
-    procedure ShowPixelInspectorRdgDialog;
-    procedure ShowPcgGpuComputeHlslDialog;
-    procedure ShowMaterialAnalyzerVgprDialog;
-    procedure ShowProjectLauncherDlcDialog;
-    procedure ShowAnimationWarpingDialog;
-    procedure ShowSkeletalMergeAnimSharingDialog;
-    procedure ShowSubstrateGlintLutDialog;
-    procedure ShowSparseVolumeTexVdbDialog;
-    procedure ShowChaosFleshMusclesDialog;
-    procedure ShowAudioMotorSimRpmDialog;
-    procedure ShowChaosNetworkedPhysicsDialog;
-    procedure ShowCameraLensFileFizDialog;
-    procedure ShowRigVmBytecodeOptDialog;
-    procedure ShowCsvProfilerPerfReportDialog;
-    procedure ShowTemporalSuperResDialog;
-    procedure ShowFastGeoStreamingDialog;
-    procedure ShowLumenHwrtHitLightingDialog;
-    procedure ShowGasPredictionKeyDialog;
-    procedure ShowControlRigPhysicsDialog;
-    procedure ShowCommonLoadingScreenDialog;
-    procedure ShowMassReplicationBubbleDialog;
-    procedure ShowDynamicMeshBvhSculptDialog;
-    procedure ShowChaosVehicleAeroThermDialog;
-    procedure ShowAutomationDriverSlateDialog;
-    procedure ShowMovieRenderGraphDialog;
-    procedure ShowLiveLinkHubRouterDialog;
-    procedure ShowCharacterTrajectoryPredDialog;
-    procedure ShowMetaSoundBuilderGraphDialog;
-    procedure ShowLandscapePatchStackDialog;
-    procedure ShowNiagaraVectorVmSimdDialog;
-    procedure ShowEnhancedInputComboAuditDialog;
-    procedure ShowSlatePostBufferBlurDialog;
-    procedure ShowTaskGraphSchedulerProfDialog;
-    procedure ShowIoStoreOnDemandHttpDialog;
+    procedure NprStudioModifiedCallback(const UndoComment: String);
+    procedure SequencerRefreshViewportCallback;
+    function FindOpenNonModalStudio(const AStudioId: String): TForm;
+    function PrimarySelectedComponent: TComponent;
+    function CameraAheadSpawnPos(const ForwardDist, FixedY: Single): TVector3;
+    procedure RunModalStudioForm(const Dlg: TForm);
+    procedure OpenNprShaderStudio;
+    function CanCreateNonModalStudio(const AStudioId: String): Boolean;
+    procedure PresentStudioForm(const AStudioId: String; var Dlg: TForm);
+    procedure ShowDesignSandboxesAndDiffDialog;
+    procedure ToggleTerrainBrushMode;
+    procedure ToggleScatterBrushMode;
+    procedure ShowDesignAnnotationsDialog;
+    procedure ShowPrefabOverridesDialog;
+    procedure ShowWorldMinimapDialog;
+    procedure ShowResponsiveSimDialog;
     function LaunchStudioById(const AStudioId: String): Boolean;
     property OnSaveDesignRequest: TNotifyEvent read FOnSaveDesignRequest write FOnSaveDesignRequest;
     property OnFocusContentDrawerRequest: TNotifyEvent read FOnFocusContentDrawerRequest write FOnFocusContentDrawerRequest;
@@ -2801,21 +2589,7 @@ uses
   { Editor units }
   EditorRegisterAllComponents,
   FormProject, FormDesignSandboxDiff, FormNprShaderStudio, FormDesignAnnotations,
-  FormPrefabOverrides, FormWorldMinimap, FormSequencer, FormStateGraph, FormParticleStudio,
-  FormNavNetwork, FormAudioMixer, FormAssetGraph, FormPostProcessStudio, FormLocalization, FormResponsiveSim, FormVariantManager, FormSplineStudio, FormDecalStudio, FormTimeOfDayStudio, FormDataTableStudio, FormModularSnap, FormDialogueQuest, FormFoliageBiome, FormIkRig, FormDestructible, FormFrameProfiler, FormMaterialGraph, FormWaterStudio, FormCsgStudio, FormAbilityStudio, FormInputStudio, FormVirtualCamera, FormClothStudio, FormUtilityAi, FormSaveReplay, FormStudioHub, FormVehicleStudio, FormBlendMontage, FormEqsStudio, FormInventoryStudio, FormNetcodeStudio, FormMetaSoundStudio, FormTilemapStudio, FormVolumetricStudio, FormGeometryScript, FormPlaytestGauntlet, FormMotionMatching, FormMassEntity, FormVoxelStudio, FormFluidStudio, FormRagdollStudio, FormCommonUiStudio, FormHlodStudio, FormRibbonStudio, FormSettlementStudio, FormTelemetryInsights, FormStateTree, FormControlRig, FormSpringArm, FormErosionStudio, FormMegaLights, FormGameplayCue, FormDataLayers, FormJiggleBone, FormSoundscape, FormRegressionHarness, FormChooserTable, FormGroomStudio, FormTraversalStudio, FormRvtStudio, FormMoverStudio, FormCameraRail, FormMeshletStudio, FormTetSoftBody, FormMassTraffic, FormLiveCookAuditor, FormSurfaceGiStudio, FormContextualAnim, FormTargetingStudio, FormMutableStudio, FormRiverStudio, FormOccluderFader, FormGameplayDebugger, FormWindStudio, FormPreloadStudio, FormCollabPresence, FormSubstrateStudio, FormFireGrid2D, FormGameplayMessenger, FormOctahedralImpostor, FormPoseSnapshot, FormMacroRecorder, FormGravityField, FormCloudShadows, FormPrefabDiffMerge, FormBallisticStudio, FormAcousticSpace, FormBudgetTreemap, FormLodInstancing, FormShaderComplexity, FormBlueprintEditor, FormPcgGraph, FormAnimBlueprint, FormBehaviorTree, FormNiagaraStack, FormWidgetAnim, FormIkRetargeter, FormPhysicsAsset, FormUvEditor, FormLevelInstance, FormMaterialInstance, FormMeshEditor, FormRecastNavMesh, FormLandscapeLayers, FormBlueprintScs, FormVertexPaint, FormTakeRecorder, FormInterchange, FormLightmassBaker, FormRemoteControl, FormDockableWorkspace, FormSubEditorViewport, FormGltfSkinBinding, FormX3DMeshBufferBinding, FormGlslEffectCodegen, FormPieLiveGraphDebugger, FormGpuInstancedBatches, FormGpuNiagaraRenderer, FormAssetReferenceViewer, FormRhiComputeBridge, FormMovieRenderQueue, FormVirtualShadowMaps, FormPcgBiomeCore, FormChaosVisualDebugger, FormMetaHumanRigLogic, FormModularControlRig, FormGameplayCameraSystem, FormZenDdcIoStore, FormPixelStreaming2, FormFunctionalTestFrontend, FormDataflowFracture, FormChaosClothPanel, FormNaniteTessellation, FormHeterogeneousVolumes, FormSkeletalDeformerMl, FormNDisplayIcvfx, FormDmxLightingConsole, FormZoneGraphSmartObjects, FormWorldPartition2dGrid, FormUnrealHordeUba, FormUsdStageLayer, FormComposurePlate, FormMotionDesignCloner, FormChaosModularVehicle, FormWaterBuoyancyPontoons, FormNiagaraFluidsGrid3d, FormMassAvoidanceLod, FormMotionWarpingWindows, FormWidgetReflectorSlate, FormZenCookOnTheFly, FormPathTracerReference, FormLandscapeGrassWpo, FormRbfPoseDriver, FormAudioInsightsModulation, FormNavMeshInvokerPool, FormDataValidationGate, FormPcgSubdivisionGrammar, FormSequencerTimeWarpLayers, FormLumenCardAtlas, FormMemoryInsightsLlm, FormSvtVirtualTexturePool, FormChaosCachePlayer, FormNaniteSkeletalSkinning, FormPsoPrecacheBundling, FormInstancedStructBag, FormModelingCageBaker, FormAnimNextSchedule, FormColorCorrectRegions, FormElectraImgMediaExr, FormAssetAuditPakchunk,
-  FormDaySequenceVault, FormMetaHumanAnimatorSolve, FormTextureGraphBaker, FormRewindDebuggerTrace, FormSwitchboardConcert,
-  FormNetworkInsightsPushModel, FormPixelInspectorRdg, FormPcgGpuComputeHlsl, FormMaterialAnalyzerVgpr, FormProjectLauncherDlc,
-  FormAnimationWarping, FormSkeletalMergeAnimSharing, FormSubstrateGlintLut,
-  FormSparseVolumeTexVdb, FormChaosFleshMuscles, FormAudioMotorSimRpm,
-  FormChaosNetworkedPhysics, FormCameraLensFileFiz, FormRigVmBytecodeOpt,
-  FormCsvProfilerPerfReport, FormTemporalSuperRes, FormFastGeoStreaming,
-  FormLumenHwrtHitLighting, FormGasPredictionKey, FormControlRigPhysics,
-  FormCommonLoadingScreen, FormMassReplicationBubble, FormDynamicMeshBvhSculpt,
-  FormChaosVehicleAeroTherm, FormAutomationDriverSlate, FormMovieRenderGraph,
-  FormLiveLinkHubRouter, FormCharacterTrajectoryPred, FormMetaSoundBuilderGraph,
-  FormLandscapePatchStack, FormNiagaraVectorVmSimd, FormEnhancedInputComboAudit,
-  FormSlatePostBufferBlur, FormTaskGraphSchedulerProf, FormIoStoreOnDemandHttp,
-  CastleComponentEditorDesigner;
+  FormPrefabOverrides, FormWorldMinimap, FormResponsiveSim, FormStudioHub, EditorStudioLauncher, CastleComponentEditorDesigner;
 
 {$R *.lfm}
 
@@ -10990,7 +10764,7 @@ begin
     Exit('UI Scale: 100%');
 
   if CastleControl.Container.UnscaledWidth > 0 then
-    CalculatedUIScale := CastleControl.Container.Width / CastleControl.Container.UnscaledWidth
+    CalculatedUIScale := CastleControl.Container.PixelsWidth / CastleControl.Container.UnscaledWidth
   else
     CalculatedUIScale := 1.0;
   ScalePctStr := IntToStr(Round(CalculatedUIScale * 100)) + '%';
@@ -11022,13 +10796,13 @@ begin
     Result := Format(
       'Container UI Scaling: %s (%s) — Actual %dx%d px, Unscaled Surface %.0fx%.0f',
       [ScalePctStr, ModeDesc,
-       CastleControl.Container.Width, CastleControl.Container.Height,
+       CastleControl.Container.PixelsWidth, CastleControl.Container.PixelsHeight,
        CastleControl.Container.UnscaledWidth, CastleControl.Container.UnscaledHeight])
   else
     Result := Format(
       'UI Scale: %s (%s | %dx%d -> %.0fx%.0f)',
       [ScalePctStr, ModeDesc,
-       CastleControl.Container.Width, CastleControl.Container.Height,
+       CastleControl.Container.PixelsWidth, CastleControl.Container.PixelsHeight,
        CastleControl.Container.UnscaledWidth, CastleControl.Container.UnscaledHeight]);
 end;
 
@@ -16544,7 +16318,7 @@ begin
   if (ButtonUIScaling = nil) or (CastleControl = nil) or (CastleControl.Container = nil) then
     Exit;
   if CastleControl.Container.UnscaledWidth > 0 then
-    CalculatedUIScale := CastleControl.Container.Width / CastleControl.Container.UnscaledWidth
+    CalculatedUIScale := CastleControl.Container.PixelsWidth / CastleControl.Container.UnscaledWidth
   else
     CalculatedUIScale := 1.0;
   NewCaption := 'UI: ' + IntToStr(Round(CalculatedUIScale * 100)) + '%';
@@ -18402,7 +18176,246 @@ begin
     ShowWorldMinimapDialog;
 end;
 
-{$I framedesign_studios.inc}
+procedure TDesignFrame.SequencerRefreshViewportCallback;
+var
+  InspectorType: TInspectorType;
+begin
+  if CastleControl <> nil then
+    CastleControl.Invalidate;
+  for InspectorType in TInspectorType do
+    if Inspector[InspectorType] <> nil then
+      Inspector[InspectorType].RefreshPropertyValues;
+end;
+
+procedure TDesignFrame.ResponsiveToggleGuidesCallback(const AEnabled: Boolean;
+  const AProfile: TResponsiveDeviceProfileKind);
+begin
+  FShowResponsiveSafeAreaGuides := AEnabled;
+  FActiveResponsiveProfile := AProfile;
+  CastleControl.Invalidate;
+end;
+
+procedure TDesignFrame.ShowResponsiveSimDialog;
+var
+  Dlg: TResponsiveSimForm;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  Dlg := TResponsiveSimForm.CreateStudio(Self, FDesignRoot,
+    FShowResponsiveSafeAreaGuides, FActiveResponsiveProfile,
+    @ResponsiveToggleGuidesCallback);
+  try
+    Dlg.ShowModal;
+  finally
+    FreeAndNil(Dlg);
+  end;
+end;
+
+function TDesignFrame.LaunchStudioById(const AStudioId: String): Boolean;
+begin
+  Result := LaunchEditorStudioById(Self, AStudioId);
+end;
+
+procedure TDesignFrame.ShowStudioHubDialog;
+var
+  Dlg: TStudioHubForm;
+  TargetId: String;
+begin
+  if FDesignRoot = nil then
+    Exit;
+  TargetId := '';
+  Dlg := TStudioHubForm.CreateStudio(Self, FDesignRoot, DesignOwner, nil);
+  try
+    if Dlg.ShowModal = mrOk then
+      TargetId := Dlg.PendingLaunchStudioId;
+  finally
+    FreeAndNil(Dlg);
+  end;
+  if TargetId <> '' then
+    LaunchStudioById(TargetId);
+end;
+
+procedure TDesignFrame.ButtonStudioHubClick(Sender: TObject);
+begin
+  ShowStudioHubDialog;
+end;
+
+function TDesignFrame.FindOpenNonModalStudio(const AStudioId: String): TForm;
+var
+  I: Integer;
+begin
+  Result := nil;
+  if FOpenNonModalStudios = nil then
+    Exit;
+  for I := 0 to FOpenNonModalStudios.Count - 1 do
+    if (FOpenNonModalStudios[I] is TForm) and
+       SameText(TForm(FOpenNonModalStudios[I]).HelpKeyword, AStudioId) then
+      Exit(TForm(FOpenNonModalStudios[I]));
+end;
+
+procedure TDesignFrame.BindNonModalCloseButtons(const ARoot: TWinControl);
+var
+  I: Integer;
+  Child: TControl;
+begin
+  if ARoot = nil then
+    Exit;
+  for I := 0 to ARoot.ControlCount - 1 do
+  begin
+    Child := ARoot.Controls[I];
+    if (Child is TButton) and
+       (TButton(Child).ModalResult <> mrNone) and
+       (not Assigned(TButton(Child).OnClick)) then
+      TButton(Child).OnClick := @NonModalStudioCloseBtnClick;
+    if Child is TWinControl then
+      BindNonModalCloseButtons(TWinControl(Child));
+  end;
+end;
+
+procedure TDesignFrame.NonModalStudioCloseBtnClick(Sender: TObject);
+var
+  ParentFrm: TCustomForm;
+begin
+  if Sender is TControl then
+  begin
+    ParentFrm := GetParentForm(TControl(Sender));
+    if ParentFrm <> nil then
+      ParentFrm.Close;
+  end;
+end;
+
+procedure TDesignFrame.NonModalStudioFormClose(Sender: TObject;
+  var CloseAction: TCloseAction);
+begin
+  CloseAction := caFree;
+  if Sender is TForm then
+    TDockableWorkspaceManager.SharedWorkspace.CloseTab(TForm(Sender).HelpKeyword, True);
+  if FDesignRoot <> nil then
+    UpdateDesign;
+end;
+
+function TDesignFrame.PrimarySelectedComponent: TComponent;
+var
+  Selected: TComponentList;
+  SelectedCount: Integer;
+begin
+  Result := nil;
+  GetSelected(Selected, SelectedCount);
+  try
+    if SelectedCount > 0 then
+      Result := Selected[0];
+  finally
+    FreeAndNil(Selected);
+  end;
+end;
+
+function TDesignFrame.CameraAheadSpawnPos(const ForwardDist, FixedY: Single): TVector3;
+var
+  CamP, CamD, CamU: TVector3;
+  Vp: TCastleViewport;
+begin
+  Result := TVector3.Zero;
+  Vp := CurrentViewport;
+  if (Vp <> nil) and (Vp.InternalCamera <> nil) then
+  begin
+    Vp.InternalCamera.GetWorldView(CamP, CamD, CamU);
+    Result := Vector3(CamP.X + CamD.X * ForwardDist, FixedY, CamP.Z + CamD.Z * ForwardDist);
+  end;
+end;
+
+procedure TDesignFrame.RunModalStudioForm(const Dlg: TForm);
+begin
+  try
+    if UnrealStarshipThemeEnabled then
+      ApplyUnrealThemeToControlTree(Dlg, True);
+    Dlg.ShowModal;
+    UpdateDesign;
+  finally
+    Dlg.Free;
+  end;
+end;
+
+procedure TDesignFrame.OpenNprShaderStudio;
+begin
+  ShowNprShaderStudioDialog(False);
+end;
+
+function TDesignFrame.CanCreateNonModalStudio(const AStudioId: String): Boolean;
+var
+  ExistingFrm: TForm;
+begin
+  if FDesignRoot = nil then
+    Exit(False);
+  ExistingFrm := FindOpenNonModalStudio(AStudioId);
+  if ExistingFrm <> nil then
+  begin
+    TDockableWorkspaceManager.SharedWorkspace.OpenOrFocusTab(AStudioId);
+    ExistingFrm.Show;
+    ExistingFrm.BringToFront;
+    Exit(False);
+  end;
+  Result := True;
+end;
+
+procedure TDesignFrame.PresentStudioForm(const AStudioId: String; var Dlg: TForm);
+var
+  WS: TDockableWorkspaceManager;
+  TabIdx: Integer;
+begin
+  if UnrealStarshipThemeEnabled then
+    ApplyUnrealThemeToControlTree(Dlg, True);
+
+  WS := TDockableWorkspaceManager.SharedWorkspace;
+  if not WS.NonModalStudiosEnabled then
+  begin
+    try
+      Dlg.ShowModal;
+      UpdateDesign;
+    finally
+      FreeAndNil(Dlg);
+    end;
+    Exit;
+  end;
+
+  if FOpenNonModalStudios = nil then
+    FOpenNonModalStudios := TComponentList.Create(false);
+  Dlg.HelpKeyword := AStudioId;
+  Dlg.OnClose := @NonModalStudioFormClose;
+  BindNonModalCloseButtons(Dlg);
+  FOpenNonModalStudios.Add(Dlg);
+  TabIdx := WS.OpenOrFocusTab(AStudioId);
+  if (TabIdx >= 0) and WS.OpenTabs[TabIdx].IsFloatingWindow then
+  begin
+    Dlg.Position := poDesigned;
+    Dlg.SetBounds(
+      WS.OpenTabs[TabIdx].FloatLeft,
+      WS.OpenTabs[TabIdx].FloatTop,
+      WS.OpenTabs[TabIdx].FloatWidth,
+      WS.OpenTabs[TabIdx].FloatHeight);
+  end;
+  Dlg.Show;
+  Dlg.BringToFront;
+end;
+
+procedure TDesignFrame.CloseAllOpenNonModalStudios;
+var
+  Frm: TForm;
+begin
+  if FOpenNonModalStudios = nil then
+    Exit;
+  while FOpenNonModalStudios.Count > 0 do
+  begin
+    Frm := TForm(FOpenNonModalStudios[0]);
+    FOpenNonModalStudios.Delete(0);
+    Frm.OnClose := nil;
+    Frm.Free;
+  end;
+end;
+
+procedure TDesignFrame.ButtonPieLiveGraphDebuggerClick(Sender: TObject);
+begin
+  LaunchStudioById('pie_live_graph_debugger');
+end;
 
 procedure TDesignFrame.SyncStudioShelfVisibility;
 var
@@ -18452,7 +18465,7 @@ begin
     0: ChangeMode(moSelect);
     1: ToggleTerrainBrushMode;
     2: ToggleScatterBrushMode;
-    3: ShowVertexPaintDialog;
+    3: LaunchStudioById('mesh_vertex_paint');
     4: ChangeMode(moInteract);
   end;
   if BtnUeModeSelect <> nil then
@@ -18508,11 +18521,11 @@ begin
   else if (Cmd = 'studios') or (Cmd = 'hub') then
     ShowStudioHubDialog
   else if (Cmd = 'blueprint') or (Cmd = 'bp') then
-    ShowBlueprintEditorDialog
+    LaunchStudioById('blueprint_editor')
   else if (Cmd = 'niagara') or (Cmd = 'vfx') then
-    ShowNiagaraStackDialog
+    LaunchStudioById('niagara_stack')
   else if (Cmd = 'pie') or (Cmd = 'piedebug') then
-    ShowPieLiveGraphDebuggerDialog
+    LaunchStudioById('pie_live_graph_debugger')
   else
     LaunchStudioById(Cmd);
 end;

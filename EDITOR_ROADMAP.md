@@ -26,7 +26,7 @@ See [`docs/EDITOR_MODERNIZATION_GUIDE.md`](docs/EDITOR_MODERNIZATION_GUIDE.md) f
 ## 3. Next Milestones
 
 - [x] **Data-Driven Studio Menus & Test Decoupling** — Populate `Design` and Outliner studio menus from `TStudioHubManager.AllStudios`; centralize global count assertions in `testtoolstudiohub.pas` and `testtoolmcpserver.pas`.
-- [x] **Modularize `framedesign.pas` & `toolmcpserver.pas`** — Split core editor frame (`framedesign_*.inc`) and MCP server (`toolmcpserver_*.inc`), remove dead hidden controls, and switch `LaunchStudioById` to a table-driven dispatch registry.
-- [ ] **Promote Subsystems to Standalone Units** — Extract parametric transform helpers, 2D UI layout operators, and quick rig builders from `TDesignFrame` methods into stateless `editor*.pas` units.
+- [x] **Modularize `framedesign.pas`, `castletransformmanipulate.pas` & `toolmcpserver.pas`** — Extract 212 studio launchers & `Form*` dependencies into standalone `EditorStudioLauncher`, split parametric deformers into `castletransformmanipulate_parametric.inc`, partition MCP tool execution into batch handlers, and eliminate deprecated `Container.Width`/`Height` warnings.
+- [ ] **Promote Remaining Subsystems to Standalone Units** — Extract parametric transform dialogs, 2D UI layout operators, and quick rig builders from `framedesign_*.inc` into stateless `editor*.pas` units.
 - [ ] **Expand Live Runtime & Shader Execution** — Connect remaining material, post-process, lighting, and VFX studios directly to live `TEffectNode` GLSL shaders, X3D nodes, and GPU buffers.
 - [ ] **Workspace & Upstream Packaging Polish** — Refine multi-monitor dock layout persistence, HiDPI scaling across custom canvases, and clean PR slicing for upstream review.

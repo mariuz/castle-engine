@@ -69,17 +69,17 @@ curl -s http://127.0.0.1:8765/mcp \
 
 | File / Module | Responsibility |
 | :--- | :--- |
-| `src/scene/castletransformmanipulate.pas` | 3D gizmos, `Local`/`World` coordinate spaces, snapping, raycast surface/vertex snap, multi-selection pivot, alignment, arrays & parametric curves/deformers |
+| `src/scene/castletransformmanipulate.pas` | Core 3D gizmos (`5.7K` lines), `Local`/`World` coordinate spaces, snapping, raycast surface/vertex snap, multi-selection pivot & alignment (`castletransformmanipulate_parametric.inc` holds the 60+ parametric curves/surfaces/deformers) |
 | `tools/castle-editor/code/editoruetheme.pas` | Unreal Engine 5.5 Starship dark Slate color palette, recursive LCL control styling (`ApplyUnrealThemeToControlTree`) & custom `TUeSlateButton` |
+| `tools/castle-editor/code/editorstudiolauncher.pas` | Standalone table-driven launcher (`LaunchEditorStudioById`) decoupling 212 studio form units from `TDesignFrame` |
 | `tools/castle-editor/code/formproject.pas` | Project window, Content Drawer filter pills, MCP menu bridge & data-driven `Design -> Unreal Studios` menu (`CreateUnrealStudiosMenu`) |
 | `tools/castle-editor/code/framedesign.pas` | Core design frame, `TDesignerLayer` 3D/2D viewport, Outliner, Object Inspector, Undo/Redo, PIE simulation & UE 5.5 Level Editor bars |
 | `tools/castle-editor/code/framedesign_transform_tools.inc` | 3D transform alignment, stacking, mirroring, `ShowParametricArrangePresetDialog` & spatial deformer actions |
 | `tools/castle-editor/code/framedesign_ui_tools.inc` | 2D `TCastleUserInterface` alignment, distribution, grid/stack & split-screen layout actions |
 | `tools/castle-editor/code/framedesign_outliner_audit.inc` | Outliner lock/isolate/group/replace, array/grid/scatter duplicators, audit filters & batch asset/property tools |
 | `tools/castle-editor/code/framedesign_quick_rigs.inc` | Quick 3D lighting/environment/physics/navigation rig builders, 2D HUD generators, context submenus & Design Readiness Auditor |
-| `tools/castle-editor/code/framedesign_studios.inc` | Table-driven 220-Studio launcher (`LaunchStudioById`), `RunModalStudioForm`, `CanCreateNonModalStudio`, `PresentStudioForm` & studio launchers |
 | `tools/common-code/toolstudiohub.pas` | Single source of truth for all `220` `TStudioCatalogEntry` records, multi-token search (`FilterStudios`) & `AuditEntireDesign` |
-| `tools/common-code/toolmcpserver.pas` | Core HTTP/1.1 & JSON-RPC 2.0 MCP server, autonomy gates & RTTI inspector (`toolmcpserver_schemas.inc` + `toolmcpserver_dispatch.inc`) |
+| `tools/common-code/toolmcpserver.pas` | Core HTTP/1.1 & JSON-RPC 2.0 MCP server, autonomy gates & RTTI inspector (`toolmcpserver_schemas.inc` + 4-batch `toolmcpserver_dispatch.inc`) |
 
 ---
 
